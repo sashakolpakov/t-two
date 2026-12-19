@@ -1,0 +1,537 @@
+{
+  "utc": "2026-12-19T20:51:15.359380+00:00",
+  "gpu": "Apple M5",
+  "chip": "Apple M5",
+  "macos": "26.4.1",
+  "torch": "2.12.1",
+  "catalogue": "Lille 4x4x4, SHA-256 pinned in catalogue.py",
+  "backend": "PyTorch MPS",
+  "dtype": "complex64",
+  "warmups_per_method": 3,
+  "timing": "synchronized wall ms per resident-input product, output and workspace preallocated",
+  "coefficient_normalization": "unit-maximizing gauge for raw and sparse",
+  "method_order": "randomly permuted blocks of all six call orders",
+  "validation": "CPU complex128 reference product of the exact same complex64 inputs",
+  "results": [
+    {
+      "n": 256,
+      "inner": 64,
+      "seed": 1985,
+      "order": [
+        [
+          "native",
+          "sparse",
+          "raw"
+        ],
+        [
+          "native",
+          "raw",
+          "sparse"
+        ],
+        [
+          "sparse",
+          "raw",
+          "native"
+        ],
+        [
+          "sparse",
+          "native",
+          "raw"
+        ],
+        [
+          "raw",
+          "native",
+          "sparse"
+        ],
+        [
+          "raw",
+          "sparse",
+          "native"
+        ],
+        [
+          "native",
+          "raw",
+          "sparse"
+        ],
+        [
+          "sparse",
+          "raw",
+          "native"
+        ],
+        [
+          "native",
+          "sparse",
+          "raw"
+        ],
+        [
+          "raw",
+          "native",
+          "sparse"
+        ],
+        [
+          "sparse",
+          "native",
+          "raw"
+        ],
+        [
+          "raw",
+          "sparse",
+          "native"
+        ]
+      ],
+      "samples_ms": {
+        "native": [
+          0.943917,
+          0.911666,
+          1.104167,
+          0.813167,
+          0.644958,
+          7.288208,
+          0.917,
+          0.827584,
+          0.649292,
+          0.703167,
+          0.834375,
+          0.834125
+        ],
+        "raw": [
+          1.050875,
+          1.003458,
+          2.496708,
+          0.9805,
+          0.999083,
+          0.965375,
+          0.836792,
+          1.006792,
+          1.521958,
+          0.929625,
+          0.804291,
+          0.835125
+        ],
+        "sparse": [
+          1.035834,
+          0.883875,
+          1.002208,
+          0.955792,
+          1.181167,
+          1.040834,
+          0.767875,
+          0.939459,
+          0.903709,
+          0.735458,
+          0.75075,
+          0.766167
+        ]
+      },
+      "median_ms": {
+        "native": 0.8342499999999999,
+        "raw": 0.9897915,
+        "sparse": 0.921584
+      },
+      "errors_vs_cpu_complex128": {
+        "native": {
+          "relative_frobenius": 2.8679132559475073e-07,
+          "max_abs": 2.7689376094723065e-05
+        },
+        "raw": {
+          "relative_frobenius": 6.819011572290825e-07,
+          "max_abs": 4.252399864664166e-05
+        },
+        "sparse": {
+          "relative_frobenius": 1.3043547767393763e-06,
+          "max_abs": 0.00013416591945733582
+        }
+      }
+    },
+    {
+      "n": 512,
+      "inner": 128,
+      "seed": 2241,
+      "order": [
+        [
+          "raw",
+          "native",
+          "sparse"
+        ],
+        [
+          "native",
+          "raw",
+          "sparse"
+        ],
+        [
+          "native",
+          "sparse",
+          "raw"
+        ],
+        [
+          "sparse",
+          "raw",
+          "native"
+        ],
+        [
+          "raw",
+          "sparse",
+          "native"
+        ],
+        [
+          "sparse",
+          "native",
+          "raw"
+        ],
+        [
+          "raw",
+          "sparse",
+          "native"
+        ],
+        [
+          "sparse",
+          "native",
+          "raw"
+        ],
+        [
+          "sparse",
+          "raw",
+          "native"
+        ],
+        [
+          "raw",
+          "native",
+          "sparse"
+        ],
+        [
+          "native",
+          "raw",
+          "sparse"
+        ],
+        [
+          "native",
+          "sparse",
+          "raw"
+        ]
+      ],
+      "samples_ms": {
+        "native": [
+          2.206,
+          2.423083,
+          2.431458,
+          2.128833,
+          2.115875,
+          6.204292,
+          2.136041,
+          2.135333,
+          2.153875,
+          2.213167,
+          2.74325,
+          3.3715
+        ],
+        "raw": [
+          6.204167,
+          3.196833,
+          3.28775,
+          3.179542,
+          3.174125,
+          3.225042,
+          3.213625,
+          5.657375,
+          3.193042,
+          3.127375,
+          3.16425,
+          6.0375
+        ],
+        "sparse": [
+          2.934667,
+          2.716792,
+          3.315416,
+          4.908375,
+          2.839584,
+          3.194583,
+          2.757,
+          2.699333,
+          2.812167,
+          8.389834,
+          3.216708,
+          3.330958
+        ]
+      },
+      "median_ms": {
+        "native": 2.2095835,
+        "raw": 3.205229,
+        "sparse": 3.0646250000000004
+      },
+      "errors_vs_cpu_complex128": {
+        "native": {
+          "relative_frobenius": 4.064569144279984e-07,
+          "max_abs": 5.710565117444547e-05
+        },
+        "raw": {
+          "relative_frobenius": 8.842723245850521e-07,
+          "max_abs": 7.494347766113729e-05
+        },
+        "sparse": {
+          "relative_frobenius": 1.732264976884645e-06,
+          "max_abs": 0.0003286183521448663
+        }
+      }
+    },
+    {
+      "n": 1024,
+      "inner": 256,
+      "seed": 2753,
+      "order": [
+        [
+          "sparse",
+          "raw",
+          "native"
+        ],
+        [
+          "raw",
+          "sparse",
+          "native"
+        ],
+        [
+          "native",
+          "raw",
+          "sparse"
+        ],
+        [
+          "sparse",
+          "native",
+          "raw"
+        ],
+        [
+          "raw",
+          "native",
+          "sparse"
+        ],
+        [
+          "native",
+          "sparse",
+          "raw"
+        ],
+        [
+          "sparse",
+          "native",
+          "raw"
+        ],
+        [
+          "raw",
+          "native",
+          "sparse"
+        ],
+        [
+          "sparse",
+          "raw",
+          "native"
+        ],
+        [
+          "raw",
+          "sparse",
+          "native"
+        ],
+        [
+          "native",
+          "raw",
+          "sparse"
+        ],
+        [
+          "native",
+          "sparse",
+          "raw"
+        ]
+      ],
+      "samples_ms": {
+        "native": [
+          10.006167,
+          10.029875,
+          7.024709,
+          7.893167,
+          7.207458,
+          8.105708,
+          5.746875,
+          11.196084,
+          6.244708,
+          6.379291,
+          5.542375,
+          5.937584
+        ],
+        "raw": [
+          12.526709,
+          11.83425,
+          10.923542,
+          11.315458,
+          10.950625,
+          11.346083,
+          10.845833,
+          10.234667,
+          10.293666,
+          10.544375,
+          10.672791,
+          13.228
+        ],
+        "sparse": [
+          14.787,
+          8.906,
+          9.8065,
+          12.331417,
+          13.2785,
+          10.291875,
+          9.645875,
+          9.212375,
+          9.220042,
+          9.604583,
+          8.067583,
+          13.050708
+        ]
+      },
+      "median_ms": {
+        "native": 7.1160835,
+        "raw": 10.9370835,
+        "sparse": 9.7261875
+      },
+      "errors_vs_cpu_complex128": {
+        "native": {
+          "relative_frobenius": 5.737829826879078e-07,
+          "max_abs": 0.00012058244716745312
+        },
+        "raw": {
+          "relative_frobenius": 1.1916054021349913e-06,
+          "max_abs": 0.00017235660665687458
+        },
+        "sparse": {
+          "relative_frobenius": 2.360143478105568e-06,
+          "max_abs": 0.0008199465592283278
+        }
+      }
+    },
+    {
+      "n": 2048,
+      "inner": 512,
+      "seed": 3777,
+      "order": [
+        [
+          "native",
+          "raw",
+          "sparse"
+        ],
+        [
+          "sparse",
+          "native",
+          "raw"
+        ],
+        [
+          "raw",
+          "sparse",
+          "native"
+        ],
+        [
+          "sparse",
+          "raw",
+          "native"
+        ],
+        [
+          "raw",
+          "native",
+          "sparse"
+        ],
+        [
+          "native",
+          "sparse",
+          "raw"
+        ],
+        [
+          "native",
+          "sparse",
+          "raw"
+        ],
+        [
+          "sparse",
+          "native",
+          "raw"
+        ],
+        [
+          "raw",
+          "native",
+          "sparse"
+        ],
+        [
+          "sparse",
+          "raw",
+          "native"
+        ],
+        [
+          "native",
+          "raw",
+          "sparse"
+        ],
+        [
+          "raw",
+          "sparse",
+          "native"
+        ]
+      ],
+      "samples_ms": {
+        "native": [
+          26.275625,
+          26.8795,
+          29.700917,
+          33.209333,
+          42.009666,
+          38.536959,
+          52.313625,
+          53.079167,
+          61.40325,
+          63.828458,
+          64.354792,
+          54.3335
+        ],
+        "raw": [
+          39.69475,
+          42.579084,
+          43.9505,
+          46.839542,
+          48.420041,
+          59.9365,
+          63.320583,
+          68.962375,
+          70.436625,
+          74.911375,
+          72.614916,
+          67.950459
+        ],
+        "sparse": [
+          34.748041,
+          35.463708,
+          37.272416,
+          39.879333,
+          48.422375,
+          51.4355,
+          62.037375,
+          55.727167,
+          66.305,
+          65.602959,
+          62.919375,
+          58.892167
+        ]
+      },
+      "median_ms": {
+        "native": 47.161645500000006,
+        "raw": 61.6285415,
+        "sparse": 53.5813335
+      },
+      "errors_vs_cpu_complex128": {
+        "native": {
+          "relative_frobenius": 8.111920504449249e-07,
+          "max_abs": 0.000310410525382675
+        },
+        "raw": {
+          "relative_frobenius": 1.6415209054983745e-06,
+          "max_abs": 0.0003297107059838069
+        },
+        "sparse": {
+          "relative_frobenius": 3.283021921283929e-06,
+          "max_abs": 0.0012953476141521535
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,536 @@
+{
+  "utc": "2026-12-19T20:52:15.344888+00:00",
+  "gpu": "Apple M5",
+  "chip": "Apple M5",
+  "macos": "26.4.1",
+  "torch": "2.12.1",
+  "backend": "PyTorch MPS",
+  "dtype": "complex64",
+  "warmups_per_method": 3,
+  "timing": "synchronized wall ms per resident-input product, output and workspace preallocated",
+  "method_order": "randomly permuted blocks of all six call orders",
+  "validation": "CPU complex128 reference product of the exact same complex64 inputs",
+  "results": [
+    {
+      "n": 256,
+      "inner": 256,
+      "seed": 1985,
+      "order": [
+        [
+          "native",
+          "gauss_3mm",
+          "gauss_bmm"
+        ],
+        [
+          "native",
+          "gauss_bmm",
+          "gauss_3mm"
+        ],
+        [
+          "gauss_3mm",
+          "gauss_bmm",
+          "native"
+        ],
+        [
+          "gauss_3mm",
+          "native",
+          "gauss_bmm"
+        ],
+        [
+          "gauss_bmm",
+          "native",
+          "gauss_3mm"
+        ],
+        [
+          "gauss_bmm",
+          "gauss_3mm",
+          "native"
+        ],
+        [
+          "native",
+          "gauss_bmm",
+          "gauss_3mm"
+        ],
+        [
+          "gauss_3mm",
+          "gauss_bmm",
+          "native"
+        ],
+        [
+          "native",
+          "gauss_3mm",
+          "gauss_bmm"
+        ],
+        [
+          "gauss_bmm",
+          "native",
+          "gauss_3mm"
+        ],
+        [
+          "gauss_3mm",
+          "native",
+          "gauss_bmm"
+        ],
+        [
+          "gauss_bmm",
+          "gauss_3mm",
+          "native"
+        ]
+      ],
+      "samples_ms": {
+        "native": [
+          0.863292,
+          0.833833,
+          0.785792,
+          0.80775,
+          0.820708,
+          0.805375,
+          0.636209,
+          0.658917,
+          0.816166,
+          0.796042,
+          0.805333,
+          0.631541
+        ],
+        "gauss_bmm": [
+          0.481833,
+          0.497375,
+          0.678083,
+          0.687375,
+          0.691333,
+          0.485625,
+          0.681542,
+          0.661083,
+          0.671834,
+          0.68425,
+          0.654958,
+          0.685916
+        ],
+        "gauss_3mm": [
+          0.775125,
+          0.764167,
+          0.69325,
+          0.5785,
+          0.742417,
+          0.729209,
+          0.7875,
+          0.712041,
+          0.709791,
+          0.70175,
+          0.557666,
+          0.718875
+        ]
+      },
+      "median_ms": {
+        "native": 0.8053539999999999,
+        "gauss_bmm": 0.6749585,
+        "gauss_3mm": 0.715458
+      },
+      "errors_vs_cpu_complex128": {
+        "native": {
+          "relative_frobenius": 2.8679132559475073e-07,
+          "max_abs": 2.7689376094723065e-05
+        },
+        "gauss_bmm": {
+          "relative_frobenius": 4.102319023065692e-07,
+          "max_abs": 5.2340825218292676e-05
+        },
+        "gauss_3mm": {
+          "relative_frobenius": 4.102319023065692e-07,
+          "max_abs": 5.2340825218292676e-05
+        }
+      }
+    },
+    {
+      "n": 512,
+      "inner": 512,
+      "seed": 2241,
+      "order": [
+        [
+          "gauss_bmm",
+          "native",
+          "gauss_3mm"
+        ],
+        [
+          "native",
+          "gauss_bmm",
+          "gauss_3mm"
+        ],
+        [
+          "native",
+          "gauss_3mm",
+          "gauss_bmm"
+        ],
+        [
+          "gauss_3mm",
+          "gauss_bmm",
+          "native"
+        ],
+        [
+          "gauss_bmm",
+          "gauss_3mm",
+          "native"
+        ],
+        [
+          "gauss_3mm",
+          "native",
+          "gauss_bmm"
+        ],
+        [
+          "gauss_bmm",
+          "gauss_3mm",
+          "native"
+        ],
+        [
+          "gauss_3mm",
+          "native",
+          "gauss_bmm"
+        ],
+        [
+          "gauss_3mm",
+          "gauss_bmm",
+          "native"
+        ],
+        [
+          "gauss_bmm",
+          "native",
+          "gauss_3mm"
+        ],
+        [
+          "native",
+          "gauss_bmm",
+          "gauss_3mm"
+        ],
+        [
+          "native",
+          "gauss_3mm",
+          "gauss_bmm"
+        ]
+      ],
+      "samples_ms": {
+        "native": [
+          2.180958,
+          2.120167,
+          2.077375,
+          2.19925,
+          2.076292,
+          2.13825,
+          2.100875,
+          2.066084,
+          2.149209,
+          2.007416,
+          2.057916,
+          1.904208
+        ],
+        "gauss_bmm": [
+          1.679125,
+          1.619167,
+          1.686666,
+          1.7505,
+          1.645417,
+          1.664375,
+          1.551958,
+          1.443375,
+          1.639125,
+          1.536958,
+          1.470792,
+          1.478625
+        ],
+        "gauss_3mm": [
+          1.760292,
+          1.802542,
+          1.791833,
+          2.221625,
+          1.753,
+          1.753625,
+          1.651959,
+          1.828167,
+          1.745583,
+          1.67525,
+          1.610292,
+          1.552459
+        ]
+      },
+      "median_ms": {
+        "native": 2.089125,
+        "gauss_bmm": 1.629146,
+        "gauss_3mm": 1.7533124999999998
+      },
+      "errors_vs_cpu_complex128": {
+        "native": {
+          "relative_frobenius": 4.064569144279984e-07,
+          "max_abs": 5.710565117444547e-05
+        },
+        "gauss_bmm": {
+          "relative_frobenius": 5.771013443070404e-07,
+          "max_abs": 9.840483488796784e-05
+        },
+        "gauss_3mm": {
+          "relative_frobenius": 5.771013443070404e-07,
+          "max_abs": 9.840483488796784e-05
+        }
+      }
+    },
+    {
+      "n": 1024,
+      "inner": 1024,
+      "seed": 2753,
+      "order": [
+        [
+          "gauss_3mm",
+          "gauss_bmm",
+          "native"
+        ],
+        [
+          "gauss_bmm",
+          "gauss_3mm",
+          "native"
+        ],
+        [
+          "native",
+          "gauss_bmm",
+          "gauss_3mm"
+        ],
+        [
+          "gauss_3mm",
+          "native",
+          "gauss_bmm"
+        ],
+        [
+          "gauss_bmm",
+          "native",
+          "gauss_3mm"
+        ],
+        [
+          "native",
+          "gauss_3mm",
+          "gauss_bmm"
+        ],
+        [
+          "gauss_3mm",
+          "native",
+          "gauss_bmm"
+        ],
+        [
+          "gauss_bmm",
+          "native",
+          "gauss_3mm"
+        ],
+        [
+          "gauss_3mm",
+          "gauss_bmm",
+          "native"
+        ],
+        [
+          "gauss_bmm",
+          "gauss_3mm",
+          "native"
+        ],
+        [
+          "native",
+          "gauss_bmm",
+          "gauss_3mm"
+        ],
+        [
+          "native",
+          "gauss_3mm",
+          "gauss_bmm"
+        ]
+      ],
+      "samples_ms": {
+        "native": [
+          4.945334,
+          4.84225,
+          4.890875,
+          4.710084,
+          4.905,
+          4.688083,
+          4.701083,
+          4.8195,
+          4.679792,
+          5.4605,
+          4.675375,
+          4.908542
+        ],
+        "gauss_bmm": [
+          3.957334,
+          3.879875,
+          3.873333,
+          3.829375,
+          3.834083,
+          3.827917,
+          3.837542,
+          3.892458,
+          3.821292,
+          3.653041,
+          3.824583,
+          3.64725
+        ],
+        "gauss_3mm": [
+          4.125791,
+          4.023417,
+          3.996792,
+          4.124917,
+          3.906,
+          3.947834,
+          3.944667,
+          3.952625,
+          3.857416,
+          3.802375,
+          3.854666,
+          3.83775
+        ]
+      },
+      "median_ms": {
+        "native": 4.830875,
+        "gauss_bmm": 3.831729,
+        "gauss_3mm": 3.9462504999999997
+      },
+      "errors_vs_cpu_complex128": {
+        "native": {
+          "relative_frobenius": 5.737829826879078e-07,
+          "max_abs": 0.00012058244716745312
+        },
+        "gauss_bmm": {
+          "relative_frobenius": 8.116178781028548e-07,
+          "max_abs": 0.0002110098079040563
+        },
+        "gauss_3mm": {
+          "relative_frobenius": 8.116178781028548e-07,
+          "max_abs": 0.0002110098079040563
+        }
+      }
+    },
+    {
+      "n": 2048,
+      "inner": 2048,
+      "seed": 3777,
+      "order": [
+        [
+          "native",
+          "gauss_bmm",
+          "gauss_3mm"
+        ],
+        [
+          "gauss_3mm",
+          "native",
+          "gauss_bmm"
+        ],
+        [
+          "gauss_bmm",
+          "gauss_3mm",
+          "native"
+        ],
+        [
+          "gauss_3mm",
+          "gauss_bmm",
+          "native"
+        ],
+        [
+          "gauss_bmm",
+          "native",
+          "gauss_3mm"
+        ],
+        [
+          "native",
+          "gauss_3mm",
+          "gauss_bmm"
+        ],
+        [
+          "native",
+          "gauss_3mm",
+          "gauss_bmm"
+        ],
+        [
+          "gauss_3mm",
+          "native",
+          "gauss_bmm"
+        ],
+        [
+          "gauss_bmm",
+          "native",
+          "gauss_3mm"
+        ],
+        [
+          "gauss_3mm",
+          "gauss_bmm",
+          "native"
+        ],
+        [
+          "native",
+          "gauss_bmm",
+          "gauss_3mm"
+        ],
+        [
+          "gauss_bmm",
+          "gauss_3mm",
+          "native"
+        ]
+      ],
+      "samples_ms": {
+        "native": [
+          24.223958,
+          28.368791,
+          30.860083,
+          32.920042,
+          34.788125,
+          37.542916,
+          41.89025,
+          47.373917,
+          53.884084,
+          60.3315,
+          62.262917,
+          60.374
+        ],
+        "gauss_bmm": [
+          19.327417,
+          23.32825,
+          24.845916,
+          24.960792,
+          27.062209,
+          31.842708,
+          38.660208,
+          39.718042,
+          40.034875,
+          47.527083,
+          48.44575,
+          54.504791
+        ],
+        "gauss_3mm": [
+          21.253,
+          21.53325,
+          23.70225,
+          25.042292,
+          29.397708,
+          30.801792,
+          34.817583,
+          36.569125,
+          43.732917,
+          45.530334,
+          48.245208,
+          48.201292
+        ]
+      },
+      "median_ms": {
+        "native": 39.716583,
+        "gauss_bmm": 35.251458,
+        "gauss_3mm": 32.809687499999995
+      },
+      "errors_vs_cpu_complex128": {
+        "native": {
+          "relative_frobenius": 8.111920504449249e-07,
+          "max_abs": 0.000310410525382675
+        },
+        "gauss_bmm": {
+          "relative_frobenius": 1.1473950819832632e-06,
+          "max_abs": 0.0005102725221433611
+        },
+        "gauss_3mm": {
+          "relative_frobenius": 1.1473950819832632e-06,
+          "max_abs": 0.0005102725221433611
+        }
+      }
+    }
+  ],
+  "gauss": "three FP32 real products; complex64 input pack and output recombination timed"
+}

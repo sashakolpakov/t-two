@@ -38,7 +38,9 @@ For the bilinear column, size 2 uses Strassen's seven products. At sizes 3 throu
 
 ## Searching for fewer products
 
-- **Scalar formulas.** In the pair construction above, replacing two products by one or three by two is impossible at every size from 3 up when every other contribution is fixed. For sizes 3, 4 and 5 we also ruled out every replacement of four by three. The replacements may use arbitrary complex linear forms and output weights. At size 5 alone there are 2,024,785 quartets, of which 50 needed the final quadratic-form argument. [Proof and counts](matrix-multiplication/local-obstruction.md) · [Exact checker](matrix-multiplication/scalar_reductions.py)
+- **Shared corrections across blocks.** At size 16, two exact linear relations among the outer tensor's 48 right-factor squares remove 12 scalar products. All 256 outputs agree with ordinary multiplication using **2,196** products. At size 25, changing four pairs of outer summands and sharing corrections on either input gives **7,825**, down from 7,905 for independent leaves. A published size-25 scheme already uses 7,507. [Construction, comparisons and verification](matrix-multiplication/shared-corrections.md)
+
+- **Local replacements in the scalar formula.** At size 3, any improvement of the 21-product circuit must change at least eight contributions. This follows from testing all subsets through seven gates while keeping the other contributions fixed. At sizes 4 and 5 we ruled out every replacement of up to four gates by fewer. At arbitrary sizes from 3 up, the two- and three-gate exclusions have uniform proofs. [Proof and counts](matrix-multiplication/local-obstruction.md) · [Larger subsets at size 3](matrix-multiplication/five_gate.py)
 - **Size 3, bilinear.** The 23-term formula has seven cyclic triples and two cubes. Hold six triples fixed and try to replace all five remaining terms with four arbitrary rank-one terms. For each of the seven choices, the remaining tensor has matrix rank five when its last two indices are grouped. Four rank-one terms would give rank at most four. Freeing two triples instead leaves a seven-term budget. Twelve of the 21 choices have matrix rank eight. The other nine pass this necessary test and remain candidates. [Exact ranks and candidate pairs](matrix-multiplication/check.py)
 - **Sizes 4 and 5, bilinear.** We grouped terms sharing a proportional factor and factored the matrix in the other two slots. The 48-term formula has distinct factors in each slot. In the 93-term formula, we tried both orderings and both unit signs for every eligible pair, giving 48 changes of basis. After each change we tested each slot for compression. The best counts remained 48 and 93. [Search](matrix-multiplication/reductions.py)
 - **Restricting a size-5 formula to size 4.** We deleted one coordinate from each of the three index spaces in all 125 ways. The fewest surviving terms was 53. Compressing shared factors in all six slot orders brought that down to **50**. Deleting the third coordinate in each space was the unique winning restriction. Its 50-term formula passed all 4,096 coefficient checks. The independently verified 48-term construction gives the stronger size-4 bound. [Restriction and compression](matrix-multiplication/restrict.py)
@@ -47,7 +49,48 @@ For the bilinear column, size 2 uses Strassen's seven products. At sizes 3 throu
 
 Given $n$, `counts.py` compares the direct formulas with block decompositions. For a bilinear base of size $d$ using $r$ products, pad to $d\lceil n/d\rceil$ and multiply $r$ smaller blocks recursively. Alternatively take $q=\lfloor n/d\rfloor>0$, recurse on the leading $dq\times dq$ square, and add the $n^3-(dq)^3$ ordinary products outside it. Only bilinear base formulas act on matrix blocks. The innermost scalar computations can exploit commutativity.
 
-For example, $16\times16$ takes at most **2,208** complex scalar products by combining the 48-product size-4 bilinear formula with the 46-product scalar formula at its leaves. The direct scalar formula uses 2,296. In the bilinear model, the program also reports the general Alder–Strassen lower bound $2n^2-1$. [Count calculator](matrix-multiplication/counts.py) · [Alder–Strassen bound](https://epubs.siam.org/doi/10.1137/S0097539703438277)
+For example, at $16\times16$ the direct scalar formula costs 2,296, independent size-4 leaves cost 2,208 and sharing their corrections gives **2,196**. The calculator uses the constructions checked in this repository. In the bilinear model it also reports the general Alder–Strassen lower bound $2n^2-1$. [Count calculator](matrix-multiplication/counts.py) · [Alder–Strassen bound](https://epubs.siam.org/doi/10.1137/S0097539703438277)
+
+## Tile kernels and changes of basis
+
+Each product of a bilinear formula can operate on whole matrix tiles and use a dense matrix-multiply kernel (GEMM). For example, the size-4 formula forms 48 pairs of tiles and accumulates their products into 16 output tiles. Its practical cost also includes forming those tile sums, memory traffic and scheduling. GPU implementations of Strassen illustrate how the linear operations can be fused into a GEMM kernel. [Huang, Yu and van de Geijn](https://arxiv.org/abs/1808.07984)
+
+The ordered bases in each of the three index spaces form a torsor under $\mathrm{GL}_4$. Changing them coherently preserves $\operatorname{tr}(ABC)$. We searched this freedom for sparser tile sums, then absorbed the transformations into the formula's coefficients. Fourteen elementary shears keep the 48 tile products and reduce additions from **960 to 504** when each linear form is evaluated separately. The counts include input preparation and output accumulation. The comparison is with direct evaluation of the original coefficient tables. Dumas, Pernet and Sedoglavic give an addition schedule with shared intermediates using 289 additions and 26 binary shifts. [Basis search and exact verifier](matrix-multiplication/tile_basis.py) · [Published straight-line program, §7](https://arxiv.org/html/2506.13242v7#S7)
+
+On an Apple M5, the sparse basis reduced median latency against the original basis at all four tested sizes. Native PyTorch MPS complex matrix multiplication was faster than both. This experiment applies the bilinear formula to 48 **complex GEMM tiles**. The 2,196-product construction above uses a different implementation at its leaves. [Metal kernels](matrix-multiplication/gpu_tiles.py) · [Timings and errors](matrix-multiplication/gpu-tiles-result.json)
+
+| Complex64 matrix size | Native GEMM | Original basis, 48 tiles | Sparse basis, 48 tiles |
+|---:|---:|---:|---:|
+| 256 | 0.834 ms | 0.990 ms | 0.922 ms |
+| 512 | 2.210 ms | 3.205 ms | 3.065 ms |
+| 1,024 | 7.116 ms | 10.937 ms | 9.726 ms |
+| 2,048 | 47.162 ms | 61.629 ms | 53.581 ms |
+
+Both tiled kernels prepare the inputs, execute a batched multiply, and accumulate into a preallocated output. Timings include all three steps. Each median uses 12 synchronized, interleaved runs after warm-up, with inputs and workspace resident on the device. Against a CPU complex128 reference at size 2,048, relative Frobenius errors were $8.11\times10^{-7}$ for native, $1.64\times10^{-6}$ for the original basis and $3.28\times10^{-6}$ for the sparse basis.
+
+### Complex multiplication through three real kernels
+
+The classical 3M decomposition provides another bilinear kernel choice. Write $A=X+iY$ and $B=U+iV$. Compute $P=XU$, $Q=YV$, and $R=(X+Y)(U+V)$. Then $AB=(P-Q)+i(R-P-Q)$. We tested three real FP32 GEMMs on the Apple M5 with complex64 input and output. The timings include packing the interleaved complex inputs into real matrices and combining the outputs. Both the scalar field and the kernel implementation matter for interpreting the count of three. [3M in high-performance matrix multiplication](https://www.cs.utexas.edu/~flame/pubs/blis5_toms_rev2.pdf) · [3M measurements](matrix-multiplication/gpu-gauss-result.json)
+
+| Complex64 matrix size | Native complex GEMM | 3M, one batched call | 3M, three calls |
+|---:|---:|---:|---:|
+| 256 | 0.805 ms | 0.675 ms | 0.715 ms |
+| 512 | 2.089 ms | 1.629 ms | 1.753 ms |
+| 1,024 | 4.831 ms | 3.832 ms | 3.946 ms |
+| 2,048 | 39.717 ms | 35.251 ms | 32.810 ms |
+
+The batched implementation reduced median time by 11–22% against native in this run. The three-call implementation gave the lowest median at 2,048 with 17.4% lower latency. Its relative Frobenius error there was $1.15\times10^{-6}$ compared with $8.11\times10^{-7}$ for native. The experiment remeasured native in the same interleaved trials as 3M. Absolute native times varied between runs.
+
+### Combining the sparse basis with real kernels
+
+We fused the 48 tile combinations with 3M input packing, executed the resulting 144 real tile products in a single batched GEMM, and fused 3M reconstruction with output accumulation. The comparison includes the faster standalone 3M route from the preceding experiment at each size. Each route ran 12 times in balanced order. [Hybrid measurements](matrix-multiplication/gpu-hybrid-result.json)
+
+| Complex64 matrix size | Native | Standalone 3M | Original basis + 3M | Sparse basis + 3M |
+|---:|---:|---:|---:|---:|
+| 1,024 | 3.416 ms | **2.668 ms** | 6.165 ms | 4.456 ms |
+| 2,048 | 45.431 ms | **36.095 ms** | 49.565 ms | 39.697 ms |
+
+The basis change cut median time by 19.9% at size 2,048 relative to the original-basis hybrid. That moved the implementation below native by 12.6%. At size 1,024 the hybrid still took longer than native. Standalone 3M was fastest at both sizes. At 2,048, relative Frobenius errors against the same CPU complex128 reference were $8.11\times10^{-7}$ for native, $1.15\times10^{-6}$ for standalone 3M and $4.61\times10^{-6}$ for the sparse hybrid.
 
 ## Reproduce
 
@@ -62,4 +105,15 @@ python3 -B catalogue.py
 python3 -B reductions.py
 python3 -B restrict.py --compress 5
 python3 -B counts.py 3 4 5 9 16 25
+python3 -B tile_basis.py --search
+python3 -B square_orientation.py 4 4 --tile-basis
+python3 -B square_orientation.py 5 5 --flips
+```
+
+The optional hardware runs used PyTorch 2.12.1 with MPS on macOS 26.4.1. Run them from the same directory.
+
+```sh
+python3 -B gpu_tiles.py --strategy tiles --sizes 256 512 1024 2048 --rounds 12
+python3 -B gpu_tiles.py --strategy gauss --sizes 256 512 1024 2048 --rounds 12
+python3 -B gpu_tiles.py --strategy hybrid --sizes 1024 2048 --rounds 12
 ```

@@ -68,3 +68,17 @@ $$
 The four factors in this sum are independent for every $\gamma$, giving rank four. Interchanging $x,y$ and $u,v$ gives the case with only $\beta$ nonzero. A product of linear forms has rank at most two, so only multiples of $uv$ remain. This excludes every remaining quartet.
 
 Thus any single-product saving in these particular size-3, size-4 or size-5 circuits must change at least five of the original contributions, counting a change in a gate's output weights as a change in its contribution. Optimality among all formulas remains open from these checks.
+
+## Five to seven gates at size 3
+
+For the 21-product formula we also tested every selection of five, six or seven gates. A replacement with one fewer product failed in every case. **A 20-product construction must change at least eight contributions** to this formula under the same rules. The checker uses the row and column permutation symmetries, verifying each permutation on the actual gate factors and output weights before testing orbit representatives. [Checker](five_gate.py)
+
+| Selected gates | Subsets | Excluded by output rank | By Hessian rank | By dimension of low-rank span | By exterior flattening |
+|---:|---:|---:|---:|---:|---:|
+| 5 | 20,349 | 18,651 | 1,437 | 261 | 0 |
+| 6 | 54,264 | 44,607 | 6,552 | 3,087 | 18 |
+| 7 | 116,280 | 78,543 | 17,568 | 19,674 | 495 |
+
+For the low-rank span test, let $W$ be the $d$-dimensional residual output space and $r$ the proposed product budget. If $W$ lies in the span of $r$ product quadratics, row reduction gives it a basis in which each element uses at most $r-d+1$ products. Each such basis element has Hessian rank at most $2(r-d+1)$. To bound the span of these elements, use the independent *original* gate quadratics as coordinates. On a support of $k$ nonzero coefficients the Hessian factors as $FDF^\top$. Here $F$ has the $2k$ original linear factors as columns and $D$ is an invertible direct sum of scaled exchange matrices. If $F$ has rank $s$, Sylvester's inequality gives Hessian rank at least $2s-2k$. The checker discards supports exceeding the upper bound, then computes the dimension of the span of all the remaining coordinate subspaces intersected with $W$. A span of dimension less than $d$ excludes the replacement.
+
+For the last column, write the output Hessians as a tensor with a $d$-dimensional output slot. In the order-$p$ exterior flattening a single product acts as wedging with its output vector tensored with its Hessian. Its rank is at most $2\binom{d-1}{p}$. An exact flattening rank above $2r\binom{d-1}{p}$ rules out $r$ products even when all their factors and output weights can vary.

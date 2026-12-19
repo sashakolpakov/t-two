@@ -5,6 +5,21 @@ from functools import cache
 
 # Exact base formulas. See README.md for their sources and coefficient checks.
 BASE_PRODUCTS = {2: 7, 3: 23, 4: 48, 5: 93, 6: 153, 7: 249, 8: 336}
+# Independent one-input products per inner index pair. The size-5
+# certificate uses four elementary shears. See shared-corrections.md.
+CORRECTION_RANK = {4: 46, 5: 85}
+
+
+def block_bound(d, size, mixed_inputs):
+    products = BASE_PRODUCTS[d]
+    cost = products * upper_bound(size, mixed_inputs)[0]
+    method = f"{products} block products of size {size} (base {d})"
+    if mixed_inputs and size > 1 and d in CORRECTION_RANK:
+        pairs = size*(size-1)//2
+        shared = products * (size*size + size*pairs) + CORRECTION_RANK[d]*pairs
+        if shared < cost:
+            return shared, f"base {d} with shared scalar corrections at size {size}"
+    return cost, method
 
 
 @cache
@@ -20,21 +35,21 @@ def upper_bound(n, mixed_inputs=False):
         count = n * (n*n + 2*n - 1) // 2
         if count < best[0]:
             best = count, "Rosowski scalar formula"
-    for d, products in BASE_PRODUCTS.items():
+    for d in BASE_PRODUCTS:
         # Only bilinear formulas are used at the outer level on matrix blocks.
         block = (n + d - 1) // d
-        cost = products * upper_bound(block, mixed_inputs)[0]
+        cost, method = block_bound(d, block, mixed_inputs)
         if cost < best[0]:
-            best = cost, f"{products} block products of size {block} (base {d})"
+            best = cost, method
 
         # Alternatively recurse only on the leading d*q square. All terms
         # A_ij B_jk with at least one index outside that square are classical.
         q, remainder = divmod(n, d)
         if q and remainder:
             fringe = n**3 - (d*q)**3
-            cost = products * upper_bound(q, mixed_inputs)[0] + fringe
-            if cost < best[0]:
-                best = cost, f"{products} block products of size {q} plus {fringe} fringe products"
+            cost, method = block_bound(d, q, mixed_inputs)
+            if cost + fringe < best[0]:
+                best = cost + fringe, f"{method} plus {fringe} fringe products"
     return best
 
 

@@ -1,0 +1,341 @@
+{
+  "utc": "2026-12-19T20:53:10.158379+00:00",
+  "gpu": "Apple M5",
+  "chip": "Apple M5",
+  "macos": "26.4.1",
+  "torch": "2.12.1",
+  "backend": "PyTorch MPS",
+  "dtype": "complex64",
+  "warmups_per_method": 3,
+  "timing": "synchronized wall ms per resident-input product, output and workspace preallocated",
+  "method_order": "randomized 4x4 Latin squares",
+  "validation": "CPU complex128 reference product of the exact same complex64 inputs",
+  "results": [
+    {
+      "n": 1024,
+      "inner": 256,
+      "seed": 2753,
+      "order": [
+        [
+          "hybrid_raw",
+          "hybrid_sparse",
+          "gauss_bmm",
+          "native"
+        ],
+        [
+          "hybrid_sparse",
+          "gauss_bmm",
+          "native",
+          "hybrid_raw"
+        ],
+        [
+          "gauss_bmm",
+          "native",
+          "hybrid_raw",
+          "hybrid_sparse"
+        ],
+        [
+          "native",
+          "hybrid_raw",
+          "hybrid_sparse",
+          "gauss_bmm"
+        ],
+        [
+          "native",
+          "hybrid_sparse",
+          "hybrid_raw",
+          "gauss_bmm"
+        ],
+        [
+          "hybrid_raw",
+          "gauss_bmm",
+          "native",
+          "hybrid_sparse"
+        ],
+        [
+          "hybrid_sparse",
+          "hybrid_raw",
+          "gauss_bmm",
+          "native"
+        ],
+        [
+          "gauss_bmm",
+          "native",
+          "hybrid_sparse",
+          "hybrid_raw"
+        ],
+        [
+          "gauss_bmm",
+          "hybrid_sparse",
+          "native",
+          "hybrid_raw"
+        ],
+        [
+          "native",
+          "hybrid_raw",
+          "gauss_bmm",
+          "hybrid_sparse"
+        ],
+        [
+          "hybrid_sparse",
+          "native",
+          "hybrid_raw",
+          "gauss_bmm"
+        ],
+        [
+          "hybrid_raw",
+          "gauss_bmm",
+          "hybrid_sparse",
+          "native"
+        ]
+      ],
+      "samples_ms": {
+        "native": [
+          3.491167,
+          3.399916,
+          3.199458,
+          3.225458,
+          3.205,
+          3.213959,
+          3.220542,
+          3.432375,
+          3.534959,
+          5.37525,
+          3.4645,
+          3.610083
+        ],
+        "gauss_bmm": [
+          2.813291,
+          2.594916,
+          2.556709,
+          2.533541,
+          2.569291,
+          2.618959,
+          2.595167,
+          2.71725,
+          2.880584,
+          2.788,
+          2.857375,
+          2.874125
+        ],
+        "hybrid_raw": [
+          7.022,
+          5.98725,
+          5.672375,
+          6.20775,
+          5.978708,
+          6.181875,
+          6.281708,
+          6.237166,
+          6.1845,
+          6.002083,
+          5.913375,
+          6.149042
+        ],
+        "hybrid_sparse": [
+          4.490541,
+          4.449291,
+          4.501458,
+          4.297333,
+          4.272458,
+          4.370625,
+          4.6405,
+          4.4035,
+          4.867209,
+          4.46175,
+          4.578917,
+          4.271417
+        ]
+      },
+      "median_ms": {
+        "native": 3.4161455,
+        "gauss_bmm": 2.6681045,
+        "hybrid_raw": 6.1654585,
+        "hybrid_sparse": 4.4555205
+      },
+      "errors_vs_cpu_complex128": {
+        "native": {
+          "relative_frobenius": 5.737829826879078e-07,
+          "max_abs": 0.00012058244716745312
+        },
+        "gauss_bmm": {
+          "relative_frobenius": 8.116178781028548e-07,
+          "max_abs": 0.0002110098079040563
+        },
+        "hybrid_raw": {
+          "relative_frobenius": 1.649821080256378e-06,
+          "max_abs": 0.00026394320954885845
+        },
+        "hybrid_sparse": {
+          "relative_frobenius": 3.304536952778824e-06,
+          "max_abs": 0.001269885048921797
+        }
+      }
+    },
+    {
+      "n": 2048,
+      "inner": 512,
+      "seed": 3777,
+      "order": [
+        [
+          "native",
+          "hybrid_sparse",
+          "hybrid_raw",
+          "gauss_3mm"
+        ],
+        [
+          "hybrid_raw",
+          "gauss_3mm",
+          "native",
+          "hybrid_sparse"
+        ],
+        [
+          "gauss_3mm",
+          "native",
+          "hybrid_sparse",
+          "hybrid_raw"
+        ],
+        [
+          "hybrid_sparse",
+          "hybrid_raw",
+          "gauss_3mm",
+          "native"
+        ],
+        [
+          "native",
+          "hybrid_sparse",
+          "hybrid_raw",
+          "gauss_3mm"
+        ],
+        [
+          "hybrid_raw",
+          "gauss_3mm",
+          "native",
+          "hybrid_sparse"
+        ],
+        [
+          "hybrid_sparse",
+          "hybrid_raw",
+          "gauss_3mm",
+          "native"
+        ],
+        [
+          "gauss_3mm",
+          "native",
+          "hybrid_sparse",
+          "hybrid_raw"
+        ],
+        [
+          "hybrid_raw",
+          "hybrid_sparse",
+          "gauss_3mm",
+          "native"
+        ],
+        [
+          "hybrid_sparse",
+          "gauss_3mm",
+          "native",
+          "hybrid_raw"
+        ],
+        [
+          "native",
+          "hybrid_raw",
+          "hybrid_sparse",
+          "gauss_3mm"
+        ],
+        [
+          "gauss_3mm",
+          "native",
+          "hybrid_raw",
+          "hybrid_sparse"
+        ]
+      ],
+      "samples_ms": {
+        "native": [
+          24.019792,
+          27.662334,
+          30.535042,
+          37.241667,
+          39.752959,
+          62.067667,
+          154.662459,
+          164.182417,
+          76.187333,
+          51.665584,
+          47.768958,
+          43.093417
+        ],
+        "gauss_3mm": [
+          20.1775,
+          21.615,
+          23.319375,
+          27.726625,
+          36.892166,
+          43.416583,
+          112.123667,
+          130.106375,
+          65.000667,
+          43.979583,
+          34.708375,
+          35.297458
+        ],
+        "hybrid_raw": [
+          33.124375,
+          32.652875,
+          36.107,
+          38.853708,
+          48.374458,
+          52.676917,
+          96.821416,
+          101.999667,
+          93.355333,
+          52.472166,
+          50.755791,
+          46.9255
+        ],
+        "hybrid_sparse": [
+          26.759375,
+          28.835166,
+          30.111959,
+          31.333833,
+          39.385917,
+          58.320334,
+          66.005666,
+          103.305708,
+          66.319542,
+          55.504459,
+          40.008667,
+          37.962208
+        ]
+      },
+      "median_ms": {
+        "native": 45.4311875,
+        "gauss_3mm": 36.094812000000005,
+        "hybrid_raw": 49.565124499999996,
+        "hybrid_sparse": 39.697292000000004
+      },
+      "errors_vs_cpu_complex128": {
+        "native": {
+          "relative_frobenius": 8.111920504449249e-07,
+          "max_abs": 0.000310410525382675
+        },
+        "gauss_3mm": {
+          "relative_frobenius": 1.1473950819832632e-06,
+          "max_abs": 0.0005102725221433611
+        },
+        "hybrid_raw": {
+          "relative_frobenius": 2.2941510543070555e-06,
+          "max_abs": 0.0005786814237939207
+        },
+        "hybrid_sparse": {
+          "relative_frobenius": 4.614602055195477e-06,
+          "max_abs": 0.0024737090184070235
+        }
+      }
+    }
+  ],
+  "catalogue": "Lille 4x4x4, SHA-256 pinned in catalogue.py",
+  "coefficient_normalization": "unit-maximizing gauge for raw and sparse",
+  "hybrid": "fused 48-tile prep and 3M pack, batch of 144 real GEMMs, fused 3M recombination and output sum",
+  "standalone": "separate 3M at 2048, batched 3M otherwise, selected from gpu-gauss-result.json"
+}
