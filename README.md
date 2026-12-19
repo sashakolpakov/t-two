@@ -18,6 +18,20 @@ Each multiplication of two input-dependent complex scalars costs one. Additions 
 
 **At size 3 the answer to “can 22 multiplications suffice?” is yes for complex scalar arithmetic.** Makarov gave a 22-product formula and Rosowski reduced the count to 21. A 22-product *bilinear* formula over the complex numbers remains a separate open question. The recent rank-23 result of Tomar, Rousseau and Rudich covers integer coefficients and the field with two elements. [Makarov](https://doi.org/10.1016/0041-5553(86)90203-X) · [Rosowski](https://arxiv.org/abs/1904.07683) · [Tomar, Rousseau and Rudich](https://arxiv.org/abs/2612.19539)
 
+## What the genus-one torsor contributes
+
+On the manuscript's biquadratic $(1-x^2)v^2+2xv+x^2-1=0$, take two orbits of the four translations by two-torsion. For suitable choices of the two origins, **seven scalar products determine eight products of section values**. The divisor class of the eight points determines exactly when this works. Moving one origin generally restores the eighth independent value. These values occur as actual correction terms inside the block matrix multiplication circuit. [Curve, criterion and matrix construction](matrix-multiplication/two-orbit-interpolation.md)
+
+| Construction on the torsor | Result for arbitrary complex matrices |
+|---|---|
+| Two four-point orbits | At size 16, two relations save 12 products. The 2,196-product circuit matches all 256 output polynomials. The relations were first found by linear algebra. |
+| The same interpolation on a product of curves | At size 64, sharing corrections across two levels takes **104,856** products, down from **105,408** when each outer block is handled independently. The exact evaluator checks all 4,096 entries on a dense fixture. |
+| Determinant on pairs of translates | Recovers Rosowski's **21, 46, 85** at sizes 3, 4, 5. [Paired sections](matrix-multiplication/paired-sections.md) |
+| Differences of evaluations from a common origin | Recovers the Grochow–Moore simplex formula. Its **25, 61, 121** products at sizes 3, 4, 5 exceed the counts above. [Translated differences](matrix-multiplication/translated-differences.md) |
+| Direct orbit trace and Fourier modes | Separated evaluation takes $n^3$ products. Fourier modes give $n$ products for circulants. Retaining the full dense matrix in the tested Fourier construction takes $n^3$. [Separated trace](matrix-multiplication/torsor-sections.md) · [Fourier modes](matrix-multiplication/translation-modes.md) |
+
+The published 14,180-term LITA formula at size 32 gives **99,260** products at size 64 by composition with a seven-product size-2 formula. Among its right factors there are 717 repeated lines. Sharing the corresponding products brings that construction to **98,543**. The checker verifies the rational sharing exactly and the composed circuit on two dense inputs modulo 65,521. This bound uses the published outer tensor identity. The 552-product gain above measures what two-orbit interpolation adds to its own two-level circuit. These are counts of input-dependent scalar products. [Pinned LITA formula and verification protocol](https://github.com/khoruzhii/lita/blob/1486ce42b393f689f509ecd79717f8bc98a9d57b/README.md) · [Sharing checker](matrix-multiplication/lita_orbits.py) · [Two-level evaluator](matrix-multiplication/orbit_powers.py)
+
 ## Where the counts come from
 
 For the scalar column, pair columns $j<k$. Form the shared product $s_{jk}=b_{jk}b_{kj}$. For each row $i$, form
@@ -49,9 +63,11 @@ For the bilinear column, size 2 uses Strassen's seven products. At sizes 3 throu
 
 Given $n$, `counts.py` compares the direct formulas with block decompositions. For a bilinear base of size $d$ using $r$ products, pad to $d\lceil n/d\rceil$ and multiply $r$ smaller blocks recursively. Alternatively take $q=\lfloor n/d\rfloor>0$, recurse on the leading $dq\times dq$ square, and add the $n^3-(dq)^3$ ordinary products outside it. Only bilinear base formulas act on matrix blocks. The innermost scalar computations can exploit commutativity.
 
-For example, at $16\times16$ the direct scalar formula costs 2,296, independent size-4 leaves cost 2,208 and sharing their corrections gives **2,196**. The calculator uses the constructions checked in this repository. In the bilinear model it also reports the general Alder–Strassen lower bound $2n^2-1$. [Count calculator](matrix-multiplication/counts.py) · [Alder–Strassen bound](https://epubs.siam.org/doi/10.1137/S0097539703438277)
+For example, at $16\times16$ the direct scalar formula costs 2,296, independent size-4 leaves cost 2,208 and sharing their corrections gives **2,196**. The calculator includes the product-curve construction and the size-32 LITA base with its repeated right factors. In the bilinear model it also reports the general Alder–Strassen lower bound $2n^2-1$. [Count calculator](matrix-multiplication/counts.py) · [Alder–Strassen bound](https://epubs.siam.org/doi/10.1137/S0097539703438277)
 
 ## Tile kernels and changes of basis
+
+The GPU timings below measure changes of basis in the three matrix index spaces and the choice of dense tile kernel. The genus-one circuits above have been tested in exact arithmetic. [Genus-one construction](matrix-multiplication/two-orbit-interpolation.md)
 
 Each product of a bilinear formula can operate on whole matrix tiles and use a dense matrix-multiply kernel (GEMM). For example, the size-4 formula forms 48 pairs of tiles and accumulates their products into 16 output tiles. Its practical cost also includes forming those tile sums, memory traffic and scheduling. GPU implementations of Strassen illustrate how the linear operations can be fused into a GEMM kernel. [Huang, Yu and van de Geijn](https://arxiv.org/abs/1808.07984)
 
@@ -105,10 +121,18 @@ python3 -B catalogue.py
 python3 -B reductions.py
 python3 -B restrict.py --compress 5
 python3 -B counts.py 3 4 5 9 16 25
+python3 -B paired_sections.py
+python3 -B translated_differences.py
+python3 -B translation_modes.py
+python3 -B orbit_match.py 3 4 5 6 7 8
+python3 -B curve_corrections.py 4 4
+python3 -B orbit_powers.py --levels 2 --inner 4
 python3 -B tile_basis.py --search
 python3 -B square_orientation.py 4 4 --tile-basis
 python3 -B square_orientation.py 5 5 --flips
 ```
+
+The LITA comparison additionally requires NumPy. Run `python3 -B lita_orbits.py` in the same directory to fetch the pinned archive and verify the sharing and dense fixtures.
 
 The optional hardware runs used PyTorch 2.12.1 with MPS on macOS 26.4.1. Run them from the same directory.
 

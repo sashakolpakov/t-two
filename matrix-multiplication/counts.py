@@ -4,19 +4,23 @@ from functools import cache
 
 
 # Exact base formulas. See README.md for their sources and coefficient checks.
-BASE_PRODUCTS = {2: 7, 3: 23, 4: 48, 5: 93, 6: 153, 7: 249, 8: 336}
-# Independent one-input products per inner index pair. The size-5
-# certificate uses four elementary shears. See shared-corrections.md.
-CORRECTION_RANK = {4: 46, 5: 85}
+BASE_PRODUCTS = {2: 7, 3: 23, 4: 48, 5: 93, 6: 153, 7: 249, 8: 336, 32: 14180}
+# Sufficient one-input products per inner index pair. Size 5 uses four
+# elementary shears. Size 32 uses repeated right factors of the LITA formula.
+CORRECTION_COUNT = {3: 20, 4: 46, 5: 85, 6: 144, 7: 235, 8: 322, 32: 13463}
+
+
+def shared_cost(products, dimension, k):
+    pairs = k*(k-1)//2
+    return products * (k*k + k*pairs) + dimension*pairs
 
 
 def block_bound(d, size, mixed_inputs):
     products = BASE_PRODUCTS[d]
     cost = products * upper_bound(size, mixed_inputs)[0]
     method = f"{products} block products of size {size} (base {d})"
-    if mixed_inputs and size > 1 and d in CORRECTION_RANK:
-        pairs = size*(size-1)//2
-        shared = products * (size*size + size*pairs) + CORRECTION_RANK[d]*pairs
+    if mixed_inputs and size > 1 and d in CORRECTION_COUNT:
+        shared = shared_cost(products, CORRECTION_COUNT[d], size)
         if shared < cost:
             return shared, f"base {d} with shared scalar corrections at size {size}"
     return cost, method
@@ -50,6 +54,18 @@ def upper_bound(n, mixed_inputs=False):
             cost, method = block_bound(d, q, mixed_inputs)
             if cost + fringe < best[0]:
                 best = cost + fringe, f"{method} plus {fringe} fringe products"
+    if mixed_inputs:
+        # On product curves the ranks of the full lists of sampled squares
+        # multiply. Reconstruct the corrections globally across block levels.
+        d, terms, dimension = 16, 48**2, 46**2
+        while d <= n:
+            q = n // d
+            for k, fringe in (((n+d-1)//d, 0), (q, n**3 - (q*d)**3)):
+                cost = shared_cost(terms, dimension, k) + fringe
+                if cost < best[0]:
+                    best = (cost, f"size-{d} outer tensor power, {dimension} shared "
+                                  f"corrections per inner pair, {fringe} fringe products")
+            d, terms, dimension = 4*d, 48*terms, 46*dimension
     return best
 
 
