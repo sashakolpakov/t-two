@@ -1,0 +1,2360 @@
+{
+  "utc": "2026-12-19T22:27:28.939764+00:00",
+  "device": "Apple M5",
+  "macos": "26.4.1",
+  "torch": "2.12.1",
+  "dtype": "complex64",
+  "timing": "synchronized wall milliseconds per resident batch, preallocated output and workspace",
+  "order": "randomized Latin squares after three warmups per method",
+  "validation": "relative Frobenius error across whole batch vs same inputs on CPU complex128",
+  "gpu_quadratic_probes_per_16_kernel": 131328,
+  "lita_generator_sha256": "a0c08a59711df85cfb0e84289d5f940bad6c88dcfc27d399c227429279b75c35",
+  "results": [
+    {
+      "n": 16,
+      "batch": 256,
+      "seed": 20261491,
+      "median_ms": {
+        "native": 0.958958,
+        "direct": 0.4258955,
+        "independent": 0.604271,
+        "orbits": 0.709854,
+        "lita": 1.7864165,
+        "lita_packed": 1.4947495000000002
+      },
+      "errors": {
+        "native": {
+          "relative_frobenius": 7.900987497309377e-08,
+          "max_abs": 1.7983369405193364e-06
+        },
+        "direct": {
+          "relative_frobenius": 8.199724672254668e-08,
+          "max_abs": 2.0714965357078093e-06
+        },
+        "independent": {
+          "relative_frobenius": 1.6252060588686478e-06,
+          "max_abs": 5.814197385315825e-05
+        },
+        "orbits": {
+          "relative_frobenius": 1.7699414150179473e-06,
+          "max_abs": 8.458556868677378e-05
+        },
+        "lita": {
+          "relative_frobenius": 1.2128550484899741e-05,
+          "max_abs": 0.0009283379536524739
+        },
+        "lita_packed": {
+          "relative_frobenius": 1.2128550484899741e-05,
+          "max_abs": 0.0009283379536524739
+        }
+      },
+      "samples_ms": {
+        "native": [
+          1.346375,
+          1.069208,
+          2.149667,
+          1.077709,
+          0.828,
+          0.679541,
+          0.741833,
+          0.733292,
+          0.596958,
+          0.643959,
+          0.570416,
+          0.946916,
+          0.942375,
+          0.571625,
+          0.899083,
+          0.976958,
+          2.905167,
+          1.475083,
+          0.971,
+          0.939959,
+          1.912458,
+          1.381083,
+          6.046792,
+          3.887334
+        ],
+        "direct": [
+          1.126875,
+          0.448291,
+          1.136833,
+          0.536667,
+          0.28475,
+          0.530208,
+          0.442541,
+          0.34275,
+          0.323084,
+          0.374375,
+          0.455542,
+          0.372084,
+          0.548916,
+          0.249084,
+          0.269125,
+          0.272,
+          0.562708,
+          0.292709,
+          1.196916,
+          0.40925,
+          0.680417,
+          0.269542,
+          0.498292,
+          0.318917
+        ],
+        "independent": [
+          1.783208,
+          0.806791,
+          2.041084,
+          0.702958,
+          0.54925,
+          0.791042,
+          1.051333,
+          0.495375,
+          1.013875,
+          0.518,
+          0.544792,
+          1.437875,
+          0.504167,
+          0.49875,
+          0.542167,
+          0.481542,
+          0.523541,
+          0.801541,
+          0.503125,
+          0.761584,
+          0.912,
+          0.659292,
+          0.502667,
+          0.527
+        ],
+        "orbits": [
+          1.722541,
+          0.838292,
+          1.575417,
+          0.587042,
+          0.745708,
+          0.717125,
+          0.709583,
+          0.546375,
+          0.516875,
+          0.496959,
+          0.540209,
+          0.817416,
+          0.507458,
+          0.543042,
+          0.525125,
+          0.563875,
+          1.028125,
+          0.538083,
+          1.000291,
+          0.458834,
+          1.032834,
+          1.671291,
+          0.848875,
+          0.710125
+        ],
+        "lita": [
+          2.049792,
+          2.286166,
+          3.808083,
+          2.008375,
+          1.492167,
+          2.146333,
+          1.476416,
+          1.38275,
+          1.3095,
+          1.891042,
+          1.771167,
+          2.35675,
+          1.471667,
+          1.388542,
+          1.640875,
+          1.506875,
+          1.869,
+          2.346584,
+          3.584167,
+          1.6085,
+          2.45725,
+          1.362375,
+          1.3595,
+          1.801666
+        ],
+        "lita_packed": [
+          1.527,
+          1.607167,
+          2.620125,
+          1.765416,
+          1.498083,
+          1.56925,
+          2.255125,
+          1.527833,
+          1.358167,
+          1.367625,
+          3.763458,
+          1.391958,
+          1.303875,
+          1.428833,
+          1.491416,
+          1.358,
+          1.4325,
+          1.610083,
+          1.400834,
+          2.252333,
+          5.106792,
+          1.458958,
+          1.364875,
+          1.375833
+        ]
+      },
+      "order": [
+        [
+          "orbits",
+          "lita_packed",
+          "independent",
+          "lita",
+          "native",
+          "direct"
+        ],
+        [
+          "lita",
+          "native",
+          "direct",
+          "orbits",
+          "lita_packed",
+          "independent"
+        ],
+        [
+          "lita_packed",
+          "independent",
+          "lita",
+          "native",
+          "direct",
+          "orbits"
+        ],
+        [
+          "independent",
+          "lita",
+          "native",
+          "direct",
+          "orbits",
+          "lita_packed"
+        ],
+        [
+          "direct",
+          "orbits",
+          "lita_packed",
+          "independent",
+          "lita",
+          "native"
+        ],
+        [
+          "native",
+          "direct",
+          "orbits",
+          "lita_packed",
+          "independent",
+          "lita"
+        ],
+        [
+          "direct",
+          "orbits",
+          "independent",
+          "lita",
+          "native",
+          "lita_packed"
+        ],
+        [
+          "independent",
+          "lita",
+          "native",
+          "lita_packed",
+          "direct",
+          "orbits"
+        ],
+        [
+          "orbits",
+          "independent",
+          "lita",
+          "native",
+          "lita_packed",
+          "direct"
+        ],
+        [
+          "lita_packed",
+          "direct",
+          "orbits",
+          "independent",
+          "lita",
+          "native"
+        ],
+        [
+          "native",
+          "lita_packed",
+          "direct",
+          "orbits",
+          "independent",
+          "lita"
+        ],
+        [
+          "lita",
+          "native",
+          "lita_packed",
+          "direct",
+          "orbits",
+          "independent"
+        ],
+        [
+          "direct",
+          "orbits",
+          "native",
+          "independent",
+          "lita",
+          "lita_packed"
+        ],
+        [
+          "lita",
+          "lita_packed",
+          "direct",
+          "orbits",
+          "native",
+          "independent"
+        ],
+        [
+          "independent",
+          "lita",
+          "lita_packed",
+          "direct",
+          "orbits",
+          "native"
+        ],
+        [
+          "native",
+          "independent",
+          "lita",
+          "lita_packed",
+          "direct",
+          "orbits"
+        ],
+        [
+          "lita_packed",
+          "direct",
+          "orbits",
+          "native",
+          "independent",
+          "lita"
+        ],
+        [
+          "orbits",
+          "native",
+          "independent",
+          "lita",
+          "lita_packed",
+          "direct"
+        ],
+        [
+          "direct",
+          "independent",
+          "orbits",
+          "lita",
+          "lita_packed",
+          "native"
+        ],
+        [
+          "orbits",
+          "lita",
+          "lita_packed",
+          "native",
+          "direct",
+          "independent"
+        ],
+        [
+          "lita_packed",
+          "native",
+          "direct",
+          "independent",
+          "orbits",
+          "lita"
+        ],
+        [
+          "lita",
+          "lita_packed",
+          "native",
+          "direct",
+          "independent",
+          "orbits"
+        ],
+        [
+          "native",
+          "direct",
+          "independent",
+          "orbits",
+          "lita",
+          "lita_packed"
+        ],
+        [
+          "independent",
+          "orbits",
+          "lita",
+          "lita_packed",
+          "native",
+          "direct"
+        ]
+      ]
+    },
+    {
+      "n": 16,
+      "batch": 2048,
+      "seed": 20263283,
+      "median_ms": {
+        "native": 1.3296875,
+        "direct": 0.587229,
+        "independent": 1.2528755,
+        "orbits": 1.2582495,
+        "lita": 5.1435,
+        "lita_packed": 4.057437
+      },
+      "errors": {
+        "native": {
+          "relative_frobenius": 7.865531609976825e-08,
+          "max_abs": 2.4580130636989602e-06
+        },
+        "direct": {
+          "relative_frobenius": 8.229873855820552e-08,
+          "max_abs": 2.7704625111735605e-06
+        },
+        "independent": {
+          "relative_frobenius": 1.6000883654736417e-06,
+          "max_abs": 7.288116437275131e-05
+        },
+        "orbits": {
+          "relative_frobenius": 1.7312023622508208e-06,
+          "max_abs": 7.345756538402426e-05
+        },
+        "lita": {
+          "relative_frobenius": 1.176382043634036e-05,
+          "max_abs": 0.001337381805045657
+        },
+        "lita_packed": {
+          "relative_frobenius": 1.176382043634036e-05,
+          "max_abs": 0.001337381805045657
+        }
+      },
+      "samples_ms": {
+        "native": [
+          1.211917,
+          1.102208,
+          1.2455,
+          1.040375,
+          1.462875,
+          3.937792,
+          2.5385,
+          1.085,
+          1.168667,
+          1.558667,
+          0.952209,
+          1.501458,
+          2.305875,
+          0.896,
+          4.314416,
+          1.720292,
+          1.09175,
+          1.553125,
+          1.413875,
+          1.132125,
+          1.116,
+          1.882958,
+          3.786,
+          1.134541
+        ],
+        "direct": [
+          0.584333,
+          0.479208,
+          0.5695,
+          0.6,
+          1.016083,
+          4.496792,
+          0.812917,
+          0.474792,
+          0.625459,
+          1.151541,
+          0.424375,
+          0.37425,
+          0.700042,
+          1.231291,
+          0.539667,
+          0.423959,
+          2.123666,
+          0.590125,
+          0.406958,
+          0.448583,
+          1.602083,
+          0.520208,
+          1.010208,
+          0.374667
+        ],
+        "independent": [
+          1.186459,
+          1.193167,
+          1.180708,
+          0.994666,
+          1.014209,
+          1.230792,
+          1.634,
+          1.410625,
+          1.399084,
+          1.298083,
+          3.386791,
+          1.4095,
+          1.205875,
+          1.208542,
+          3.075125,
+          0.964583,
+          1.197959,
+          1.320125,
+          2.591542,
+          1.18125,
+          0.96325,
+          1.274959,
+          2.917125,
+          1.454
+        ],
+        "orbits": [
+          1.224625,
+          0.965583,
+          1.048834,
+          1.173667,
+          1.159917,
+          3.117541,
+          1.498292,
+          1.678042,
+          1.209917,
+          1.211292,
+          1.014334,
+          1.090875,
+          1.067667,
+          1.249333,
+          1.368958,
+          1.308791,
+          1.721417,
+          1.884125,
+          1.888083,
+          1.406542,
+          1.083666,
+          1.267166,
+          4.053584,
+          1.275584
+        ],
+        "lita": [
+          5.23725,
+          4.509583,
+          4.870917,
+          4.627416,
+          6.254208,
+          5.577708,
+          4.577041,
+          5.032666,
+          5.253959,
+          5.567792,
+          4.792542,
+          4.980542,
+          5.288834,
+          4.724333,
+          8.666125,
+          5.950916,
+          4.838833,
+          5.023125,
+          6.682291,
+          5.04975,
+          5.268959,
+          5.539,
+          4.358125,
+          5.502
+        ],
+        "lita_packed": [
+          4.085791,
+          3.708292,
+          3.411666,
+          5.303417,
+          5.250584,
+          4.282375,
+          3.477833,
+          6.611166,
+          4.400125,
+          3.603,
+          3.664959,
+          3.663084,
+          4.36325,
+          4.029083,
+          3.865792,
+          3.410292,
+          3.419042,
+          3.51375,
+          4.9065,
+          3.540125,
+          4.537083,
+          5.216792,
+          6.204875,
+          4.601291
+        ]
+      },
+      "order": [
+        [
+          "independent",
+          "native",
+          "lita",
+          "lita_packed",
+          "direct",
+          "orbits"
+        ],
+        [
+          "direct",
+          "orbits",
+          "independent",
+          "native",
+          "lita",
+          "lita_packed"
+        ],
+        [
+          "lita_packed",
+          "direct",
+          "orbits",
+          "independent",
+          "native",
+          "lita"
+        ],
+        [
+          "lita",
+          "lita_packed",
+          "direct",
+          "orbits",
+          "independent",
+          "native"
+        ],
+        [
+          "native",
+          "lita",
+          "lita_packed",
+          "direct",
+          "orbits",
+          "independent"
+        ],
+        [
+          "orbits",
+          "independent",
+          "native",
+          "lita",
+          "lita_packed",
+          "direct"
+        ],
+        [
+          "direct",
+          "orbits",
+          "lita_packed",
+          "native",
+          "lita",
+          "independent"
+        ],
+        [
+          "orbits",
+          "lita_packed",
+          "native",
+          "lita",
+          "independent",
+          "direct"
+        ],
+        [
+          "lita_packed",
+          "native",
+          "lita",
+          "independent",
+          "direct",
+          "orbits"
+        ],
+        [
+          "lita",
+          "independent",
+          "direct",
+          "orbits",
+          "lita_packed",
+          "native"
+        ],
+        [
+          "native",
+          "lita",
+          "independent",
+          "direct",
+          "orbits",
+          "lita_packed"
+        ],
+        [
+          "independent",
+          "direct",
+          "orbits",
+          "lita_packed",
+          "native",
+          "lita"
+        ],
+        [
+          "orbits",
+          "independent",
+          "native",
+          "lita",
+          "lita_packed",
+          "direct"
+        ],
+        [
+          "native",
+          "lita",
+          "lita_packed",
+          "direct",
+          "orbits",
+          "independent"
+        ],
+        [
+          "lita",
+          "lita_packed",
+          "direct",
+          "orbits",
+          "independent",
+          "native"
+        ],
+        [
+          "lita_packed",
+          "direct",
+          "orbits",
+          "independent",
+          "native",
+          "lita"
+        ],
+        [
+          "independent",
+          "native",
+          "lita",
+          "lita_packed",
+          "direct",
+          "orbits"
+        ],
+        [
+          "direct",
+          "orbits",
+          "independent",
+          "native",
+          "lita",
+          "lita_packed"
+        ],
+        [
+          "native",
+          "direct",
+          "lita_packed",
+          "independent",
+          "orbits",
+          "lita"
+        ],
+        [
+          "direct",
+          "lita_packed",
+          "independent",
+          "orbits",
+          "lita",
+          "native"
+        ],
+        [
+          "independent",
+          "orbits",
+          "lita",
+          "native",
+          "direct",
+          "lita_packed"
+        ],
+        [
+          "lita_packed",
+          "independent",
+          "orbits",
+          "lita",
+          "native",
+          "direct"
+        ],
+        [
+          "lita",
+          "native",
+          "direct",
+          "lita_packed",
+          "independent",
+          "orbits"
+        ],
+        [
+          "orbits",
+          "lita",
+          "native",
+          "direct",
+          "lita_packed",
+          "independent"
+        ]
+      ]
+    },
+    {
+      "n": 16,
+      "batch": 8192,
+      "seed": 20269427,
+      "median_ms": {
+        "native": 4.042396,
+        "direct": 1.0854795,
+        "independent": 3.5025000000000004,
+        "orbits": 2.7855835,
+        "lita": 24.8219585,
+        "lita_packed": 16.8558125
+      },
+      "errors": {
+        "native": {
+          "relative_frobenius": 7.871491222266592e-08,
+          "max_abs": 2.7515292723650205e-06
+        },
+        "direct": {
+          "relative_frobenius": 8.232249935558869e-08,
+          "max_abs": 3.6655415161841527e-06
+        },
+        "independent": {
+          "relative_frobenius": 1.613972467655261e-06,
+          "max_abs": 7.559614813988984e-05
+        },
+        "orbits": {
+          "relative_frobenius": 1.7454818384511565e-06,
+          "max_abs": 8.433245674835484e-05
+        },
+        "lita": {
+          "relative_frobenius": 1.1593730848174733e-05,
+          "max_abs": 0.001899643170433071
+        },
+        "lita_packed": {
+          "relative_frobenius": 1.1593730848174733e-05,
+          "max_abs": 0.001899643170433071
+        }
+      },
+      "samples_ms": {
+        "native": [
+          4.3025,
+          3.456917,
+          3.455333,
+          2.499667,
+          5.457875,
+          3.327416,
+          4.071334,
+          2.971834,
+          3.360167,
+          2.8925,
+          3.362209,
+          3.4455,
+          12.250041,
+          15.586667,
+          9.6795,
+          4.089792,
+          4.249417,
+          3.258042,
+          11.510666,
+          3.572917,
+          6.309333,
+          4.013458,
+          5.307292,
+          22.528041
+        ],
+        "direct": [
+          0.872959,
+          0.827917,
+          4.407791,
+          2.290583,
+          0.770209,
+          1.125209,
+          0.746375,
+          0.966708,
+          0.844625,
+          0.921875,
+          0.773708,
+          3.276333,
+          0.881875,
+          1.153958,
+          2.396583,
+          3.794875,
+          0.98,
+          1.622083,
+          2.3935,
+          2.183167,
+          4.304875,
+          1.036458,
+          1.04575,
+          2.896708
+        ],
+        "independent": [
+          2.750917,
+          2.4585,
+          9.503792,
+          2.740708,
+          2.836958,
+          3.004834,
+          2.320791,
+          2.258292,
+          2.333333,
+          2.276917,
+          4.340083,
+          3.519,
+          3.941125,
+          6.788042,
+          4.131083,
+          6.320125,
+          5.509375,
+          3.673792,
+          7.796083,
+          3.486,
+          5.46225,
+          3.161542,
+          2.826833,
+          6.697125
+        ],
+        "orbits": [
+          2.403041,
+          2.084125,
+          5.626166,
+          2.069417,
+          4.042875,
+          2.286792,
+          2.154959,
+          2.754084,
+          2.368291,
+          2.348417,
+          2.411625,
+          2.600708,
+          3.454375,
+          2.799875,
+          2.906708,
+          8.498625,
+          2.716708,
+          2.971666,
+          2.771292,
+          5.809917,
+          3.483458,
+          5.088917,
+          3.47525,
+          20.946708
+        ],
+        "lita": [
+          24.647083,
+          25.110667,
+          24.488125,
+          25.028833,
+          26.3835,
+          22.191,
+          23.158459,
+          22.128667,
+          23.12025,
+          23.035541,
+          24.973708,
+          24.730125,
+          25.645125,
+          26.507541,
+          24.515209,
+          23.184458,
+          27.919375,
+          23.89975,
+          24.62525,
+          28.410667,
+          27.162291,
+          27.354667,
+          24.913792,
+          26.267958
+        ],
+        "lita_packed": [
+          17.578375,
+          14.725709,
+          15.02875,
+          17.982042,
+          14.988209,
+          15.267084,
+          15.400125,
+          16.063167,
+          15.042458,
+          16.52075,
+          16.830458,
+          16.272291,
+          14.988042,
+          19.690167,
+          20.674125,
+          15.526625,
+          18.967958,
+          16.91725,
+          29.475625,
+          17.609458,
+          16.881167,
+          19.527625,
+          17.148417,
+          18.078583
+        ]
+      },
+      "order": [
+        [
+          "independent",
+          "direct",
+          "orbits",
+          "lita",
+          "native",
+          "lita_packed"
+        ],
+        [
+          "native",
+          "lita_packed",
+          "independent",
+          "direct",
+          "orbits",
+          "lita"
+        ],
+        [
+          "direct",
+          "orbits",
+          "lita",
+          "native",
+          "lita_packed",
+          "independent"
+        ],
+        [
+          "lita_packed",
+          "independent",
+          "direct",
+          "orbits",
+          "lita",
+          "native"
+        ],
+        [
+          "orbits",
+          "lita",
+          "native",
+          "lita_packed",
+          "independent",
+          "direct"
+        ],
+        [
+          "lita",
+          "native",
+          "lita_packed",
+          "independent",
+          "direct",
+          "orbits"
+        ],
+        [
+          "lita_packed",
+          "independent",
+          "direct",
+          "orbits",
+          "lita",
+          "native"
+        ],
+        [
+          "lita",
+          "native",
+          "lita_packed",
+          "independent",
+          "direct",
+          "orbits"
+        ],
+        [
+          "orbits",
+          "lita",
+          "native",
+          "lita_packed",
+          "independent",
+          "direct"
+        ],
+        [
+          "independent",
+          "direct",
+          "orbits",
+          "lita",
+          "native",
+          "lita_packed"
+        ],
+        [
+          "native",
+          "lita_packed",
+          "independent",
+          "direct",
+          "orbits",
+          "lita"
+        ],
+        [
+          "direct",
+          "orbits",
+          "lita",
+          "native",
+          "lita_packed",
+          "independent"
+        ],
+        [
+          "independent",
+          "orbits",
+          "direct",
+          "lita",
+          "lita_packed",
+          "native"
+        ],
+        [
+          "direct",
+          "lita",
+          "lita_packed",
+          "native",
+          "independent",
+          "orbits"
+        ],
+        [
+          "lita_packed",
+          "native",
+          "independent",
+          "orbits",
+          "direct",
+          "lita"
+        ],
+        [
+          "lita",
+          "lita_packed",
+          "native",
+          "independent",
+          "orbits",
+          "direct"
+        ],
+        [
+          "orbits",
+          "direct",
+          "lita",
+          "lita_packed",
+          "native",
+          "independent"
+        ],
+        [
+          "native",
+          "independent",
+          "orbits",
+          "direct",
+          "lita",
+          "lita_packed"
+        ],
+        [
+          "lita",
+          "native",
+          "orbits",
+          "lita_packed",
+          "independent",
+          "direct"
+        ],
+        [
+          "lita_packed",
+          "independent",
+          "direct",
+          "lita",
+          "native",
+          "orbits"
+        ],
+        [
+          "direct",
+          "lita",
+          "native",
+          "orbits",
+          "lita_packed",
+          "independent"
+        ],
+        [
+          "independent",
+          "direct",
+          "lita",
+          "native",
+          "orbits",
+          "lita_packed"
+        ],
+        [
+          "orbits",
+          "lita_packed",
+          "independent",
+          "direct",
+          "lita",
+          "native"
+        ],
+        [
+          "native",
+          "orbits",
+          "lita_packed",
+          "independent",
+          "direct",
+          "lita"
+        ]
+      ]
+    },
+    {
+      "n": 32,
+      "batch": 64,
+      "seed": 20261315,
+      "median_ms": {
+        "native": 0.6283125,
+        "direct": 0.32243750000000004,
+        "independent": 0.6730415000000001,
+        "orbits": 0.687542,
+        "lita": 1.7147709999999998,
+        "lita_packed": 2.3074375
+      },
+      "errors": {
+        "native": {
+          "relative_frobenius": 1.0637229771681994e-07,
+          "max_abs": 3.69302830286629e-06
+        },
+        "direct": {
+          "relative_frobenius": 1.0940949995342927e-07,
+          "max_abs": 4.472440325205853e-06
+        },
+        "independent": {
+          "relative_frobenius": 3.3927473018787904e-06,
+          "max_abs": 0.00014890836464574058
+        },
+        "orbits": {
+          "relative_frobenius": 3.677676303519751e-06,
+          "max_abs": 0.00018138954519013081
+        },
+        "lita": {
+          "relative_frobenius": 5.587332078037218e-05,
+          "max_abs": 0.006585583975881219
+        },
+        "lita_packed": {
+          "relative_frobenius": 5.587332078037218e-05,
+          "max_abs": 0.006585583975881219
+        }
+      },
+      "samples_ms": {
+        "native": [
+          0.718917,
+          0.53975,
+          0.984666,
+          0.744292,
+          0.642959,
+          0.571667,
+          0.80125,
+          1.240083,
+          0.54025,
+          0.678667,
+          0.706291,
+          0.63825,
+          0.642958,
+          0.867458,
+          0.547542,
+          0.618375,
+          0.555292,
+          0.535459,
+          0.502417,
+          0.451209,
+          1.071166,
+          0.489709,
+          0.460875,
+          0.491416
+        ],
+        "direct": [
+          0.433292,
+          0.421625,
+          0.445584,
+          0.628,
+          0.3105,
+          0.306667,
+          0.520208,
+          0.2855,
+          0.324709,
+          0.29175,
+          0.280417,
+          0.40625,
+          0.316125,
+          0.714375,
+          0.286667,
+          0.395667,
+          0.320166,
+          0.749625,
+          0.234666,
+          0.467708,
+          0.429125,
+          0.293834,
+          0.289209,
+          0.255541
+        ],
+        "independent": [
+          0.743042,
+          0.911208,
+          0.864416,
+          0.86025,
+          0.682,
+          0.654125,
+          0.732583,
+          0.719583,
+          0.488459,
+          0.435541,
+          1.669458,
+          0.608208,
+          0.48975,
+          0.706583,
+          0.664083,
+          0.683916,
+          0.595125,
+          0.596,
+          0.646625,
+          0.852,
+          0.780417,
+          0.532917,
+          0.617375,
+          0.478958
+        ],
+        "orbits": [
+          1.265958,
+          0.968625,
+          1.344042,
+          1.1855,
+          0.936583,
+          1.160917,
+          0.712209,
+          1.600875,
+          0.994042,
+          0.470375,
+          0.91375,
+          0.73275,
+          0.73175,
+          0.56475,
+          0.488958,
+          0.61325,
+          0.62225,
+          0.5265,
+          0.474958,
+          0.540791,
+          0.662875,
+          0.554959,
+          0.485709,
+          0.474083
+        ],
+        "lita": [
+          2.145708,
+          2.552,
+          3.181209,
+          3.200708,
+          2.266,
+          2.844333,
+          2.60775,
+          2.851458,
+          1.733167,
+          1.509125,
+          1.523042,
+          1.480583,
+          1.550916,
+          1.757125,
+          1.95875,
+          1.773916,
+          1.479084,
+          1.517625,
+          1.480125,
+          1.546333,
+          1.696375,
+          1.519083,
+          1.494583,
+          1.459291
+        ],
+        "lita_packed": [
+          3.536166,
+          3.239166,
+          3.210542,
+          3.3925,
+          3.422584,
+          3.3145,
+          3.499208,
+          3.057834,
+          1.932666,
+          1.988375,
+          2.499166,
+          2.135917,
+          1.86675,
+          1.963167,
+          1.834792,
+          1.877833,
+          2.097125,
+          1.981875,
+          2.764625,
+          1.921583,
+          2.478958,
+          1.864083,
+          1.867166,
+          2.798958
+        ]
+      },
+      "order": [
+        [
+          "native",
+          "orbits",
+          "lita_packed",
+          "direct",
+          "lita",
+          "independent"
+        ],
+        [
+          "direct",
+          "lita",
+          "independent",
+          "native",
+          "orbits",
+          "lita_packed"
+        ],
+        [
+          "lita",
+          "independent",
+          "native",
+          "orbits",
+          "lita_packed",
+          "direct"
+        ],
+        [
+          "lita_packed",
+          "direct",
+          "lita",
+          "independent",
+          "native",
+          "orbits"
+        ],
+        [
+          "orbits",
+          "lita_packed",
+          "direct",
+          "lita",
+          "independent",
+          "native"
+        ],
+        [
+          "independent",
+          "native",
+          "orbits",
+          "lita_packed",
+          "direct",
+          "lita"
+        ],
+        [
+          "lita_packed",
+          "direct",
+          "independent",
+          "orbits",
+          "native",
+          "lita"
+        ],
+        [
+          "direct",
+          "independent",
+          "orbits",
+          "native",
+          "lita",
+          "lita_packed"
+        ],
+        [
+          "lita",
+          "lita_packed",
+          "direct",
+          "independent",
+          "orbits",
+          "native"
+        ],
+        [
+          "independent",
+          "orbits",
+          "native",
+          "lita",
+          "lita_packed",
+          "direct"
+        ],
+        [
+          "orbits",
+          "native",
+          "lita",
+          "lita_packed",
+          "direct",
+          "independent"
+        ],
+        [
+          "native",
+          "lita",
+          "lita_packed",
+          "direct",
+          "independent",
+          "orbits"
+        ],
+        [
+          "lita_packed",
+          "orbits",
+          "native",
+          "lita",
+          "direct",
+          "independent"
+        ],
+        [
+          "native",
+          "lita",
+          "direct",
+          "independent",
+          "lita_packed",
+          "orbits"
+        ],
+        [
+          "independent",
+          "lita_packed",
+          "orbits",
+          "native",
+          "lita",
+          "direct"
+        ],
+        [
+          "orbits",
+          "native",
+          "lita",
+          "direct",
+          "independent",
+          "lita_packed"
+        ],
+        [
+          "direct",
+          "independent",
+          "lita_packed",
+          "orbits",
+          "native",
+          "lita"
+        ],
+        [
+          "lita",
+          "direct",
+          "independent",
+          "lita_packed",
+          "orbits",
+          "native"
+        ],
+        [
+          "direct",
+          "native",
+          "orbits",
+          "lita",
+          "lita_packed",
+          "independent"
+        ],
+        [
+          "independent",
+          "direct",
+          "native",
+          "orbits",
+          "lita",
+          "lita_packed"
+        ],
+        [
+          "lita",
+          "lita_packed",
+          "independent",
+          "direct",
+          "native",
+          "orbits"
+        ],
+        [
+          "orbits",
+          "lita",
+          "lita_packed",
+          "independent",
+          "direct",
+          "native"
+        ],
+        [
+          "native",
+          "orbits",
+          "lita",
+          "lita_packed",
+          "independent",
+          "direct"
+        ],
+        [
+          "lita_packed",
+          "independent",
+          "direct",
+          "native",
+          "orbits",
+          "lita"
+        ]
+      ]
+    },
+    {
+      "n": 32,
+      "batch": 512,
+      "seed": 20261763,
+      "median_ms": {
+        "native": 1.5975205,
+        "direct": 0.6956249999999999,
+        "independent": 2.6872295,
+        "orbits": 3.0618125000000003,
+        "lita": 8.829270999999999,
+        "lita_packed": 6.4401045
+      },
+      "errors": {
+        "native": {
+          "relative_frobenius": 1.0670068771624533e-07,
+          "max_abs": 4.78169826739999e-06
+        },
+        "direct": {
+          "relative_frobenius": 1.0987141344644243e-07,
+          "max_abs": 4.527162965874337e-06
+        },
+        "independent": {
+          "relative_frobenius": 3.350752997746549e-06,
+          "max_abs": 0.0001890984935389026
+        },
+        "orbits": {
+          "relative_frobenius": 3.6285343865331586e-06,
+          "max_abs": 0.00020379010058543408
+        },
+        "lita": {
+          "relative_frobenius": 5.720760499240363e-05,
+          "max_abs": 0.013120153809503722
+        },
+        "lita_packed": {
+          "relative_frobenius": 5.720760499240363e-05,
+          "max_abs": 0.013120153809503722
+        }
+      },
+      "samples_ms": {
+        "native": [
+          2.081125,
+          1.010417,
+          1.629791,
+          1.097708,
+          1.417125,
+          1.15175,
+          2.622291,
+          2.228459,
+          1.243125,
+          1.338667,
+          1.479417,
+          5.154958,
+          1.336416,
+          1.318417,
+          1.637416,
+          2.07575,
+          1.35025,
+          2.020959,
+          2.609333,
+          1.56525,
+          1.698166,
+          3.913333,
+          1.640459,
+          1.532459
+        ],
+        "direct": [
+          1.291791,
+          1.154541,
+          0.623458,
+          0.645667,
+          0.99475,
+          0.690375,
+          0.867083,
+          0.700875,
+          0.801459,
+          0.790166,
+          0.98875,
+          0.657834,
+          0.540292,
+          0.788833,
+          0.606375,
+          0.742917,
+          0.705417,
+          0.545458,
+          0.558375,
+          0.7695,
+          0.598584,
+          0.600417,
+          0.519625,
+          0.649542
+        ],
+        "independent": [
+          3.749125,
+          4.123916,
+          2.779791,
+          2.602667,
+          3.546125,
+          3.6425,
+          2.973083,
+          2.597375,
+          3.780833,
+          2.909291,
+          3.282459,
+          2.735417,
+          5.559125,
+          3.134208,
+          2.391167,
+          2.497666,
+          2.639042,
+          2.336666,
+          1.922292,
+          2.000167,
+          1.908667,
+          2.040125,
+          2.026,
+          1.747792
+        ],
+        "orbits": [
+          3.141083,
+          2.727,
+          3.198458,
+          3.7,
+          2.86825,
+          3.329625,
+          3.097,
+          2.8755,
+          4.385625,
+          2.75275,
+          3.848,
+          5.587125,
+          2.326125,
+          2.237041,
+          3.026625,
+          3.265792,
+          5.705792,
+          3.290666,
+          3.317,
+          2.682125,
+          1.988792,
+          2.063083,
+          2.318708,
+          2.049792
+        ],
+        "lita": [
+          7.450458,
+          8.5075,
+          11.028125,
+          9.039542,
+          8.345458,
+          6.969958,
+          10.133833,
+          7.082083,
+          9.059541,
+          7.686708,
+          11.527084,
+          9.111,
+          5.759209,
+          10.646459,
+          9.274959,
+          7.191458,
+          8.667542,
+          9.605875,
+          6.410875,
+          9.74275,
+          8.991,
+          9.733167,
+          6.924375,
+          8.602875
+        ],
+        "lita_packed": [
+          6.750917,
+          6.989167,
+          7.665625,
+          6.01225,
+          5.941958,
+          6.330375,
+          7.897542,
+          7.614584,
+          7.701458,
+          6.194459,
+          10.785916,
+          6.549834,
+          5.965083,
+          5.867292,
+          7.885208,
+          6.065959,
+          5.681667,
+          5.368542,
+          8.527042,
+          7.321792,
+          5.707875,
+          5.678208,
+          7.999208,
+          5.432209
+        ]
+      },
+      "order": [
+        [
+          "orbits",
+          "native",
+          "lita",
+          "independent",
+          "lita_packed",
+          "direct"
+        ],
+        [
+          "direct",
+          "orbits",
+          "native",
+          "lita",
+          "independent",
+          "lita_packed"
+        ],
+        [
+          "lita_packed",
+          "direct",
+          "orbits",
+          "native",
+          "lita",
+          "independent"
+        ],
+        [
+          "native",
+          "lita",
+          "independent",
+          "lita_packed",
+          "direct",
+          "orbits"
+        ],
+        [
+          "independent",
+          "lita_packed",
+          "direct",
+          "orbits",
+          "native",
+          "lita"
+        ],
+        [
+          "lita",
+          "independent",
+          "lita_packed",
+          "direct",
+          "orbits",
+          "native"
+        ],
+        [
+          "lita",
+          "direct",
+          "independent",
+          "native",
+          "lita_packed",
+          "orbits"
+        ],
+        [
+          "independent",
+          "native",
+          "lita_packed",
+          "orbits",
+          "lita",
+          "direct"
+        ],
+        [
+          "native",
+          "lita_packed",
+          "orbits",
+          "lita",
+          "direct",
+          "independent"
+        ],
+        [
+          "orbits",
+          "lita",
+          "direct",
+          "independent",
+          "native",
+          "lita_packed"
+        ],
+        [
+          "direct",
+          "independent",
+          "native",
+          "lita_packed",
+          "orbits",
+          "lita"
+        ],
+        [
+          "lita_packed",
+          "orbits",
+          "lita",
+          "direct",
+          "independent",
+          "native"
+        ],
+        [
+          "direct",
+          "lita",
+          "lita_packed",
+          "independent",
+          "orbits",
+          "native"
+        ],
+        [
+          "orbits",
+          "native",
+          "direct",
+          "lita",
+          "lita_packed",
+          "independent"
+        ],
+        [
+          "lita_packed",
+          "independent",
+          "orbits",
+          "native",
+          "direct",
+          "lita"
+        ],
+        [
+          "lita",
+          "lita_packed",
+          "independent",
+          "orbits",
+          "native",
+          "direct"
+        ],
+        [
+          "native",
+          "direct",
+          "lita",
+          "lita_packed",
+          "independent",
+          "orbits"
+        ],
+        [
+          "independent",
+          "orbits",
+          "native",
+          "direct",
+          "lita",
+          "lita_packed"
+        ],
+        [
+          "lita",
+          "lita_packed",
+          "independent",
+          "native",
+          "direct",
+          "orbits"
+        ],
+        [
+          "lita_packed",
+          "independent",
+          "native",
+          "direct",
+          "orbits",
+          "lita"
+        ],
+        [
+          "orbits",
+          "lita",
+          "lita_packed",
+          "independent",
+          "native",
+          "direct"
+        ],
+        [
+          "direct",
+          "orbits",
+          "lita",
+          "lita_packed",
+          "independent",
+          "native"
+        ],
+        [
+          "native",
+          "direct",
+          "orbits",
+          "lita",
+          "lita_packed",
+          "independent"
+        ],
+        [
+          "independent",
+          "native",
+          "direct",
+          "orbits",
+          "lita",
+          "lita_packed"
+        ]
+      ]
+    },
+    {
+      "n": 32,
+      "batch": 1024,
+      "seed": 20262275,
+      "median_ms": {
+        "native": 1.8709375000000001,
+        "direct": 0.6026875,
+        "independent": 2.3456465,
+        "orbits": 2.505458,
+        "lita": 10.178604499999999,
+        "lita_packed": 7.772542
+      },
+      "errors": {
+        "native": {
+          "relative_frobenius": 1.0645946750953815e-07,
+          "max_abs": 4.458784567400759e-06
+        },
+        "direct": {
+          "relative_frobenius": 1.0974325438641924e-07,
+          "max_abs": 5.3206892202493724e-06
+        },
+        "independent": {
+          "relative_frobenius": 3.3521116983806443e-06,
+          "max_abs": 0.00020534143484897928
+        },
+        "orbits": {
+          "relative_frobenius": 3.6330178779582227e-06,
+          "max_abs": 0.00020555292054778623
+        },
+        "lita": {
+          "relative_frobenius": 5.928454699571592e-05,
+          "max_abs": 0.01705089234771657
+        },
+        "lita_packed": {
+          "relative_frobenius": 5.928454699571592e-05,
+          "max_abs": 0.01705089234771657
+        }
+      },
+      "samples_ms": {
+        "native": [
+          2.202834,
+          2.225959,
+          1.905542,
+          1.836333,
+          2.035958,
+          1.633417,
+          2.864792,
+          1.656333,
+          1.638625,
+          2.149541,
+          2.195875,
+          1.613291,
+          1.453125,
+          1.558792,
+          1.629917,
+          1.554958,
+          1.745,
+          2.254708,
+          1.692958,
+          1.945958,
+          3.304042,
+          4.177708,
+          1.800708,
+          2.05375
+        ],
+        "direct": [
+          1.032875,
+          0.777542,
+          0.79525,
+          0.742792,
+          0.604791,
+          0.582,
+          0.600584,
+          0.561083,
+          0.543625,
+          0.583834,
+          0.53875,
+          0.585208,
+          0.553875,
+          0.521292,
+          0.583667,
+          0.578125,
+          0.664,
+          0.671583,
+          0.772417,
+          0.592417,
+          1.667709,
+          0.636583,
+          0.791,
+          0.676
+        ],
+        "independent": [
+          5.216333,
+          4.236375,
+          3.592708,
+          3.29175,
+          5.26975,
+          2.716291,
+          2.462667,
+          2.473417,
+          2.097208,
+          2.149709,
+          2.221708,
+          2.164083,
+          2.046416,
+          2.037291,
+          2.092375,
+          2.142708,
+          2.362709,
+          2.217209,
+          2.115291,
+          2.255375,
+          2.432583,
+          3.464042,
+          2.328584,
+          2.409
+        ],
+        "orbits": [
+          7.31325,
+          4.81225,
+          3.63925,
+          3.185625,
+          3.231958,
+          2.898584,
+          2.964209,
+          2.455583,
+          2.536583,
+          2.342833,
+          2.293792,
+          2.636667,
+          2.29075,
+          2.243,
+          2.333584,
+          2.319334,
+          2.33725,
+          2.386583,
+          2.474333,
+          2.403917,
+          5.25725,
+          2.427167,
+          2.552625,
+          3.5785
+        ],
+        "lita": [
+          14.575583,
+          14.265291,
+          12.491541,
+          11.77175,
+          10.955709,
+          10.304459,
+          10.3655,
+          10.05275,
+          11.493417,
+          9.73375,
+          10.995166,
+          11.769708,
+          10.0215,
+          9.280375,
+          11.968667,
+          9.58525,
+          9.797708,
+          9.932083,
+          9.967709,
+          9.535667,
+          9.676625,
+          10.345208,
+          9.327916,
+          9.987
+        ],
+        "lita_packed": [
+          11.529125,
+          11.060917,
+          10.934791,
+          9.511125,
+          8.11925,
+          8.014084,
+          7.913208,
+          7.493209,
+          7.78325,
+          7.844375,
+          7.761834,
+          7.239375,
+          7.493791,
+          7.118125,
+          9.64625,
+          7.473459,
+          6.924709,
+          7.132625,
+          7.595208,
+          7.0895,
+          7.854291,
+          8.70475,
+          7.3865,
+          7.418125
+        ]
+      },
+      "order": [
+        [
+          "orbits",
+          "direct",
+          "native",
+          "lita",
+          "independent",
+          "lita_packed"
+        ],
+        [
+          "lita_packed",
+          "orbits",
+          "direct",
+          "native",
+          "lita",
+          "independent"
+        ],
+        [
+          "lita",
+          "independent",
+          "lita_packed",
+          "orbits",
+          "direct",
+          "native"
+        ],
+        [
+          "direct",
+          "native",
+          "lita",
+          "independent",
+          "lita_packed",
+          "orbits"
+        ],
+        [
+          "native",
+          "lita",
+          "independent",
+          "lita_packed",
+          "orbits",
+          "direct"
+        ],
+        [
+          "independent",
+          "lita_packed",
+          "orbits",
+          "direct",
+          "native",
+          "lita"
+        ],
+        [
+          "orbits",
+          "native",
+          "lita_packed",
+          "independent",
+          "direct",
+          "lita"
+        ],
+        [
+          "independent",
+          "direct",
+          "lita",
+          "orbits",
+          "native",
+          "lita_packed"
+        ],
+        [
+          "lita",
+          "orbits",
+          "native",
+          "lita_packed",
+          "independent",
+          "direct"
+        ],
+        [
+          "lita_packed",
+          "independent",
+          "direct",
+          "lita",
+          "orbits",
+          "native"
+        ],
+        [
+          "native",
+          "lita_packed",
+          "independent",
+          "direct",
+          "lita",
+          "orbits"
+        ],
+        [
+          "direct",
+          "lita",
+          "orbits",
+          "native",
+          "lita_packed",
+          "independent"
+        ],
+        [
+          "native",
+          "lita_packed",
+          "orbits",
+          "lita",
+          "direct",
+          "independent"
+        ],
+        [
+          "direct",
+          "independent",
+          "native",
+          "lita_packed",
+          "orbits",
+          "lita"
+        ],
+        [
+          "orbits",
+          "lita",
+          "direct",
+          "independent",
+          "native",
+          "lita_packed"
+        ],
+        [
+          "independent",
+          "native",
+          "lita_packed",
+          "orbits",
+          "lita",
+          "direct"
+        ],
+        [
+          "lita_packed",
+          "orbits",
+          "lita",
+          "direct",
+          "independent",
+          "native"
+        ],
+        [
+          "lita",
+          "direct",
+          "independent",
+          "native",
+          "lita_packed",
+          "orbits"
+        ],
+        [
+          "orbits",
+          "direct",
+          "independent",
+          "lita_packed",
+          "lita",
+          "native"
+        ],
+        [
+          "lita_packed",
+          "lita",
+          "native",
+          "orbits",
+          "direct",
+          "independent"
+        ],
+        [
+          "independent",
+          "lita_packed",
+          "lita",
+          "native",
+          "orbits",
+          "direct"
+        ],
+        [
+          "lita",
+          "native",
+          "orbits",
+          "direct",
+          "independent",
+          "lita_packed"
+        ],
+        [
+          "direct",
+          "independent",
+          "lita_packed",
+          "lita",
+          "native",
+          "orbits"
+        ],
+        [
+          "native",
+          "orbits",
+          "direct",
+          "independent",
+          "lita_packed",
+          "lita"
+        ]
+      ]
+    }
+  ]
+}
