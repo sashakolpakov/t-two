@@ -67,18 +67,31 @@ For example, at $16\times16$ the direct scalar formula costs 2,296, independent 
 
 ## Two-orbit kernel versus LITA on Apple M5
 
-For batches of independent dense complex64 matrix pairs, the two-orbit kernel delivered **2.10–6.05× the throughput** of the faster of our two factored LITA implementations. A direct Metal dot-product kernel was fastest in all six cases. Turning interpolation off lowered the median time in five of the six cases. The comparison with LITA measures the whole implementation. It gives little evidence of a speedup from interpolation itself.
+**Interpolation reduced median GPU time in one of six cases.** The complete kernel ran faster than both of our factored LITA implementations in all six cases. The same kernel with interpolation disabled also beat both LITA implementations in all six. Direct Metal was fastest throughout.
 
-Median wall times in milliseconds per batch follow. The two LITA columns use the same sparse linear maps. The packed version first transposes batches into contiguous streams on the GPU.
+### Measured GPU time
 
-| Size | Batch | Orbit kernel | Same kernel without interpolation | LITA | LITA packed | PyTorch bmm | Direct Metal |
-|---:|---:|---:|---:|---:|---:|---:|---:|
-| 16 | 256 | 0.710 | 0.604 | 1.786 | 1.495 | 0.959 | **0.426** |
-| 16 | 2,048 | 1.258 | 1.253 | 5.144 | 4.057 | 1.330 | **0.587** |
-| 16 | 8,192 | 2.786 | 3.503 | 24.822 | 16.856 | 4.042 | **1.085** |
-| 32 | 64 | 0.688 | 0.673 | 1.715 | 2.307 | 0.628 | **0.322** |
-| 32 | 512 | 3.062 | 2.687 | 8.829 | 6.440 | 1.598 | **0.696** |
-| 32 | 1,024 | 2.505 | 2.346 | 10.179 | 7.773 | 1.871 | **0.603** |
+Each time is the median in **milliseconds per batch** of independent dense complex64 products. Lower is faster. The on and off columns use the same kernel with two-orbit interpolation enabled or disabled. The throughput ratio divides the faster LITA median by the on median for the same batch, using unrounded times. For example, at size 16 and batch 8,192, $16.8558/2.7856=6.05$ to two decimal places.
+
+| Matrix size | Batch | On (ms) | Off (ms) | LITA (ms) | Packed LITA (ms) | Best LITA time / on time | PyTorch bmm (ms) | Direct Metal (ms) |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 16×16 | 256 | 0.710 | 0.604 | 1.786 | 1.495 | 2.11× | 0.959 | **0.426** |
+| 16×16 | 2,048 | 1.258 | 1.253 | 5.144 | 4.057 | 3.22× | 1.330 | **0.587** |
+| 16×16 | 8,192 | 2.786 | 3.503 | 24.822 | 16.856 | 6.05× | 4.042 | **1.085** |
+| 32×32 | 64 | 0.688 | 0.673 | 1.715 | 2.307 | 2.49× | 0.628 | **0.322** |
+| 32×32 | 512 | 3.062 | 2.687 | 8.829 | 6.440 | 2.10× | 1.598 | **0.696** |
+| 32×32 | 1,024 | 2.505 | 2.346 | 10.179 | 7.773 | 3.10× | 1.871 | **0.603** |
+
+At size 16 and batch 8,192, interpolation reduced median time by 20.5% and won 15 of 24 paired rounds. In the other five cases, enabling it increased median time by 0.4% to 17.5%. The 2.10–6.05× ratios describe the two complete implementations compared in each row. The on/off timings show how much of that advantage can be attributed to interpolation.
+
+### Arithmetic per matrix pair
+
+These counts charge one multiplication of two input-dependent complex scalars. They exclude additions, constant coefficients, memory transfers and kernel launches. The orbit circuit mixes both inputs in some factors. LITA uses bilinear products, with one linear form from each input.
+
+| Matrix size | Interpolation on | Interpolation off | Saved by interpolation | LITA | On versus LITA |
+|---:|---:|---:|---:|---:|---:|
+| 16×16 | 2,196 | 2,208 | 12 | 2,228 | 1.44% fewer products |
+| 32×32 | 15,372 | 15,456 | 84 | 14,180 | 8.41% more products |
 
 At size 16 a single Metal dispatch uses 48 block products with 16 lanes per $4\times4$ leaf. Each leaf forms 16 row corrections and 24 mixed products. The six pure products per leaf contribute to all four rows. Two orbit relations let the shader recover their incident sums for two leaves during output accumulation. This gives $48(16+24)+46\cdot6=2,196$ scalar products, down from 2,208 without interpolation. LITA uses 2,228 bilinear products. The saving of 12 scalar products costs extra sums, shared memory and masked lanes on this GPU. [Kernel](matrix-multiplication/orbit_kernel.py) · [Orbit identity](matrix-multiplication/two-orbit-interpolation.md)
 
