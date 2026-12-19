@@ -121,9 +121,8 @@ def load_scheme(n, path=None):
             _csr(w, len(s)), _csr(s, len(l)), _csr(l, n*n))
 
 
-@lru_cache(maxsize=8)
-def _compile(n, batch):
-    return torch.mps.compile_shader(f"""
+def source(n, batch):
+    return f"""
     using namespace metal;
     constant uint B = {batch}, N = {n}, D = {n*n};
 
@@ -183,7 +182,12 @@ def _compile(n, batch):
         uint r=id/B, b=id%B;
         out[b*D+(r%N)*N+r/N]=dot2(x,m,r,b);
     }}
-    """)
+    """
+
+
+@lru_cache(maxsize=8)
+def _compile(n, batch):
+    return torch.mps.compile_shader(source(n, batch))
 
 
 def make_call(a, b, out, scheme, packed=False):

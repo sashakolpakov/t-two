@@ -41,12 +41,9 @@ def _recoveries(scheme):
     return rules
 
 
-# Row-major quadrants with leading dimension 32. Each thread group's
-# batch index selects one of seven independent products for a 32x32 pair.
-STRASSEN_LOAD = """
-    uint start=1024*(batch/7)+32*(pos/16)+pos%16;
-    device const float2 *x=a+start, *y=b+start;
-    switch (batch%7) {
+# Row-major quadrants with leading dimension 32. Both dispatch strategies
+# use the same seven pairs of linear combinations.
+_STRASSEN_CASES = """
         case 0: A[id]=x[0]+x[528]; B[id]=y[0]+y[528]; break;
         case 1: A[id]=x[512]+x[528]; B[id]=y[0]; break;
         case 2: A[id]=x[0]; B[id]=y[16]-y[528]; break;
@@ -54,6 +51,12 @@ STRASSEN_LOAD = """
         case 4: A[id]=x[0]+x[16]; B[id]=y[528]; break;
         case 5: A[id]=x[512]-x[0]; B[id]=y[0]+y[16]; break;
         case 6: A[id]=x[16]-x[528]; B[id]=y[512]+y[528]; break;
+""".rstrip()
+
+STRASSEN_LOAD = """
+    uint start=1024*(batch/7)+32*(pos/16)+pos%16;
+    device const float2 *x=a+start, *y=b+start;
+    switch (batch%7) {""" + _STRASSEN_CASES + """
     }
 """
 
@@ -70,7 +73,51 @@ STRASSEN_STORE = """
 """
 
 
+_FUSED_LOAD = """
+    uint start=1024*batch+32*(pos/16)+pos%16;
+    device const float2 *x=a+start, *y=b+start;
+    float2 c00=0, c01=0, c10=0, c11=0;
+    for (uint leaf=0; leaf<7; ++leaf) {
+        // Finish every lane's gather before reusing the threadgroup arrays.
+        if (leaf) threadgroup_barrier(mem_flags::mem_threadgroup);
+        switch (leaf) {""" + _STRASSEN_CASES + """
+        }
+"""
+
+_FUSED_STORE = """
+        switch (leaf) {
+            case 0: c00=result; c11=result; break;
+            case 1: c10=result; c11-=result; break;
+            case 2: c01=result; c11+=result; break;
+            case 3: c00+=result; c10+=result; break;
+            case 4: c00-=result; c01+=result; break;
+            case 5: c11+=result; break;
+            case 6: c00+=result; break;
+        }
+    }
+    out[start]=c00;
+    out[start+16]=c01;
+    out[start+512]=c10;
+    out[start+528]=c11;
+"""
+
+
+def source(n, scheme, shared):
+    """Return a single-dispatch Metal kernel for one 256-thread group per pair."""
+    if n == 16:
+        return _source(scheme, shared, False)
+    if n == 32:
+        return _orbit_source(scheme, shared, _FUSED_LOAD, _FUSED_STORE)
+    raise ValueError("expected n=16 or 32")
+
+
 def _source(scheme, shared, strassen):
+    load = STRASSEN_LOAD if strassen else "A[id]=a[256*batch+pos]; B[id]=b[256*batch+pos];"
+    return _orbit_source(scheme, shared, load, "out[256*batch+pos]=result;",
+                         STRASSEN_STORE if strassen else "")
+
+
+def _orbit_source(scheme, shared, load, store, extra=""):
     if len(scheme) != 48:
         raise ValueError("expected the 48-term 4x4 outer scheme")
     rules = _recoveries(scheme) if shared else {}
@@ -96,7 +143,6 @@ def _source(scheme, shared, strassen):
             correction = sum_expression((w, f"Q[{4*slots[t]}+j]") for t, w in rule.items())
             terms.append((-scheme[p][2][index], f"({correction})"))
         gather.append(f"case {o}: result={sum_expression(terms)}; break;")
-    load = STRASSEN_LOAD if strassen else "A[id]=a[256*batch+pos]; B[id]=b[256*batch+pos];"
     return f"""
     using namespace metal;
     {table}
@@ -148,9 +194,9 @@ def _source(scheme, shared, strassen):
         // only its four entries, folded directly into affected output sums.
         float2 result=0;
         switch(o) {{ {" ".join(gather)} }}
-        out[256*batch+pos]=result;
+        {store}
     }}
-    {STRASSEN_STORE if strassen else ""}
+    {extra}
     """
 
 

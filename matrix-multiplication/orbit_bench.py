@@ -18,11 +18,10 @@ import orbit_kernel
 from tile_basis import sparse_outer
 
 
-def direct_call(a, b, out):
+def direct_source(n):
     """A conventional complex dot product per thread with 16x16 tiles."""
-    n = a.shape[1]
     tiles = n // 16
-    lib = torch.mps.compile_shader(f"""
+    return f"""
     using namespace metal;
     kernel void direct(device const float2 *a, device const float2 *b, device float2 *out,
                        uint group [[threadgroup_position_in_grid]],
@@ -43,7 +42,11 @@ def direct_call(a, b, out):
         }}
         out[start+i*{n}+j]=z;
     }}
-    """)
+    """
+
+
+def direct_call(a, b, out):
+    lib = torch.mps.compile_shader(direct_source(a.shape[1]))
     return lambda: lib.direct(a, b, out, threads=a.numel(), group_size=256)
 
 

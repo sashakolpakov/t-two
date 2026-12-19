@@ -2,6 +2,40 @@
 
 How many scalar multiplications suffice to multiply two arbitrary complex $n\times n$ matrices exactly? A formula for all entries of $AB$ gives an upper bound. Establishing a minimum also requires a lower bound.
 
+## What survives at large sizes?
+
+**There is a retained advantage in two precise models.** The scalar construction saves products against specified independent-leaf recursions. The projected curve formula has a sharp advantage over Gauss 3M in sensitivity to errors in the products. The GPU tests show no consistent speed advantage over Gauss.
+
+### Complex scalar products
+
+For $n=4\cdot32^m$, use the pinned LITA-32 tensor at each outer level. Choose the cheaper input side on which to share the paired leaf's corrections. Four pairs of input forms translated along the same trace direction give one more relation on each side. The combined construction costs $40\cdot14180^m+6B_m$, where $B_m/14180^m$ decreases to zero. Its relative saving against independent 46-product leaves tends to $6/46$, about **13.04%**. The incremental saving against an already shared schedule tends to zero as a fraction of total products. The exponent is unchanged.
+
+| Size | Reference recursion | Only repeated right lines shared | Either side and trace pairs |
+|---:|---:|---:|---:|
+| 1,024 | 201,072,400 | 201,072,400 | 201,072,400 |
+| 2,048 | 1,407,506,800 | 1,387,686,769 | 1,381,396,371 |
+| 4,096 | 9,249,330,400 | 9,130,410,214 | 9,092,667,826 |
+| 8,192 | 63,538,878,400 | 62,983,917,532 | 62,807,786,388 |
+| 16,384 | 447,989,307,200 | 436,084,661,844 | 434,348,511,996 |
+
+The reference uses two levels of LITA-32 followed respectively by scalar, seven-product, 46-product, 316-product and LITA-16 leaves. At 16,384 both sharing columns use the elliptic 2,196-product leaf. At 4,096 the saving comes from sharing and trace translations alone. The eight-point elliptic interpolation has a diminishing fractional contribution under LITA recursion. [Derivation, alternative comparisons and exact certificates](matrix-multiplication/retained-advantage.md)
+
+### Accuracy and actual GPU time
+
+For a fixed real GEMM scheme $G$, assume exact linear maps and independent bounded relative perturbations on the real products. The symmetric projection of the two orbits recovers [Dai and Lim's formula](https://arxiv.org/pdf/2207.08769#page=14). Its worst-case unit-input error is exactly $1/\sqrt3$ times that of Gauss 3M at **every shape and recursion depth**. This is optimal among three-product scalar decompositions tensored with $G$. [Proof, assumptions and equality case](matrix-multiplication/product-errors.md)
+
+The following medians are **milliseconds per single complex64 product** on Apple M5, with all methods timed by native Metal timestamps. The projected four-product control keeps the product that the orbit relation recovers. All methods use the same real MPS GEMM engine. The measurements include packing and reconstruction. They test whole-tile algorithms. The scalar count table above requires commuting leaves and has no corresponding large GPU timing here.
+
+| M × K × N | Projected four | Projected three | Gauss 3M | LITA-16 Gauss | LITA-16 projected |
+|---|---:|---:|---:|---:|---:|
+| 1,024 × 1,024 × 1,024 | 4.054 | 2.996 | 3.145 | 10.071 | 9.920 |
+| 2,048 × 2,048 × 128 | 3.316 | 2.734 | 2.603 | 18.764 | 18.651 |
+| 2,048 × 2,048 × 2,048 | 51.392 | 37.901 | 36.504 | 71.087 | 71.690 |
+| 4,096 × 4,096 × 128 | 20.832 | 16.017 | 16.659 | 100.541 | 103.980 |
+| 4,096 × 4,096 × 4,096 | 515.355 | 388.445 | 391.269 | 419.621 | 413.502 |
+
+At 4,096 square the projected formula won seven of twelve paired rounds against Gauss. In a larger repeat it won eight of sixteen. Both LITA-32 variants failed the preset accuracy threshold in that repeat. The projected formula gave lower relative error than Gauss on all five fixtures. [Native protocol, all LITA results, accuracy failures and samples](matrix-multiplication/native-metal.md)
+
 ## Counts for small matrices
 
 Each multiplication of two input-dependent complex scalars costs one. Additions and multiplications by fixed constants are free. **Scalar formulas** may mix entries of both inputs in either factor of a product. **Bilinear formulas** use products of the form $L(A)M(B)$, with both forms linear. Their minimum count is the tensor rank $R_{\mathbb C}(n)$.
@@ -30,7 +64,7 @@ On the manuscript's biquadratic $(1-x^2)v^2+2xv+x^2-1=0$, take two orbits of the
 | Differences of evaluations from a common origin | Recovers the Grochow–Moore simplex formula. Its **25, 61, 121** products at sizes 3, 4, 5 exceed the counts above. [Translated differences](matrix-multiplication/translated-differences.md) |
 | Direct orbit trace and Fourier modes | Separated evaluation takes $n^3$ products. Fourier modes give $n$ products for circulants. Retaining the full dense matrix in the tested Fourier construction takes $n^3$. [Separated trace](matrix-multiplication/torsor-sections.md) · [Fourier modes](matrix-multiplication/translation-modes.md) |
 
-The published 14,180-term LITA formula at size 32 gives **99,260** products at size 64 by composition with a seven-product size-2 formula. Among its right factors there are 717 repeated lines. Sharing the corresponding products brings that construction to **98,543**. The checker verifies the rational sharing exactly and the composed circuit on two dense inputs modulo 65,521. This bound uses the published outer tensor identity. The 552-product gain above measures what two-orbit interpolation adds to its own two-level circuit. These are counts of input-dependent scalar products. [Pinned LITA formula and verification protocol](https://github.com/khoruzhii/lita/blob/1486ce42b393f689f509ecd79717f8bc98a9d57b/README.md) · [Sharing checker](matrix-multiplication/lita_orbits.py) · [Two-level evaluator](matrix-multiplication/orbit_powers.py)
+The published 14,180-term LITA formula at size 32 gives **99,260** products at size 64 by composition with a seven-product size-2 formula. Sharing repeated right lines gives 98,543. Choosing the side gives 98,304. The trace identity removes one more, giving **98,303**. The exact checker verifies all $32^6$ coefficients of the pinned LITA tensor and the correction ranks on each side. A 64-square execution fixture checks all output entries modulo 65,521. [Pinned LITA formula](https://github.com/khoruzhii/lita/blob/1486ce42b393f689f509ecd79717f8bc98a9d57b/README.md) · [Right-only checker](matrix-multiplication/lita_orbits.py) · [Combined checker](matrix-multiplication/retained.py) · [Pure Lille comparison](matrix-multiplication/orbit_powers.py)
 
 ## Where the counts come from
 
@@ -63,43 +97,13 @@ For the bilinear column, size 2 uses Strassen's seven products. At sizes 3 throu
 
 Given $n$, `counts.py` compares the direct formulas with block decompositions. For a bilinear base of size $d$ using $r$ products, pad to $d\lceil n/d\rceil$ and multiply $r$ smaller blocks recursively. Alternatively take $q=\lfloor n/d\rfloor>0$, recurse on the leading $dq\times dq$ square, and add the $n^3-(dq)^3$ ordinary products outside it. Only bilinear base formulas act on matrix blocks. The innermost scalar computations can exploit commutativity.
 
-For example, at $16\times16$ the direct scalar formula costs 2,296, independent size-4 leaves cost 2,208 and sharing their corrections gives **2,196**. The calculator includes the product-curve construction and the size-32 LITA base with its repeated right factors. In the bilinear model it also reports the general Alder–Strassen lower bound $2n^2-1$. [Count calculator](matrix-multiplication/counts.py) · [Alder–Strassen bound](https://epubs.siam.org/doi/10.1137/S0097539703438277)
+For example, at $16\times16$ the direct scalar formula costs 2,296, independent size-4 leaves cost 2,208 and sharing their corrections gives **2,196**. The calculator includes the product-curve construction, the published even-size LITA counts for bases 10 through 64, and the shared-correction construction at every depth for base 32. In the bilinear model it also reports the general Alder–Strassen lower bound $2n^2-1$. [Count calculator](matrix-multiplication/counts.py) · [Alder–Strassen bound](https://epubs.siam.org/doi/10.1137/S0097539703438277)
 
-## Two-orbit kernel versus LITA on Apple M5
+## Small matrices on Apple M5
 
-**Interpolation reduced median GPU time in one of six cases.** The complete kernel ran faster than both of our factored LITA implementations in all six cases. The same kernel with interpolation disabled also beat both LITA implementations in all six. Direct Metal was fastest throughout.
+The [native comparison](matrix-multiplication/native-metal.md#small-independent-products) gives both LITA and the orbit method a single Metal dispatch and also tests the packed and factored variants. Direct Metal was fastest. Turning on interpolation increased the median time in all six tested batches, even though it reduced scalar products. At size 16 it reduced 2,208 products to 2,196 against LITA's 2,228. At size 32 a Strassen step above the orbit kernel takes 15,372 against LITA's 14,180.
 
-### Measured GPU time
-
-Each time is the median in **milliseconds per batch** of independent dense complex64 products. Lower is faster. The on and off columns use the same kernel with two-orbit interpolation enabled or disabled. The throughput ratio divides the faster LITA median by the on median for the same batch, using unrounded times. For example, at size 16 and batch 8,192, $16.8558/2.7856=6.05$ to two decimal places.
-
-| Matrix size | Batch | On (ms) | Off (ms) | LITA (ms) | Packed LITA (ms) | Best LITA time / on time | PyTorch bmm (ms) | Direct Metal (ms) |
-|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 16×16 | 256 | 0.710 | 0.604 | 1.786 | 1.495 | 2.11× | 0.959 | **0.426** |
-| 16×16 | 2,048 | 1.258 | 1.253 | 5.144 | 4.057 | 3.22× | 1.330 | **0.587** |
-| 16×16 | 8,192 | 2.786 | 3.503 | 24.822 | 16.856 | 6.05× | 4.042 | **1.085** |
-| 32×32 | 64 | 0.688 | 0.673 | 1.715 | 2.307 | 2.49× | 0.628 | **0.322** |
-| 32×32 | 512 | 3.062 | 2.687 | 8.829 | 6.440 | 2.10× | 1.598 | **0.696** |
-| 32×32 | 1,024 | 2.505 | 2.346 | 10.179 | 7.773 | 3.10× | 1.871 | **0.603** |
-
-At size 16 and batch 8,192, interpolation reduced median time by 20.5% and won 15 of 24 paired rounds. In the other five cases, enabling it increased median time by 0.4% to 17.5%. The 2.10–6.05× ratios describe the two complete implementations compared in each row. The on/off timings show how much of that advantage can be attributed to interpolation.
-
-### Arithmetic per matrix pair
-
-These counts charge one multiplication of two input-dependent complex scalars. They exclude additions, constant coefficients, memory transfers and kernel launches. The orbit circuit mixes both inputs in some factors. LITA uses bilinear products, with one linear form from each input.
-
-| Matrix size | Interpolation on | Interpolation off | Saved by interpolation | LITA | On versus LITA |
-|---:|---:|---:|---:|---:|---:|
-| 16×16 | 2,196 | 2,208 | 12 | 2,228 | 1.44% fewer products |
-| 32×32 | 15,372 | 15,456 | 84 | 14,180 | 8.41% more products |
-
-At size 16 a single Metal dispatch uses 48 block products with 16 lanes per $4\times4$ leaf. Each leaf forms 16 row corrections and 24 mixed products. The six pure products per leaf contribute to all four rows. Two orbit relations let the shader recover their incident sums for two leaves during output accumulation. This gives $48(16+24)+46\cdot6=2,196$ scalar products, down from 2,208 without interpolation. LITA uses 2,228 bilinear products. The saving of 12 scalar products costs extra sums, shared memory and masked lanes on this GPU. [Kernel](matrix-multiplication/orbit_kernel.py) · [Orbit identity](matrix-multiplication/two-orbit-interpolation.md)
-
-The mixed products require commuting scalars. For example, an inner summand in the reverse order gives $E_{21}E_{12}=E_{22}$ where a product of arbitrary matrix tiles would need $E_{12}E_{21}=E_{11}$. At size 32 we use a bilinear Strassen step above the scalar kernel. The first dispatch fuses input sums into seven size-16 products and a second assembles the result. This costs 15,372 input-dependent complex products against LITA's 14,180. The scalar counts measure a different quantity from bilinear rank.
-
-The LITA reference factors the published rational formulas into a shared lift, adjusted entries and short per-product sums. Setup checks every factored row against the pinned generator over the rationals. The two inputs share the preparation kernels. A third kernel computes the two final linear forms and their product. Three sparse gathers recover the output. The packed variant adds one dispatch. [Published LITA generator](https://github.com/khoruzhii/lita/blob/1486ce42b393f689f509ecd79717f8bc98a9d57b/scripts/lita.py) · [Metal reference](matrix-multiplication/lita_factored.py)
-
-Each median uses 24 synchronized runs in randomized, balanced orders after three warmups. All methods start with the same contiguous resident inputs and preallocated workspace. Timings include packing, computation and output assembly. Across the six batches, the largest relative Frobenius errors against CPU complex128 were $3.68\times10^{-6}$ for the orbit kernel, $5.93\times10^{-5}$ for factored LITA and $1.10\times10^{-7}$ for direct Metal. Both size-16 orbit settings also passed all 131,328 coordinate and coordinate-pair probes exactly. [Benchmark](matrix-multiplication/orbit_bench.py) · [Samples, order and errors](matrix-multiplication/orbit-bench.json)
+The [earlier host-timed experiment](matrix-multiplication/orbit-bench.json) used [Python dispatch and synchronization](matrix-multiplication/orbit_bench.py). It also checked both size-16 orbit settings on all 131,328 coordinate and coordinate-pair probes. The native test above supersedes those timings. The following older tile experiments use a separate host-timing protocol.
 
 ## Tile kernels and changes of basis
 
@@ -168,7 +172,20 @@ python3 -B square_orientation.py 4 4 --tile-basis
 python3 -B square_orientation.py 5 5 --flips
 ```
 
-The LITA comparison additionally requires NumPy. Run `python3 -B lita_orbits.py` in the same directory to fetch the pinned archive and verify the sharing and dense fixtures.
+The exact LITA-32 checker additionally requires NumPy and a C++17 compiler supporting 128-bit integers. Run these in the same directory. The checker fetches the pinned archive.
+
+```sh
+python3 -B retained.py
+python3 -B oriented_leaf.py
+python3 -B counts.py 64 512 1024 2048 4096 8192 16384
+```
+
+The native comparison needs macOS with Metal, the Xcode command line tools, NumPy and PyTorch. The optional full 4,096 run allocates about 9 GiB in GPU buffers. The driver writes results before returning a nonzero exit code on a failed accuracy check.
+
+```sh
+python3 -B metal_compare.py --output native-metal.json
+python3 -B metal_compare.py --full-4096 --output full-4096.json
+```
 
 The hardware runs used PyTorch 2.12.1 with MPS on macOS 26.4.1. The orbit benchmark also requires NumPy and runs the SHA-256-pinned upstream LITA Python generator during setup. Run from the same directory.
 

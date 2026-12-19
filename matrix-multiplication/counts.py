@@ -1,18 +1,38 @@
 """Construct scalar and bilinear product-count bounds for square complex matrices."""
 import argparse
 from functools import cache
+from math import comb
 
 
-# Exact base formulas. See README.md for their sources and coefficient checks.
-BASE_PRODUCTS = {2: 7, 3: 23, 4: 48, 5: 93, 6: 153, 7: 249, 8: 336, 32: 14180}
+# See README.md for sources and verification scope. For even LITA bases
+# the calculator uses the published formula. Size 32 is checked locally.
+BASE_PRODUCTS = {2: 7, 3: 23, 4: 48, 5: 93, 6: 153, 7: 249, 8: 336}
+BASE_PRODUCTS.update({n: (n**3+9*n*n+17*n+12)//3 for n in range(10, 65, 2)})
 # Sufficient one-input products per inner index pair. Size 5 uses four
-# elementary shears. Size 32 uses repeated right factors of the LITA formula.
-CORRECTION_COUNT = {3: 20, 4: 46, 5: 85, 6: 144, 7: 235, 8: 322, 32: 13463}
+# elementary shears. Size 32 uses both inputs of the LITA formula.
+CORRECTION_COUNT = {3: 20, 4: 46, 5: 85, 6: 144, 7: 235, 8: 322, 32: 13223}
+
+
+@cache
+def lita_cover(m, interpolate=True):
+    """Optimal correction dimension, optionally restricting to line reuse."""
+    balanced = 12745 if interpolate else 12746
+    return sum(comb(m,a) * comb(m-a,b) * 239**(a+b) * balanced**(m-a-b) * 2**min(a,b)
+               for a in range(m+1) for b in range(m-a+1))
 
 
 def shared_cost(products, dimension, k):
     pairs = k*(k-1)//2
     return products * (k*k + k*pairs) + dimension*pairs
+
+
+def lita_cost(m, k):
+    """k is the leaf size after m size-32 outer levels."""
+    terms, lines = BASE_PRODUCTS[32]**m, lita_cover(m)
+    if k % 4 == 0:
+        # A cyclic rotation of Lille has 46 independent squares on either side.
+        return min(shared_cost(terms, lines, k), shared_cost(48*terms, 46*lines, k//4))
+    return shared_cost(terms, lines, k)
 
 
 def block_bound(d, size, mixed_inputs):
@@ -66,6 +86,13 @@ def upper_bound(n, mixed_inputs=False):
                     best = (cost, f"size-{d} outer tensor power, {dimension} shared "
                                   f"corrections per inner pair, {fringe} fringe products")
             d, terms, dimension = 4*d, 48*terms, 46*dimension
+        d, depth = 32, 1
+        while d < n:
+            leaf = (n+d-1)//d
+            cost = lita_cost(depth, leaf)
+            if cost < best[0]:
+                    best = cost, f"LITA depth {depth} with shared corrections at size {leaf}"
+            d, depth = 32*d, depth+1
     return best
 
 
