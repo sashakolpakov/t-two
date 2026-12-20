@@ -13,14 +13,14 @@ from projected_grid import GRIDS, verify_support
 
 
 @cache
-def addresses(t, marks, special, roots, centers):
+def addresses(t, marks, special, roots, centers, hybrid=False):
     # Encoding coordinate 0 means the unique available exceptional digit.
     # Other digits are ordinary values 2..t at every label.
     support = set()
     size = 0
     for u, v, w in product(range(t), repeat=3):
         if 0 < u <= marks and 0 < v <= marks:
-            if not special or (min(u, v) == 1 and w > 0):
+            if not special or (min(u, v) == 1 and w > 0) or (hybrid and u == v == 1):
                 continue
         size += 1
         axes = []
@@ -29,12 +29,12 @@ def addresses(t, marks, special, roots, centers):
             axes.append((x, root) if center else (x,))
         support.update(product(*axes))
     expected = t**3-((2*marks-1)*(t-1) if special else marks**2*t)
-    if size != expected:
+    if size != expected-int(hybrid):
         raise ArithmeticError("index capacity")
     return support
 
 
-def physical(p, t, marks, special, *, rectangular=False):
+def physical(p, t, marks, special, *, rectangular=False, hybrid=False):
     rows, trees, centers = GRIDS[p]
     radix = t+1
     # Bit address sum_j y_j (t+1)^j with y_j in 0..t.
@@ -53,6 +53,10 @@ def physical(p, t, marks, special, *, rectangular=False):
                 continue
             group = next(c for c in centers if (c & triple).bit_count() >= 2)
             i, j = bits(triple & group)[-2:]
+            if hybrid and triple == group:
+                i, j = {56: (3, 5), 321: (0, 8), 134: (2, 7)}[group]
+                if row == rows[10]:
+                    i, j = {56: (3, 4), 321: (0, 8), 134: (1, 7)}[group]
             k, = set(bits(triple)) - {i, j}
             roots = []
             active = []
@@ -62,7 +66,7 @@ def physical(p, t, marks, special, *, rectangular=False):
                 active.append(slot not in partners)
             live = 0
             count = 1 + (omit == 2) if rectangular else marks
-            for x, y, z in addresses(t, count, special, tuple(roots), tuple(active)):
+            for x, y, z in addresses(t, count, special, tuple(roots), tuple(active), hybrid):
                 live |= ((zero[i] << (x*radix**i)) & (zero[j] << (y*radix**j))
                          & (zero[k] << (z*radix**k)))
             mask &= live
@@ -88,6 +92,11 @@ def physical(p, t, marks, special, *, rectangular=False):
 
 
 def check():
+    counts = physical(14, 4, 2, True, hybrid=True)
+    formula = tuple(map(sum, grid.special_coefficients(14, 2, hybrid=True)))
+    if counts != formula or grid.hybrid(10)[:2] != (972, 2307821434):
+        raise ArithmeticError(("hybrid", counts, formula))
+    print("14 4 hybrid", counts, "length ten", grid.hybrid(10))
     for p in (12, 14):
         verify_support(p)
         actual = physical(p, 4, 2, False, rectangular=True)

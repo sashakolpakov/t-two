@@ -22,8 +22,13 @@ def cost(t):
     r, l, m, _ = ordinary(t)
     # At each affected axis the old zero becomes a copy up to sign.
     shift = t*(t+1)**3
-    copies = 8*(t+1)**4
-    return r, l+8*shift+copies, m+12*shift+copies, l+r-4*t**4
+    block = (t+1)**4
+    # Only the four right leaves omitting a label in group 0 can need a copy.
+    return r, l+8*shift+8*block, m+12*shift+4*block, l+r-4*t**4
+
+
+def needs_copy(c, s):
+    return s < 2 and any(excluded(j, s) == 0 for j in OMIT[c][s])
 
 
 def check_support():
@@ -31,6 +36,8 @@ def check_support():
     for s, count in enumerate((8, 12)):
         if sum(j < 2 for c in CODES for j in AXES[c][s]) != count:
             raise ArithmeticError("shift count")
+    if [sum(needs_copy(c, s) for c in CODES) for s in SLOTS] != [8, 4, 0]:
+        raise ArithmeticError("scaled leaf count")
     for point in product(range(4), repeat=6):
         live = [[c for c in CODES if all(point[j] != excluded(j, s) for j in AXES[c][s])]
                 for s in SLOTS]
@@ -41,6 +48,8 @@ def check_support():
             if len(assigned) > 1:
                 raise ArithmeticError("two foreign hits in a single slot")
             if assigned:
+                if any(not needs_copy(c, s) for c in live[s]):
+                    raise ArithmeticError("missing scaled leaf")
                 if assigned[0]//2 == s:
                     raise ArithmeticError("nonunit point at a star center")
                 for own in (2*s, 2*s+1):
@@ -108,7 +117,7 @@ def check_product(t):
                     v = along(v, axis, bank[(*sorted(set(SLOTS)-{h}), s)], dims)
                 common[s, u] = v
             v = shifted_values(t, common[s, u], c, s)
-            leaves[c, s] = (v, [w[0]*x for x in v] if s != 2 else None)
+            leaves[c, s] = (v, [w[0]*x for x in v] if needs_copy(c, s) else None)
     total = count = 0
     for pt in product(range(side), repeat=6):
         active = [[c for c in CODES if all(pt[j] != excluded(j, s) for j in AXES[c][s])]

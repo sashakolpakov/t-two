@@ -97,8 +97,21 @@ def cost(p, t, a):
     return q, r, *bills
 
 
+def hybrid_pairs():
+    """Change only the two rows in which every triple is a center group."""
+    chosen = pairs(14)
+    chosen[4], chosen[10] = (132, 40, 257), (257, 130, 24)
+    rows, _, centers = GRIDS[14]
+    for row, pick in zip(rows, chosen, strict=True):
+        for mask, pair in zip(row, pick, strict=True):
+            if pair.bit_count() != 2 or pair & mask != pair or not any(
+                    c & pair == pair for c in centers):
+                raise ArithmeticError("invalid pair")
+    return chosen
+
+
 @cache
-def special_coefficients(p, colors, *, rectangular=False):
+def special_coefficients(p, colors, *, rectangular=False, hybrid=False):
     """Bit sets represent all patterns on seven labels, sliced on the last two.
 
     States 0,1 exclude the partners in slot order. The next states mark
@@ -109,6 +122,8 @@ def special_coefficients(p, colors, *, rectangular=False):
     rows, trees, centers = GRIDS[p]
     if rectangular and colors != 2:
         raise ValueError("need two marks for the contracted index")
+    if hybrid and (p != 14 or colors != 2 or rectangular):
+        raise ValueError("use the 14-row hybrid square rule")
     radix = colors+3
     all_bits = (1 << radix**7)-1
     base = []
@@ -123,7 +138,7 @@ def special_coefficients(p, colors, *, rectangular=False):
             counts[i] |= mask & ~state[-1]
             counts[i+1] |= mask & state[-1]
         classes = counts
-    selected = pairs(p)
+    selected = hybrid_pairs() if hybrid else pairs(p)
     coeff = [[0]*10 for _ in range(4)]
     for last in product(range(radix), repeat=2):
         states = base+[[all_bits if x == i else 0 for i in range(radix)] for x in last]
@@ -147,7 +162,10 @@ def special_coefficients(p, colors, *, rectangular=False):
                         deletes.append(states[i][2] & states[j][2])
                 else:
                     bad = (states[i][2] & either_j) | (states[j][2] & either_i)
-                    deletes.append(bad & ~(states[k][0] | states[k][1]))
+                    cut = bad & ~(states[k][0] | states[k][1])
+                    if hybrid:
+                        cut |= states[i][2] & states[j][2]
+                    deletes.append(cut)
             for s in range(3):
                 mask = all_bits
                 for j in bits(511 ^ row[s]):
@@ -196,6 +214,21 @@ def special(p, t, colors):
     bills = [v+full-save for v, save in zip(h, savings(p, t), strict=True)]
     bills[-1] += r-p*q*q
     return q, r, *bills
+
+
+@cache
+def hybrid(t):
+    """Remove (2,2) throughout and (2,3),(3,2) on ordinary third digits."""
+    if t < 4:
+        raise ValueError("need two marks and a free ordinary point")
+    q = t**3-3*t+2
+    r, *h = [sum(c*(t-3)**i for i, c in enumerate(poly))
+             for poly in special_coefficients(14, 2, hybrid=True)]
+    full = 14*(t-1)*t**3*((t+1)**3-t**3)
+    forward = [v+full-save for v, save in zip(h, savings(14, t), strict=True)]
+    # Order the three slots so the shared one has the most expensive forward map.
+    left, right, test = sorted(forward, reverse=True)
+    return q, r, left, right, test+r-14*q*q
 
 
 @cache

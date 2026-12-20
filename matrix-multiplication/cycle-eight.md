@@ -92,18 +92,18 @@ This suffices for the full tensor. A term with a label omitted at least twice va
 
 If a slot is responsible for a factor, every live edge in that slot must contain the specified foreign endpoint. Each of its two stars has at most one surviving leaf. Use the copy of that leaf scaled by $-(t+1)$, paying the usual final addition if both are present. When the slot has no factor, keep the usual star sums. This accounts for the full product of point weights even when two slots each have a factor. No additional projected sums are needed.
 
-**Charge.** Start with the original four transformed blocks per slot. Translating an axis uses at most $t$ subtractions per fibre. Of the $t+2$ values, one becomes zero and the old zero becomes a signed copy of the pivot. There are $(t+1)^3$ relevant fibres. The eight left leaves each use one affected axis. Four right leaves use one and four use two. Precompute one scaled copy for each of the eight leaves in each input slot. If $L$ is the original input charge, the new three charges are
+**Charge.** Start with the original four transformed blocks per slot. Translating an axis uses at most $t$ subtractions per fibre. Of the $t+2$ values, one becomes zero and the old zero becomes a signed copy of the pivot. There are $(t+1)^3$ relevant fibres. The eight left leaves each use one affected axis. Four right leaves use one and four use two. Precompute a scaled copy of all eight left leaves. The right slot can be responsible for a weight only on group 0. A live right leaf there must omit that label, so only the four right leaves with an omission in group 0 need a scaled copy. If $L$ is the original input charge, the new three charges are
 $$
  L'=L+8t(t+1)^3+8(t+1)^4,\qquad
- M'=L+12t(t+1)^3+8(t+1)^4,\qquad
+ M'=L+12t(t+1)^3+4(t+1)^4,\qquad
  Z'=L+R-4t^4 .
 $$
-For $t=29$ this gives $(R,L',M',Z')=(868893104,983459820,986591820,1836779800)$. Use one [transported binary step](cycle-savings.md#transport-and-placement-inside-a-product) and point side five. Put $q=2t^2$. This covers side $2q\cdot5=16820$, with padding included. The full real bill is
+For $t=29$ this gives $(R,L',M',Z')=(868893104,983459820,983351820,1836779800)$. Use one [transported binary step](cycle-savings.md#transport-and-placement-inside-a-product) and point side five. Put $q=2t^2$. This covers side $2q\cdot5=16820$, with padding included. The full real bill is
 $$
  7R\cdot225+25\big[4(L'+M'+Z')+12R+3q^2\big]
- =2{,}010{,}069{,}898{,}300 .
+ =2{,}009{,}745{,}898{,}300 .
 $$
-The old circuit at these same parameters cost 2,022,285,631,100. The optimized unbatched reference at 16,640 costs 2,014,826,699,000. The change therefore saves **0.236090% against the reference**. The [checker](cycle_shift.py) enumerates all 4,096 exclusion patterns, verifies all 10,092 one-label pairings of the digit columns at $t=29$, and directly contracts dense integer examples at orders 18 and 50 using the translated sections and scaled leaves.
+The original circuit at these same parameters cost 2,022,285,631,100. The optimized unbatched reference at 16,640 costs 2,014,826,699,000. The change therefore saves **0.252171% against the reference**. The [checker](cycle_shift.py) enumerates all 4,096 exclusion patterns, verifies all 10,092 one-label pairings of the digit columns at $t=29$, and directly contracts dense integer examples at orders 18 and 50 using the translated sections and scaled leaves.
 
 ## Direct verification
 
