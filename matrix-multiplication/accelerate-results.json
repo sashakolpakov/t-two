@@ -1,0 +1,168 @@
+{
+  "accuracy_output": "first warmup with both components initialized to NaN",
+  "build": [
+    "clang",
+    "-O3",
+    "-std=c11",
+    "-DACCELERATE_NEW_LAPACK",
+    "accelerate_gemm.c",
+    "-framework",
+    "Accelerate"
+  ],
+  "child_env_unset": [
+    "VECLIB_MAXIMUM_THREADS",
+    "OMP_NUM_THREADS",
+    "OPENBLAS_NUM_THREADS"
+  ],
+  "cpu": "Apple M5",
+  "numpy": "2.4.4",
+  "results": [
+    {
+      "api": "cblas_cgemm",
+      "clock": "clock_gettime(CLOCK_MONOTONIC)",
+      "device": "CPU",
+      "dimensions": [
+        2048,
+        2048,
+        2048
+      ],
+      "dtype": "complex64",
+      "end": "2026-12-20T20:30:50.887703+00:00",
+      "errors": {
+        "accelerate": {
+          "entries": 4194304,
+          "max_abs": 0.0007156823809522977,
+          "passed": true,
+          "relative_frobenius": 8.096649025400412e-07,
+          "sha256": "904d36341c86936cfad23eabb61f8e602f1927aa7e93ee61670ad3f82969bb67"
+        }
+      },
+      "framework": "Apple Accelerate",
+      "inputs": {
+        "a": "886bae5746acb62e0bea0d65d62ec9e70ffbcbbd211d740cacf9f982a30bc398",
+        "b": "1dc0dc723259fabac06423c5a867a82c6d88272aa55fd4012c5b6984458d9927"
+      },
+      "layout": "row-major",
+      "limit": 0.0002,
+      "median_ms": 121.994,
+      "memory_pressure_before_call": 1,
+      "n": 2048,
+      "rounds": 8,
+      "samples_ms": [
+        118.71,
+        121.071,
+        117.997,
+        122.917,
+        133.361,
+        110.748,
+        147.574,
+        174.935
+      ],
+      "seed": 243268,
+      "start": "2026-12-20T20:30:49.357435+00:00",
+      "vendor": "vendor-2048.json",
+      "vendor_sha256": "a9864dcd18e322f891eb41a6440ad35924e938711133c4866652f57b3c7fbd6b",
+      "warmups": 1
+    },
+    {
+      "api": "cblas_cgemm",
+      "clock": "clock_gettime(CLOCK_MONOTONIC)",
+      "device": "CPU",
+      "dimensions": [
+        3072,
+        3072,
+        3072
+      ],
+      "dtype": "complex64",
+      "end": "2026-12-20T20:30:57.144136+00:00",
+      "errors": {
+        "accelerate": {
+          "entries": 9437184,
+          "max_abs": 0.001070436503270121,
+          "passed": true,
+          "relative_frobenius": 9.93188409251404e-07,
+          "sha256": "0b5f177942c5f3cce3606b9b58beb68ad4545ff62da76daeb581f533816034c0"
+        }
+      },
+      "framework": "Apple Accelerate",
+      "inputs": {
+        "a": "029d234f160544c8c3541d14ae668664d6e89529f18a9f10be6951c807b3de42",
+        "b": "91215c7dc483a589e9f184bcf6ffaa2baa5e8a3560d7e809835e80e537d18b98"
+      },
+      "layout": "row-major",
+      "limit": 0.0002,
+      "median_ms": 468.866,
+      "memory_pressure_before_call": 1,
+      "n": 3072,
+      "rounds": 8,
+      "samples_ms": [
+        459.734,
+        572.371,
+        406.428,
+        477.998,
+        414.029,
+        685.712,
+        497.093,
+        449.741
+      ],
+      "seed": 244292,
+      "start": "2026-12-20T20:30:52.624345+00:00",
+      "vendor": "vendor-3072.json",
+      "vendor_sha256": "9730a9b9ec33007150897aa5183f892419afe430fc9dc1093423c2b0a0f5ccd7",
+      "warmups": 1
+    },
+    {
+      "api": "cblas_cgemm",
+      "clock": "clock_gettime(CLOCK_MONOTONIC)",
+      "device": "CPU",
+      "dimensions": [
+        4096,
+        4096,
+        4096
+      ],
+      "dtype": "complex64",
+      "end": "2026-12-20T20:31:12.617259+00:00",
+      "errors": {
+        "accelerate": {
+          "entries": 16777216,
+          "max_abs": 0.0015341385693516845,
+          "passed": true,
+          "relative_frobenius": 1.146810384822028e-06,
+          "sha256": "55d282c23d1af2eb37b79c9edfe46a99d2ab204a70ac3be410ae8ed0a47a2eaf"
+        }
+      },
+      "framework": "Apple Accelerate",
+      "inputs": {
+        "a": "bd7e1e60d2830686eed677f1f0ff429460dae681f5b70741dfd91e512e12d479",
+        "b": "218d96a439615da976bf772911865c22116521b9bed3a8d40b7b9e5321d3b1c2"
+      },
+      "layout": "row-major",
+      "limit": 0.0002,
+      "median_ms": 1212.3615,
+      "memory_pressure_before_call": 1,
+      "n": 4096,
+      "rounds": 8,
+      "samples_ms": [
+        1163.568,
+        1480.624,
+        2038.433,
+        1214.958,
+        1023.597,
+        1209.765,
+        1242.998,
+        1200.957
+      ],
+      "seed": 245316,
+      "start": "2026-12-20T20:31:00.746988+00:00",
+      "vendor": "vendor-4096.json",
+      "vendor_sha256": "f7680cbef63a6d6c6d8b854e4c173f98005291af834b4c19d1c612a4960430cd",
+      "warmups": 1
+    }
+  ],
+  "scope": "CPU Cartesian complex64 GEMM, native wall time per call",
+  "sources": {
+    "accelerate_bench.py": "41894239cd238a343856073d02274f7d87ebf2bc32fe301c18bd84b013b95eb2",
+    "accelerate_gemm.c": "2045f58cff3f28d074875ebd2fa09918ba6aed8c77d018c3fbb5a3afc645cab1",
+    "stream_gemm.py": "d243c1bc377985de3c8dd3cdc4fe56690103ccdbd478983b2ffe53ba4e1c18fb"
+  }
+}
