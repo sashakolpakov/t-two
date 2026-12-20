@@ -1,0 +1,1336 @@
+{
+  "build": [
+    "clang++",
+    "-std=c++17",
+    "-O2",
+    "-fobjc-arc",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "Metal",
+    "-framework",
+    "MetalPerformanceShaders",
+    "native_runner.mm"
+  ],
+  "cases": [
+    {
+      "accuracy": {
+        "cycle": {
+          "entries": 819200,
+          "max_abs": 3.216573591657834e-05,
+          "relative_frobenius": 1.0076859635130231e-07,
+          "sha256": "1770929ee37f80d3516b071a3f83b25e475191eebdb387af96c7a1a092c5ebb5"
+        },
+        "fused": {
+          "entries": 819200,
+          "max_abs": 3.216573591657834e-05,
+          "relative_frobenius": 1.0076859635130231e-07,
+          "sha256": "1770929ee37f80d3516b071a3f83b25e475191eebdb387af96c7a1a092c5ebb5"
+        },
+        "rounds": {
+          "entries": 819200,
+          "max_abs": 3.216573591657834e-05,
+          "relative_frobenius": 1.0076859635130231e-07,
+          "sha256": "1770929ee37f80d3516b071a3f83b25e475191eebdb387af96c7a1a092c5ebb5"
+        },
+        "staged": {
+          "entries": 819200,
+          "max_abs": 3.216573591657834e-05,
+          "relative_frobenius": 1.0076859635130231e-07,
+          "sha256": "1770929ee37f80d3516b071a3f83b25e475191eebdb387af96c7a1a092c5ebb5"
+        }
+      },
+      "buffer_bytes": {
+        "a": 3276800,
+        "b": 3276800,
+        "dirs": 560,
+        "out": 3276800,
+        "routes": 1680,
+        "x": 9175040,
+        "y": 9175040,
+        "z": 9175040
+      },
+      "device": "Apple M5",
+      "inputs": {
+        "a": "73b464ef3c28db697c789765ca126474d6f28db6f49a41dd91eb7a00de3381dd",
+        "b": "0f7467db83422f8a63ebe7f941396487a2ff5fdb86ef18f27d5e3387ed01ff4f",
+        "dirs": "96a997d3e345de1bf4c21106e6b0cce7c2030cf08dc229fed7fa57c14bdc9033",
+        "ref": "2a74deff154c81d22dccb861c8f72da9376b2b07b0bacd8c7569e175153c2a22",
+        "routes": "cd5e54d92cccc6b206260d7129297f679b48b0162d5aff2b63e3cb2f1d458176"
+      },
+      "integer": false,
+      "max_threadgroup_memory_bytes": 32768,
+      "median_samples_ms": {
+        "cycle": 0.6425625178962946,
+        "fused": 0.6209998391568661,
+        "rounds": 1.2863748706877232,
+        "staged": 0.878895865753293
+      },
+      "median_submit_ms": {
+        "cycle": 1.2188545,
+        "fused": 1.1643335000000001,
+        "rounds": 1.9299374999999999,
+        "staged": 2.0618755
+      },
+      "metal_fast_math": false,
+      "methods": {
+        "cycle": [
+          {
+            "buffers": [
+              "a",
+              "b",
+              "dirs",
+              "z",
+              "out"
+            ],
+            "name": "cycle4",
+            "source": "triangle_sections.metal",
+            "threads": 17920
+          },
+          {
+            "buffers": [
+              "z",
+              "routes",
+              "out"
+            ],
+            "name": "gather",
+            "params": [
+              480
+            ],
+            "source": "triangle_sections.metal",
+            "threads": 7680
+          }
+        ],
+        "fused": [
+          {
+            "buffers": [
+              "a",
+              "b",
+              "dirs",
+              "z"
+            ],
+            "name": "fuse",
+            "source": "triangle_sections.metal",
+            "threads": 71680
+          },
+          {
+            "buffers": [
+              "z",
+              "routes",
+              "out"
+            ],
+            "name": "gather",
+            "params": [
+              1600
+            ],
+            "source": "triangle_sections.metal",
+            "threads": 25600
+          }
+        ],
+        "rounds": [
+          {
+            "buffers": [
+              "a",
+              "b",
+              "routes",
+              "out"
+            ],
+            "name": "parallel14",
+            "source": "triangle_sections.metal",
+            "threads": 4096
+          }
+        ],
+        "staged": [
+          {
+            "buffers": [
+              "a",
+              "b",
+              "dirs",
+              "x",
+              "y"
+            ],
+            "name": "expand",
+            "source": "triangle_sections.metal",
+            "threads": 71680
+          },
+          {
+            "buffers": [
+              "x",
+              "y",
+              "z"
+            ],
+            "name": "tiles",
+            "source": "triangle_sections.metal",
+            "threads": 71680
+          },
+          {
+            "buffers": [
+              "z",
+              "routes",
+              "out"
+            ],
+            "name": "gather",
+            "params": [
+              1600
+            ],
+            "source": "triangle_sections.metal",
+            "threads": 25600
+          }
+        ]
+      },
+      "mps_allow_reduced_precision": false,
+      "order": [
+        [
+          "rounds",
+          "staged",
+          "cycle",
+          "fused"
+        ],
+        [
+          "fused",
+          "cycle",
+          "staged",
+          "rounds"
+        ],
+        [
+          "cycle",
+          "staged",
+          "rounds",
+          "fused"
+        ],
+        [
+          "fused",
+          "rounds",
+          "staged",
+          "cycle"
+        ],
+        [
+          "cycle",
+          "staged",
+          "rounds",
+          "fused"
+        ],
+        [
+          "fused",
+          "rounds",
+          "staged",
+          "cycle"
+        ],
+        [
+          "fused",
+          "staged",
+          "cycle",
+          "rounds"
+        ],
+        [
+          "rounds",
+          "cycle",
+          "staged",
+          "fused"
+        ],
+        [
+          "staged",
+          "fused",
+          "rounds",
+          "cycle"
+        ],
+        [
+          "cycle",
+          "rounds",
+          "fused",
+          "staged"
+        ],
+        [
+          "cycle",
+          "fused",
+          "staged",
+          "rounds"
+        ],
+        [
+          "rounds",
+          "staged",
+          "fused",
+          "cycle"
+        ],
+        [
+          "cycle",
+          "staged",
+          "fused",
+          "rounds"
+        ],
+        [
+          "rounds",
+          "fused",
+          "staged",
+          "cycle"
+        ],
+        [
+          "staged",
+          "cycle",
+          "rounds",
+          "fused"
+        ],
+        [
+          "fused",
+          "rounds",
+          "cycle",
+          "staged"
+        ],
+        [
+          "fused",
+          "cycle",
+          "rounds",
+          "staged"
+        ],
+        [
+          "staged",
+          "rounds",
+          "cycle",
+          "fused"
+        ],
+        [
+          "rounds",
+          "fused",
+          "staged",
+          "cycle"
+        ],
+        [
+          "cycle",
+          "staged",
+          "fused",
+          "rounds"
+        ],
+        [
+          "rounds",
+          "staged",
+          "fused",
+          "cycle"
+        ],
+        [
+          "cycle",
+          "fused",
+          "staged",
+          "rounds"
+        ],
+        [
+          "rounds",
+          "fused",
+          "cycle",
+          "staged"
+        ],
+        [
+          "staged",
+          "cycle",
+          "fused",
+          "rounds"
+        ]
+      ],
+      "os": "Version 26.4.1 (Build 25E253)",
+      "recommended_max_working_set_bytes": 19069665280,
+      "samples_ms": {
+        "cycle": [
+          0.648875255137682,
+          0.6419997662305832,
+          0.640875194221735,
+          0.6454586982727051,
+          0.6355834193527699,
+          0.641500111669302,
+          0.6404584273695946,
+          0.6342497654259205,
+          0.6338753737509251,
+          0.6379168480634689,
+          0.6465418264269829,
+          0.6487919017672539,
+          0.6379997357726097,
+          0.643125269562006,
+          0.6431667134165764,
+          0.6567500531673431,
+          0.634374562650919,
+          0.7130834273993969,
+          0.6391666829586029,
+          0.6432500667870045,
+          0.6433329544961452,
+          0.6441669538617134,
+          0.6410414353013039,
+          0.8618747815489769
+        ],
+        "fused": [
+          0.6285002455115318,
+          0.6209998391568661,
+          0.6044167093932629,
+          0.6182501092553139,
+          0.6202501244843006,
+          0.6213746964931488,
+          0.6227497942745686,
+          0.603958498686552,
+          0.6168750114738941,
+          0.631166622042656,
+          0.6216666661202908,
+          0.5935002118349075,
+          0.6292499601840973,
+          0.627374742180109,
+          0.6087496876716614,
+          0.6031249649822712,
+          0.6079999729990959,
+          0.6037917919456959,
+          0.6209998391568661,
+          0.6211251020431519,
+          0.6023752503097057,
+          0.6332499906420708,
+          0.6275833584368229,
+          0.8999165147542953
+        ],
+        "rounds": [
+          1.2327502481639385,
+          1.2395000085234642,
+          1.2467498891055584,
+          1.2771249748766422,
+          1.2745000422000885,
+          1.2531247921288013,
+          1.2780833058059216,
+          1.313250046223402,
+          1.2702085077762604,
+          1.3195830397307873,
+          1.2839999981224537,
+          1.2633749283850193,
+          1.2770830653607845,
+          1.357625238597393,
+          1.2887497432529926,
+          1.3631251640617847,
+          1.3259169645607471,
+          1.3346252962946892,
+          1.3328748755156994,
+          1.2898747809231281,
+          1.2723333202302456,
+          1.316666603088379,
+          1.2889583595097065,
+          1.2973751872777939
+        ],
+        "staged": [
+          0.8803750388324261,
+          0.8932501077651978,
+          0.8778749033808708,
+          0.892499927431345,
+          0.9158337488770485,
+          0.9531253017485142,
+          0.8772918954491615,
+          0.8941665291786194,
+          0.8747503161430359,
+          0.8817915804684162,
+          0.8748751133680344,
+          0.8747498504817486,
+          0.8686250075697899,
+          0.8686664514243603,
+          0.8754581212997437,
+          0.871291384100914,
+          0.8923751302063465,
+          0.8758748881518841,
+          0.892499927431345,
+          0.8758329786360264,
+          0.8799168281257153,
+          0.8765417151153088,
+          0.8945832960307598,
+          0.8921250700950623
+        ]
+      },
+      "sections": 16,
+      "seed": 872047,
+      "submit_ms": {
+        "cycle": [
+          1.607125,
+          6.190291,
+          3.410125,
+          1.039833,
+          3.461417,
+          1.231459,
+          1.20625,
+          0.972041,
+          3.814334,
+          1.655875,
+          0.909459,
+          2.008209,
+          2.658167,
+          1.141291,
+          1.137666,
+          4.817709,
+          1.103916,
+          0.915834,
+          0.946834,
+          0.952083,
+          3.912917,
+          1.018084,
+          0.944458,
+          1.302584
+        ],
+        "fused": [
+          7.044625,
+          2.862041,
+          4.436084,
+          1.384208,
+          0.864375,
+          1.209084,
+          2.132333,
+          6.318541,
+          0.913584,
+          2.681417,
+          2.529125,
+          7.904291,
+          1.112791,
+          1.033041,
+          2.183083,
+          1.038666,
+          1.090375,
+          0.916084,
+          1.119583,
+          0.925041,
+          4.295166,
+          0.939666,
+          0.924042,
+          1.050958
+        ],
+        "rounds": [
+          2.305166,
+          9.899416,
+          3.306875,
+          7.917292,
+          1.744083,
+          1.914667,
+          2.28925,
+          3.006792,
+          10.029541,
+          1.808708,
+          2.404291,
+          1.673083,
+          1.807208,
+          3.346667,
+          1.806083,
+          2.120417,
+          1.638875,
+          1.945208,
+          1.635417,
+          1.611917,
+          1.592333,
+          1.976584,
+          1.576417,
+          1.616417
+        ],
+        "staged": [
+          6.203916,
+          3.445,
+          4.804542,
+          2.650709,
+          2.240208,
+          5.857458,
+          1.503333,
+          4.159041,
+          2.379375,
+          1.923542,
+          2.113417,
+          2.010334,
+          1.377709,
+          1.339834,
+          1.392041,
+          3.049792,
+          1.412041,
+          1.18875,
+          1.222541,
+          1.223333,
+          1.591042,
+          1.625708,
+          2.440792,
+          4.901625
+        ]
+      },
+      "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+      "threads_per_threadgroup": 256,
+      "timing": "GPU command buffer end minus start time, milliseconds",
+      "warmup_order": [
+        "cycle",
+        "fused",
+        "rounds",
+        "staged"
+      ],
+      "warmups": 3
+    },
+    {
+      "accuracy": {
+        "cycle": {
+          "entries": 1638400,
+          "max_abs": 4.1208157284700064e-05,
+          "relative_frobenius": 1.0091777602978299e-07,
+          "sha256": "c8afef0609bfa6591b515ba5581b01b7842db83bd0be257c5e7f6b81d1c95495"
+        },
+        "fused": {
+          "entries": 1638400,
+          "max_abs": 4.1208157284700064e-05,
+          "relative_frobenius": 1.0091777602978299e-07,
+          "sha256": "c8afef0609bfa6591b515ba5581b01b7842db83bd0be257c5e7f6b81d1c95495"
+        },
+        "rounds": {
+          "entries": 1638400,
+          "max_abs": 4.1208157284700064e-05,
+          "relative_frobenius": 1.0091777602978299e-07,
+          "sha256": "c8afef0609bfa6591b515ba5581b01b7842db83bd0be257c5e7f6b81d1c95495"
+        },
+        "staged": {
+          "entries": 1638400,
+          "max_abs": 4.1208157284700064e-05,
+          "relative_frobenius": 1.0091777602978299e-07,
+          "sha256": "c8afef0609bfa6591b515ba5581b01b7842db83bd0be257c5e7f6b81d1c95495"
+        }
+      },
+      "buffer_bytes": {
+        "a": 6553600,
+        "b": 6553600,
+        "dirs": 560,
+        "out": 6553600,
+        "routes": 1680,
+        "x": 18350080,
+        "y": 18350080,
+        "z": 18350080
+      },
+      "device": "Apple M5",
+      "inputs": {
+        "a": "9feadddc562b309eb27cbcbc2466e2edfa697b88ecf986e02406df1b17746bd9",
+        "b": "4aa1dd777860f4778f85dcceb740c79e7076ac889a9e62d3b091628d30e31611",
+        "dirs": "96a997d3e345de1bf4c21106e6b0cce7c2030cf08dc229fed7fa57c14bdc9033",
+        "ref": "4f274fc0dcf2f9173e6c40010b25bd38638b97aa6cb8967c087d49e1e1cde3e3",
+        "routes": "cd5e54d92cccc6b206260d7129297f679b48b0162d5aff2b63e3cb2f1d458176"
+      },
+      "integer": false,
+      "max_threadgroup_memory_bytes": 32768,
+      "median_samples_ms": {
+        "cycle": 1.327583333477378,
+        "fused": 1.173374941572547,
+        "rounds": 2.966562518849969,
+        "staged": 1.7392293084412813
+      },
+      "median_submit_ms": {
+        "cycle": 1.851375,
+        "fused": 1.6212495,
+        "rounds": 3.415229,
+        "staged": 2.3051665
+      },
+      "metal_fast_math": false,
+      "methods": {
+        "cycle": [
+          {
+            "buffers": [
+              "a",
+              "b",
+              "dirs",
+              "z",
+              "out"
+            ],
+            "name": "cycle4",
+            "source": "triangle_sections.metal",
+            "threads": 35840
+          },
+          {
+            "buffers": [
+              "z",
+              "routes",
+              "out"
+            ],
+            "name": "gather",
+            "params": [
+              480
+            ],
+            "source": "triangle_sections.metal",
+            "threads": 15360
+          }
+        ],
+        "fused": [
+          {
+            "buffers": [
+              "a",
+              "b",
+              "dirs",
+              "z"
+            ],
+            "name": "fuse",
+            "source": "triangle_sections.metal",
+            "threads": 143360
+          },
+          {
+            "buffers": [
+              "z",
+              "routes",
+              "out"
+            ],
+            "name": "gather",
+            "params": [
+              1600
+            ],
+            "source": "triangle_sections.metal",
+            "threads": 51200
+          }
+        ],
+        "rounds": [
+          {
+            "buffers": [
+              "a",
+              "b",
+              "routes",
+              "out"
+            ],
+            "name": "parallel14",
+            "source": "triangle_sections.metal",
+            "threads": 8192
+          }
+        ],
+        "staged": [
+          {
+            "buffers": [
+              "a",
+              "b",
+              "dirs",
+              "x",
+              "y"
+            ],
+            "name": "expand",
+            "source": "triangle_sections.metal",
+            "threads": 143360
+          },
+          {
+            "buffers": [
+              "x",
+              "y",
+              "z"
+            ],
+            "name": "tiles",
+            "source": "triangle_sections.metal",
+            "threads": 143360
+          },
+          {
+            "buffers": [
+              "z",
+              "routes",
+              "out"
+            ],
+            "name": "gather",
+            "params": [
+              1600
+            ],
+            "source": "triangle_sections.metal",
+            "threads": 51200
+          }
+        ]
+      },
+      "mps_allow_reduced_precision": false,
+      "order": [
+        [
+          "fused",
+          "cycle",
+          "staged",
+          "rounds"
+        ],
+        [
+          "rounds",
+          "staged",
+          "cycle",
+          "fused"
+        ],
+        [
+          "rounds",
+          "staged",
+          "cycle",
+          "fused"
+        ],
+        [
+          "fused",
+          "cycle",
+          "staged",
+          "rounds"
+        ],
+        [
+          "rounds",
+          "staged",
+          "cycle",
+          "fused"
+        ],
+        [
+          "fused",
+          "cycle",
+          "staged",
+          "rounds"
+        ],
+        [
+          "staged",
+          "rounds",
+          "cycle",
+          "fused"
+        ],
+        [
+          "fused",
+          "cycle",
+          "rounds",
+          "staged"
+        ],
+        [
+          "staged",
+          "rounds",
+          "cycle",
+          "fused"
+        ],
+        [
+          "fused",
+          "cycle",
+          "rounds",
+          "staged"
+        ],
+        [
+          "staged",
+          "cycle",
+          "rounds",
+          "fused"
+        ],
+        [
+          "fused",
+          "rounds",
+          "cycle",
+          "staged"
+        ],
+        [
+          "cycle",
+          "fused",
+          "rounds",
+          "staged"
+        ],
+        [
+          "staged",
+          "rounds",
+          "fused",
+          "cycle"
+        ],
+        [
+          "staged",
+          "rounds",
+          "fused",
+          "cycle"
+        ],
+        [
+          "cycle",
+          "fused",
+          "rounds",
+          "staged"
+        ],
+        [
+          "staged",
+          "fused",
+          "rounds",
+          "cycle"
+        ],
+        [
+          "cycle",
+          "rounds",
+          "fused",
+          "staged"
+        ],
+        [
+          "cycle",
+          "fused",
+          "staged",
+          "rounds"
+        ],
+        [
+          "rounds",
+          "staged",
+          "fused",
+          "cycle"
+        ],
+        [
+          "staged",
+          "fused",
+          "cycle",
+          "rounds"
+        ],
+        [
+          "rounds",
+          "cycle",
+          "fused",
+          "staged"
+        ],
+        [
+          "cycle",
+          "fused",
+          "staged",
+          "rounds"
+        ],
+        [
+          "rounds",
+          "staged",
+          "fused",
+          "cycle"
+        ]
+      ],
+      "os": "Version 26.4.1 (Build 25E253)",
+      "recommended_max_working_set_bytes": 19069665280,
+      "samples_ms": {
+        "cycle": [
+          1.3289586640894413,
+          1.6466663219034672,
+          1.3095419853925705,
+          1.2952499091625214,
+          1.314166933298111,
+          1.311624888330698,
+          1.309750135987997,
+          1.30874989554286,
+          1.3326252810657024,
+          1.315500121563673,
+          1.3398746959865093,
+          1.383999828249216,
+          1.3362080790102482,
+          1.3410416431725025,
+          1.3697082176804543,
+          1.3684998266398907,
+          1.4064996503293514,
+          1.3876664452254772,
+          1.371083315461874,
+          1.310999970883131,
+          1.3262080028653145,
+          1.3013752177357674,
+          1.3080001808702946,
+          1.3095000758767128
+        ],
+        "fused": [
+          1.152124721556902,
+          1.2501669116318226,
+          1.1638752184808254,
+          1.175583340227604,
+          1.360124908387661,
+          1.157625112682581,
+          1.1601252481341362,
+          1.168833114206791,
+          1.1524586006999016,
+          1.1473330669105053,
+          1.1672498658299446,
+          1.1531664058566093,
+          1.1829584836959839,
+          1.171249896287918,
+          1.1700000613927841,
+          1.2418748810887337,
+          1.2140837498009205,
+          1.223166473209858,
+          1.6071246936917305,
+          1.1754999868571758,
+          1.1812499724328518,
+          1.1782501824200153,
+          1.9198334775865078,
+          1.1652917601168156
+        ],
+        "rounds": [
+          2.871125005185604,
+          2.8597498312592506,
+          2.9387916438281536,
+          2.9121246188879013,
+          2.9590418562293053,
+          3.0082082375884056,
+          2.953583374619484,
+          2.9841666109859943,
+          2.9530837200582027,
+          2.967500127851963,
+          3.045874647796154,
+          2.9680002480745316,
+          3.0262083746492863,
+          2.9963748529553413,
+          2.975916489958763,
+          2.9656249098479748,
+          3.040249925106764,
+          3.04500013589859,
+          2.8785415925085545,
+          3.004208207130432,
+          2.9644998721778393,
+          3.0925418250262737,
+          2.921625040471554,
+          2.9646665789186954
+        ],
+        "staged": [
+          1.698249951004982,
+          1.6923332586884499,
+          1.702666748315096,
+          1.6814167611300945,
+          1.7157499678432941,
+          1.7207502387464046,
+          1.6999999061226845,
+          1.7374581657350063,
+          1.9694999791681767,
+          1.729875337332487,
+          1.7410004511475563,
+          1.9193333573639393,
+          1.8908330239355564,
+          1.8480001017451286,
+          1.830083318054676,
+          1.9952915608882904,
+          1.957249827682972,
+          1.9957502372562885,
+          1.9434168934822083,
+          1.8128752708435059,
+          1.748375128954649,
+          1.7071249894797802,
+          1.7229998484253883,
+          1.7106663435697556
+        ]
+      },
+      "sections": 32,
+      "seed": 872063,
+      "submit_ms": {
+        "cycle": [
+          1.73925,
+          2.134875,
+          1.834291,
+          1.776042,
+          2.544209,
+          1.8525,
+          1.623041,
+          1.85025,
+          1.748333,
+          1.889917,
+          1.703541,
+          2.346875,
+          1.645917,
+          1.745209,
+          4.769167,
+          2.560833,
+          1.979292,
+          2.10225,
+          5.116,
+          1.578166,
+          1.647,
+          1.592333,
+          2.476542,
+          2.168583
+        ],
+        "fused": [
+          1.628291,
+          1.447167,
+          1.650417,
+          1.715584,
+          1.798834,
+          1.452916,
+          1.473875,
+          1.514708,
+          1.486792,
+          1.50325,
+          1.745333,
+          1.463291,
+          1.565709,
+          1.506459,
+          1.614208,
+          1.579666,
+          2.148375,
+          1.908292,
+          4.677917,
+          1.757625,
+          1.441875,
+          3.115,
+          4.947584,
+          4.281292
+        ],
+        "rounds": [
+          3.377375,
+          3.378084,
+          3.42825,
+          3.327125,
+          3.49925,
+          3.649292,
+          3.318166,
+          3.545125,
+          3.408041,
+          3.560333,
+          3.385166,
+          3.634541,
+          3.447916,
+          3.333333,
+          3.704542,
+          3.412375,
+          3.418083,
+          3.633958,
+          3.261625,
+          3.331375,
+          6.542834,
+          4.142,
+          3.217875,
+          3.227208
+        ],
+        "staged": [
+          2.183708,
+          2.200542,
+          2.194375,
+          3.075625,
+          1.969791,
+          2.308416,
+          2.247208,
+          2.005125,
+          2.682708,
+          2.029375,
+          2.048333,
+          3.109208,
+          2.544833,
+          2.655167,
+          2.1755,
+          2.393542,
+          2.301917,
+          4.379333,
+          2.649375,
+          2.314625,
+          2.06475,
+          2.2695,
+          2.562334,
+          7.381666
+        ]
+      },
+      "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+      "threads_per_threadgroup": 256,
+      "timing": "GPU command buffer end minus start time, milliseconds",
+      "warmup_order": [
+        "cycle",
+        "fused",
+        "rounds",
+        "staged"
+      ],
+      "warmups": 3
+    }
+  ],
+  "end": "2026-12-20T15:32:09.568155+00:00",
+  "integer": {
+    "accuracy": {
+      "cycle": {
+        "entries": 102400,
+        "max_abs": 0.0,
+        "relative_frobenius": 0.0,
+        "sha256": "6546b585b63cb8bc86bdbd1964c5d41278e36e95724068c697c6afb900256638"
+      },
+      "fused": {
+        "entries": 102400,
+        "max_abs": 0.0,
+        "relative_frobenius": 0.0,
+        "sha256": "6546b585b63cb8bc86bdbd1964c5d41278e36e95724068c697c6afb900256638"
+      },
+      "rounds": {
+        "entries": 102400,
+        "max_abs": 0.0,
+        "relative_frobenius": 0.0,
+        "sha256": "6546b585b63cb8bc86bdbd1964c5d41278e36e95724068c697c6afb900256638"
+      },
+      "staged": {
+        "entries": 102400,
+        "max_abs": 0.0,
+        "relative_frobenius": 0.0,
+        "sha256": "6546b585b63cb8bc86bdbd1964c5d41278e36e95724068c697c6afb900256638"
+      }
+    },
+    "buffer_bytes": {
+      "a": 409600,
+      "b": 409600,
+      "dirs": 560,
+      "out": 409600,
+      "routes": 1680,
+      "x": 1146880,
+      "y": 1146880,
+      "z": 1146880
+    },
+    "device": "Apple M5",
+    "inputs": {
+      "a": "31276b7cbed52f8695bfbe6125b8102848b3a830fccbab06e1cfeae9c3bd9e8a",
+      "b": "9718d84e0e51f923b5b7b7c6656ff59599dce650e9f81315036199c1006e0748",
+      "dirs": "96a997d3e345de1bf4c21106e6b0cce7c2030cf08dc229fed7fa57c14bdc9033",
+      "ref": "76983dd2ba8c2a6e90c62405feab4834a9228ceb539e307c389aeb3f07cdf41e",
+      "routes": "cd5e54d92cccc6b206260d7129297f679b48b0162d5aff2b63e3cb2f1d458176"
+    },
+    "integer": true,
+    "max_threadgroup_memory_bytes": 32768,
+    "median_samples_ms": {
+      "cycle": 0.0968750100582838,
+      "fused": 0.11010398156940937,
+      "rounds": 0.5374583415687084,
+      "staged": 0.1283334568142891
+    },
+    "median_submit_ms": {
+      "cycle": 0.4740215,
+      "fused": 1.0533955,
+      "rounds": 0.936708,
+      "staged": 0.5609375
+    },
+    "metal_fast_math": false,
+    "methods": {
+      "cycle": [
+        {
+          "buffers": [
+            "a",
+            "b",
+            "dirs",
+            "z",
+            "out"
+          ],
+          "name": "cycle4",
+          "source": "triangle_sections.metal",
+          "threads": 2240
+        },
+        {
+          "buffers": [
+            "z",
+            "routes",
+            "out"
+          ],
+          "name": "gather",
+          "params": [
+            480
+          ],
+          "source": "triangle_sections.metal",
+          "threads": 960
+        }
+      ],
+      "fused": [
+        {
+          "buffers": [
+            "a",
+            "b",
+            "dirs",
+            "z"
+          ],
+          "name": "fuse",
+          "source": "triangle_sections.metal",
+          "threads": 8960
+        },
+        {
+          "buffers": [
+            "z",
+            "routes",
+            "out"
+          ],
+          "name": "gather",
+          "params": [
+            1600
+          ],
+          "source": "triangle_sections.metal",
+          "threads": 3200
+        }
+      ],
+      "rounds": [
+        {
+          "buffers": [
+            "a",
+            "b",
+            "routes",
+            "out"
+          ],
+          "name": "parallel14",
+          "source": "triangle_sections.metal",
+          "threads": 512
+        }
+      ],
+      "staged": [
+        {
+          "buffers": [
+            "a",
+            "b",
+            "dirs",
+            "x",
+            "y"
+          ],
+          "name": "expand",
+          "source": "triangle_sections.metal",
+          "threads": 8960
+        },
+        {
+          "buffers": [
+            "x",
+            "y",
+            "z"
+          ],
+          "name": "tiles",
+          "source": "triangle_sections.metal",
+          "threads": 8960
+        },
+        {
+          "buffers": [
+            "z",
+            "routes",
+            "out"
+          ],
+          "name": "gather",
+          "params": [
+            1600
+          ],
+          "source": "triangle_sections.metal",
+          "threads": 3200
+        }
+      ]
+    },
+    "mps_allow_reduced_precision": false,
+    "order": [
+      [
+        "staged",
+        "cycle",
+        "fused",
+        "rounds"
+      ],
+      [
+        "rounds",
+        "fused",
+        "cycle",
+        "staged"
+      ]
+    ],
+    "os": "Version 26.4.1 (Build 25E253)",
+    "recommended_max_working_set_bytes": 19069665280,
+    "samples_ms": {
+      "cycle": [
+        0.09674998000264168,
+        0.09700004011392593
+      ],
+      "fused": [
+        0.10820804163813591,
+        0.11199992150068283
+      ],
+      "rounds": [
+        0.5385000258684158,
+        0.536416657269001
+      ],
+      "staged": [
+        0.12862496078014374,
+        0.12804195284843445
+      ]
+    },
+    "sections": 2,
+    "seed": 872031,
+    "submit_ms": {
+      "cycle": [
+        0.363459,
+        0.584584
+      ],
+      "fused": [
+        1.530208,
+        0.576583
+      ],
+      "rounds": [
+        0.877208,
+        0.996208
+      ],
+      "staged": [
+        0.495375,
+        0.6265
+      ]
+    },
+    "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+    "threads_per_threadgroup": 256,
+    "timing": "GPU command buffer end minus start time, milliseconds",
+    "warmup_order": [
+      "cycle",
+      "fused",
+      "rounds",
+      "staged"
+    ],
+    "warmups": 1
+  },
+  "numpy": "2.4.4",
+  "scope": "First-axis ordinary triangle sections, 4x4 leaves, encoded FP32",
+  "sources": {
+    "native_runner.mm": "84fa52018fc645a956f1e7492bc25359ae9a0c806433dc2efd5029dec174b34a",
+    "triangle_sections.metal": "33335b9de3a5102c221e3ed5e5c09d19c96d4ae4f70d491093774928e7ac8e7f",
+    "triangle_sections.py": "c65376f444db6132e104cae88a35fe3af61ae4edd396ce0e950650a8a8a7c3cd"
+  },
+  "start": "2026-12-20T15:32:02.791036+00:00",
+  "threshold": 2e-06
+}
