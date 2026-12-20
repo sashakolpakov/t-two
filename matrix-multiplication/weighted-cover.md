@@ -2,6 +2,8 @@
 
 **Reweighting alone saves at least 0.01% of the real arithmetic at every order from 148 for complex inputs and 210 for real inputs** in the recursive family below. Both sides already reuse the same sums and have the same weighted row and column entries available. They tie at 147 complex and 209 real. This is a small but persistent effect.
 
+The [revised circuit](transported.md#what-changes-in-the-linear-maps) reuses the partial signed margins and shares a difference across reversed edges. T remains the reference for that comparison.
+
 The comparison uses three circuits for the same [pinned LITA formulas](https://github.com/khoruzhii/lita/blob/1486ce42b393f689f509ecd79717f8bc98a9d57b/scripts/lita.py).
 
 * **P** uses the [previous factored linear maps](practical_bases.py).

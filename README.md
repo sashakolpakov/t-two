@@ -2,28 +2,29 @@
 
 How many scalar multiplications suffice to multiply two arbitrary complex $n\times n$ matrices exactly? A formula for all entries of $AB$ gives an upper bound. Establishing a minimum also requires a lower bound.
 
-## A practical gain for complex matrices
+## A retained arithmetic saving for complex matrices
 
-**A three-point change of coordinates saves at least 0.2% of total arithmetic at every complex order from 243**, even when the reference optimizes over all five square batching formulas below. Against the unbatched recursion the guarantee reaches **0.5% from 851**. Both sides use the same reweighted LITA formulas, rectangular recursion and optional tiled remainder.
+**Every integer complex order from 165 saves at least 0.02% of the total real operations against the matched reference defined in the [proof](matrix-multiplication/transported.md).** Both sides optimize 179 square steps with the same order-two basis changes, all five square grids, paired and rectangular batches, recursive rectangular points and an optional tiled remainder. This is a comparison of exact arithmetic circuits. Wall time, memory traffic and floating-point accuracy remain open.
 
-Use the basis $1,\zeta$ with $\zeta^2+\zeta+1=0$. Three zero-sum functions on a common three-point torsor encode the inputs and output test. Each inner complex multiplication uses the usual three real products and needs only **four additions**. Converting the two inputs and output costs nine real operations per matrix entry. A single conversion can serve thousands of inner products.
+Two changes account for the difference. The first reuses row and column sums from a common origin in the LITA linear maps, removing 4,121 operations at order 32 while keeping 14,180 bilinear products. The second uses a three-point torsor to perform complex multiplication with four additions inside a transformed basis. A core can use either representation. The comparison charges every real addition, product and nonunit scale, including the nine operations per entry to convert two inputs and the output when needed.
 
-The table adds the paired and rectangular batch options on both sides. It measures the extra benefit of admitting the new coordinates in the same search. This broader comparison has a tie at 3,072.
-
-| Complex order | Earlier real operations | With coordinate change available | Extra saving |
+| Complex order | Matched reference | With both options | Fewer real operations |
 |---:|---:|---:|---:|
-| 1,024 | 2,754,950,144 | 2,719,918,848 | 1.2716% |
-| 2,048 | 19,024,126,976 | 18,750,596,352 | 1.4378% |
-| 3,072 | 58,028,657,778 | 58,028,657,778 | 0% |
-| 4,096 | 126,801,958,624 | 125,870,052,802 | 0.7349% |
-| 4,608 | 182,447,527,968 | 179,332,762,464 | 1.7072% |
-| 6,144 | 374,677,763,040 | 368,472,029,024 | 1.6563% |
-| 8,192 | 835,232,807,680 | 824,579,719,040 | 1.2755% |
-| 16,384 | 5,456,451,178,496 | 5,373,117,532,160 | 1.5272% |
+| 1,024 | 2,698,199,552 | 2,654,728,448 | 1.6111% |
+| 2,048 | 18,487,498,496 | 18,229,315,328 | 1.3965% |
+| 3,072 | 56,851,338,960 | 56,263,348,944 | 1.0343% |
+| 4,096 | 124,418,138,080 | 124,316,860,384 | 0.0814% |
+| 6,144 | 373,914,132,192 | 367,689,986,400 | 1.6646% |
+| 8,192 | 828,847,594,752 | 821,452,032,896 | 0.8923% |
+| 16,384 | 5,426,989,501,952 | 5,349,551,725,568 | 1.4269% |
+| 32,768 | 36,920,003,554,304 | 36,295,605,037,568 | 1.6912% |
+| 65,536 | 225,917,226,046,592 | 222,035,964,694,784 | 1.7180% |
 
-The arithmetic model includes fixed real scalings, including those involving $\sqrt3$. GPU speed and numerical accuracy require separate tests.
+At 3,072 the [earlier coordinate-only comparison](matrix-multiplication/eisenstein.md#matched-prices-and-the-broader-search) tied. At 4,096 the best circuit still uses Cartesian coordinates and saves work through the revised real maps. At 65,536 the coordinate change supplies the entire improvement.
 
-[Proof and limits](matrix-multiplication/eisenstein.md) · [Exact identities and recurrence](matrix-multiplication/eisenstein.py) · [Square batches](matrix-multiplication/eisenstein_square.py) · [Broader comparison](matrix-multiplication/eisenstein_batches.py)
+**Real matrices are a separate case.** Against the matched recursion without grids the saving is at least 0.06% from order 259. With grids the real counts tie at 8,192 and 65,536. The [full comparison](matrix-multiplication/transported.md#practical-orders) separates the contributions and includes those ties.
+
+[Proof](matrix-multiplication/transported.md) · [Revised real maps](matrix-multiplication/transported_maps.py) · [Basis identities](matrix-multiplication/transported.py) · [Integer checks](matrix-multiplication/broad_cover.py) · [Exact prices and chosen plans](matrix-multiplication/broad_prices.py)
 
 ## Total arithmetic for one real or complex product
 

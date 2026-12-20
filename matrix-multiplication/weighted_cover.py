@@ -144,10 +144,11 @@ def brute_force(table, n):
     return best
 
 
-def rim_minimum(table, n):
+def rim_minimum(table, n, core=None):
     """Exact minimum over the unpeeled price and all legal one-rim splits."""
     f, w = table.value, table.width
-    best = f[n], n, 0
+    g = f if core is None else core
+    best = g[n], n, 0
     # A tile of side b costs at least F(b)/b^2 times the covered area,
     # multiplied by max(1,h/b). Round the lower bound down.
     area_cost = [0]*(n+1)
@@ -163,7 +164,7 @@ def rim_minimum(table, n):
     for h in range(1, n//8+1):
         s = n-h
         area = n*n+n*s+s*s
-        budget = best[0]-f[s]
+        budget = best[0]-g[s]
         if area*area_cost[h] >= SCALE*budget:
             continue
         for b in range(1, n+1):
@@ -173,10 +174,10 @@ def rim_minimum(table, n):
             a, l = (n-1)//b+1, (s-1)//b+1
             products = u*(a*a+a*l+l*l)
             outputs = a*a+u*(a+l)
-            work = f[s]+products*f[b]+w*((products-outputs)*b*b+n*n)
+            work = g[s]+products*f[b]+w*((products-outputs)*b*b+n*n)
             if work < best[0]:
                 best = work, s, b
-                budget = work-f[s]
+                budget = work-g[s]
     return best
 
 

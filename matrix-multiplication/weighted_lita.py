@@ -145,8 +145,8 @@ class Tape:
         return v[1:self.n+1]
 
 
-def lift(tape, n):
-    """Shared margins of the signed input, then the adjusted coordinates."""
+def coordinates(tape, n):
+    """Adjusted coordinates and four sets of partial sums of the signed input."""
     d = n//2
     t = d-2
     add, total, scale = tape.add, tape.total, tape.scale
@@ -156,10 +156,14 @@ def lift(tape, n):
         for i in range(d):
             for j in range(d):
                 x[b,i,j] = (1-2*c)*((a*d+i)*n+c*d+j+1)
+    partial = {}
     for a in range(2):
+        b = 3*a
         for i in range(d):
-            row = total(x[2*a+b,i,j] for b in range(2) for j in range(d))
-            col = total(x[2*b+a,j,i] for b in range(2) for j in range(d))
+            row = partial["r", b, i] = total(x[b,i,j] for j in range(d))
+            col = partial["c", b, i] = total(x[b,j,i] for j in range(d))
+            row = add(row, total(x[b ^ 1,i,j] for j in range(d)))
+            col = add(col, total(x[b ^ 2,j,i] for j in range(d)))
             x[2*a,i,d] = x[2*a+1,i,d] = scale(row, Fraction(1, 2*t))
             x[a,d,i] = x[2+a,d,i] = scale(col, Fraction(1, 2*t))
     corner = scale(total(x[b,i,d] for b in (0, 2) for i in range(d)), Fraction(1, 2*t))
@@ -170,7 +174,8 @@ def lift(tape, n):
     rho.append(scale(total(rho), Fraction(1, t)))
     c0 = [add(x[2,i,i], g) for i in range(d)]
     c1 = [add(x[3,i,i], -g) for i in range(d)]
-    closing = scale(total(c0+c1), Fraction(1, t))
+    csum = total(c0)
+    closing = scale(add(csum, total(c1)), Fraction(1, t))
     c1.append(total((-g, -corner, -rho[d])))
     c0.append(add(closing, -c1[d]))
     tape.close("lift")
@@ -186,6 +191,16 @@ def lift(tape, n):
             y[3,i,j] = g if diag else add(x[3,i,j], -c1[j])
     tape.close("entries")
 
+    return g, y, (partial, x, rho, c0, c1, csum)
+
+
+def lift(tape, n):
+    """Shared margins of the signed input, then the adjusted coordinates."""
+    g, y, _ = coordinates(tape, n)
+    d = n//2
+    t = d-2
+    total, scale = tape.total, tape.scale
+    ix = range(d+1)
     # Row and column totals share each weighted corner. The other scaled
     # wires remain available for triangles, identically in both schedules.
     cache = {key: scale(v, -t) for key, v in y.items()
@@ -257,6 +272,10 @@ def axis(gen, n, slot, move, tape):
     tape.close("triangles")
     yield from ordinary(d, slot, tape, g, y, rows, cols)
     tape.close("ordinary")
+    yield from closing_terms(gen, d, slot, tape, g, y, rows, cols)
+
+
+def closing_terms(gen, d, slot, tape, g, y, rows, cols):
     # Keep the original last two groups. Expand only their short forms
     # in the coordinates already computed, without materializing dense maps.
     form = lambda j: gen._Form({abs(j): 1 if j > 0 else -1})

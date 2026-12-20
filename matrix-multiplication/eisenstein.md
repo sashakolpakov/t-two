@@ -4,6 +4,8 @@
 
 A broader search that also packs rectangular products and pairs of real products gives an extra 0.7349% at 4,096 and 1.2755% at 8,192. It gives a **tie at 3,072**. The uniform square-batch theorem does not cover these two additional ways of packing. All counts concern exact arithmetic with real constants including $\sqrt3$. Memory traffic, finite-precision accuracy and GPU performance remain open.
 
+The [extended proof](transported.md) includes paired and rectangular schedules by combining this coordinate change with revised real maps. It resolves the 3,072 tie for that larger construction. The results below isolate the earlier coordinate change.
+
 ## A three-point tensor with four additions
 
 Choose an origin on a three-point cyclic torsor. Label its points $0,1,2$ in that order. A zero-sum function on the torsor has two free values. Use the following three functions, with the last one testing the output coordinates.
