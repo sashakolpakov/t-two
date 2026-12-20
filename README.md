@@ -2,7 +2,56 @@
 
 How many real operations suffice to multiply two arbitrary dense $n\times n$ matrices? Each construction gives an upper bound. The number of variable products is recorded separately, including for complex inputs and outputs in Cartesian coordinates.
 
-## How much of the saving survives at every order?
+## What survives at practical orders?
+
+**At every integer order from 256 to 16,384 the selected circuit saves
+at least 0.07% in both linear work and variable products. From 6,540
+through 16,384 the minimum guaranteed by the table is 0.38% in both.**
+The [proof and recipes](matrix-multiplication/selected-pairs.md) and
+[32,258 comparisons](matrix-multiplication/selected-pairs.tsv) cover
+arbitrary dense real and Cartesian complex matrices. Each comparison
+uses the recorded equal-price minimizer of the
+[179-step reference](matrix-multiplication/double-lift.md#what-is-compared)
+including 28 LITA bases, recursive paths, coordinate conversion and borders.
+
+A [common change of coordinates](matrix-multiplication/shear-potential.md)
+zeros an entire family of border entries. This lowers the cost of the
+linear maps. Spending part of that saving to deepen selected four-term
+paths lowers the number of products too. At some larger orders the
+[six-label cycle](matrix-multiplication/cycle-eight.md) wins instead.
+
+Within each field the same circuit gives both columns. Linear work counts
+real additions, subtractions and fixed nonunit scales. Signs and copies
+are free. These are arithmetic bounds. GPU throughput remains unmeasured.
+
+| Order | Real linear work saved | Real products saved | Complex linear work saved | Complex products saved |
+|---:|---:|---:|---:|---:|
+| 256 | 1.7605% | 1.7630% | 1.2815% | 1.2835% |
+| 512 | 1.1406% | 1.1425% | 0.7971% | 0.8004% |
+| 1,024 | 0.6976% | 0.6982% | 0.4713% | 0.4725% |
+| 1,536 | 0.4060% | 0.4055% | 0.2648% | 0.2645% |
+| 2,048 | 0.4059% | 0.4055% | 0.2648% | 0.2645% |
+| 3,072 | 3.1867% | 6.0985% | 3.5989% | 6.0985% |
+| 3,687 | 0.1115% | 0.1111% | 0.0705% | 0.0705% |
+| 4,001 | 6.2520% | 8.3857% | 6.5195% | 8.3767% |
+| 4,096 | 3.7044% | 6.0985% | 4.0477% | 6.0985% |
+| 4,648 | 0.0902% | 0.0897% | 1.2431% | 1.2431% |
+| 6,144 | 4.2351% | 9.7504% | 1.0633% | 1.0633% |
+| 7,168 | 3.5864% | 3.5864% | 1.0506% | 1.0506% |
+| 8,192 | 4.0419% | 4.0419% | 1.0418% | 1.0418% |
+| 11,008 | 0.9748% | 0.9748% | 0.8909% | 0.8909% |
+| 12,288 | 0.9258% | 0.9258% | 0.7250% | 0.7250% |
+| 16,384 | 0.9070% | 0.9070% | 0.6250% | 0.6250% |
+
+The smallest simultaneous savings occur at real 4,648 and complex
+3,687. Across the full interval the median of the smaller reduction
+is 0.8510% real and 0.6235% complex. The improvement at 4,096 uses
+the earlier cycle. At real 1,024 the new circuit more than doubles
+the previous 0.332% simultaneous saving.
+
+[Check the signed maps](matrix-multiplication/check_pairs.py) · [Reproduce all prices](matrix-multiplication/select_pairs.py)
+
+## What can be proved without an upper cutoff?
 
 **From order 228 real and 20 complex, one replacement saves at least 0.01% of
 the linear operations and at least 0.01% of the variable products.**
@@ -17,6 +66,11 @@ choices and optimized borders. The replacement can depend on the chosen
 reference plan. It retains the stated percentage when the relative
 price of linear work and products changes with those circuits fixed.
 
+The [order-four lower bound](matrix-multiplication/binary-grid-barrier.md)
+explains a smaller unresolved case. At real 68 a change of matrix index
+bases alone cannot reduce the linear cost of the two binary steps with
+the same 49 classical children. The bound allows mixed intermediates.
+
 The [proof](matrix-multiplication/joint-percentage.md) uses the linear
 work saved by the tensor maps to fund seven-product replacements in
 selected classical subproblems. It checks every core through 500,000
@@ -26,30 +80,7 @@ in each count against every reference plan**. A separate
 [additive guarantee](matrix-multiplication/joint-bound.md) can be
 stronger at smaller orders.
 
-### Practical results with lower linear work and fewer products
-
-Each row compares the same two circuits in both columns. The complete
-[table](matrix-multiplication/joint-savings.tsv) gives both counts for
-each order, with the replacement in the last three columns.
-
-| Order | Real linear work saved | Real products saved | Complex linear work saved | Complex products saved |
-|---:|---:|---:|---:|---:|
-| 256 | 0.738% | 0.739% | 0.639% | 0.638% |
-| 512 | 0.560% | 0.560% | 0.383% | 0.383% |
-| 1,024 | 0.332% | 0.332% | 0.225% | 0.225% |
-| 1,536 | 0.194% | 0.194% | 0.131% | 0.131% |
-| 2,048 | 0.194% | 0.194% | 0.131% | 0.131% |
-| 3,072 | 3.187% | 6.099% | 3.599% | 6.099% |
-| 3,584 | 3.471% | 6.099% | 3.845% | 6.099% |
-| 4,001 | 6.252% | 8.386% | 6.519% | 8.377% |
-| 4,096 | 3.704% | 6.099% | 4.048% | 6.099% |
-
-Across orders 256 through 4,096 the smaller of the two percentages
-falls to 0.05689% at real 3,691 and 0.03874% at complex 3,685.
-The medians are 0.21950% and 0.14920%, respectively.
-These are exact arithmetic counts. They establish no GPU speedup.
-
-### When minimizing total work and products together
+### Earlier comparison minimizing total work and products together
 
 The following comparison allows linear operations to increase when
 the reduction in variable products covers their cost. Each total
@@ -88,9 +119,9 @@ time and data movement are unmeasured.
 
 **Separating products from linear work matters.** At real order 1,024
 the table's circuit uses 3,578,176 more linear operations. The
-[separate selection](matrix-multiplication/joint-savings.md#when-linear-operations-and-products-must-both-decrease)
-saves 1,779,968 linear operations and 1,182,720 products at that order.
-It lowers both counts throughout the tested range, so any nonnegative
+[new selection](matrix-multiplication/selected-pairs.md#why-the-algebra-helps)
+saves 3,735,392 linear operations and 2,483,712 products at that order.
+It lowers both counts throughout its range, so any nonnegative
 relative prices preserve its advantage over the fixed reference. At
 real 4,096 both selections use the same circuit, saving 3.704% of
 linear work and 6.099% of products.

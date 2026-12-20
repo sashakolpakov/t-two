@@ -17,11 +17,11 @@ LIMIT = 4096
 ROOT = Path(__file__).parent
 
 
-def matched():
+def matched(discount_rule=discounts,*,limit=LIMIT,borders=None):
     """Keep the control's choices and collect independent sets of identical leaves."""
     old = origin_prices.PRIOR
-    tables = origin_prices.build(old,LIMIT)
-    discount = tuple(discounts())
+    tables = origin_prices.build(old,limit)
+    discount = tuple(discount_rule())
 
     def square(w,n):
         if w==1:
@@ -71,31 +71,38 @@ def matched():
         c,x,y = visit(mode,n,0,num,leaves)
         return c+(9*num*n*n if mode=="encoded" else 0),x,y
 
-    with (ROOT/"practical-orders.tsv").open() as base,(ROOT/"sheared-orders.tsv").open() as ref:
-        for row,rec in zip(csv.DictReader(base,delimiter="\t"),
-                           csv.DictReader(ref,delimiter="\t"),strict=True):
-            w = 1 if row["field"]=="real" else 2
-            n,c,r,s,b = (int(row[f]) for f in ("order","control","control_products",
-                                               "control_core","control_tile"))
-            if n<256:
-                continue
-            leaves = Counter()
-            bill,gain,extra = top(w,s,1,leaves)
-            core = bill,sum(m*4**k*j**3 for (j,k),m in leaves.items())
-            if b:
-                u,v,h = ceil(n,b),ceil(s,b),ceil(n-s,b)
-                calls = h*(u*u+u*v+v*v)
-                merges = calls-u*u-h*(u+v)
-                t,x,y = top(w,b,calls,leaves)
-                bill += t+w*(n*n+merges*b*b)
-                gain += x
-                extra += y
-            products = sum(m*4**k*j**3 for (j,k),m in leaves.items())
-            if (c!=bill or r!=products or int(rec["matched"])+gain!=c or
-                (row["field"],n,c,r)!=(rec["field"],int(rec["order"]),
-                        int(rec["control"]),int(rec["control_and_matched_products"]))):
-                raise ArithmeticError(("control reconstruction",n,w,c,r,bill,products))
-            yield w,n,c,r,leaves,gain+extra,rec,(s,c-core[0],r-core[1])
+    def records():
+        with (ROOT/"practical-orders.tsv").open() as base,(ROOT/"sheared-orders.tsv").open() as ref:
+            for row,rec in zip(csv.DictReader(base,delimiter="\t"),
+                               csv.DictReader(ref,delimiter="\t"),strict=True):
+                w = 1 if row["field"]=="real" else 2
+                n,c,r,s,b = (int(row[f]) for f in ("order","control","control_products",
+                                                   "control_core","control_tile"))
+                if n<256:
+                    continue
+                if (row["field"],n,c,r)!=(rec["field"],int(rec["order"]),
+                        int(rec["control"]),int(rec["control_and_matched_products"])):
+                    raise ArithmeticError("inconsistent saved comparison")
+                yield w,n,c,r,s,b,rec
+
+    source = records() if borders is None else borders(tables)
+    for w,n,c,r,s,b,rec in source:
+        leaves = Counter()
+        bill,gain,extra = top(w,s,1,leaves)
+        core = bill,sum(m*4**k*j**3 for (j,k),m in leaves.items())
+        if b:
+            u,v,h = ceil(n,b),ceil(s,b),ceil(n-s,b)
+            calls = h*(u*u+u*v+v*v)
+            merges = calls-u*u-h*(u+v)
+            t,x,y = top(w,b,calls,leaves)
+            bill += t+w*(n*n+merges*b*b)
+            gain += x
+            extra += y
+        products = sum(m*4**k*j**3 for (j,k),m in leaves.items())
+        if (c!=bill or (r is not None and r!=products) or
+                ("matched" in rec and int(rec["matched"])+gain!=c)):
+            raise ArithmeticError(("control reconstruction",n,w,c,r,bill,products))
+        yield w,n,c,products,leaves,gain+extra,rec,(s,c-core[0],products-core[1])
 
 
 def select(c,r,offers):
