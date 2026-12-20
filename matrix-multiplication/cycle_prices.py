@@ -9,7 +9,9 @@ from functools import cache
 from itertools import chain
 
 import cycle_eight
+import cycle_projection
 import cycle_shift
+import five_triples
 import marked_grid
 import partial_lanes
 import six_panels
@@ -36,13 +38,20 @@ def entries(p):
             if t % 2:
                 r, l, m, z = cycle_shift.cost(t)
                 yield 2*t*t, r, l+m, z, ("shift", t, 0)
-            else:
-                for a in range(1, min(5, (t-1)//2)+1):
-                    for b in range(a, min(8, t-1-a)+1):
+            for a in range(1, 6):
+                for b in range(a, min(10, t-1-a)+1):
+                    if a+b < t-1:
+                        q, r, l, m, z = cycle_projection.cost(t, a, b)
+                    elif t % 2:
+                        continue
+                    else:
                         q, r, l, m, z = partial_lanes.cut(t, a, b)
-                        yield q, r, l+m, z, ("cut", t, (a,b))
+                    yield q, r, l+m, z, ("cut", t, (a,b))
     elif p in (12, 14):
         for t in range(4, 43):
+            if p == 14:
+                q, r, l, m, z = marked_grid.hybrid(t)
+                yield q, r, l+m, z, (p, t, "hybrid")
             for colors in (1, 2):
                 q, r, l, m, z = marked_grid.special(p, t, colors)
                 yield q, r, l+m, z, (p, t, -colors)
@@ -157,7 +166,9 @@ def shared_catalog(p):
     records = []
     for q, r, ab, out, tag in catalog(p):
         method, t, a, j = tag
-        if a < 0:
+        if a == "hybrid":
+            _, points, left, _, _ = marked_grid.hybrid(t)
+        elif a < 0:
             _, points, left, _, _ = marked_grid.special(p, t, -a)
         else:
             _, points, left, _, _ = marked_grid.cost(p, t, a)
@@ -177,8 +188,8 @@ def shared_squares(p, n, f, w):
     return z
 
 
-def share_outer(n, f, w, grids, z):
-    """Partition the sixteen triples as 14+2 or 12+4."""
+def share_outer(n, f, w, grids, single, z, new):
+    """One shared group with the remaining terms charged separately."""
     end = ceil(n, 4)
     a = shared_squares(12, end, f, w)
     b = shared_squares(14, end, f, w)
@@ -189,6 +200,19 @@ def share_outer(n, f, w, grids, z):
         body = min(b[v]+min(pair, 6*f[v]), a[v]+four)
         i = min(n, 4*v)
         z[i] = min(z[i], (REWEIGHTED+EXTRA)*w*v*v+body)
+        if single[v] < f[v]:
+            new[i] = min(new[i], (REWEIGHTED+EXTRA)*w*v*v+
+                         min(b[v]+6*single[v], a[v]+12*single[v]))
+        # The transformed order-five scheme has 14 disjoint triples.
+        if (v-1)*5 < n:
+            j = min(n, 5*v)
+            options = [(2, grids[14][h]+30*w*h*h),
+                       *((p, vec[v]) for p, vec in grids.items())]
+            for one, arr in ((f[v], z), (single[v], new)):
+                groups = Groups(one, options)
+                val = min(a[v]+groups.bill(five_triples.RANK-36),
+                          b[v]+groups.bill(five_triples.RANK-42))
+                arr[j] = min(arr[j], five_triples.MAPS*w*v*v+val)
 
 
 def sweep(n, mode, f, real):
@@ -202,7 +226,7 @@ def sweep(n, mode, f, real):
     # Reserve the actual cycle prices until all mixed square groups are priced.
     single = array("Q", (min(x,y) for x,y in zip(f,new)))
     group_sweep(n, f, w, grids, single, z, new)
-    share_outer(n, f, w, grids, z)
+    share_outer(n, f, w, grids, single, z, new)
     del grids, single
     for p in (12, 14):
         rect = rectangles(n, p, mode)
@@ -276,12 +300,17 @@ def literal(mode, p, rec, i, h):
     w = 1+(mode != 0)
     if p == 1:
         if method == "cut":
-            u, *raw = partial_lanes.cut(t, *a)
+            if sum(a) == t-1:
+                u, *raw = partial_lanes.cut(t, *a)
+            else:
+                u, *raw = cycle_projection.cost(t, *a)
         else:
             raw = cycle_shift.cost(t) if method == "shift" else cycle_eight.cost(t)
             u = 2*t*t
     elif p in (12, 14):
-        if a < 0:
+        if a == "hybrid":
+            u, *raw = marked_grid.hybrid(t)
+        elif a < 0:
             u, *raw = marked_grid.special(p, t, -a)
         else:
             u, *raw = marked_grid.cost(p, t, a)
@@ -361,6 +390,10 @@ def direct(n, mode, tables, cycle):
             for size in (12, 14):
                 bill, label2, k = square(size, v)
                 rest.append((bill, f"{label2}/{k}"))
+        if cycle:
+            amount, item, size = square(1, v)
+            count = 48-3*p
+            rest.append((amount*count, f"{count}*{item}/{size}"))
         for value, more in rest:
             if extra+charge+value == target:
                 return "4/"+tag+"+"+more
@@ -405,24 +438,32 @@ def direct(n, mode, tables, cycle):
         price, pair_tag, pair_k = square(14, half)
         packed[2] = (price+30*w*half*half, "two/"+pair_tag, pair_k)
         groups = Groups(single[0], [(p,c[0]) for p,c in packed.items()])
-        if w*a*v*v+groups.bill(r) == target:
+        cases = [(w*a*v*v, r, f"{base}x2^{levels}/")]
+        if d == 5:
+            for p in (12, 14):
+                shared, label = together(p, v)
+                cases.append((w*five_triples.MAPS*v*v+shared, r-3*p, "5/"+label+"+"))
+        for price, remain, prefix in cases:
+            if price+groups.bill(remain) != target:
+                continue
             terms = []
-            for p, copies in groups.plan(r):
+            for p, copies in groups.plan(remain):
                 _, tag, k = single if p == 1 else packed[p]
                 terms.append(f"{copies}*{tag}/{k}" if k else f"{copies}*{tag}")
-            return f"{base}x2^{levels}/"+"+".join(terms)
+            return prefix+"+".join(terms)
     raise ArithmeticError(f"no reconstruction at {(n, mode, cycle)}")
 
 
 # Same reference and large-order proof as batch_only.py.
-BANDS = {1: ((3688, 1), (33619, 10), (38644, 100)),
-         2: ((25206, 1), (25208, 10), (25223, 100), (38645, 200), (50191, 300), (50439, 400))}
+BANDS = {1: ((3686, 1), (33619, 10), (38644, 100)),
+         2: ((15514, 1), (16647, 10), (25214, 100), (38642, 200), (38665, 300), (50419, 400))}
 COMMON_TIES = (1664, 1920, 2176, 2432, 2816, 2944, 3328)
 TIES = {1: COMMON_TIES, 2: COMMON_TIES}
 SAMPLES = (1024, 1536, 1664, 1792, 1920, 2048, 2176, 2432, 2816, 2944, 3072,
-           3328, 3456, 3687, 3688, 4096, 4608, 5952, 5956, 6144, 7168, 8192,
-           9728, 9856, 10000, 11392, 12288, 13312, 14848, 16384, 16640, 16768, 19456,
-           21504, 22016, 24576, 25088, 25205, 25206, 25209, 25223, 29184, 32256, 32500,
+           3328, 3456, 3685, 3686, 3687, 3688, 4096, 4608, 5952, 5956, 6144, 7168, 8192,
+           9728, 9828, 9856, 10000, 11392, 12288, 13312, 14848, 15497, 15504, 15513,
+           15514, 15552, 15561, 16384, 16640, 16646, 16647, 16768, 19456, 21504, 22016, 24576,
+           25088, 25089, 25153, 25200, 25205, 25206, 25209, 25214, 25223, 29184, 32256, 32500,
            32768, 33280, 33536, 33600, 33645, 38644, 38912, 40960, 44032, 45056, 49152,
            50400, 59319, 65536)
 

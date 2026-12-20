@@ -6,7 +6,7 @@ How many scalar multiplications suffice to multiply two arbitrary complex $n\tim
 
 **Every multiple of 128 from 3,456 onward now saves arithmetic for both real and complex inputs.** This includes all 481 multiples of 128 from 4,096 through 65,536. At every multiple of 4,096 the guarantee is at least **4%** for both fields, with no upper cutoff.
 
-**Without a divisibility condition**, the construction saves arithmetic at every order from **3,688 for real inputs** and **25,206 for complex inputs**. The minimum guaranteed saving in those ranges is 0.01%. For a uniform 1% saving, the sufficient orders are 38,644 and 25,223 respectively.
+**Without a divisibility condition**, the construction saves arithmetic at every order from **3,686 for real inputs** and **15,514 for complex inputs**. The minimum guaranteed saving in those ranges is 0.01%. For a uniform 1% saving, the sufficient orders are 38,644 and 25,214 respectively.
 
 The [reference](matrix-multiplication/batch-only.md) optimizes 179 square steps including 28 pinned LITA bases, rectangular recursion, coordinate changes and a tiled border. The two sides pay the same rates for all real arithmetic, including additions, multiplications, fixed scalings, padding, conversions and assembly. The candidate also uses torsor grids. These counts give no GPU performance guarantee.
 
@@ -14,24 +14,30 @@ The [reference](matrix-multiplication/batch-only.md) optimizes 179 square steps 
 |---:|---:|---:|
 | 1,024 | 0.000000% | 0.000000% |
 | 2,048 | 3.755506% | 4.107041% |
-| 3,456 | 4.386329% | 4.801039% |
-| 3,688 | 0.086789% | 0.867082% |
+| 3,456 | 4.511882% | 4.893936% |
+| 3,686 | 0.038810% | 0.725163% |
+| 3,688 | 0.547901% | 1.230358% |
 | 4,096 | 5.457534% | 5.661333% |
-| 8,192 | 7.143247% | 4.401228% |
-| 10,000 | 8.302468% | 4.644919% |
-| 11,392 | 4.100370% | 0.038486% |
-| 16,384 | 5.753580% | 6.313370% |
-| 16,640 | 0.236090% | 0.030851% |
-| 16,768 | 2.795470% | 0.549643% |
+| 8,192 | 7.143247% | 4.933692% |
+| 10,000 | 8.325355% | 4.660895% |
+| 11,392 | 4.288517% | 0.206798% |
+| 15,514 | 3.614493% | 0.035695% |
+| 15,552 | 3.486167% | 0.040039% |
+| 16,384 | 6.111436% | 6.313370% |
+| 16,640 | 0.394691% | 0.030851% |
+| 16,768 | 2.834007% | 0.549643% |
 | 24,576 | 6.431116% | 6.856669% |
-| 25,206 | 0.651215% | 0.054961% |
+| 25,205 | 0.651611% | 0.503959% |
+| 25,206 | 0.651215% | 0.565902% |
 | 32,768 | 6.698341% | 7.044884% |
 | 33,536 | 0.291975% | 1.932002% |
 | 65,536 | 7.122438% | 14.080670% |
 
-Three changes close the former ties at 11,392, 16,640, 16,768 and 33,536. A restriction removes unused ordered pairs on the six-label cycle. A common choice of three labels concentrates padding in the last contracted position. Six simultaneous rectangular products cover the border around a smaller square core. The [worked examples](matrix-multiplication/cycle-savings.md#three-constructions-for-the-remaining-multiples-of-128) include each cost and its reference.
+At order 25,205, [three changes to the order-five formula](matrix-multiplication/cycle-savings.md#fourteen-triples-in-the-order-five-tensor) create fourteen signed relations on 42 of the 93 input forms. These let three torsor grids share work. At 15,552, [a restriction to 972 digit triples](matrix-multiplication/cycle-savings.md#a-grid-of-capacity-972-at-order-15552) removes grid points while keeping enough positions to hold each block. The proof charges every change to the formulas.
 
-Smaller orders still have ties, including 3,328 in both fields, 3,687 for real inputs and 25,205 for complex inputs. The result concerns the specified family of circuits. Minimum tensor rank, memory traffic, numerical error and execution time are separate questions.
+Three other changes close the former ties at 11,392, 16,640, 16,768 and 33,536. A restriction removes unused ordered pairs on the six-label cycle. A common choice of three labels concentrates padding in the last contracted position. Six simultaneous rectangular products cover the border around a smaller square core. The [worked examples](matrix-multiplication/cycle-savings.md#three-constructions-for-the-remaining-multiples-of-128) include each cost and its reference.
+
+Smaller orders still have ties, including 3,328 in both fields, 3,685 for real inputs and 15,513 for complex inputs. The result concerns the specified family of circuits. Minimum tensor rank, memory traffic, numerical error and execution time are separate questions.
 
 [Proof and full bounds](matrix-multiplication/cycle-savings.md) · [Exact prices and plans](matrix-multiplication/cycle-samples.tsv) · [Finite verification](matrix-multiplication/cycle_prices.py) · [Infinite-range argument](matrix-multiplication/batch-only.md) · [347 interval witnesses](matrix-multiplication/batch-only.tsv)
 
