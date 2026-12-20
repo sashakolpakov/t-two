@@ -2,7 +2,36 @@
 
 How many scalar multiplications suffice to multiply two arbitrary complex $n\times n$ matrices exactly? A formula for all entries of $AB$ gives an upper bound. Establishing a minimum also requires a lower bound.
 
-## What survives at large sizes?
+## Centered products on nine cyclic torsors
+
+**Every integer order $n\ge10{,}000$ has a bilinear construction below $n^{\log_{32}(14180)}$.** This is the padding-free power law of the [LITA-32 recursion](https://github.com/khoruzhii/lita/blob/1486ce42b393f689f509ecd79717f8bc98a9d57b/README.md#lita). It equals the actual recursive count at powers of 32. The construction also strictly improves the previous mixed-input calculator throughout that range.
+
+| From order | 10,000 | 12,288 | 16,384 | 32,768 | 65,536 | 100,000 |
+|---|---:|---:|---:|---:|---:|---:|
+| Guaranteed product reduction against the power law | 1% | 2% | 5% | 8% | 10% | 14% |
+
+[Proof for every order](matrix-multiplication/order-cover.md) · [134 integer interval witnesses](matrix-multiplication/order-cover.json) · [Verifier and plan lookup](matrix-multiplication/order_cover.py)
+
+Each translated section sums to zero on one coordinate. On a coordinate shared by two inputs, the sections use the same origin and their pairing returns a Kronecker delta. This lets a single grid compute several matrix products. A short list of corrections cancels the remaining cross terms. The [explicit supports and proof](matrix-multiplication/centered.md) build on [Solomonik and Bläser's tensor contraction aggregation](https://arxiv.org/pdf/2610.26563v2#page=29). At exactly 28 simultaneous products of order $t^3$, the new construction saves $5(t+1)^7+3(t+1)^6$ bilinear products against their equation (156).
+
+### Matched comparisons at practical orders
+
+The next columns count **complex products for one matrix multiplication**. Both searches have the same outer tensors, single-product circuits and padding choices. The reference includes all five exact square batch formulas in Solomonik and Bläser's Table 3. The extended search adds the four supports computed here. [Full comparisons, including mixed scalar schedules](matrix-multiplication/batch-comparison.md)
+
+| Order | Bilinear reference | With new batches | Reduction |
+|---:|---:|---:|---:|
+| 2,048 | 1,351,819,707 | 1,351,819,707 | 0% |
+| 4,096 | 9,298,091,736 | 9,298,091,736 | 0% |
+| 8,192 | 61,663,043,831 | 54,845,859,375 | 11.056% |
+| 12,288 | 179,241,010,238 | 162,904,453,181 | 9.114% |
+| 16,384 | 372,324,824,994 | 327,450,261,054 | 12.053% |
+| 32,768 | 2,349,937,167,564 | 2,271,069,072,441 | 3.356% |
+
+The [ordinary real arithmetic analysis](matrix-multiplication/batch-linear.md) uses **only 24-product batches** and counts the linear maps, including recovery. At 16,384 it costs 40.79% fewer real operations than the specified padded $22\cdot22\cdot34$ LITA schedule. At 32,768 it costs 36.12% fewer than $32^3$. At the latter size this schedule uses slightly more products than the minimum in the preceding table. The hardware speed and floating-point behavior of the new constructions remain unmeasured.
+
+Two separate results explain the limits of changing a few LITA terms at a time. [The rank obstruction](matrix-multiplication/path-obstruction.md) rules out improvements confined to individual components at orders 32 and 1,024. [Disjoint two-by-two products](matrix-multiplication/cube-packing.md) reduce the third tensor power, with much smaller savings than batching.
+
+## Earlier paired-leaf construction
 
 **A uniform saving in arithmetic.** For every order above 32, grouping leaves by a common input and reconstructing the translated corrections saves more than **0.05% of all real arithmetic** against the same padded LITA-32 recursion with independent paired leaves. The bound counts sparse transforms, balancing and interpolation. For orders from 512 up the increase in side length from padding is at most 6.25%. [Proof, scope and padding rule](matrix-multiplication/grouped-cost.md)
 
@@ -122,6 +151,8 @@ For the bilinear column, size 2 uses Strassen's seven products. At sizes 3 throu
 
 ## Bounds for any square size
 
+Use `python3 -B batch_compare.py 4096 8192 16384` in `matrix-multiplication/` for a comparison that includes the centered formulas. The original calculator below is kept unchanged so its output can serve as a reproducible baseline.
+
 Given $n$, `counts.py` compares the direct formulas with block decompositions. For a bilinear base of size $d$ using $r$ products, pad to $d\lceil n/d\rceil$ and multiply $r$ smaller blocks recursively. Alternatively take $q=\lfloor n/d\rfloor>0$, recurse on the leading $dq\times dq$ square, and add the $n^3-(dq)^3$ ordinary products outside it. Only bilinear base formulas act on matrix blocks. The innermost scalar computations can exploit commutativity.
 
 For example, at $16\times16$ the direct scalar formula costs 2,296, independent size-4 leaves cost 2,208 and sharing their corrections gives **2,196**. The calculator includes the product-curve construction, the published even-size LITA counts for bases 10 through 64, and the shared-correction construction at every depth for base 32. In the bilinear model it also reports the general Alder–Strassen lower bound $2n^2-1$. [Count calculator](matrix-multiplication/counts.py) · [Alder–Strassen bound](https://epubs.siam.org/doi/10.1137/S0097539703438277)
@@ -176,6 +207,19 @@ We fused the 48 tile combinations with 3M input packing, executed the resulting 
 The basis change cut median time by 19.9% at size 2,048 relative to the original-basis hybrid. That moved the implementation below native by 12.6%. At size 1,024 the hybrid still took longer than native. Standalone 3M was fastest at both sizes. At 2,048, relative Frobenius errors against the same CPU complex128 reference were $8.11\times10^{-7}$ for native, $1.15\times10^{-6}$ for standalone 3M and $4.61\times10^{-6}$ for the sparse hybrid.
 
 ## Reproduce
+
+For the centered construction, run the commands below from the repository root. The first four checks use NumPy and the included data. The outer composition and graph checks additionally fetch pinned sources.
+
+```sh
+cd matrix-multiplication
+python3 -B centered.py
+python3 -B order_cover.py 10000 16384 32768 3200001
+python3 -B batch_compare.py
+python3 -B batch_linear.py
+python3 -B batch_composition.py
+python3 -B path_obstruction.py
+python3 -B cube_packing.py
+```
 
 From the repository root, use Python 3.10 or later. The catalogue, bilinear reductions and restriction checks fetch the pinned Lille files. The scalar checker, cyclic rank check and count calculator run offline.
 
