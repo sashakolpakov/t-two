@@ -1,7 +1,7 @@
 """Verify published square matrix multiplication schemes from the Lille catalogue.
 
 Run `python3 catalogue.py` for all five sizes, or supply sizes as arguments.
-Each call to load_scheme fetches the pinned Maple data from fmm.univ-lille.fr.
+By default load_scheme fetches the pinned Maple data from fmm.univ-lille.fr.
 The Maple tensor file stores its third factor transposed relative to the
 output of A.B, so all three factors already pair entrywise with A, B, C in
 the trilinear form tr(ABC).
@@ -12,6 +12,7 @@ from fractions import Fraction
 from hashlib import sha256
 from itertools import product
 from math import lcm
+from pathlib import Path
 import re
 from urllib.request import urlopen
 
@@ -26,12 +27,15 @@ CATALOGUE = {
 }
 
 
-def load_scheme(n):
+def load_scheme(n, source=None):
     """Return triples of row-major coefficient tuples for the pinned n×n scheme."""
     count, digest = CATALOGUE[n]
     url = f"https://fmm.univ-lille.fr/{n}x{n}x{n}_tensor.mpl.bz2"
-    with urlopen(url, timeout=30) as response:
-        data = response.read()
+    if source is None:
+        with urlopen(url, timeout=30) as response:
+            data = response.read()
+    else:
+        data = Path(source).read_bytes()
     if sha256(data).hexdigest() != digest:
         raise ValueError(f"Lille archive hash mismatch for {url}")
 

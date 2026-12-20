@@ -148,21 +148,25 @@ class Cores:
                 yield self.rectangle(p,t,i,j)+self.outside(n,p), ("rect", p, t, i, j)
 
 
-def compare(orders, depth, shift, field):
-    n = max(orders)
-    real = prices(n, shift, depth)
-    bases = options(shift, depth)
-    f = real if field == "real" else prices(n, shift, depth, real)
+def envelope(n, depth, shift, field, *, four=None):
+    real = prices(n, shift, depth, four=four)
+    bases = options(shift, depth, four=four)
+    f = real if field == "real" else prices(n, shift, depth, real, four=four)
     plan = Cores(f, real, bases)
     cores = plan.sweep()
     inner = None
     if field == "converted":
-        e = prices(n, shift, depth, real, encoded=True)
+        e = prices(n, shift, depth, real, encoded=True, four=four)
         inner = Cores(e, real, bases, encoded=True)
         change = inner.sweep()
         f = exterior(f, e)
         for s in range(1, n+1):
             cores[s] = min(cores[s], change[s]+9*s*s)
+    return f, cores, plan, inner
+
+
+def compare(orders, depth, shift, field, *, four=None):
+    f, cores, plan, inner = envelope(max(orders), depth, shift, field, four=four)
     result = {}
     for size in orders:
         value, s, b = rim_minimum(f, size, cores)

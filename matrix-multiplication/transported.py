@@ -62,12 +62,14 @@ def coefficients():
 
 
 @cache
-def options(shift=True, depth=DEPTH):
+def options(shift=True, depth=DEPTH, *, four=None):
     """Generate the square steps. A width may have competing ranks and prices."""
     if depth not in range(DEPTH+1):
         raise ValueError("unknown depth")
     out = []
     for d, r, a in [(1,1,0), *menu("moved")]:
+        if d == 4 and four is not None:
+            a = four
         if shift and d >= 10:
             a -= savings(d)
         for j in range(depth+1):
@@ -82,12 +84,12 @@ def options(shift=True, depth=DEPTH):
     return tuple(out)
 
 
-def prices(limit, shift=True, depth=DEPTH, real=None, encoded=False):
+def prices(limit, shift=True, depth=DEPTH, real=None, encoded=False, *, four=None):
     """Exact minimum including the rectangular branch at every square level."""
     if encoded and real is None:
         raise ValueError("encoded complex inputs require a real table")
     w = 1 if real is None else 2
-    opts = options(shift, depth)
+    opts = options(shift, depth, four=four)
     rates = [(d,r,w*a,s) for s,(d,r,a,_,_) in enumerate(opts, 2)]
     f, path = array("Q", [0]), array("h", [0])
     for n in range(1, limit+1):

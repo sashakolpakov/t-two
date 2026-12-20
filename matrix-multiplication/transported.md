@@ -9,7 +9,7 @@ We count real scalar operations for one exact matrix product. Each addition, sub
 | $B_0$, 35 square steps | 0.20% for $n\ge124$ | 0.30% for $n\ge28$, 0.625% for $n\ge799$ |
 | $B_4$, 179 square steps | 0.02% for $n\ge165$ | 0.06% for $n\ge259$ |
 
-**The real guarantee excludes grids.** With grids, 8,192 and 65,536 tie in the real comparison. The best real circuit can avoid every map changed here. The complex proof exploits a separate saving at grid points, including those too small to benefit from better large bases.
+**The real guarantee in this table excludes grids.** With grids, 8,192 and 65,536 tie in the real comparison. The best real circuit can avoid every map changed here. The [order-four revision](four-maps.md) resolves both ties and proves the real comparison with grids for every order from 259 through 65,536. The complex proof exploits a separate saving at grid points, including those too small to benefit from better large bases.
 
 ## What changes in the linear maps
 

@@ -2,29 +2,29 @@
 
 How many scalar multiplications suffice to multiply two arbitrary complex $n\times n$ matrices exactly? A formula for all entries of $AB$ gives an upper bound. Establishing a minimum also requires a lower bound.
 
-## A retained arithmetic saving for complex matrices
+## A retained arithmetic saving at practical orders
 
-**Every integer complex order from 165 saves at least 0.02% of the total real operations against the matched reference defined in the [proof](matrix-multiplication/transported.md).** Both sides optimize 179 square steps with the same order-two basis changes, all five square grids, paired and rectangular batches, recursive rectangular points and an optional tiled remainder. This is a comparison of exact arithmetic circuits. Wall time, memory traffic and floating-point accuracy remain open.
+**The revised circuits use fewer real operations at every integer order from 259 through 65,536 for both real and complex matrices.** The [proof](matrix-multiplication/four-maps.md) gives a uniform saving of at least **0.0039% for real inputs** in that range and **0.02% for complex inputs** at every order from 165, with no upper cutoff for the complex bound. The real comparison ties at 258. These are small guarantees against a specified optimized family.
 
-Two changes account for the difference. The first reuses row and column sums from a common origin in the LITA linear maps, removing 4,121 operations at order 32 while keeping 14,180 bilinear products. The second uses a three-point torsor to perform complex multiplication with four additions inside a transformed basis. A core can use either representation. The comparison charges every real addition, product and nonunit scale, including the nine operations per entry to convert two inputs and the output when needed.
+Both sides optimize 179 square steps, five square grids, rectangular batches, paired products where applicable and a tiled remainder. Both get the same order-two basis changes and the same shared sums at order four. The candidate reweights rank-one terms, reuses signed margins in the LITA maps and can switch complex products to three-point coordinates. The costs count real arithmetic for one matrix product, including linear maps, fixed scales, padding and conversion. The complex reference starts and stays in Cartesian coordinates. No throughput or floating-point accuracy claim follows.
 
-| Complex order | Matched reference | With both options | Fewer real operations |
-|---:|---:|---:|---:|
-| 1,024 | 2,698,199,552 | 2,654,728,448 | 1.6111% |
-| 2,048 | 18,487,498,496 | 18,229,315,328 | 1.3965% |
-| 3,072 | 56,851,338,960 | 56,263,348,944 | 1.0343% |
-| 4,096 | 124,418,138,080 | 124,316,860,384 | 0.0814% |
-| 6,144 | 373,914,132,192 | 367,689,986,400 | 1.6646% |
-| 8,192 | 828,847,594,752 | 821,452,032,896 | 0.8923% |
-| 16,384 | 5,426,989,501,952 | 5,349,551,725,568 | 1.4269% |
-| 32,768 | 36,920,003,554,304 | 36,295,605,037,568 | 1.6912% |
-| 65,536 | 225,917,226,046,592 | 222,035,964,694,784 | 1.7180% |
+| Order | Real reference | Real revised | Saved | Complex reference | Complex revised | Saved |
+|---:|---:|---:|---:|---:|---:|---:|
+| 512 | 135,382,016 | 134,327,040 | 0.77926% | 397,816,832 | 391,713,536 | 1.53420% |
+| 1,024 | 904,414,976 | 900,195,072 | 0.46659% | 2,698,199,552 | 2,654,728,448 | 1.61112% |
+| 2,048 | 6,155,508,992 | 6,138,629,376 | 0.27422% | 18,487,498,496 | 18,229,315,328 | 1.39653% |
+| 3,072 | 18,934,717,680 | 18,896,738,544 | 0.20058% | 56,851,338,960 | 56,263,348,944 | 1.03426% |
+| 4,096 | 42,377,542,400 | 42,310,023,936 | 0.15933% | 124,418,138,080 | 124,316,860,384 | 0.08140% |
+| 6,144 | 130,137,784,776 | 130,100,036,040 | 0.02901% | 373,914,132,192 | 367,689,986,400 | 1.66459% |
+| 8,192 | 279,522,290,560 | 279,455,181,696 | 0.02401% | 828,847,594,752 | 818,331,470,720 | 1.26876% |
+| 12,288 | 841,055,720,384 | 840,920,683,456 | 0.01606% | 2,451,811,837,056 | 2,423,292,014,016 | 1.16321% |
+| 16,384 | 1,853,379,453,440 | 1,852,705,907,200 | 0.03634% | 5,415,044,124,160 | 5,337,069,476,864 | 1.43996% |
+| 32,768 | 12,538,373,465,600 | 12,532,112,644,096 | 0.04993% | 36,872,222,043,136 | 36,245,676,042,752 | 1.69924% |
+| 65,536 | 81,503,721,541,184 | 81,499,426,573,888 | 0.00527% | 225,726,100,001,920 | 221,836,248,715,520 | 1.72326% |
 
-At 3,072 the [earlier coordinate-only comparison](matrix-multiplication/eisenstein.md#matched-prices-and-the-broader-search) tied. At 4,096 the best circuit still uses Cartesian coordinates and saves work through the revised real maps. At 65,536 the coordinate change supplies the entire improvement.
+At 65,536 the real schedules have identical bilinear product counts. Choosing representatives $(uA,vB,(uv)^{-1}C)$ for the order-four tensor removes **16 fixed scales per block entry**. That saves 4,294,967,296 real operations out of more than 81 trillion. The [separate controls](matrix-multiplication/four-maps.md#practical-prices) show how much comes from shared expressions, from the revised maps and from complex coordinates. When the complex reference also gets those coordinates, the optimized prices tie at 21,504 and 59,319.
 
-**Real matrices are a separate case.** Against the matched recursion without grids the saving is at least 0.06% from order 259. With grids the real counts tie at 8,192 and 65,536. The [full comparison](matrix-multiplication/transported.md#practical-orders) separates the contributions and includes those ties.
-
-[Proof](matrix-multiplication/transported.md) · [Revised real maps](matrix-multiplication/transported_maps.py) · [Basis identities](matrix-multiplication/transported.py) · [Integer checks](matrix-multiplication/broad_cover.py) · [Exact prices and chosen plans](matrix-multiplication/broad_prices.py)
+[Proof and comparison](matrix-multiplication/four-maps.md) · [Order-four circuit](matrix-multiplication/four_maps.py) · [Full-range verifier](matrix-multiplication/practical_cover.py) · [Grid induction](matrix-multiplication/transported.md) · [Three-point identity](matrix-multiplication/eisenstein.md)
 
 ## Total arithmetic for one real or complex product
 

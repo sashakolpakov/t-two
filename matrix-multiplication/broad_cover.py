@@ -150,21 +150,21 @@ def growth(f, first, last, tenths):
     print("Growth", first, last, "upper millionths", worst)
 
 
-def verify(depth):
+def verify(depth, *, reference_four=None, revised_four=None):
     width, m, ppm, start_real, start_complex, bp = RUNS[depth]
-    bases = options(False, depth)
+    bases = options(False, depth, four=reference_four)
     if (max(o[0] for o in bases) != width or
             any(not (d*d <= r and 0 <= a <= 53*(r-d*d)) for d,r,a,_,_ in bases)):
         raise ArithmeticError("base assumptions")
     if any((d,r,b,i,j) != (d1,r1,min(b,b1),i1,j1)
            for (d,r,b,i,j), (d1,r1,b1,i1,j1)
-           in zip(options(True, depth), bases, strict=True)):
+           in zip(options(True, depth, four=revised_four), bases, strict=True)):
         raise ArithmeticError("unmatched square options")
     print("Reference depth", depth, "square choices", len(bases), flush=True)
     real_end = width*(m-1)
     end = width*(CSTART-1)
-    real = prices(8*real_end//7+1, False, depth)
-    better = prices(real_end)
+    real = prices(8*real_end//7+1, False, depth, four=reference_four)
+    better = prices(real_end, four=revised_four)
     growth(real.value, m, real_end, 16)
     least = min(((real.value[n]-better.value[n])*10**6//(real.value[n]+53*n*n), n)
                 for n in range(m, real_end+1))
@@ -183,8 +183,8 @@ def verify(depth):
     # The real arrays already contain all values needed in the complex proof.
     # Retain enough extra entries for the finite grid eliminations at t=25.
     limit = max(end, 25**3)
-    ref = prices(limit, False, depth, real)
-    inner = prices(limit, True, 4, better, encoded=True)
+    ref = prices(limit, False, depth, real, four=reference_four)
+    inner = prices(limit, True, 4, better, encoded=True, four=revised_four)
     f, e = ref.value, inner.value
     growth(f, 16, 16*width, 19)
     least = min(((f[n]-e[n]-9*n*n)*10**6//f[n], n) for n in range(CSTART, end+1))
