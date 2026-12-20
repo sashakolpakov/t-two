@@ -4,9 +4,9 @@ How many scalar multiplications suffice to multiply two arbitrary complex $n\tim
 
 ## Savings at practical orders
 
-**Every power of two from 2,048 saves at least 3.75% for real inputs and 3.09% for complex inputs.** This is a guarantee on total real arithmetic for one exact matrix product. Both sides use the same maps, 179 square options including 28 pinned LITA bases, rectangular recursion, conversions and tiled remainders. The candidate can evaluate terms together on torsor grids. The comparison makes no GPU throughput claim.
+**Every multiple of 4,096 saves at least 4% of the total arithmetic for real and complex inputs, with no upper cutoff.** Every multiple of 512 from 1,536 also improves. The guaranteed minimum there is 0.17% real and 0.11% complex.
 
-The new [eight-row construction](matrix-multiplication/cycle-eight.md) pairs unwanted terms by relabeling six torsors. It reuses the four distinct block transforms in each slot. At real order 4,096 this alone brings 42,310,023,936 operations down to 40,000,939,968. At 16,384 the best schedule uses a different grid and gets no further saving from the eight-row construction.
+Two exact constructions work together. The [six-label cycle](matrix-multiplication/cycle-eight.md) pairs unwanted terms by relabeling the torsors. The order-four formula has [16 linear dependencies](matrix-multiplication/cycle-savings.md#reusing-an-encoded-matrix-across-three-grids) that let one grid reuse two others' encoded inputs. The combination resolves the two previous ties at real order 33,280 and complex order 25,088.
 
 | Order | Real inputs, arithmetic saved | Complex inputs, arithmetic saved |
 |---:|---:|---:|
@@ -14,20 +14,20 @@ The new [eight-row construction](matrix-multiplication/cycle-eight.md) pairs unw
 | 1,536 | 0.172774% | 0.568787% |
 | 2,048 | 3.755506% | 4.107041% |
 | 4,096 | 5.457534% | 5.661333% |
-| 8,192 | 7.143247% | 3.099496% |
-| 10,000 | 7.577898% | 4.139142% |
-| 14,848 | 3.213021% | 0.113910% |
-| 16,384 | 4.178935% | 4.369985% |
-| 19,456 | 0.204786% | 0.068121% |
-| 25,088 | 0.592849% | 0.000000% |
-| 32,768 | 4.375561% | 5.128604% |
-| 33,280 | 0.000000% | 1.841045% |
-| 45,056 | 3.881695% | 5.199093% |
-| 65,536 | 6.866043% | 14.080670% |
+| 8,192 | 7.143247% | 4.401228% |
+| 16,384 | 5.753580% | 6.313370% |
+| 16,640 | 0.000000% | 0.000000% |
+| 24,576 | 6.431116% | 6.856669% |
+| 25,088 | 0.592849% | 0.381435% |
+| 32,768 | 6.698341% | 7.044884% |
+| 33,280 | 1.567859% | 2.333653% |
+| 65,536 | 7.122438% | 14.080670% |
 
-The [proof](matrix-multiplication/cycle-savings.md) covers every multiple of 1,024 from 2,048, with smaller guarantees between powers of two. Among multiples of 512 from 1,536 the current menu ties at 33,280 real and at 25,088 complex. **For every integer order from 50,431 real or 38,102 complex the saving is at least 1%.** The [exact prices](matrix-multiplication/cycle-samples.tsv) also isolate the extra effect of allowing the new cycle.
+The reference optimizes 179 square steps including 28 pinned LITA bases, rectangular recursion, coordinate changes and tiled remainders. Both sides pay for linear maps, scalings, padding, assembly and conversions. The candidate can evaluate groups of products together on torsor grids. The [exact counts and plans](matrix-multiplication/cycle-samples.tsv) separate the extra effect of the six-label cycle from other grid options. These are arithmetic savings. GPU throughput remains unmeasured for these circuits.
 
-[Finite verification](matrix-multiplication/cycle_prices.py) · [Independent projection checks](matrix-multiplication/marked_grid_check.py) · [Reference and infinite proof](matrix-multiplication/batch-only.md) · [347 interval witnesses](matrix-multiplication/batch-only.tsv)
+**Without any divisibility requirement**, the proof gives at least 0.10% at every order from 33,645 real or 25,209 complex. The 1% guarantee starts at 50,431 real or 32,500 complex. Smaller orders can still tie, including 16,640 in both fields.
+
+[Proof and worked examples](matrix-multiplication/cycle-savings.md) · [Exact triple check](matrix-multiplication/triple_sharing.py) · [Finite verification](matrix-multiplication/cycle_prices.py) · [Reference and infinite proof](matrix-multiplication/batch-only.md) · [347 interval witnesses](matrix-multiplication/batch-only.tsv)
 
 ## What further savings persist when both sides can batch
 

@@ -1,25 +1,25 @@
 # How much does the torsor construction save at practical orders?
 
-**The construction saves at least 3.75% of the total real arithmetic for real inputs and 3.09% for complex inputs on every power of two from 2,048.** The proof covers every positive multiple of 4,096 and separately covers 2,048. For example the real cost at 4,096 drops from 42,310,023,936 to 40,000,939,968. This uses the [eight block products on six torsors](cycle-eight.md).
+**Every positive multiple of 4,096 saves at least 4% of the real arithmetic, for real and complex inputs.** Every multiple of 512 from 1,536 also has a strict saving. Two former ties show why the smaller bound requires different ideas. The [shared order-four inputs](#reusing-an-encoded-matrix-across-three-grids) and the [rectangular border products](#a-shared-core-and-three-rectangular-border-products) together save 0.381435% at complex order 25,088 and 1.567859% at real order 33,280.
 
-Here are sufficient bounds against the same **unbatched** reference, with no upper cutoff. Percentages are fractions of the reference price.
+These are sufficient bounds against the same **unbatched** reference, with no upper cutoff. Percentages are fractions of the reference price.
 
 | Orders | Real saving at least | Complex saving at least |
 |---|---:|---:|
-| Every multiple of 4,096 | 3.88% | 3.09% |
-| Every power of two from 2,048 | 3.75% | 3.09% |
-| Every multiple of 2,048 | 1% | 2.5% |
-| Every multiple of 1,024 from 2,048 | 0.20% | 0.06% |
-| Every multiple of 512 from 1,536, except the ties below | 0.17% | 0.06% |
+| Every multiple of 4,096 | 4% | 4% |
+| Every power of two from 2,048 | 3.75% | 4% |
+| Every multiple of 2,048 | 1% | 3% |
+| Every multiple of 1,024 from 2,048 | 0.30% | 0.57% |
+| Every multiple of 512 from 1,536 | 0.17% | 0.11% |
 
-At real order 33,280 and complex order 25,088 the finite menu ties the reference. At order 1,024 both fields tie. These equalities concern the tested menu. They leave open better circuits. At order one the real reference already uses a single multiplication, so a strict arithmetic saving at every positive order is impossible.
+This does not resolve every smaller order. For example both fields tie at 1,024 and 16,640 in this search. At order one the real reference already uses a single multiplication, so a strict arithmetic saving at every positive order is impossible.
 
 When the order need not be a multiple of anything the following guarantees hold.
 
 | Guaranteed saving | Every real order from | Every complex order from |
 |---|---:|---:|
-| 0.10% | 44,168 | 26,661 |
-| 1% | 50,431 | 38,102 |
+| 0.10% | 33,645 | 25,209 |
+| 1% | 50,431 | 32,500 |
 | 2% | 98,304 | 38,645 |
 | 3% | 98,304 | 50,191 |
 | 4% | 98,304 | 50,439 |
@@ -28,13 +28,13 @@ When the order need not be a multiple of anything the following guarantees hold.
 
 Use the [unbatched price and rim](batch-only.md#identical-arithmetic-and-recursion-choices) unchanged. Each side gets the same 179 square steps, including 28 pinned LITA bases, the 328-operation order-four maps, the rectangular split, classical stopping, three-real-product conversion and optional three-point coordinates. Both optimize the core and a common tile width for its rim. Charge one per real addition, subtraction, product or fixed nonunit scaling. Signs and copies are free. A fused multiply-add counts as two. Costs include padding, input and output maps, conversions and assembly for one exact square product.
 
-Write $F(n)$ for the best unbatched core and $G(n)$ for the reference after allowing the rim. A candidate may use one torsor grid stage per path through the core. The tiles always use $F$. The [sample file](cycle-samples.tsv) reports three bills at each order.
+Write $F(n)$ for the best unbatched core and $G(n)$ for the reference after allowing the rim. A candidate may use one torsor grid stage per path through the core. For a tiled rim every tile uses $F$. The candidate may also apply a single cycle to each of the three rectangular products in the rim. The [sample file](cycle-samples.tsv) reports three bills at each order.
 
 * **Unbatched** is $G(n)$.
-* **Without cycle** adds the projected and weighted grids, coordinated restrictions, transported changes and the option to place a grid below ordinary recursive steps.
-* **With cycle** also permits [the six-label construction](cycle-eight.md), both directly and in rectangular products.
+* **Without cycle** adds the projected and weighted grids, coordinated restrictions, mixed group sizes, shared triples, transported changes and the option to place a grid below ordinary recursive steps.
+* **With cycle** also permits [the six-label construction](cycle-eight.md), directly, in rectangular products, on leftover terms and on the three parts of the border.
 
-The total saving compares the first and third bills. The extra saving compares the second and third with the second as denominator. In particular the full saving cannot be attributed to the cycle alone.
+Both grid menus pay for the ten extra scalings whenever they use shared triples. The reference and both grid menus use the same unbatched point costs. The total saving compares the first and third bills. The extra saving compares the second and third with the second as denominator. In particular the full saving cannot be attributed to the cycle alone.
 
 | Order | Real total | Real extra | Complex total | Complex extra |
 |---:|---:|---:|---:|---:|
@@ -43,19 +43,23 @@ The total saving compares the first and third bills. The extra saving compares t
 | 2,048 | 3.755506% | 3.755506% | 4.107041% | 4.107041% |
 | 3,072 | 5.291229% | 5.291229% | 5.547042% | 5.547042% |
 | 4,096 | 5.457534% | 5.457534% | 5.661333% | 4.246008% |
-| 6,144 | 5.930953% | 5.127202% | 5.563002% | 0.945181% |
-| 8,192 | 7.143247% | 1.620925% | 3.099496% | 0.094346% |
-| 10,000 | 7.577898% | 6.910462% | 4.139142% | 2.627332% |
+| 6,144 | 5.930953% | 4.686836% | 5.563002% | 0.945181% |
+| 8,192 | 7.143247% | 1.243303% | 4.401228% | 0.000000% |
+| 10,000 | 7.577898% | 6.617548% | 4.139142% | 2.627332% |
+| 13,312 | 0.987906% | 0.987906% | 0.578723% | 0.000000% |
 | 14,848 | 3.213021% | 3.213021% | 0.113910% | 0.113910% |
-| 16,384 | 4.178935% | 0.000000% | 4.369985% | 0.000000% |
-| 19,456 | 0.204786% | 0.163074% | 0.068121% | 0.068121% |
-| 25,088 | 0.592849% | 0.592849% | 0.000000% | 0.000000% |
-| 32,768 | 4.375561% | 0.000000% | 5.128604% | 0.000000% |
-| 33,280 | 0.000000% | 0.000000% | 1.841045% | 0.000000% |
-| 44,032 | 5.499890% | 0.000000% | 9.353407% | 0.000000% |
-| 45,056 | 3.881695% | 0.000000% | 5.199093% | 0.000000% |
-| 49,152 | 5.016221% | 0.000000% | 5.664065% | 0.000000% |
-| 65,536 | 6.866043% | 0.000000% | 14.080670% | 0.000000% |
+| 16,384 | 5.753580% | 0.000000% | 6.313370% | 0.000000% |
+| 16,640 | 0.000000% | 0.000000% | 0.000000% | 0.000000% |
+| 19,456 | 0.302863% | 0.000000% | 0.778668% | 0.000000% |
+| 24,576 | 6.431116% | 0.000000% | 6.856669% | 0.000000% |
+| 25,088 | 0.592849% | 0.592849% | 0.381435% | 0.381435% |
+| 32,768 | 6.698341% | 0.000000% | 7.044884% | 0.000000% |
+| 33,280 | 1.567859% | 1.567859% | 2.333653% | 0.029388% |
+| 33,536 | 0.000000% | 0.000000% | 1.932002% | 0.000000% |
+| 44,032 | 6.059045% | 0.000000% | 9.353407% | 0.000000% |
+| 45,056 | 5.742872% | 0.000000% | 5.697383% | 0.000000% |
+| 49,152 | 7.030067% | 0.000000% | 7.367566% | 0.099968% |
+| 65,536 | 7.122438% | 0.000000% | 14.080670% | 0.000000% |
 
 These are proved circuit charges. A zero extra saving means the best price was already attainable without the cycle. The comparison does not establish a lower bound on matrix multiplication, a reduction in memory traffic or a GPU speedup. In particular it is not a timing comparison against a LITA implementation.
 
@@ -107,7 +111,76 @@ The [finite search](cycle_prices.py) uses $4\le t\le64$ for the cycle and $4\le 
 * Keep the [paired option](transported.md#paired-real-products) for complex inputs. Of three real products, split two into seven products each, paying $30y^2$ for the two steps. Group 12 or 14 of the resulting products. Pay also for any leftovers, the third real product and the conversion.
 * Ordinary unbatched recursion may precede the grid. After computing Cartesian and encoded tables separately, charge the exterior $9n^2$ for the encoded choice. Apply the same rule at the actual core side when peeling a rim.
 
+In the sample plans **shared** denotes a set of three aligned grid evaluations, **two** a group of two split products and **split** six split products forming fourteen triples. A multiplier in front of a grid counts groups.
+
 At fixed $Q$ the square grid price changes only after multiples of $Q$. With equal capacities the rectangular price changes only after multiples of $2Q$ or $3Q$. The suffix sweep records the cheapest covering endpoint including the final clipped endpoint. Oversizing is legal by padding. The verifier reconstructs the printed core plans independently of the sweep. In the sample file the prefix gives core side, tile width (zero for no rim) and mode (0 real, 1 Cartesian, 2 encoded). The grid tuple gives method, $t$, restriction and $j$. Negative restrictions mean ordinary third with $a$ the absolute value. The suffix after the tuple gives the point side or the two rectangular sides.
+
+## Mixing the group sizes
+
+At child side $v$, a square outer step with rank $r$ has $r$ products to assign. Let $e_p$ be the least charge in the chosen menu to evaluate a group of $p$ products. Use single products, batches of $12,14,23,24$ and a two-product option. For the last, split each product by the seven-product formula. The resulting fourteen products fit one grid, giving
+$$
+ e_2=30w\lceil v/2\rceil^2+e_{14}(\lceil v/2\rceil).
+$$
+The without-cycle comparison uses $e_1=f(v)$ while the with-cycle comparison also allows a single cycle at $v$. The two-product and larger options use unbatched point kernels in both comparisons. At the same node the [partition cost](mixed_groups.py) is
+$$
+ D(0)=0,\qquad D(r)=\min_p\big(e_p+D(\max(0,r-p))\big).
+$$
+Each term pays for one full group. When the last group is short its unused products are zero. Removing one group from an optimal assignment proves the reverse inequality. This minimizes over disjoint groups with additive costs. The shared triples below are priced separately.
+
+The recurrence also explains why a short computation suffices at large ranks. Choose $p_*$ minimizing $e_p/p$. If $D(r)=D(r-p_*)+e_{p_*}$ holds for $\max p$ consecutive ranks starting at or above $p_*$, it holds at the next rank. Substitute the equality in each predecessor of that next rank and use the same minimum again. This proves the continuation by induction. The checker compares the shortcut against exact capacity sums, allowing the last 23 excess positions, for 256 price lists at every rank through 1,024.
+
+At real order 33,280 a simple example uses the 33,275 core of the order-five formula. Its 93 terms have side 6,655. Seven 12-product grids at $t=11,k=5$ and nine single cycles at $t=26,k=5$ cost
+$$
+ 7\cdot1710752243950+9\cdot157063054525+1049\cdot6655^2
+ =13{,}435{,}292{,}385{,}600.
+$$
+A border of width five costs another 33,221,427,475. This already beats the reference. The next construction improves the saving again.
+
+## Reusing an encoded matrix across three grids
+
+There is additional structure in the [rank-48 order-four formula](four-maps.md). Write its left, right and test forms as $A_i,B_i,Z_i$ after the 328-operation change of representatives. The 48 left forms partition into 16 triples with
+$$
+ \alpha A_i+\beta A_j=A_k .
+$$
+For example $-\tfrac12 A_0-A_{25}=A_{27}$. In the [list of all sixteen equations](triple_sharing.py) exactly five coefficients have magnitude different from one, and all are nonzero. Multiply $A_i,A_j$ by their respective coefficients and multiply $B_i,B_j$ by the reciprocal coefficients. This uses the product-one scaling freedom of each simple tensor. The test forms do not change. The outer map charge rises from 328 to at most 338 per component and matrix position. The verifier checks every equation and all 4,096 tensor coefficients after rescaling against the [pinned Lille tensor](https://fmm.univ-lille.fr/4x4x4.html).
+
+Assign one triple per row position across three identical batches. All three positions must use the same digit order, origins, sections, padding and external changes. If $E$ is the resulting linear map from the list of left blocks to the list of retained point inputs, the aligned arrays satisfy
+$$
+ E(A^{(3)})=E(A^{(1)})+E(A^{(2)}).
+$$
+Thus evaluate the left digit map twice and form the third result by adding at each retained point. At point side $k$ this changes the bill of three copies of a batch from $3J$ to
+$$
+ J_{\rm shared}=3J-w\,4^j(L-R)k^2 .
+$$
+Here $L,R$ are the charges **before** transport. The new sum sits after the digit maps and before the internal binary steps. Hence there are $4^j$ copies. All three internal steps, external changes, right maps, products and transposed test maps remain charged. This is a reuse of a linear dependency across aligned encodings. The rank of the order-four factor stays 48.
+
+Use either 14 triples plus two, or 12 triples plus four. A pair of leftover triples gives six products of side $v$. Split these six at order two, with $h=\lceil v/2\rceil$, paying $90wh^2$ for their maps. The same left map acts in each member of a triple. Each of the seven child indices therefore gives another triple, making fourteen, exactly enough for three shared 14-row grids of side $h$. Alternatively the last six products may be done singly. Four leftover triples may use two such splits, an ordinary batch of 12 or 14, or twelve single products. The new rule is available in both columns that allow grids.
+
+## A shared core and three rectangular border products
+
+The same construction works at two orders that tied in the earlier menu. Let $k=6$ for complex order 25,088 or $k=8$ for real order 33,280. Use core $s=4096k$, border thickness $d=512$ and order $n=s+d$. Of the 16 triples assign 14 to three identical grids at $t=8,j=1$. Split the last two triples into three grids at $t=8,j=0$ as above. All six grids have point side $k$. Their untransported parameters are
+$$
+ (R,L,M,Z)=(378519960,748454910,748461196,1123311140).
+$$
+After the ten additional outer scalings, sharing saves $5w(L-R)k^2-10w(s/4)^2$ operations on the core. At complex order 25,088 this is 132,421,607,280. Omitting this saving would put the displayed circuit above the reference.
+
+The three remaining products have shapes $(n,d,n),(d,s,n),(s,s,d)$. They are respectively the contribution of the last $d$ contracted indices everywhere, the first $s$ contracted indices in the bottom rows, and the first $s$ contracted indices in the top right. The latter two outputs and the core are disjoint. Merge the first output into their union for $wn^2$. Use a separate six-label cycle at $t=16$ for each product. Since $2t^2=512$, the point shapes at the complex order are $(49,1,49),(1,48,49),(48,48,1)$.
+
+| Charge | Complex 25,088 | Real 33,280 |
+|---|---:|---:|
+| Three larger grids with sharing | 13,728,797,302,752 | 10,422,817,488,384 |
+| Three smaller grids with sharing | 2,051,899,528,896 | 1,569,545,279,232 |
+| Outer maps, six splits and core conversion | 32,652,656,640 | 24,192,745,472 |
+| First border product | 728,714,270,347 | 434,177,995,225 |
+| Second border product | 715,157,795,039 | 428,609,733,125 |
+| Third border product | 700,668,347,040 | 422,053,073,536 |
+| Border conversions | 5,778,702,336 | 0 |
+| Merge | 1,258,815,488 | 1,107,558,400 |
+| **Total** | **17,964,927,418,538** | **13,302,503,873,374** |
+| Unbatched reference | 18,033,714,311,648 | 13,514,390,408,704 |
+| Saving | 0.381435% | 1.567859% |
+
+For a general cycle border the search permits $d=uQ$, $Q=2t^2$, $4\le t\le40$, $1\le u\le4$ and $8d\le n$. Round each point dimension up after division by $Q$. At point format $(i,h,j)$ pay $(2h-1)ij$ real operations or three times that plus $ih+hj+2ij$ in three-point complex coordinates. Charge the maps at $w(Lih+Mhj+Zij)$. For a complex border product of original format $(x,y,z)$ pay a further $3(xy+yz+xz)$ to convert the two inputs before padding and decode the output after trimming. The core and the border products each pay their full conversion cost. The sample tag **cycle(t,u)** in the tile field identifies this option. It is available only in the column allowing cycles, alongside the original tiled rim.
 
 ## A close case at 19,456
 
@@ -128,7 +201,9 @@ $$
  8{,}285{,}635{,}188{,}099+651{,}518{,}595{,}216+2(34xy+21x^2)+9n^2
  =8{,}946{,}617{,}985{,}915.
 $$
-The corresponding unbatched costs are 3,096,138,403,328 and 8,952,716,684,800. Only 0.068121% remains in the complex case. At real order 44,032 a different effect matters. The full core ties. Choosing side 44,000 and tile width 32 lowers the cost by 5.499890%.
+Against the unbatched costs of 3,096,138,403,328 and 8,952,716,684,800, these two circuits already save arithmetic. The complex example saves 0.068121%. The table uses cheaper order-four circuits. For real inputs, three shared groups of 12 and one ordinary group of 12 cost 3,086,761,346,823. For complex inputs, three shared groups of 14 and six individual products cost 8,883,004,727,809. Both use $t=10$ with two marks and ordinary third.
+
+At real order 44,032 the selected plan uses a core of side 44,000 with a tiled border of width 32. Combining 14 shared triples with two split triples costs 27,477,668,693,860 including the border, a saving of 6.059045%.
 
 ## Unequal capacities at 14,848
 
@@ -143,19 +218,19 @@ $$
  3{,}982{,}765{,}832{,}290+298{,}084{,}687{,}744+2(34xy+21x^2)+9n^2
  =4{,}286{,}362{,}711{,}370.
 $$
-This saves 0.113910% against 4,291,250,875,670. With equal capacities only, the finite search ties here.
+This saves 0.113910% against 4,291,250,875,670. The earlier search with equal capacities, before introducing mixed groups and shared triples, tied here.
 
 The search offers this additional rule for both $p=12,14$ at every tested digit length and $j=0$. Its tag is **inner**. Put $Q=t^3-t$, $Q_{\rm in}=t^3-4t$ and take $i=\lceil x/Q\rceil$, $h=\lceil y/Q_{\rm in}\rceil$. The rectangular price therefore changes only after multiples of $3Q$ or $2Q_{\rm in}$. This option is present on both sides of the comparison that isolates the cycle.
 
 ## Covering every order claimed
 
-The finite check first prices every core side through $N=65536$ and verifies the tables are nondecreasing. Write $C$ for the candidate core table including all unbatched options. Use the [rim lower bound](batch-only.md#all-intermediate-integers-below-65536) $p(h)$ per unit area at thickness $h$. Bisect the possible reference core sides into intervals $[a,b]$. For target saving $\delta$ it suffices to verify one of the following inequalities on each interval.
+The finite check first prices every core side through $N=65536$ and verifies the tables are nondecreasing. Write $C$ for the candidate core table including all unbatched options. Use the [rim lower bound](batch-only.md#all-intermediate-integers-below-65536) $p(h)$ per unit area at thickness $h$. Bisect the possible reference core sides into intervals $[a,b]$. Write $U(n)$ for a feasible whole-order price, initially $C(n)$. For target saving $\delta$ it suffices to verify one of the following inequalities on each interval.
 $$
  F(a)-C(b)\ge\delta F(n)
  \qquad\text{or}\qquad
- C(n)\le (1-\delta)\left[F(a)+(n^2+na+a^2)p(n-b)\right].
+ U(n)\le (1-\delta)\left[F(a)+(n^2+na+a^2)p(n-b)\right].
 $$
-The first keeps the optimal reference rim and saves enough on the core alone, since $G(n)\le F(n)$. The second pays for the whole candidate using a lower bound on the reference. Check **each integer** in every claimed finite band. For the multiples of 512 the checker also allows exact optimization of both rims if the interval test is inconclusive. All comparisons use integers, independently of the rounded percentages in the tables.
+The first keeps the optimal reference rim and saves enough on the core alone, since $G(n)\le F(n)$. The second pays for the whole candidate using a lower bound on the reference. If necessary, improve $U(n)$ with a cycle border or a tiled rim of thickness $h$ and tile side $h$. For the latter, $a=\lceil n/h\rceil$ gives $3a^2-3a+1$ tiles and $2a^2-5a+2$ merges of area $h^2$, plus the final merge of area $n^2$. Test $1\le h\le\lfloor n/8\rfloor$. The lower bound for the reference still allows **every** legal tile width. Check **each integer** in every claimed finite band. For the multiples of 512 the checker also allows exact optimization of both rims if the interval test is inconclusive. All comparisons use integers, independently of the rounded percentages in the tables.
 
 For larger orders we retain the [347 interval witnesses](batch-only.tsv) and the [unbounded proof](batch-only.md#from-a-finite-list-of-grids-to-all-orders). They already give 4% throughout the complex range from $N$, 1% throughout the real range from $N$ and 4% throughout the real range from $98{,}304$. The only further obligation is to cover the eight real multiples of 4,096 in between. For each row use the unmarked square grid at outer base $d$ with point side $k$. The price includes the outer maps and the short final group.
 
@@ -178,13 +253,15 @@ Thus $U\le0.96(4.5n^{913/331}-8n^2)\le0.96G(n)$ by the [reference floor](batch-o
 
 ## Reproduction
 
-Run the checks sequentially in this directory with standard-library Python 3.11 or later. The first verifies the signed cycle including all 262,144 coefficients at $t=2$. The second tests the projections directly and checks all 78 unequal-capacity records across both kinds of step boundary. The third checks finite coverage and the eight additional orders. The fourth verifies the reference induction and regenerates the unbounded cover.
+Run the checks sequentially in this directory with standard-library Python 3.11 or later. The checks cover the signed cycle including all 262,144 coefficients at $t=2$, the literal grid projections, all 78 unequal-capacity records, the grouping recurrence, and the shared left maps. The last two commands check finite coverage, the eight additional orders, the reference induction and the unbounded cover. The triple check downloads the pinned Lille order-four tensor by default. To work offline, supply its compressed file with the option `--source PATH`.
 
 ~~~sh
 python3 -B -S cycle_eight.py
 python3 -B -S marked_grid_check.py
+python3 -B -S mixed_groups.py
+python3 -B -S triple_sharing.py
 python3 -B -S cycle_prices.py --report
 python3 -B -S batch_only.py --intervals
 ~~~
 
-For another specific order up to 65,536 pass it as a positional argument to the third command. For larger orders the fourth command accepts an additional option such as `--plan 131072`. The latter returns a certified schedule, which can cost more than the best available plan.
+For another specific order up to 65,536 pass it as a positional argument to the price reporter. For larger orders the last command accepts an additional option such as `--plan 131072`. The latter returns a certified schedule, which can cost more than the best available plan.

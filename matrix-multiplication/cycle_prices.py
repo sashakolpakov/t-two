@@ -15,8 +15,10 @@ from broad_prices import INF, MAX, grouped, rectangle_prices, tail
 from eisenstein import exterior
 from four_maps import REWEIGHTED
 from live_fibres import compact
+from mixed_groups import Groups
 from section_total import ceil
 from transported import coefficients, prices
+from triple_sharing import EXTRA
 from weighted_cover import Prices, rim_minimum
 
 METHODS = (1, 12, 14, 23, 24)
@@ -96,6 +98,71 @@ def rectangles(n, p, mode):
     return rect
 
 
+def group_sweep(n, f, w, grids, single, control, cycle):
+    """Price arbitrary mixtures of disjoint groups at a single square node."""
+    steps = sorted(BASES)
+    for v in range(1, ceil(n, 2)+1):
+        half = ceil(v, 2)
+        pair = grids[14][half]+30*w*half*half
+        options = [(2, pair), *((p, prices[v]) for p, prices in grids.items())]
+        groups = Groups(f[v], options)
+        if groups.closed:
+            # No group can improve even on ordinary single products.
+            continue
+        both = Groups(single[v], options) if single[v] < f[v] else groups
+        area = w*v*v
+        for d, r, a, _, _ in steps:
+            if (v-1)*d >= n:
+                break
+            end = min(n, d*v)
+            amount = a*area+groups.bill(r)
+            control[end] = min(control[end], amount)
+            if both is not groups:
+                cycle[end] = min(cycle[end], a*area+both.bill(r))
+
+
+@cache
+def shared_catalog(p):
+    """Charge three grids with only two evaluations of their left digit map."""
+    if p not in (12, 14):
+        raise ValueError("expected a projected grid")
+    records = []
+    for q, r, ab, out, tag in catalog(p):
+        method, t, a, j = tag
+        if a < 0:
+            _, points, left, _, _ = marked_grid.special(p, t, -a)
+        else:
+            _, points, left, _, _ = marked_grid.cost(p, t, a)
+        discount = (left-points)*4**j
+        records.append((q, 3*r, 3*(ab+out)-discount, tag))
+    return records
+
+
+def shared_squares(p, n, f, w):
+    z = array("Q", [INF])*(n+1)
+    for q, r, linear, _ in shared_catalog(p):
+        for k in range(1, ceil(n, q)+1):
+            end = min(n, k*q)
+            z[end] = min(z[end], r*f[k]+w*linear*k*k)
+    for i in range(n-1, 0, -1):
+        z[i] = min(z[i], z[i+1])
+    return z
+
+
+def share_outer(n, f, w, grids, z):
+    """Partition the sixteen triples as 14+2 or 12+4."""
+    end = ceil(n, 4)
+    a = shared_squares(12, end, f, w)
+    b = shared_squares(14, end, f, w)
+    for v in range(1, end+1):
+        h = ceil(v, 2)
+        pair = 90*w*h*h+b[h]
+        four = min(2*pair, grids[12][v], grids[14][v], 12*f[v])
+        body = min(b[v]+min(pair, 6*f[v]), a[v]+four)
+        i = min(n, 4*v)
+        z[i] = min(z[i], (REWEIGHTED+EXTRA)*w*v*v+body)
+
+
 def sweep(n, mode, f, real):
     """Optionally use one grid stage at the outer node."""
     w = 1+(mode != 0)
@@ -103,19 +170,13 @@ def sweep(n, mode, f, real):
     new = squares(1, n, f, w)
     new[0] = 0
     one = rectangles(n, 1, mode)
-    for p in METHODS[1:]:
-        grid = squares(p, ceil(n, 3), f, w)
-        for d, r, a, _, _ in BASES:
-            if r+1 < p:
-                continue
-            for v in range(1, ceil(n, d)+1):
-                if grid[v] >= p*f[v]:
-                    continue
-                price = w*a*v*v+grouped(r, p, grid[v], f[v])
-                i = min(n, d*v)
-                z[i] = min(z[i], price)
-        if p > 14:
-            continue
+    grids = {p: squares(p, ceil(n, 2), f, w) for p in METHODS[1:]}
+    # Reserve the actual cycle prices until all mixed square groups are priced.
+    single = array("Q", (min(x,y) for x,y in zip(f,new)))
+    group_sweep(n, f, w, grids, single, z, new)
+    share_outer(n, f, w, grids, z)
+    del grids, single
+    for p in (12, 14):
         rect = rectangles(n, p, mode)
         if mode:
             pair = squares(p, ceil(n, 2), real, 1)
@@ -250,16 +311,28 @@ def direct(n, mode, tables, cycle):
         one, label = min((rect_price(mode, rec, n), str(rec[-1])) for rec in rectangular_catalog(1))
         if w*(34*x*y+21*x*x)+15*one == target:
             return f"rect-all/{label}"
-    for p in METHODS[1:]:
-        for d, r, a, base, levels in BASES:
-            if r+1 < p:
-                continue
-            v = ceil(n, d)
-            price, tag, k = square(p, v)
-            if w*a*v*v+grouped(r, p, price, f[v]) == target:
-                return f"{base}x2^{levels}/{tag}/{k}"
-        if p > 14:
-            continue
+    def together(p, v):
+        return min((r*f[k]+w*linear*k*k, f"shared{tag}/{k}")
+                   for q, r, linear, tag in shared_catalog(p) for k in [ceil(v, q)])
+    v = ceil(n, 4)
+    half = ceil(v, 2)
+    price, small = together(14, half)
+    pair = price+90*w*half*half
+    pair_name = "split/"+small
+    extra = (REWEIGHTED+EXTRA)*w*v*v
+    for p in (14, 12):
+        charge, tag = together(p, v)
+        if p == 14:
+            rest = [(pair, pair_name), (6*f[v], "6*plain")]
+        else:
+            rest = [(2*pair, "2*"+pair_name), (12*f[v], "12*plain")]
+            for size in (12, 14):
+                bill, label2, k = square(size, v)
+                rest.append((bill, f"{label2}/{k}"))
+        for value, more in rest:
+            if extra+charge+value == target:
+                return "4/"+tag+"+"+more
+    for p in (12, 14):
         if mode:
             price, tag, k = square(p, y, True)
             extra = (14-p)*real[y]+30*y*y+real[n]+(5-(mode == 2))*n*n
@@ -275,15 +348,31 @@ def direct(n, mode, tables, cycle):
             if cycle and (r*point+w*(ab*i*j+out*i*i+34*x*y+21*x*x)
                           +(15-p)*one == target):
                 return f"rect/{tag}/{i}x{j}+{label}"
+    for d, r, a, base, levels in BASES:
+        v = ceil(n, d)
+        half = ceil(v, 2)
+        single = (f[v], "plain", 0)
+        if cycle:
+            single = min(single, square(1, v))
+        packed = {p: square(p, v) for p in METHODS[1:]}
+        price, pair_tag, pair_k = square(14, half)
+        packed[2] = (price+30*w*half*half, "two/"+pair_tag, pair_k)
+        groups = Groups(single[0], [(p,c[0]) for p,c in packed.items()])
+        if w*a*v*v+groups.bill(r) == target:
+            terms = []
+            for p, copies in groups.plan(r):
+                _, tag, k = single if p == 1 else packed[p]
+                terms.append(f"{copies}*{tag}/{k}" if k else f"{copies}*{tag}")
+            return f"{base}x2^{levels}/"+"+".join(terms)
     raise ArithmeticError(f"no reconstruction at {(n, mode, cycle)}")
 
 
 # Same reference and large-order proof as batch_only.py.
-BANDS = {1: ((44168, 10), (50431, 100)),
-         2: ((26661, 10), (38102, 100), (38645, 200), (50191, 300), (50439, 400))}
-SAMPLES = (1024, 1536, 2048, 3072, 4096, 4608, 6144, 7168, 8192, 9728, 10000,
-           12288, 14848, 16384, 19456, 21504, 22016, 24576, 25088, 29184, 32256, 32768,
-           33280, 38912, 40960, 44032, 45056, 49152, 50400, 59319, 65536)
+BANDS = {1: ((33645, 10), (50431, 100)),
+         2: ((25209, 10), (32500, 100), (38645, 200), (50191, 300), (50439, 400))}
+SAMPLES = (1024, 1536, 1664, 2048, 3072, 4096, 4608, 6144, 7168, 8192, 9728, 10000,
+           12288, 13312, 14848, 16384, 16640, 19456, 21504, 22016, 24576, 25088, 25209, 29184, 32256, 32500, 32768,
+           33280, 33536, 33645, 38912, 40960, 44032, 45056, 49152, 50400, 59319, 65536)
 
 
 def bridge(f):
@@ -304,6 +393,68 @@ def bridge(f):
         print("bridge", n, d, p, t, j, k, bill)
 
 
+def cycle_rim(c, n):
+    """A single cycle for each of the three rim products, including conversion.
+
+    A tile plan can use either field representation for each tile. Here
+    convert each rectangular complex product separately and merge outside.
+    """
+    w = c.table.width
+    best = (c.candidate[n], n, 0)
+    for t in range(4, 41):
+        q = 2*t*t
+        if 8*q > n:
+            break
+        r, l, m, z = cycle_eight.cost(t)
+        a = ceil(n, q)
+        for u in range(1, min(4, n//(8*q))+1):
+            s = n-u*q
+            b = a-u
+            # Sum the three point shapes (a,u,a), (u,b,a), (b,b,u).
+            volume = u*(a*a+a*b+b*b)
+            left = a*u+u*b+b*b
+            right = u*a+b*a+b*u
+            test = a*a+u*a+b*u
+            point = 2*volume-test
+            convert = 0
+            if w == 2:
+                point = 3*point+left+right+2*test
+                # Convert the actual operands before padding and decode after trimming.
+                convert = 3*(n*n+s*s+s*n+3*(n+s)*(n-s))
+            maps = w*(l*left+m*right+z*test)
+            total = c.candidate[s]+r*point+maps+convert+w*n*n
+            if total < best[0]:
+                best = (total, s, f"cycle({t},{u})")
+    return best
+
+
+def optimized(c, n):
+    return min(rim_minimum(c.table, n, c.candidate), cycle_rim(c, n),
+               key=lambda plan: plan[0])
+
+
+def border_bound(c, n):
+    """Fallback upper bound using a cycle border or a tile as wide as the border."""
+    f, g, w = c.table.value, c.candidate, c.table.width
+    best = cycle_rim(c, n)[0]
+    for h in range(1, n//8+1):
+        a = ceil(n, h)
+        products = 3*a*a-3*a+1
+        merges = 2*a*a-5*a+2
+        best = min(best, g[n-h]+products*f[h]+w*(merges*h*h+n*n))
+    return best
+
+
+def target(n, w):
+    if n % 4096 == 0 or n == 2048:
+        return 375 if n == 2048 and w == 1 else 400
+    if n % 2048 == 0:
+        return 100 if w == 1 else 300
+    if n % 1024 == 0:
+        return 30 if w == 1 else 57
+    return 17 if w == 1 else 11
+
+
 def verify(c):
     f, z = c.table.value, c.candidate
     w = c.table.width
@@ -312,32 +463,24 @@ def verify(c):
         raise ArithmeticError("core bounds")
     if not (TAIL[w][0][0] == MAX and TAIL[w][0][2] >= BANDS[w][-1][1]
             and TAIL[1][1][0] == 98304 and TAIL[1][1][2] >= 400
-            and TAIL[2][0][2] >= 309):
+            and TAIL[2][0][2] >= 400):
         raise ArithmeticError("tail bound changed")
     p = density(f)
+    fallback = 0
     for n in range(BANDS[w][0][0], MAX):
         bp = max(bp for start, bp in BANDS[w] if n >= start)
         if not covers(n, f, z, p, bp):
-            raise ArithmeticError(f"gap in all-order estimate at {w,n,bp}")
-    print(w, "all intervening integer sizes verified", BANDS[w], flush=True)
-    ties = []
+            fallback += 1
+            if not covers(n, f, z, p, bp, feasible=border_bound(c, n)):
+                raise ArithmeticError(f"gap in all-order estimate at {w,n,bp}")
+    print(w, "all integers verified", BANDS[w], "border fallback", fallback, flush=True)
     for n in range(1536, MAX, 512):
-        bp = (17 if w == 1 else 6)
-        if n % 1024 == 0:
-            bp = 20 if w == 1 else 6
-        if n % 2048 == 0:
-            bp = 100 if w == 1 else 250
-        if n % 4096 == 0 or n == 2048:
-            bp = (375 if n == 2048 else 388) if w == 1 else 309
+        bp = target(n, w)
         if not covers(n, f, z, p, bp):
-            old, new = (rim_minimum(c.table, n, arr)[0] for arr in (f, z))
-            if old == new:
-                ties.append(n)
-            elif 10000*(old-new) < bp*old:
+            old, new = rim_minimum(c.table, n)[0], optimized(c, n)[0]
+            if 10000*(old-new) < bp*old:
                 raise ArithmeticError(f"gap at {w,n,bp,old,new}")
-    if ties != ([33280] if w == 1 else [25088]):
-        raise ArithmeticError(f"unexpected ties at {w,ties}")
-    print(w, "multiples of 512 verified below", MAX, "ties", ties, flush=True)
+    print(w, "every multiple of 512 from 1536 below", MAX, "verified", flush=True)
     if w == 1:
         bridge(f)
 
@@ -349,7 +492,7 @@ def sample(c, tables, n):
     plans = []
     for cycle in (False, True):
         arr = c.candidate if cycle else c.control
-        bill, s, b = rim_minimum(c.table, n, arr)
+        bill, s, b = optimized(c, n) if cycle else rim_minimum(c.table, n, arr)
         mode = 0
         if w == 2:
             plain = tables[1].candidate if cycle else tables[1].control

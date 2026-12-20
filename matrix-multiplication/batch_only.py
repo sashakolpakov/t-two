@@ -159,10 +159,10 @@ def density(f):
     return p
 
 
-def covers(n, f, c, p, bp):
-    """Use the same rim or use the whole batched core, whichever suffices."""
+def covers(n, f, c, p, bp, *, feasible=None):
+    """Keep the same rim or use a feasible whole-order bill, by default c[n]."""
     target = bp*f[n]
-    whole = SCALE*DEN*c[n]
+    whole = SCALE*DEN*(c[n] if feasible is None else feasible)
     stack = [(ceil(7*n, 8), n)]
     while stack:
         a, b = stack.pop()

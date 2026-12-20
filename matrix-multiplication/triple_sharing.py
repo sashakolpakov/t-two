@@ -139,8 +139,46 @@ def check_encoding(left):
         print("shared input check at", tested, "addresses, large group", big)
 
 
+def verify_borders():
+    """Reconstruct both full charges directly from untransported coefficients."""
+    from cycle_eight import cost
+    from live_fibres import revised
+
+    r, l, m, z = revised(14, 8)
+    points, left, right, test = cost(16)
+    for k, w, expected in ((6, 2, 17964927418538), (8, 1, 13302503873374)):
+        def point(i, j, h):
+            real = (2*j-1)*i*h
+            if w == 1:
+                return real
+            return 3*real+i*j+j*h+2*i*h
+
+        s = 4*1024*k
+        n = s+512
+        # Charge three right and test maps, two left maps and one pointwise sum.
+        data = w*k*k*(2*l+r+3*m+3*z)
+        small = 3*r*point(k, k, k)+data
+        # External changes for 3 slots times 3 grids, on the original inputs.
+        # Internal order-two maps for all 3 grids, at their r retained points.
+        large = (21*r*point(k, k, k)+4*data
+                 + w*k*k*(9*14*512**2+36*r))
+        core = (large+small+338*w*(s//4)**2+90*w*(s//8)**2
+                + 9*(w-1)*s*s)
+        pieces = []
+        for x, y, u in ((n, 512, n), (512, s, n), (s, s, 512)):
+            i, j, h = x//512, y//512, u//512
+            maps = w*(left*i*j+right*j*h+test*i*h)
+            conversion = 3*(w-1)*(x*y+y*u+x*u)
+            pieces.append(points*point(i, j, h)+maps+conversion)
+        total = core+sum(pieces)+w*n*n
+        if total != expected:
+            raise ArithmeticError((n, total))
+        print("order", n, "core", core, "rim pieces", pieces, "final", total)
+
+
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", help="pinned 4x4x4_tensor.mpl.bz2 from Lille")
     check_encoding(adjusted(parser.parse_args().source))
+    verify_borders()
