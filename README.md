@@ -2,29 +2,38 @@
 
 How many scalar multiplications suffice to multiply two arbitrary complex $n\times n$ matrices exactly? A formula for all entries of $AB$ gives an upper bound. Establishing a minimum also requires a lower bound.
 
-## A retained arithmetic saving at practical orders
+## A retained arithmetic saving for every sufficiently large order
 
-**The revised circuits use fewer real operations at every integer order from 259 through 65,536 for both real and complex matrices.** The [proof](matrix-multiplication/four-maps.md) gives a uniform saving of at least **0.0039% for real inputs** in that range and **0.02% for complex inputs** at every order from 165, with no upper cutoff for the complex bound. The real comparison ties at 258. These are small guarantees against a specified optimized family.
+**The saving persists at every real order from 259 and every complex order from 165.** This [comparison](matrix-multiplication/live-fibres.md) now gives both sides the same three-point coordinates for complex numbers, shared expressions at order four, 179 square steps, five square grids, rectangular and paired batches where applicable, and an optional tiled remainder. The reference uses the previously recorded grid encoders. The candidate also prunes unused sums and uses the revised real maps.
 
-Both sides optimize 179 square steps, five square grids, rectangular batches, paired products where applicable and a tiled remainder. Both get the same order-two basis changes and the same shared sums at order four. The candidate reweights rank-one terms, reuses signed margins in the LITA maps and can switch complex products to three-point coordinates. The costs count real arithmetic for one matrix product, including linear maps, fixed scales, padding and conversion. The complex reference starts and stays in Cartesian coordinates. No throughput or floating-point accuracy claim follows.
+| Inputs | Guarantee through order 65,536 | Guarantee with no upper cutoff | Last tie |
+|---|---:|---:|---:|
+| Real | 0.00512% from 259 | 0.00001% from 259 | 258 |
+| Complex | 0.00255% from 165 | 0.00001% from 165 | 164 |
+
+These are small reductions in total real arithmetic for one exact matrix product. They include linear maps, fixed scales, padding, conversion and output reconstruction. Memory traffic, numerical stability and GPU throughput require separate measurements. The guarantees apply to the specified family of circuits.
+
+Both sides use the [28 pinned LITA bases](matrix-multiplication/weighted-cover.md) among their options. The reference already benefits from earlier improvements to the LITA maps. Against the earlier 35-base recursion with the original map prices, the [combined saving](matrix-multiplication/live-fibres.md#the-comparison) is at least 0.6% from order 228 real or 165 complex.
 
 | Order | Real reference | Real revised | Saved | Complex reference | Complex revised | Saved |
 |---:|---:|---:|---:|---:|---:|---:|
-| 512 | 135,382,016 | 134,327,040 | 0.77926% | 397,816,832 | 391,713,536 | 1.53420% |
-| 1,024 | 904,414,976 | 900,195,072 | 0.46659% | 2,698,199,552 | 2,654,728,448 | 1.61112% |
-| 2,048 | 6,155,508,992 | 6,138,629,376 | 0.27422% | 18,487,498,496 | 18,229,315,328 | 1.39653% |
-| 3,072 | 18,934,717,680 | 18,896,738,544 | 0.20058% | 56,851,338,960 | 56,263,348,944 | 1.03426% |
-| 4,096 | 42,377,542,400 | 42,310,023,936 | 0.15933% | 124,418,138,080 | 124,316,860,384 | 0.08140% |
-| 6,144 | 130,137,784,776 | 130,100,036,040 | 0.02901% | 373,914,132,192 | 367,689,986,400 | 1.66459% |
-| 8,192 | 279,522,290,560 | 279,455,181,696 | 0.02401% | 828,847,594,752 | 818,331,470,720 | 1.26876% |
-| 12,288 | 841,055,720,384 | 840,920,683,456 | 0.01606% | 2,451,811,837,056 | 2,423,292,014,016 | 1.16321% |
-| 16,384 | 1,853,379,453,440 | 1,852,705,907,200 | 0.03634% | 5,415,044,124,160 | 5,337,069,476,864 | 1.43996% |
-| 32,768 | 12,538,373,465,600 | 12,532,112,644,096 | 0.04993% | 36,872,222,043,136 | 36,245,676,042,752 | 1.69924% |
-| 65,536 | 81,503,721,541,184 | 81,499,426,573,888 | 0.00527% | 225,726,100,001,920 | 221,836,248,715,520 | 1.72326% |
+| 512 | 135,382,016 | 134,327,040 | 0.779259% | 393,823,488 | 391,713,536 | 0.535761% |
+| 1,024 | 904,414,976 | 900,195,072 | 0.466589% | 2,663,168,256 | 2,654,728,448 | 0.316909% |
+| 2,048 | 6,155,508,992 | 6,138,629,376 | 0.274220% | 18,263,074,560 | 18,229,315,328 | 0.184850% |
+| 3,072 | 18,934,717,680 | 18,896,738,544 | 0.200579% | 56,339,307,216 | 56,263,348,944 | 0.134823% |
+| 4,096 | 42,377,542,400 | 42,310,023,936 | 0.159326% | 124,418,138,080 | 124,306,281,088 | 0.089904% |
+| 6,144 | 130,137,784,776 | 130,076,232,624 | 0.047298% | 367,757,504,864 | 367,662,903,904 | 0.025724% |
+| 8,192 | 279,522,290,560 | 279,412,864,512 | 0.039148% | 818,668,243,840 | 818,270,610,368 | 0.048571% |
+| 12,288 | 841,055,720,384 | 840,866,518,464 | 0.022496% | 2,424,049,753,536 | 2,423,155,078,224 | 0.036908% |
+| 16,384 | 1,853,379,453,440 | 1,852,584,186,496 | 0.042909% | 5,338,416,569,344 | 5,336,826,035,456 | 0.029794% |
+| 21,504 | 4,025,825,189,852 | 4,025,226,844,668 | 0.014863% | 11,661,237,649,768 | 11,660,554,238,732 | 0.005861% |
+| 32,768 | 12,538,373,465,600 | 12,531,625,761,280 | 0.053816% | 36,295,943,091,712 | 36,244,702,277,120 | 0.141175% |
+| 59,319 | 64,101,727,163,600 | 64,042,107,960,400 | 0.093007% | 181,619,982,242,514 | 181,535,705,730,954 | 0.046403% |
+| 65,536 | 81,503,721,541,184 | 81,441,176,740,480 | 0.076739% | 221,844,838,650,112 | 221,719,749,048,704 | 0.056386% |
 
-At 65,536 the real schedules have identical bilinear product counts. Choosing representatives $(uA,vB,(uv)^{-1}C)$ for the order-four tensor removes **16 fixed scales per block entry**. That saves 4,294,967,296 real operations out of more than 81 trillion. The [separate controls](matrix-multiplication/four-maps.md#practical-prices) show how much comes from shared expressions, from the revised maps and from complex coordinates. When the complex reference also gets those coordinates, the optimized prices tie at 21,504 and 59,319.
+**Why the earlier ties disappear.** In a product of nine torsors, an intermediate sum can be nonzero yet reach no point used in the final contraction. Propagating the required point sets backwards removes those sums. At complex orders 21,504 and 59,319 the grid and all bilinear products stay fixed. Pruning alone removes 683,411,036 and 84,276,511,560 real additions respectively. The [full tables](matrix-multiplication/live-fibres.md#practical-prices) separate this effect from earlier improvements in the maps.
 
-[Proof and comparison](matrix-multiplication/four-maps.md) · [Order-four circuit](matrix-multiplication/four_maps.py) · [Full-range verifier](matrix-multiplication/practical_cover.py) · [Grid induction](matrix-multiplication/transported.md) · [Three-point identity](matrix-multiplication/eisenstein.md)
+[Proof](matrix-multiplication/live-fibres.md) · [Fibre construction](matrix-multiplication/live_fibres.py) · [Order check](matrix-multiplication/live_fibres_check.py) · [Infinite range](matrix-multiplication/live_cover.py) · [Practical prices](matrix-multiplication/live_prices.py) · [Order-four circuit](matrix-multiplication/four-maps.md) · [Earlier comparison](matrix-multiplication/transported.md)
 
 ## Total arithmetic for one real or complex product
 

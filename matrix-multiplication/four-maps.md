@@ -1,5 +1,7 @@
 # A saving at every real order from 259 through 65,536
 
+The [subsequent fibre pruning](live-fibres.md) extends the real comparison without an upper cutoff and gives both sides the three-point coordinates in the complex comparison. The results here isolate the change in the order-four maps.
+
 The two real ties at 8,192 and 65,536 had the same cause. The optimal schedule chose a rank-48 order-four outer formula and a grid of small products. It bypassed all the revised large maps. We shorten **that same order-four formula** and keep its rank and its input and output bases fixed.
 
 With the complete [grid, recursion and remainder choices](transported.md#the-two-optimizations), the following comparisons hold for every integer order in the stated ranges. Each price counts additions, subtractions, real multiplications and nonunit fixed scales. Copies and signs are free. Complex prices start and finish in Cartesian coordinates and include all conversions. These are exact circuit comparisons. They give no timing, memory-traffic or numerical-stability guarantee.

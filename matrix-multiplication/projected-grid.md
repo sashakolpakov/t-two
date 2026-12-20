@@ -2,6 +2,8 @@
 
 For the twelve-row support below, the same three trees minimize the number of additions in the projected sums for **every integer digit length $t\ge2$**. The total linear charge has leading term $4t^9$. Fourteen simultaneous products can still win when the individual matrix blocks get larger. The [single-product comparisons](packing-cover.md) price both options.
 
+The [pruned encoding](live-fibres.md) reduces the cost of the individual axes before these tree sums are formed. The tree comparison below keeps its original scope.
+
 ## The construction
 
 Use nine cyclic torsors with $m=t+1$ points each. A row consists of three disjoint triples $U,V,W$ covering the nine labels. In the left, right and output-test slots respectively, omit the indicated triple. Index an input block of the left array by the digits in $V,W$, a right block by $W,U$, and an output block by $V,U$. Each group of three digits has $t^3$ possible values. Our twelve rows are

@@ -21,34 +21,34 @@ DIGITS = range(4, 43)
 INF = (1 << 64)-1
 
 
-def tail():
+def tail(counts=batch_counts):
     # From t=41 on every point side equals one, even at the largest order.
     if 41**3 < MAX:
         raise ArithmeticError("need a larger digit range")
     for method in METHODS:
         for part in (1, 2):
             def difference(t):
-                return batch_counts(method, t+2)[part]-batch_counts(method, t)[part]
+                return counts(method, t+2)[part]-counts(method, t)[part]
             for t in (41, 42):
                 progression(t, 2, difference)
 
 
 @cache
-def bank(method):
-    return tuple((t, t**3, *batch_counts(method, t)[1:]) for t in DIGITS)
+def bank(method, counts=batch_counts):
+    return tuple((t, t**3, *counts(method, t)[1:]) for t in DIGITS)
 
 
-def batch(v, method, f, w):
+def batch(v, method, f, w, counts=batch_counts):
     """One full grid for products of side v."""
-    return min((r*f[k]+w*a*k*k, t, k) for t, q, r, a in bank(method)
+    return min((r*f[k]+w*a*k*k, t, k) for t, q, r, a in bank(method, counts)
                for k in ((v-1)//q+1,))
 
 
-def endpoints(n, method, f, w):
+def endpoints(n, method, f, w, counts=batch_counts):
     # For t fixed the price is constant on (q(k-1),qk]. Its suffix
     # minimum over the last covered positions gives the exact envelope.
     z = array("Q", [INF])*(n+1)
-    for _, q, r, a in bank(method):
+    for _, q, r, a in bank(method, counts):
         for k in range(1, ceil(n,q)+1):
             side = min(k*q,n)
             z[side] = min(z[side], r*f[k]+w*a*k*k)
@@ -63,7 +63,7 @@ def grouped(rank, p, charge, one):
 
 
 class Cores:
-    def __init__(self, table, real, bases, encoded=False):
+    def __init__(self, table, real, bases, encoded=False, *, maps=None):
         self.table = table
         self.f = table.value
         self.w = table.width
@@ -71,12 +71,13 @@ class Cores:
         self.real = real.value
         self.bases = bases
         self.encoded = encoded
+        self.counts, self.grid_cost = maps or (batch_counts, cost)
 
     def rectangular_point(self, i, j):
         return rectangle_prices(i, j)[self.w-1+int(self.encoded)]
 
     def rectangle(self, p, t, i, j):
-        r, a, b, z = cost(p, t)
+        r, a, b, z = self.grid_cost(p, t)
         return r*self.rectangular_point(i,j)+self.w*((a+b)*i*j+z*i*i)
 
     def outside(self, n, p):
@@ -92,8 +93,8 @@ class Cores:
         n, f, w = self.n, self.f, self.w
         z = f[:]
         for method in METHODS:
-            p = batch_counts(method, 4)[0]
-            grid = endpoints(ceil(n,3), method, f, w)
+            p = self.counts(method, 4)[0]
+            grid = endpoints(ceil(n,3), method, f, w, self.counts)
             for d, rank, a, _, _ in self.bases:
                 if rank+1 < p:
                     continue
@@ -116,7 +117,7 @@ class Cores:
                 for s in chain(range(2*q,n,2*q), range(3*q,n,3*q), (n,)):
                     rect[s] = min(rect[s], self.rectangle(p,t,ceil(s,3*q),ceil(s,2*q)))
             if w == 2:
-                pair = endpoints(ceil(n,2), p, self.real, 1)
+                pair = endpoints(ceil(n,2), p, self.real, 1, self.counts)
             best = INF
             for s in range(n, 0, -1):
                 best = min(best, rect[s])
@@ -131,16 +132,16 @@ class Cores:
         """Recompute all choices at n directly, including intermediate t's."""
         yield self.f[n], ("unbatched",)
         for method in METHODS:
-            p = batch_counts(method, 4)[0]
+            p = self.counts(method, 4)[0]
             for d, rank, a, base, levels in self.bases:
                 if rank+1 >= p:
                     v = ceil(n, d)
-                    charge, t, k = batch(v, method, self.f, self.w)
+                    charge, t, k = batch(v, method, self.f, self.w, self.counts)
                     work = grouped(rank, p, charge, self.f[v])+self.w*a*v*v
                     yield work, ("square", base, levels, str(method), t, k)
         for p in (12, 14):
             if self.w == 2:
-                charge, t, k = batch(ceil(n,2), p, self.real, 1)
+                charge, t, k = batch(ceil(n,2), p, self.real, 1, self.counts)
                 yield charge+self.pair(n,p), ("pair", p, t, k)
             for t in DIGITS:
                 q = t**3
@@ -148,16 +149,16 @@ class Cores:
                 yield self.rectangle(p,t,i,j)+self.outside(n,p), ("rect", p, t, i, j)
 
 
-def envelope(n, depth, shift, field, *, four=None):
+def envelope(n, depth, shift, field, *, four=None, maps=None):
     real = prices(n, shift, depth, four=four)
     bases = options(shift, depth, four=four)
     f = real if field == "real" else prices(n, shift, depth, real, four=four)
-    plan = Cores(f, real, bases)
+    plan = Cores(f, real, bases, maps=maps)
     cores = plan.sweep()
     inner = None
     if field == "converted":
         e = prices(n, shift, depth, real, encoded=True, four=four)
-        inner = Cores(e, real, bases, encoded=True)
+        inner = Cores(e, real, bases, encoded=True, maps=maps)
         change = inner.sweep()
         f = exterior(f, e)
         for s in range(1, n+1):
@@ -165,8 +166,8 @@ def envelope(n, depth, shift, field, *, four=None):
     return f, cores, plan, inner
 
 
-def compare(orders, depth, shift, field, *, four=None):
-    f, cores, plan, inner = envelope(max(orders), depth, shift, field, four=four)
+def compare(orders, depth, shift, field, *, four=None, maps=None):
+    f, cores, plan, inner = envelope(max(orders), depth, shift, field, four=four, maps=maps)
     result = {}
     for size in orders:
         value, s, b = rim_minimum(f, size, cores)
