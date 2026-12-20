@@ -143,18 +143,18 @@ def witness(w, n, proof):
     return work, scale, s, plan, bp
 
 
-def density(f):
+def density(f, limit=MAX):
     """Lower cost per unit long-side area at thickness h, scaled by SCALE."""
-    p = [0]*(MAX+1)
+    p = [0]*(limit+1)
     low = SCALE*f[1]
-    for b in range(1, MAX+1):
+    for b in range(1, limit+1):
         low = min(low, SCALE*f[b]//b**3)
         p[b] = low*b
-    high = SCALE*f[MAX]
-    for b in range(MAX, 0, -1):
+    high = SCALE*f[limit]
+    for b in range(limit, 0, -1):
         high = min(high, SCALE*f[b]//(b*b))
         p[b] = min(p[b], high)
-        if b < MAX:
+        if b < limit:
             p[b] = min(p[b], p[b+1])
     return p
 

@@ -4,7 +4,28 @@ How many scalar multiplications suffice to multiply two arbitrary complex $n\tim
 
 ## Savings at practical orders
 
-**Every multiple of 128 from 3,456 onward now saves arithmetic for both real and complex inputs.** This includes all 481 multiples of 128 from 4,096 through 65,536. At every multiple of 4,096 the guarantee is at least **4%** for both fields, with no upper cutoff.
+**Sharing recursive linear maps saves at least 0.1% of the arithmetic at every real order from 496 and every complex order from 148.** This compares with the optimized independent recursion using exactly the same shortened maps, 179 square steps, complex conversions and tiled border. There is no upper cutoff. Both sides already have the 28 pinned LITA bases.
+
+Adding torsor grids to the available circuits raises the guarantee against that independent recursion to **1% from 5,959 real or 3,688 complex** and **3.5% at every power of two from 2,048**. Those percentages count real operations for a single exact product. Kernel throughput remains unmeasured for this construction.
+
+| Order | Real independent | Real with paths | Saved | Complex independent | Complex with paths | Saved |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1,024 | 896,231,168 | 891,688,256 | 0.507% | 2,646,800,640 | 2,630,969,280 | 0.598% |
+| 1,664 | 3,475,961,728 | 3,451,052,608 | 0.717% | 10,280,494,080 | 10,237,504,320 | 0.418% |
+| 3,328 | 23,813,258,240 | 23,708,961,344 | 0.438% | 70,782,821,376 | 70,446,005,952 | 0.476% |
+| 4,096 | 42,246,601,472 | 41,951,312,192 | 0.699% | 126,044,352,768 | 125,123,242,944 | 0.731% |
+| 8,192 | 295,268,872,192 | 290,344,470,480 | 1.668% | 836,114,027,008 | 820,956,061,936 | 1.813% |
+| 16,384 | 1,918,312,034,304 | 1,883,014,239,024 | 1.840% | 5,550,568,256,512 | 5,446,086,385,552 | 1.882% |
+
+The table isolates sharing with grids disabled on both sides. In a four-term path, one pair of terms shares a left input, another shares a right input, and the third shares an output wire. Combining the last pair before decoding saves a linear map. At 4,096 real this removes 295,289,280 operations while both circuits use 17,431,644,160 scalar products.
+
+**When both sides can also use grids**, [giving them the same grid search](matrix-multiplication/path-sharing.md#when-both-sides-can-use-grids) gives 18 real wins and 23 complex wins across 64 multiples of 128 through 8,192. The remaining cases tie, including 2,048, 4,096 and 8,192 in both fields. The biggest complex saving in this test is 1.601% at 5,888.
+
+[Equal-grid comparison](matrix-multiplication/path-grid-control.tsv) · [Proof and worked example](matrix-multiplication/path-sharing.md) · [Prices and product counts](matrix-multiplication/path-samples.tsv) · [Verification](matrix-multiplication/path_bounds.py) · [Dense exact tests](matrix-multiplication/path_product.py)
+
+## Earlier grid comparison with independent children
+
+**With the earlier map prices, every multiple of 128 from 3,456 onward saves arithmetic for both real and complex inputs.** This includes all 481 multiples of 128 from 4,096 through 65,536. At every multiple of 4,096 the guarantee is at least **4%** for both fields, with no upper cutoff.
 
 **Without a divisibility condition**, the construction saves arithmetic at every order from **3,686 for real inputs** and **15,514 for complex inputs**. The minimum guaranteed saving in those ranges is 0.01%. For a uniform 1% saving, the sufficient orders are 38,644 and 25,214 respectively.
 
@@ -37,7 +58,7 @@ At order 25,205, [three changes to the order-five formula](matrix-multiplication
 
 Three other changes close the former ties at 11,392, 16,640, 16,768 and 33,536. A restriction removes unused ordered pairs on the six-label cycle. A common choice of three labels concentrates padding in the last contracted position. Six simultaneous rectangular products cover the border around a smaller square core. The [worked examples](matrix-multiplication/cycle-savings.md#three-constructions-for-the-remaining-multiples-of-128) include each cost and its reference.
 
-Smaller orders still have ties, including 3,328 in both fields, 3,685 for real inputs and 15,513 for complex inputs. The result concerns the specified family of circuits. Minimum tensor rank, memory traffic, numerical error and execution time are separate questions.
+This earlier grid comparison has ties at smaller orders, including 3,328 in both fields, 3,685 for real inputs and 15,513 for complex inputs. The result concerns the specified family of circuits. Minimum tensor rank, memory traffic, numerical error and execution time are separate questions.
 
 [Proof and full bounds](matrix-multiplication/cycle-savings.md) · [Exact prices and plans](matrix-multiplication/cycle-samples.tsv) · [Finite verification](matrix-multiplication/cycle_prices.py) · [Infinite-range argument](matrix-multiplication/batch-only.md) · [347 interval witnesses](matrix-multiplication/batch-only.tsv)
 
