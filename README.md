@@ -4,10 +4,28 @@ How many real operations suffice to multiply two arbitrary dense $n\times n$ mat
 
 ## What survives at practical orders?
 
+At **2,048, 4,096, 8,192 and 16,384**, both real and complex matrix
+products can use **at least 11.5% fewer real variable products** while
+keeping total arithmetic at least 1% below the recorded equal-price
+minimum of the 179-step reference. Keeping the two input factors
+separate still gives at least 11.3% fewer products under the same cap.
+
+At complex order 4,096 this trades 18.88% more linear work for 28.67%
+fewer products. If the objective is the **lowest total arithmetic**,
+a different circuit saves 4.90% of total operations there. None of
+these numbers measures elapsed time.
+
+[Polynomial identity and proof](matrix-multiplication/polynomial-prices.md) ·
+[All 60 product comparisons](matrix-multiplication/product-budget.tsv) ·
+[90 reoptimized price comparisons](matrix-multiplication/polynomial-prices.tsv)
+
+## When both counts must fall
+
 **Every power of two from 4,096 onward saves at least 1% in both
 linear operations and variable products. Every integer order from
 6,540 through 16,384 saves at least 1.16% in each for real matrices
-and 0.96% for complex matrices.** These arithmetic
+and 1.13% for complex matrices.** Allowing mixed real scalar gates
+raises the complex guarantee to 1.28%. These arithmetic
 bounds cover arbitrary dense real and Cartesian complex matrices,
 including every tie for the least total operation count in the
 [179-step reference](matrix-multiplication/double-lift.md#what-is-compared).
@@ -27,7 +45,8 @@ The [whole-row construction](matrix-multiplication/retained-orders.md#changing-d
 combines a pinned first origin with a free second origin. It applies a
 binary change before the second map finishes. For complex order 13,208,
 including its eight-wide rim, the explicit circuit saves 0.9651% in both
-counts. A uniform 1% claim on this interval remains open for complex data.
+counts before the additional reconstruction step. The stronger interval
+bound uses [delayed path and triangle sums](matrix-multiplication/polynomial-prices.md#reconstruct-mixed-triangles-after-the-second-map).
 
 | Order | Real saving in each count at least | Complex saving in each count at least |
 |---:|---:|---:|

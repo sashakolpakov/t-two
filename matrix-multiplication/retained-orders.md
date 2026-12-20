@@ -12,7 +12,8 @@ can depend on the plan.
 | Every integer from 256 onward | 0.089% real, 0.075% complex |
 | Every integer from 4,800 onward | 0.1175% |
 | Every integer from 6,540 onward | 0.40% |
-| Every integer from 6,540 through 16,384 | 1.16% real, 0.96% complex |
+| Every integer from 6,540 through 16,384 | 1.16% real, 1.13% complex |
+| Same interval allowing mixed scalar products | 1.16% real, 1.28% complex |
 | Every power of two from 256 onward | 0.26% |
 | Every power of two from 4,096 onward | 1.00% |
 | Every integer from 150,000 onward | 1.00% |
@@ -219,7 +220,7 @@ the two savings from the reference before the extra bit.
 
 ## Changing depth before the second map finishes
 
-Here is the step that raises the practical interval to 1.16% for real
+The initial two-axis construction reaches 1.16% for real
 matrices and 0.96% for complex matrices. We choose the two bases,
 origins and order of the maps independently of the reference. We can
 then deepen all terms in one row of the tensor product while the second
@@ -300,6 +301,17 @@ $$
 Taking groups in order $k=2,1,0$ gives multiplicities $e_ae_b$,
 $e_ai_b+e_bi_a$ and $i_ai_b$.
 
+### Reconstructing part of the first map later
+
+For changes made after both maps, the [delayed triangle and path
+identities](polynomial-prices.md#reconstruct-mixed-triangles-after-the-second-map)
+further lower the forward price in each suffix order. We also allow
+the [mixed scalar identity](polynomial-prices.md#polarization-on-a-family-of-signed-paths)
+as a separate test, using the same multiplicities as the late binary
+changes. The mixed identity requires commutative real scalar arithmetic.
+The 1.13% complex guarantee uses only separate left and right factors.
+Including the mixed identity gives 1.28% in the same interval.
+
 ### Whole rows
 
 Fix one path at $a$ and take **every** term at $b$. With suffix $a$
@@ -338,7 +350,7 @@ $3tM_b$ early groups and $9(e_a-t)e_b+3p$ late groups per slot.
 
 These examples use the recorded minimizer from the earlier table,
 keeping its exact rim. The all-ties check uses the simpler sequential
-prefixes. Neither calculation rules out a better choice at these orders.
+prefixes. The stronger interval bounds use the delayed formulas above.
 
 ## Keeping all reference ties
 
@@ -533,6 +545,8 @@ the selected groups and requires byte equality with the table.
 
 ~~~sh
 python3 -B -S triangle_exchange.py
+python3 -B -S check_postpone.py
+python3 -B -S check_polarization.py
 python3 -B -S interleaved.py
 python3 -B -S retained_orders.py small
 python3 -B -S retained_orders.py large

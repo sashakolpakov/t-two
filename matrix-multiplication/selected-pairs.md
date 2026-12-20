@@ -21,7 +21,8 @@ weighted inequalities. A new optimization of the reference at each
 price could change its circuit. The [subsequent proof](retained-orders.md)
 covers every tie at equal prices, extends the guarantee to all
 larger orders and improves the 6,540–16,384 interval to 1.16% real
-and 0.96% complex.
+and 1.13% complex with separate factors, or 1.28% complex allowing
+mixed scalar gates.
 
 Each line below summarizes the smaller percentage in each row, rounded
 for display. At real 6,539 the same menu gives 0.29954%, so the stronger
