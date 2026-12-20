@@ -2,9 +2,30 @@
 
 How many scalar multiplications suffice to multiply two arbitrary complex $n\times n$ matrices exactly? A formula for all entries of $AB$ gives an upper bound. Establishing a minimum also requires a lower bound.
 
-## Does the advantage survive a change in what we count?
+## How small can the orders be?
 
-**Yes, for the six powers of two from 2,048 through 65,536.** Let one variable multiplication cost any amount from one addition up to counting products alone. At each of these six orders, torsor grids save **at least 2.84% for real matrices and 0.79% for complex matrices** throughout this price range. Both sides reoptimize. The control includes shared paths, 28 LITA bases, binary basis changes, rectangular recursion, complex conversions and a tiled border.
+**At equal arithmetic prices we have a strict saving for every real order from 228 and every complex order from 12.** The comparison is against a [specified 179-step recursion](matrix-multiplication/double-lift.md#what-is-compared), including 28 LITA bases, shared paths, binary basis changes, rectangular products, complex coordinate choices and a tiled border. Both sides reoptimize. We count real additions, subtractions, fixed nonunit scales and variable products for one exact dense product, including conversion and assembly.
+
+| Field and order | Control operations | New operations | Operations saved | Change in variable products |
+|---|---:|---:|---:|---:|
+| Real 128 | 2,903,232 | 2,903,232 | 0 | 0 |
+| Real 256 | 20,320,640 | 20,254,464 | 66,176 | +3,072 |
+| Real 512 | 132,794,816 | 132,550,272 | 244,544 | +21,504 |
+| Real 1,024 | 891,175,232 | 890,338,176 | 837,056 | +150,528 |
+| Complex 128 | 8,791,616 | 8,742,464 | 49,152 | 0 |
+| Complex 256 | 58,336,320 | 58,210,688 | 125,632 | +9,216 |
+| Complex 512 | 387,685,440 | 387,243,392 | 442,048 | +64,512 |
+| Complex 1,024 | 2,629,943,232 | 2,628,598,400 | 1,344,832 | +451,584 |
+
+Restoring six tensor terms makes the origin of the LITA lift freely selectable. Setting it to zero removes enough linear work to pay for the extra products in the larger rows. The complex 128 saving comes entirely from moving the Cartesian conversion inside the binary factors. The [real 128 tie](matrix-multiplication/binary-obstruction.md#consequence-for-the-real-order-128-tie) remains open outside the restricted circuit model.
+
+The uniform bounds are small. Through 1,024 the savings are at least **0.0816% real** and **0.0338% complex** from the respective starting orders. Across all larger orders the combined proof guarantees at least **0.0062% real** and **0.0034% complex**. At powers of two from 2,048 it guarantees **2%** in both fields. These figures concern exact arithmetic. GPU performance and minimum rank remain open.
+
+[Proof and small orders](matrix-multiplication/zero-section.md) · [Closing sums](matrix-multiplication/closing-sums.md) · [Counts before moving conversion](matrix-multiplication/zero-section.tsv) · [Cartesian conversion and odd borders](matrix-multiplication/cartesian_transfer.py)
+
+## Every multiplication price at every power of two from 2,048
+
+Let one variable multiplication cost any amount from one addition up to counting products alone. At the six powers of two from 2,048 through 65,536, torsor grids save **at least 2.84% for real matrices and 0.79% for complex matrices** throughout this price range. The [uniform proof](matrix-multiplication/weighted-tail.md) guarantees **at least 1% in both fields at every integer order from 131,072**. Together they cover every power of two from 2,048 without an upper cutoff. Both sides can change circuits as the price changes, with the same control as above.
 
 At real order 4,096 the two endpoints illustrate why the comparison requires different circuits.
 
@@ -15,9 +36,11 @@ At real order 4,096 the two endpoints illustrate why the comparison requires dif
 
 The grid used in the first row has 16,368,568,832 products. It would lose in the second row. The proof specifies a circuit throughout each of 132 exact price intervals. It counts real operations for one dense product, with Cartesian input and output for complex data. GPU timings remain open.
 
-[Proof and six-order comparison](matrix-multiplication/price-curves.md) · [Control prices](matrix-multiplication/price-controls.tsv) · [Interval witnesses](matrix-multiplication/price-intervals.tsv) · [Reproduce](matrix-multiplication/price_curves.py)
+[Six-order comparison](matrix-multiplication/price-curves.md) · [Control prices](matrix-multiplication/price-controls.tsv) · [Interval witnesses](matrix-multiplication/price-intervals.tsv) · [Six-order verifier](matrix-multiplication/price_curves.py) · [750 large-order intervals](matrix-multiplication/weighted-tail.tsv) · [Uniform verifier](matrix-multiplication/weighted_tail.py)
 
-## Where the equal-price arithmetic advantage persists
+## Earlier equal-price comparison with grids and two lifts
+
+This comparison isolates grids and the exchange of two lifts. It predates the free origin, the shorter closing sums and the new placement of Cartesian conversion. Its smaller-order ties apply to these earlier circuits.
 
 **At every power of two from 2,048, the combined construction saves at least 2% of the arithmetic in both fields.** At every multiple of 1,024 from 2,048 the bound is 0.75%. At every multiple of 128 from 3,456 it is 0.4%. All three guarantees continue without an upper cutoff.
 

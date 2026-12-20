@@ -112,17 +112,17 @@ def margins(tape, n, slot):
     return (g,y,rows,cols,cache,shifted), twice, c0[d], rho[d]
 
 
-def axis(n, slot, tape):
+def axis(n, slot, tape, *, complete=False, prepare=margins):
     """One forward map with the old path sharing and boundary circuit."""
     d = n//2
-    (g,y,rows,cols,cache,shifted), twice, _, _ = margins(tape,n,slot)
+    (g,y,rows,cols,cache,shifted), twice, _, _ = prepare(tape,n,slot)
     start = len(tape.gates)
     yield from base.triangles(d,slot,True,tape,y,cache)
     tape.close("triangles")
     if slot == 0:
         cache = preweighted_boundary.cached_edges(tape,d,y,cache,start)
     start = len(tape.gates)
-    yield from path_shear.ordinary(d,slot,tape,g,y,shifted,cols)
+    yield from path_shear.ordinary(d,slot,tape,g,y,shifted,cols,complete=complete)
     tape.close("ordinary")
     u = [tape.n+1+start+i for i in range(d)]
     if tape.gates[start:start+d] != [(y[1,i,i],g,None) for i in range(d)]:

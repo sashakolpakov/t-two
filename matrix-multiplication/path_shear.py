@@ -35,8 +35,8 @@ def paths(n):
     return 3 * (d * (d - 1) - 1)
 
 
-def ordinary(d, slot, tape, g, y, shifted, cols):
-    """Drop-in replacement for transported_maps.ordinary with its term order."""
+def ordinary(d, slot, tape, g, y, shifted, cols, *, complete=False):
+    """Set complete to retain the two middle triples at every directed edge."""
     add, total = tape.add, tape.total
     u = [add(y[1, i, i], g) for i in range(d)]
 
@@ -56,11 +56,11 @@ def ordinary(d, slot, tape, g, y, shifted, cols):
                 return total((tape.scale(y[b, j, i], 2), -shifted[b, j], -cols[b, i]))
 
             yield from cycle(-C, E, double(3))
-            if (i, j) != (0, 1):
+            if complete or (i, j) != (0, 1):
                 p = total((y[1, i, j], y[2, j, i], -g))
                 yield from cycle(C, p, add(forms[j, i][3], u[i]))
             yield from cycle(A, double(0), B)
-            if (i, j) != (0, 1):
+            if complete or (i, j) != (0, 1):
                 yield from cycle(-A, add(forms[j, i][1], u[j]), p)
 
 

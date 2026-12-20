@@ -89,7 +89,7 @@ $$
 $$
 Both sides are affine on this interval, so the same inequality holds throughout. No interpolation of different candidate circuits is used. The [132 rational intervals](price-intervals.tsv) record the endpoints, control lower bounds, chosen circuit, leaf side, operation counts and guaranteed fraction saved. For each field and order they meet without gaps from zero to one. The crossing points, chords and margins use exact fractions.
 
-The smallest certified complex margins occur between endpoint prices, near $q/p=5.8944$ at 2,048 and $q/p=2.4472$ at 4,096. Looking just at pure product counts and equal-price arithmetic would miss these cases. The theorem covers the six listed orders. The separate [unbounded theorem](double-lift.md) concerns equal prices.
+The smallest certified complex margins occur between endpoint prices, near $q/p=5.8944$ at 2,048 and $q/p=2.4472$ at 4,096. Looking just at pure product counts and equal-price arithmetic would miss these cases. The [uniform price theorem](weighted-tail.md) covers every integer order from 131,072, giving at least 1% for both fields. Together the two results cover every power of two from 2,048. At equal prices the [two-lift proof](double-lift.md) gives stronger margins and the [free-origin construction](zero-section.md) reaches smaller orders.
 
 ## Reproduction
 

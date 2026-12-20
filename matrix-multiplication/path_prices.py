@@ -56,12 +56,16 @@ def path_weights(k, charges=(1,1)):
 
 
 def tables(limit, real=None, encoded=False, shared=True, *, closing=False, gauge=False,
-           charges=(1,1)):
-    """At unit prices minimize 3^k C + 2(4^k-3^k) R. Width stays physical."""
+           charges=(1,1), menu=None):
+    """Use a custom square menu only with a matching path decoder."""
     if limit < 1 or (encoded and real is None):
         raise ValueError("order or coordinate system")
     w = 1 if real is None else 2
     inputs = hk_maps.INPUTS if closing else 34
+    if menu is None:
+        menu = steps(closing=closing,gauge=gauge)
+    if any(e and d<10 for d,_,_,e,_,_ in menu):
+        raise ValueError("path levels assume a factor of at least ten")
     sizes = [limit]
     while shared and sizes[-1] > 1:
         sizes.append(ceil(sizes[-1], 10))
@@ -74,7 +78,7 @@ def tables(limit, real=None, encoded=False, shared=True, *, closing=False, gauge
         f, path = array("Q", [0]), array("h", [0])
         # r0-4e isolated calls and e paths, each with q descendants.
         rates = [(d, r, unit*a, code, e*q, unit*rebate)
-                 for code, (d,r,a,e,q,rebate) in enumerate(steps(closing=closing, gauge=gauge), 2)]
+                 for code, (d,r,a,e,q,rebate) in enumerate(menu,2)]
         for n in range(1, sizes[k]+1):
             best, key = (unit*(2*w*n-1)+beta*w*w*n)*n*n, 0
             if converted is not None:
@@ -95,7 +99,7 @@ def tables(limit, real=None, encoded=False, shared=True, *, closing=False, gauge
                     if count and shared:
                         price += count*(deeper[v]-4*sub)-rebate*v*v
                         if price < best:
-                            best, key = price, code+len(BASES)
+                            best, key = price, code+len(menu)
             if best < f[-1]:
                 raise ArithmeticError(("nonmonotone table", w, k, n))
             f.append(best)
