@@ -12,6 +12,14 @@ $$
 Each real addition, subtraction, fixed nonunit scale or input-dependent
 product counts once in $C$. Only the last category counts in $R$. Signs
 and copies are free. Both sides pay for conversion, padding and assembly.
+For $L=C-R$, the same circuit also satisfies
+$$
+ L-L'\ge \tfrac{63}{64}wn^2.
+$$
+Thus every nonnegative price pair on linear operations and variable
+products, with at least one price positive, favors this replacement over
+the fixed reference. The statement does not reoptimize the reference
+after changing the prices.
 
 The comparison uses the products of the chosen total-cost optimum. A
 product-only optimizer may choose another reference. The replacement
@@ -115,7 +123,10 @@ Each changes eight products and four additions to seven products and
 fifteen additions. It costs ten extra operations overall and removes one
 product. Group a cube's contributions before summing with other terms
 at each output. This leaves the remaining merge count unchanged.
-No changed leaf is on a shared path, so these choices are independent.
+No changed leaf is on a shared path, so these choices are independent. The equal-price
+control could also be offered arbitrary individual replacements of this
+kind on unshared classical cubes. Without the map saving each would
+increase the bill by ten, so the control minimum stays unchanged.
 
 Consequently $R-R'=M$ and
 $$
@@ -123,6 +134,12 @@ $$
  \ \ge\ \tfrac{1075}{1024}wn^2-10
  \ \ge\ wn^2 .
 $$
-More generally any integer between zero and $\lfloor49wn^2/576\rfloor$
+Counting just the linear gates, each cube adds eleven. Hence
+$$
+ L-L'\ge\tfrac{1715}{1024}wn^2-11M
+       \ge\tfrac{1011}{1024}wn^2-11
+       \ge\tfrac{63}{64}wn^2
+$$
+because $n\ge231$. More generally any integer between zero and $\lfloor49wn^2/576\rfloor$
 may replace $M$ in the first inequality. This gives a choice of how much
 of the linear saving to spend on removing products.

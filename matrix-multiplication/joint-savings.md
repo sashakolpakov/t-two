@@ -24,6 +24,27 @@ compares to the recorded choice at ties. Both results concern arithmetic
 only. The two optimizers have different menus. A product-only baseline,
 measured throughput and numerical stability are separate questions.
 
+## When linear operations and products must both decrease
+
+The final three columns give a separate selection with the same reference.
+Maximize the smaller reduction in $L=C-R$ and $R$. A reduction of at
+least $\delta$ in both counts gives at least $\delta$ in every weighted
+bill $pL+qR$ for $p,q\ge0$, $p+q>0$. This keeps both circuits fixed.
+It says nothing about an optimizer choosing a different reference at
+a different price.
+
+| 3,841 orders per field | Lowest score | Order | Median score | Orders with both savings at least 1% |
+|---|---:|---:|---:|---:|
+| Real | 0.05689% | 3,691 | 0.21950% | 805 |
+| Cartesian complex | 0.03874% | 3,685 | 0.14920% | 704 |
+
+At real order 1,024 the baseline has 535,427,392 linear gates and
+355,747,840 products. The two-depth circuit needs 539,005,568 linear
+gates and 346,866,688 products. Its total is lower, but charging linear
+work alone would reverse the comparison. The last columns instead select
+533,647,424 linear gates and 354,565,120 products. At order 4,096 both
+selections give the same cycle in both fields.
+
 ## Spending a map saving on larger replacements
 
 Reconstruct the control core and border from [practical-orders.tsv](practical-orders.tsv).
@@ -54,18 +75,23 @@ one decision removes $p=4^k l^3$ products for $a=12\cdot3^k l^2-2p$
 additional total operations.
 
 Start at $(C-G,R)$. Visit decisions in increasing order of $a/p$.
-Take every nonpositive charge. Within a group of identical positive
+Keep the endpoint of all nonpositive charges. Within a group of positive
 charges the two fractional improvements vary linearly in opposite
 directions. Test the two integer counts around their crossing if it
 falls inside that group, otherwise continue to the next group.
-This constructs a witness without asserting integer optimality.
+For the separate selection, also sample crossings within groups of
+nonpositive total charges. Saving a product can still require more linear
+work. Both scores have the same crossing because equal fractional savings
+in the total and products imply the same fraction in the linear work.
+This constructs witnesses without asserting integer optimality.
 These leaf offers alone save at least 0.050% real and 0.035% complex
 in both counts throughout the range.
 
 ## Reading and reproducing the record
 
 [The table](joint-savings.tsv) reports control, leaf and selected counts
-and the choices for both candidates. The [checker](joint_savings.py)
+and the choices for both candidates. It appends the linear count,
+product count and choice from the separate selection. The [checker](joint_savings.py)
 reconstructs both reference counts and the earlier matched saving at
 each order. It pays the $9s^2$ external conversion when an encoded
 complex square of side $s$ is used, including for each border tile.

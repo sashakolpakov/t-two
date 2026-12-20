@@ -102,6 +102,14 @@ def select(c,r,offers):
     return max(offers,key=lambda row:(min((c-row[0])*r,(r-row[1])*c),-row[0],-row[1]))
 
 
+def separate(c,r,offers):
+    """Maximize the smaller of the relative linear and product reductions."""
+    def score(row):
+        a,b,_ = row
+        return min((c-r-a+b)*r,(r-b)*(c-r)),-a,-b
+    return max(offers,key=score)
+
+
 def trade(c,r,leaves,gain):
     """Examine prefix substitutions in order of added cost per saved product."""
     changes = []
@@ -115,12 +123,15 @@ def trade(c,r,leaves,gain):
     a,b = c-gain,r
     prefix = "leaf"
     for _,v,k,count,cost,saved in sorted(changes):
-        if cost>0:
-            stop = ((c-a)*r-(r-b)*c)//(cost*r+saved*c)
+        # A total-cost reduction can still consume linear work.
+        slope = cost*r+saved*c
+        if slope>0:
+            stop = ((c-a)*r-(r-b)*c)//slope
             if stop<count:
                 for i in (max(stop,0),max(stop+1,0)):
                     yield a+i*cost,b-i*saved,prefix+f"/{v}.{k}.{i}"
-                return
+                if cost>0:
+                    return
         a += count*cost
         b -= count*saved
         prefix += f"/{v}.{k}.{count}"
@@ -166,8 +177,9 @@ def padded():
         kept = []
         for n in range(LIMIT,0,-1):
             if rows[n]:
+                # Smaller linear and product counts imply smaller total as well.
                 frontier = []
-                for row in sorted(kept+rows[n]):
+                for row in sorted(kept+rows[n],key=lambda q:(q[0]-q[1],q[1],q[2])):
                     if not frontier or frontier[-1][1]>row[1]:
                         frontier.append(row)
                 kept = frontier
@@ -178,24 +190,27 @@ def padded():
 def results():
     bills = padded()
     for w,n,c,r,leaves,gain,rec,(s,extra,products) in matched():
-        leaf = select(c,r,trade(c,r,leaves,gain))
-        choices = [leaf,(int(rec["reoptimized"]),int(rec["reoptimized_products"]),"prior")]
+        leaves_changed = list(trade(c,r,leaves,gain))
+        leaf = select(c,r,leaves_changed)
+        choices = [*leaves_changed,(int(rec["reoptimized"]),int(rec["reoptimized_products"]),"prior")]
         choices.extend(bills[w][n])
         if s<n:
             for a,b,name in bills[w][s]:
                 choices.append((a+extra,b+products,"core/"+name))
         best = select(c,r,choices)
-        yield w,n,c,r,leaf,best
+        yield w,n,c,r,leaf,best,separate(c,r,choices)
 
 
 def check(write=False):
     out = StringIO()
     put = csv.writer(out,delimiter="\t",lineterminator="\n").writerow
     put(("field","order","control","control_products","leaf_total","leaf_products",
-         "leaf_choice","selected_total","selected_products","choice"))
+         "leaf_choice","selected_total","selected_products","choice",
+         "separate_linear","separate_products","separate_choice"))
     position = [0,256,256]
     stats = [[],[],[]]
-    for w,n,c,r,leaf,best in results():
+    other = [[],[],[]]
+    for w,n,c,r,leaf,best,sep in results():
         if n!=position[w]:
             raise ArithmeticError(("order",w,n))
         position[w] += 1
@@ -209,12 +224,21 @@ def check(write=False):
                 raise ArithmeticError(("powers",w,n))
         ratio = min(Fraction(c-a,c),Fraction(r-b,r))
         stats[w].append((ratio,n))
-        put(("real" if w==1 else "complex",n,c,r,*leaf,*best))
+        total,products,rule = sep
+        linear = total-products
+        frac = min(Fraction(c-r-linear,c-r),Fraction(r-products,r))
+        if linear<=0 or products<=0 or 10**6*frac<(560 if w==1 else 380):
+            raise ArithmeticError(("separate threshold",n,w,frac))
+        other[w].append((frac,n))
+        put(("real" if w==1 else "complex",n,c,r,*leaf,*best,linear,products,rule))
     for w in (1,2):
         if position[w]!=LIMIT+1:
             raise ArithmeticError("missing orders")
         rows = sorted(stats[w])
         print("width",w,"minimum",*rows[0],"median",*rows[len(rows)//2],
+              "both at least 1%",sum(100*x>=1 for x,_ in rows))
+        rows = sorted(other[w])
+        print("separate",w,"minimum",*rows[0],"median",*rows[len(rows)//2],
               "both at least 1%",sum(100*x>=1 for x,_ in rows))
     table = ROOT/"joint-savings.tsv"
     data = out.getvalue().encode()

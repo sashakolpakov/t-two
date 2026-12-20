@@ -10,7 +10,8 @@ gives a single replacement saving at least $wn^2$ total operations and
 $\lceil wn^2/16\rceil$ variable products, with $w=1$ real or $2$ complex.
 It uses linear savings from the tensor maps to pay for seven-product
 replacements in selected classical subproblems. The guarantee includes
-all ties in the reference and has no upper cutoff. Its margins are additive.
+all ties in the reference and has no upper cutoff. The same circuit also
+saves at least $63wn^2/64$ linear operations. Its margins are additive.
 
 At practical orders we can do better by [taking an extra binary step
 on selected paths](matrix-multiplication/path-depth.md) or [using cyclic
@@ -42,6 +43,15 @@ the smaller of the two savings has median **0.586% real and 0.486% complex**.
 It falls to **0.0569% at real 3,691** and **0.0390% at complex 3,682**.
 These are operation counts for exact dense multiplication. GPU execution
 time and data movement are unmeasured.
+
+**Separating products from linear work matters.** At real order 1,024
+the table's circuit uses 3,578,176 more linear operations. The
+[separate selection](matrix-multiplication/joint-savings.md#when-linear-operations-and-products-must-both-decrease)
+saves 1,779,968 linear operations and 1,182,720 products at that order.
+It lowers both counts throughout the tested range, so any nonnegative
+relative prices preserve its advantage over the fixed reference. At
+real 4,096 both selections use the same circuit, saving 3.704% of
+linear work and 6.099% of products.
 
 [How to reproduce the counts](matrix-multiplication/joint-savings.md) · [Induction verifier](matrix-multiplication/joint_bound.py) · [Order checker](matrix-multiplication/joint_savings.py)
 
