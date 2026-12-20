@@ -15,12 +15,13 @@ NAMES = ("real", "cartesian", "encoded")
 FIELDS = ("real", "complex")
 
 
-def build(n, shared, *, closing=False, menu=None):
+def build(n, shared, *, closing=False, menu=None, gauge=False, plans=None):
     if menu is None and shared:
         menu = reuse_catalog
     tables_by_mode, core = {}, {}
     for i, name in enumerate(NAMES):
-        t = tables(n, tables_by_mode.get("real"), i == 2, shared=shared, closing=closing)
+        t = tables(n, tables_by_mode.get("real"), i == 2, shared=shared, closing=closing,
+                   gauge=gauge)
         tables_by_mode[name] = t
         f = t[0].value
         real = tables_by_mode["real"][0].value
@@ -32,6 +33,8 @@ def build(n, shared, *, closing=False, menu=None):
             raise ArithmeticError("lost standalone option")
         core[name] = Prices(t[0].width,z,None)
         print(name, "revised" if shared else "reference", n, file=sys.stderr, flush=True)
+    if plans is not None:
+        plans.update(tables_by_mode)
     return core["real"], exterior(core["cartesian"], core["encoded"])
 
 

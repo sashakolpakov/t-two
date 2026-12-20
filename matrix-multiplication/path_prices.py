@@ -18,8 +18,10 @@ from weighted_cover import Prices
 
 
 @cache
-def steps(*, closing=False):
+def steps(*, closing=False, gauge=False):
     """width, products, shortened linear bill, paths, binary rank, rebate."""
+    if gauge and not closing:
+        raise ValueError("corner gauge uses the shortened closing circuit")
     result = []
     for d, r, a, b, j in BASES:
         e, q, h = 0, 7**j, 4**j
@@ -29,6 +31,9 @@ def steps(*, closing=False):
                 import center_origin
                 import preweighted_boundary
                 a -= h*(center_origin.saving(b)+preweighted_boundary.saving(b))
+                if gauge:
+                    import corner_gauge
+                    a -= h*corner_gauge.saving(b)
             e = path_shear.paths(b)
         if closing and b == 4:
             from four_left import MAPS
@@ -41,7 +46,7 @@ def steps(*, closing=False):
     return tuple(result)
 
 
-def tables(limit, real=None, encoded=False, shared=True, *, closing=False):
+def tables(limit, real=None, encoded=False, shared=True, *, closing=False, gauge=False):
     """At depth k minimize 3^k C + 2(4^k-3^k) R. T[0] minimizes C."""
     if limit < 1 or (encoded and real is None):
         raise ValueError("order or coordinate system")
@@ -59,7 +64,7 @@ def tables(limit, real=None, encoded=False, shared=True, *, closing=False):
         f, path = array("Q", [0]), array("h", [0])
         # r0-4e isolated calls and e paths, each with q descendants.
         rates = [(d, r, unit*a, code, e*q, unit*rebate)
-                 for code, (d,r,a,e,q,rebate) in enumerate(steps(closing=closing), 2)]
+                 for code, (d,r,a,e,q,rebate) in enumerate(steps(closing=closing, gauge=gauge), 2)]
         for n in range(1, sizes[k]+1):
             best, key = (unit*(2*w*n-1)+beta*w*w*n)*n*n, 0
             if converted is not None:
@@ -111,19 +116,19 @@ def endpoints(t):
     return (first(t["real"]), exterior(first(t["cartesian"]), first(t["encoded"])))
 
 
-def expand(t, name, n, k=0, *, closing=False):
+def expand(t, name, n, k=0, *, closing=False, gauge=False):
     """Recover (operations, real products) without the weighted recurrence."""
     tab = t[name][k]
     w, code = tab.width, tab.path[n]
     if code == 0:
         c, r = w*(2*w*n-1)*n*n, w*w*n**3
     elif code == 1:
-        c, r = expand(t, "real", n, k, closing=closing)
+        c, r = expand(t, "real", n, k, closing=closing, gauge=gauge)
         c, r = 3*c+(4 if name == "encoded" else 5)*n*n, 3*r
     elif code == -1:
         x, y, h = ceil(n, 3), ceil(n, 2), ceil(n, 6)
-        a, b = expand(t, name, x, k, closing=closing)
-        g, l = expand(t, name, h, k, closing=closing)
+        a, b = expand(t, name, x, k, closing=closing, gauge=gauge)
+        g, l = expand(t, name, h, k, closing=closing, gauge=gauge)
         c = 15*(a+4*g+w*x*x)+w*((22 if closing else 34)*x*y+21*x*x)
         r = 15*(b+4*l)
     else:
@@ -135,6 +140,8 @@ def expand(t, name, n, k=0, *, closing=False):
             maps -= 4**j*(path_shear.saving(base)+boundary_origin.saving(base))
             if closing:
                 maps -= 4**j*(22*(base//2)+86)
+                if gauge:
+                    maps -= 4**j*(2*base-1)
         if base == 4 and closing:
             from four_left import MAPS
             maps -= 4**j*(REWEIGHTED-MAPS)
@@ -144,11 +151,11 @@ def expand(t, name, n, k=0, *, closing=False):
         total = rank//q
         c, r = w*maps*v*v-total*extra, 0
         if total > 4*e:
-            a, b = expand(t, name, v, k, closing=closing)
+            a, b = expand(t, name, v, k, closing=closing, gauge=gauge)
             c += (total-4*e)*(q*a+extra)
             r += (total-4*e)*q*b
         if e:
-            a, b = expand(t, name, v, k+1, closing=closing)
+            a, b = expand(t, name, v, k+1, closing=closing, gauge=gauge)
             full, products = q*a+extra, q*b
             saving = full-2*products+w*u*u
             c += e*(4*full-saving)

@@ -55,6 +55,16 @@ def common_maps():
         aligned_splits=partial(aligned_splits, catalogue=cycle_prices.shared_catalog))
 
 
+def gauged():
+    """Preserve all revised grid options and update the outer LITA price."""
+    from types import SimpleNamespace
+    revised = tuple((d,r,a,b,j) for (d,r,a,*_),(_,_,_,b,j) in
+                    zip(steps(closing=True,gauge=True), BASES, strict=True))
+    return SimpleNamespace(outer_steps=revised, aligned_four=aligned_four, hk_inputs=hk_inputs,
+                           catalog=catalog, rectangular_catalog=rectangular_catalog,
+                           shared_catalog=shared_catalog, aligned_splits=aligned_splits)
+
+
 def check(catalogue):
     """Recover the linear prices directly from a single untransported triple."""
     base = {tag[:3]:(q,r,a) for q,r,a,tag in catalogue(14)
