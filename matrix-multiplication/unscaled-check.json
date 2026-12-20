@@ -1,0 +1,99 @@
+{
+  "balanced": false,
+  "cases": [
+    {
+      "buffer_bytes": {
+        "L": 130164,
+        "Lt": 129500,
+        "S": 62868,
+        "St": 62928,
+        "U": 576012,
+        "V": 576012,
+        "Wt": 523992,
+        "a": 33554432,
+        "b": 33554432,
+        "balance": 56720,
+        "gates": 232325120,
+        "inner": 397040,
+        "la": 77987840,
+        "lb": 77987840,
+        "ma": 19496960,
+        "mb": 19496960,
+        "order": 397040,
+        "out": 33554432,
+        "q": 58081280,
+        "sa": 77004800,
+        "sb": 77004800,
+        "x": 19251200,
+        "y": 19251200,
+        "z": 929300480
+      },
+      "chunk_capacity": 256,
+      "chunks": 56,
+      "device": "Apple M5",
+      "errors": {
+        "independent": {
+          "max_abs": 68.3593922897355,
+          "output_sha256": "3a4fa69fdd4c62752e06307377bc52aa8049a036cb46aa9e392e98203231d3be",
+          "passed": false,
+          "relative_frobenius": 0.02593443607914416
+        },
+        "shared": {
+          "max_abs": 68.35942905363399,
+          "output_sha256": "3b78679a72fef203b4d939e06a1d6af22d0a2085b378566e00d4f06dd74bb3a9",
+          "passed": false,
+          "relative_frobenius": 0.02593443563328573
+        }
+      },
+      "input_dependent_complex_products": {
+        "independent": 1407506800,
+        "shared": 1381396371
+      },
+      "max_threadgroup_memory_bytes": 32768,
+      "metal_fast_math": false,
+      "mps_allow_reduced_precision": false,
+      "n": 2048,
+      "order": [],
+      "os": "Version 26.4.1 (Build 25E253)",
+      "recommended_max_working_set_bytes": 19069665280,
+      "samples_ms": {
+        "independent": [],
+        "shared": []
+      },
+      "seed": 20263268,
+      "sha256": {
+        "L": "ab5e9c7f33f0054a505bc788f2855b88132eea85dff1e2169788fd357350a83f",
+        "Lt": "331374c93ba22201866347c76e0a441ccc617f1c9ff8c88bbeb43bbcc7132b19",
+        "S": "082ed6100e16bc2ef479b79fb46ce3aaa0a3e3e2cf3aa5f54b11105fbd200607",
+        "St": "11d39e8adca1f26987ca3cdd8239018bf0856bf852fe4b6dcdeca67df73eb247",
+        "U": "bd5ccaf7009bace1a83f2ddc1aaba3a183f4ff7d8965c6808de47264c359418f",
+        "V": "1276f7881686e4f79124ec3363adfe77eb71cf3ecda6accef426d53abcb2d13d",
+        "Wt": "809cc227b45d94fbcfdd743c4d9c77eb92f1b0f7655bda60ff043f49e3e64e9e",
+        "a": "47e0114df4b1d1de0f2d5e582b4f7849d17c4f1f6bf5aacba02981864cb4bbbb",
+        "b": "836a37c01755c41a6941ea86fa8b98f88efe11b0cdf9cbbbefbf2c398038f458",
+        "balance": "3a36c4f2834843d271d80602e693ac2e40843abb5054bb0bf922fe482f021057",
+        "inner": "bc37cdc85f3b06ae586c5325ba868e86aaa6d2a96570fcd8d7991fa1fd5eb140",
+        "methods": "4dd1b03fa6f39539e1f89f80e85d6af013ca8ebc2052399193945f3ee02ffcab",
+        "order": "3c9867df989cb076520749c986c208037010477b13a7749c953cc2e4ca73ed85",
+        "run.metal": "8dc874232b728801f4d087d708b62fcc8e45371c5e9156ec72ac9db95e93da50"
+      },
+      "submit_ms": {
+        "independent": [],
+        "shared": []
+      },
+      "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+      "threads_per_threadgroup": 256,
+      "timing": "Last GPU end minus first GPU start including gaps, milliseconds",
+      "timings": {},
+      "warmup_order": [
+        "independent",
+        "shared"
+      ],
+      "warmups": 1
+    }
+  ],
+  "end_utc": "2026-12-20T00:24:18.325501+00:00",
+  "relative_frobenius_limit": 0.0002,
+  "runner_sha256": "84fa52018fc645a956f1e7492bc25359ae9a0c806433dc2efd5029dec174b34a",
+  "start_utc": "2026-12-20T00:24:04.568994+00:00"
+}

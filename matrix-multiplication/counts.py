@@ -91,7 +91,7 @@ def upper_bound(n, mixed_inputs=False):
             leaf = (n+d-1)//d
             cost = lita_cost(depth, leaf)
             if cost < best[0]:
-                    best = cost, f"LITA depth {depth} with shared corrections at size {leaf}"
+                best = cost, f"LITA depth {depth} with shared corrections at size {leaf}"
             d, depth = 32*d, depth+1
     return best
 

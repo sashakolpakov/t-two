@@ -1,5 +1,7 @@
 # Which savings survive at large sizes?
 
+The [matched Metal runs](matched.md) time the two-level counts at orders 2,048, 3,072 and 4,096. The [grouped arithmetic bound](grouped-cost.md) charges all linear maps in a revised schedule. The [whole-tile derivation](whole-tiles.md) isolates the gain from elliptic interpolation on matrices of arbitrary order.
+
 For arbitrary dense matrices there are three different comparisons. In the scalar model, one product of input-dependent complex numbers costs one, and fixed linear maps are free. In the real GEMM model we also count real multiply-adds and the surrounding linear work. A device benchmark measures elapsed time. Neither arithmetic model specifies the time of a memory transfer or a SIMD instruction.
 
 The geometric starting points are Alexander Kolpakov's *Hidden prime orders from coincident curve values*, specifically the genus-one biquadratic, evaluation on several axes, and the requirement to keep the same input in correlated slots. [The specialization over the complex numbers](torsor-sections.md) gives the curve. [The two-orbit construction](two-orbit-interpolation.md) gives all eight sections, their scales and the proof of the one missing quadratic value. The incidence graph, choice of orientations and bounds below are matrix multiplication arguments.

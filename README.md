@@ -4,7 +4,33 @@ How many scalar multiplications suffice to multiply two arbitrary complex $n\tim
 
 ## What survives at large sizes?
 
-**There is a retained advantage in two precise models.** The scalar construction saves products against specified independent-leaf recursions. The projected curve formula has a sharp advantage over Gauss 3M in sensitivity to errors in the products. The GPU tests show no consistent speed advantage over Gauss.
+**A uniform saving in arithmetic.** For every order above 32, grouping leaves by a common input and reconstructing the translated corrections saves more than **0.05% of all real arithmetic** against the same padded LITA-32 recursion with independent paired leaves. The bound counts sparse transforms, balancing and interpolation. For orders from 512 up the increase in side length from padding is at most 6.25%. [Proof, scope and padding rule](matrix-multiplication/grouped-cost.md)
+
+| Order | Real operations saved at least | Minimum reduction, rounded down |
+|---:|---:|---:|
+| 2,048 | 394,363,320 | 0.639% |
+| 3,072 | 928,236,612 | 0.588% |
+| 4,096 | 1,686,570,992 | 0.538% |
+
+Most of the bound comes from forming identical inputs once. At two levels this removes 5.586% of final sparse input reads. The grouped schedule is unmeasured. Its design follows from [counting the extra accesses in the timed code](matrix-multiplication/matched.md#a-schedule-that-reuses-the-input-as-well-as-its-correction).
+
+### Matched GPU timings with a separate correction pass
+
+**The counted circuits did not produce a reliable GPU speedup.** A matched test on Apple M5 ran the independent and shared circuits with the same two LITA-32 levels, orientations, complex64 data and compensated internal arithmetic. Times cover both transforms, the scalar leaves, all correction work and reconstruction. Both versions passed full-output accuracy checks.
+
+| Order | Independent GPU ms | Shared GPU ms | Shared wins | Median paired time change |
+|---:|---:|---:|---:|---:|
+| 2,048 | 1,862.84 | 1,834.03 | 4/8 | +3.08% |
+| 3,072 | 4,705.02 | 4,914.53 | 0/8 | +4.83% |
+| 4,096 | 9,085.40 | 9,614.17 | 2/8 | +5.19% |
+
+Each time column gives the median for that method. The last column takes the median of within-round ratios. Positive values mean sharing took longer. At 2,048 the summaries disagree. Reciprocal binary scaling brought both 2,048 relative errors from 0.0259 down below $7\times10^{-8}$. [Matched timings, stability analysis and raw samples](matrix-multiplication/matched.md)
+
+### A whole-tile result for every order
+
+The timing results motivated a different use of the torsor. **Sum the pure corrections before interpolating.** The two elliptic orbits then save both products and additions in a transpose-based algorithm for noncommuting tiles. For every positive order $n$, use the same padding and put $p=\lceil n/52\rceil$. The orbit step removes at least $1/384$ of the input-dependent complex products compared to the same circuit with interpolation off.
+
+With the same 48 outer products and ordinary complex dots, the full schedule costs fewer real arithmetic operations than the LITA-13 inner schedule for $n\ge2237$, even giving the latter its inner linear maps for free. Other blockings can cost less. At 4,096, one LITA-32 level beats this construction on product count. There is no measured speed claim for the whole-tile construction. [Derivation, cost model, checks and comparison](matrix-multiplication/whole-tiles.md)
 
 ### Complex scalar products
 
@@ -14,17 +40,18 @@ For $n=4\cdot32^m$, use the pinned LITA-32 tensor at each outer level. Choose th
 |---:|---:|---:|---:|
 | 1,024 | 201,072,400 | 201,072,400 | 201,072,400 |
 | 2,048 | 1,407,506,800 | 1,387,686,769 | 1,381,396,371 |
+| 3,072 | 4,222,520,400 | 4,163,060,307 | 4,144,189,113 |
 | 4,096 | 9,249,330,400 | 9,130,410,214 | 9,092,667,826 |
 | 8,192 | 63,538,878,400 | 62,983,917,532 | 62,807,786,388 |
 | 16,384 | 447,989,307,200 | 436,084,661,844 | 434,348,511,996 |
 
-The reference uses two levels of LITA-32 followed respectively by scalar, seven-product, 46-product, 316-product and LITA-16 leaves. At 16,384 both sharing columns use the elliptic 2,196-product leaf. At 4,096 the saving comes from sharing and trace translations alone. The eight-point elliptic interpolation has a diminishing fractional contribution under LITA recursion. [Derivation, alternative comparisons and exact certificates](matrix-multiplication/retained-advantage.md)
+The reference uses two levels of LITA-32 followed respectively by scalar, seven-product, 21-product, 46-product, 316-product and LITA-16 leaves. At 16,384 both sharing columns use the elliptic 2,196-product leaf. At 4,096 the saving comes from sharing and trace translations alone. The eight-point elliptic interpolation has a diminishing fractional contribution under LITA recursion. [Derivation, alternative comparisons and exact certificates](matrix-multiplication/retained-advantage.md)
 
-### Accuracy and actual GPU time
+### Separate comparison of real GEMM formulas
 
 For a fixed real GEMM scheme $G$, assume exact linear maps and independent bounded relative perturbations on the real products. The symmetric projection of the two orbits recovers [Dai and Lim's formula](https://arxiv.org/pdf/2207.08769#page=14). Its worst-case unit-input error is exactly $1/\sqrt3$ times that of Gauss 3M at **every shape and recursion depth**. This is optimal among three-product scalar decompositions tensored with $G$. [Proof, assumptions and equality case](matrix-multiplication/product-errors.md)
 
-The following medians are **milliseconds per single complex64 product** on Apple M5, with all methods timed by native Metal timestamps. The projected four-product control keeps the product that the orbit relation recovers. All methods use the same real MPS GEMM engine. The measurements include packing and reconstruction. They test whole-tile algorithms. The scalar count table above requires commuting leaves and has no corresponding large GPU timing here.
+The following medians are **milliseconds per single complex64 product** on Apple M5, with all methods timed by native Metal timestamps. The projected four-product control keeps the product that the orbit relation recovers. All methods use the same real MPS GEMM engine. The measurements include packing and reconstruction. The float32 GEMM runs below use different internal arithmetic from the two-level scalar circuit timed above.
 
 | M × K × N | Projected four | Projected three | Gauss 3M | LITA-16 Gauss | LITA-16 projected |
 |---|---:|---:|---:|---:|---:|
@@ -177,6 +204,9 @@ The exact LITA-32 checker additionally requires NumPy and a C++17 compiler suppo
 ```sh
 python3 -B retained.py
 python3 -B oriented_leaf.py
+python3 -B transpose_panels.py
+python3 -B traffic.py
+python3 -B balance_check.py
 python3 -B counts.py 64 512 1024 2048 4096 8192 16384
 ```
 
@@ -185,6 +215,7 @@ The native comparison needs macOS with Metal, the Xcode command line tools, NumP
 ```sh
 python3 -B metal_compare.py --output native-metal.json
 python3 -B metal_compare.py --full-4096 --output full-4096.json
+python3 -B matched.py --rounds 8 --output matched-timings.json
 ```
 
 The hardware runs used PyTorch 2.12.1 with MPS on macOS 26.4.1. The orbit benchmark also requires NumPy and runs the SHA-256-pinned upstream LITA Python generator during setup. Run from the same directory.

@@ -1,5 +1,7 @@
 # Native Metal comparison on Apple M5
 
+The two-level LITA-32 paired leaves have a [separate matched experiment](matched.md) using compensated arithmetic for both versions. The results here use a different arithmetic pipeline.
+
 **The eight-point interpolation saved products and increased median elapsed time in all six small batches.** At large sizes the curve projection recovers a known three-real-product formula. It improved elapsed time against four products. The time comparison with Gauss 3M varied across shapes. The [error theorem](product-errors.md) gives a dimension-independent mathematical distinction between those two three-product formulas.
 
 ## Test protocol

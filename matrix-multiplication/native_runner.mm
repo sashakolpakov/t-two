@@ -3,7 +3,9 @@
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
 #import <MetalPerformanceShaders/MetalPerformanceShaders.h>
+#include <chrono>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
 #include <cstring>
 
@@ -21,6 +23,23 @@ static NSUInteger positive(NSNumber *value) {
         value.doubleValue != value.longLongValue)
         [NSException raise:@"PlanError" format:@"Expected a positive integer, got %@", value];
     return value.unsignedIntegerValue;
+}
+
+// Pack each stage once. Metal copies the constant bytes when encoding.
+static NSData *packParams(NSArray<NSNumber *> *values) {
+    if (!values) return nil;
+    check([values isKindOfClass:NSArray.class] && values.count <= 4096 / sizeof(uint32_t),
+          @"Expected a uint32 parameter array of at most 4096 bytes");
+    auto data = [NSMutableData dataWithLength:values.count * sizeof(uint32_t)];
+    auto words = static_cast<uint32_t *>(data.mutableBytes);
+    for (NSNumber *value in values) {
+        check([value isKindOfClass:NSNumber.class] &&
+              CFGetTypeID((__bridge CFTypeRef)value) != CFBooleanGetTypeID() &&
+              !CFNumberIsFloatType((__bridge CFNumberRef)value) &&
+              value.unsignedLongLongValue <= UINT32_MAX, @"Expected a uint32 parameter");
+        *words++ = value.unsignedIntValue;
+    }
+    return data;
 }
 
 static NSData *readFile(NSString *path) {
@@ -72,6 +91,8 @@ struct Kernels {
     Encoder make(NSDictionary *stage, NSArray<Buffer> *args) {
         NSString *path = stage[@"source"], *name = stage[@"name"];
         NSUInteger threads = positive(stage[@"threads"]);
+        NSData *params = packParams(stage[@"params"]);
+        check(args.count + (params.length > 0) <= 31, @"Too many Metal buffer arguments");
         NSArray *key = @[path, name];
         id<MTLComputePipelineState> pipeline = pipelines[key];
         if (!pipeline) {
@@ -113,6 +134,7 @@ struct Kernels {
             [encoder setComputePipelineState:pipeline];
             NSUInteger index = 0;
             for (Buffer arg in args) [encoder setBuffer:arg offset:0 atIndex:index++];
+            if (params.length) [encoder setBytes:params.bytes length:params.length atIndex:index];
             [encoder dispatchThreads:MTLSizeMake(threads,1,1)
                threadsPerThreadgroup:MTLSizeMake(256,1,1)];
             [encoder endEncoding];
@@ -120,19 +142,35 @@ struct Kernels {
     }
 };
 
-static double submit(id<MTLCommandQueue> queue, NSString *label, NSArray<Encoder> *method) {
-    auto cb = [queue commandBuffer];
-    check(cb != nil, @"Cannot create command buffer");
-    cb.label = label;
-    for (Encoder encode in method) encode(cb);
-    [cb commit];
-    [cb waitUntilCompleted];
-    check(cb.status == MTLCommandBufferStatusCompleted,
-          [@"Command buffer failed for " stringByAppendingString:label], cb.error);
-    double start = cb.GPUStartTime, end = cb.GPUEndTime;
-    check(start > 0 && end >= start && std::isfinite(end),
-          [@"Invalid GPU timestamps for " stringByAppendingString:label]);
-    return (end - start) * 1000.0;
+struct Timing { double gpuMs, submitMs; };
+
+static Timing submit(id<MTLCommandQueue> queue, NSString *label, NSArray<NSArray<Encoder> *> *method) {
+    using Clock = std::chrono::steady_clock;
+    NSMutableArray<id<MTLCommandBuffer>> *commands = [NSMutableArray arrayWithCapacity:method.count];
+    auto begin = Clock::now();
+    // Commit in order on the same serial queue. Include any gaps between
+    // chunks in the GPU interval and wait on the CPU only after the last.
+    for (NSArray<Encoder> *chunk in method) @autoreleasepool {
+        auto cb = [queue commandBuffer];
+        check(cb != nil, @"Cannot create command buffer");
+        cb.label = label;
+        for (Encoder encode in chunk) @autoreleasepool { encode(cb); }
+        [commands addObject:cb];
+        [cb commit];
+    }
+    [commands.lastObject waitUntilCompleted];
+    double wall = std::chrono::duration<double, std::milli>(Clock::now() - begin).count();
+    for (id<MTLCommandBuffer> cb in commands) {
+        check(cb.status == MTLCommandBufferStatusCompleted,
+              [@"Command buffer failed for " stringByAppendingString:label], cb.error);
+        double start = cb.GPUStartTime, end = cb.GPUEndTime;
+        check(start > 0 && end >= start && std::isfinite(end),
+              [@"Invalid GPU timestamps for " stringByAppendingString:label]);
+    }
+    double gpu = (commands.lastObject.GPUEndTime - commands.firstObject.GPUStartTime) * 1000.0;
+    check(gpu >= 0 && std::isfinite(gpu) && wall > 0 && std::isfinite(wall),
+          [@"Invalid method timing for " stringByAppendingString:label]);
+    return {gpu, wall};
 }
 
 static void run() {
@@ -174,13 +212,20 @@ static void run() {
     Kernels kernels{device};
     auto prepared = [NSMutableDictionary dictionary];
     auto samples = [NSMutableDictionary dictionary];
+    auto submitSamples = [NSMutableDictionary dictionary];
+    bool split = false;
     NSArray *labels = [methods.allKeys sortedArrayUsingSelector:@selector(compare:)];
     for (NSString *label in labels) @autoreleasepool {
         NSArray *stages = methods[label];
         check(label.length && [label isEqualToString:label.lastPathComponent] &&
               [stages isKindOfClass:NSArray.class] && stages.count, @"Invalid method");
+        auto chunks = [NSMutableArray array];
         auto encoders = [NSMutableArray array];
-        for (NSDictionary *stage in stages) {
+        for (NSDictionary *stage in stages) @autoreleasepool {
+            NSNumber *boundary = stage[@"split_after"];
+            check(!boundary || CFGetTypeID((__bridge CFTypeRef)boundary) == CFBooleanGetTypeID(),
+                  @"Expected a boolean split_after flag");
+            check(!stage[@"gemm"] || !stage[@"params"], @"GEMM stages cannot take shader params");
             auto args = [NSMutableArray array];
             for (NSString *key in stage[@"buffers"]) {
                 check(buffers[key] != nil, [@"Unknown buffer " stringByAppendingString:key]);
@@ -190,9 +235,16 @@ static void run() {
             Encoder encode = stage[@"gemm"] ? makeGemm(device, stage[@"gemm"], args)
                                             : kernels.make(stage, args);
             [encoders addObject:encode];
+            if (boundary.boolValue) {
+                [chunks addObject:encoders];
+                encoders = [NSMutableArray array];
+            }
         }
-        prepared[label] = encoders;
+        if (encoders.count) [chunks addObject:encoders];
+        split |= chunks.count > 1;
+        prepared[label] = chunks;
         samples[label] = [NSMutableArray array];
+        submitSamples[label] = [NSMutableArray array];
     }
 
     // A byte pattern of all ones is NaN in every float32 lane. Only
@@ -211,13 +263,17 @@ static void run() {
     }
     for (NSArray *row in order) {
         for (NSString *label in row) @autoreleasepool {
-            double ms = submit(queue, label, prepared[label]);
-            [samples[label] addObject:@(ms)];
+            Timing ms = submit(queue, label, prepared[label]);
+            [samples[label] addObject:@(ms.gpuMs)];
+            [submitSamples[label] addObject:@(ms.submitMs)];
         }
     }
     NSDictionary *result = @{
         @"device": device.name, @"samples_ms": samples,
-        @"timing": @"GPU command buffer end minus start time, milliseconds",
+        @"timing": split ? @"Last GPU end minus first GPU start including gaps, milliseconds"
+                         : @"GPU command buffer end minus start time, milliseconds",
+        @"submit_ms": submitSamples,
+        @"submit_timing": @"Monotonic wall milliseconds from command buffer creation through completion",
         @"warmups": @(warmups), @"warmup_order": labels, @"order": order,
         @"threads_per_threadgroup": @256, @"buffer_bytes": sizes,
         @"methods": methods, @"metal_fast_math": @NO,
