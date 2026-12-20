@@ -361,6 +361,8 @@ Thus $U\le0.96(4.5n^{913/331}-8n^2)\le0.96G(n)$ by the [reference floor](batch-o
 
 ## Reproduction
 
+The [integer check](restricted_check.py) compares every output with direct multiplication on fixed random inputs. It tests a restricted cycle of order 30, six simultaneous products of order 4, and two batches of fourteen rectangular products of shapes $(8,12,8)$ and $(27,45,27)$. The structural counts are checked separately.
+
 Run the checks sequentially in this directory with standard-library Python 3.11 or later. The checks cover the signed cycle including all 262,144 coefficients at $t=2$, the shifted sections, the literal grid projections, all 78 unequal-capacity records, the grouping recurrence, and the shared left maps. The last two commands check finite coverage, the eight additional orders, the reference induction and the unbounded cover. The triple check downloads the pinned Lille order-four tensor by default. To work offline, supply its compressed file with the option `--source PATH`.
 
 ~~~sh
@@ -368,6 +370,7 @@ python3 -B -S cycle_eight.py
 python3 -B -S cycle_shift.py
 python3 -B -S partial_lanes.py
 python3 -B -S six_panels.py
+python3 -B -S restricted_check.py
 python3 -B -S marked_grid_check.py
 python3 -B -S mixed_groups.py
 python3 -B -S triple_sharing.py
