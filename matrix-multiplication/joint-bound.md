@@ -24,7 +24,8 @@ after changing the prices.
 The comparison uses the products of the chosen total-cost optimum. A
 product-only optimizer may choose another reference. The replacement
 may specialize individual child occurrences. The margins are additive.
-They imply neither a fixed percentage at infinity nor a GPU time bound.
+A different [construction](joint-percentage.md) gives a fixed percentage
+at every order from 231. Neither result estimates GPU time.
 
 ## Two quantities in an optimal square
 

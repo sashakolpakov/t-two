@@ -2,18 +2,57 @@
 
 How many real operations suffice to multiply two arbitrary dense $n\times n$ matrices? Each construction gives an upper bound. The number of variable products is recorded separately, including for complex inputs and outputs in Cartesian coordinates.
 
-## Can one circuit lower both counts?
+## How much of the saving survives at every order?
 
-**Yes, at every integer order from 231.** For each equal-cost minimizing
-plan of the reference below, the [proof](matrix-multiplication/joint-bound.md)
-gives a single replacement saving at least $wn^2$ total operations and
-$\lceil wn^2/16\rceil$ variable products, with $w=1$ real or $2$ complex.
-It uses linear savings from the tensor maps to pay for seven-product
-replacements in selected classical subproblems. The guarantee includes
-all ties in the reference and has no upper cutoff. The same circuit also
-saves at least $63wn^2/64$ linear operations. Its margins are additive.
+**From order 231 onward a single replacement saves at least 0.01% of
+the linear operations and at least 0.01% of the variable products.**
+This covers every real and complex integer order, with no upper cutoff.
+Compare against any equal-price minimizer of the
+[179-step reference](matrix-multiplication/double-lift.md#what-is-compared),
+which includes 28 LITA bases, path sharing, both complex coordinate
+choices and optimized borders. The replacement can depend on the chosen
+reference plan. It retains the stated percentage when the relative
+price of linear work and products changes with those circuits fixed.
 
-At practical orders we can do better by [taking an extra binary step
+The [proof](matrix-multiplication/joint-percentage.md) uses the linear
+work saved by the tensor maps to fund seven-product replacements in
+selected classical subproblems. It checks every core through 500,000
+including tied choices. From 500,000 upward, the [torsor grid
+construction](matrix-multiplication/joint-grid.tsv) gives **at least 1%
+in each count against every reference plan**. A separate
+[additive guarantee](matrix-multiplication/joint-bound.md) can be
+stronger at smaller orders.
+
+### Practical results with lower linear work and fewer products
+
+Each row compares the same two circuits in both columns. The complete
+[table](matrix-multiplication/joint-savings.tsv) gives both counts for
+each order, with the replacement in the last three columns.
+
+| Order | Real linear work saved | Real products saved | Complex linear work saved | Complex products saved |
+|---:|---:|---:|---:|---:|
+| 256 | 0.738% | 0.739% | 0.639% | 0.638% |
+| 512 | 0.560% | 0.560% | 0.383% | 0.383% |
+| 1,024 | 0.332% | 0.332% | 0.225% | 0.225% |
+| 1,536 | 0.194% | 0.194% | 0.131% | 0.131% |
+| 2,048 | 0.194% | 0.194% | 0.131% | 0.131% |
+| 3,072 | 3.187% | 6.099% | 3.599% | 6.099% |
+| 3,584 | 3.471% | 6.099% | 3.845% | 6.099% |
+| 4,001 | 6.252% | 8.386% | 6.519% | 8.377% |
+| 4,096 | 3.704% | 6.099% | 4.048% | 6.099% |
+
+Across orders 256 through 4,096 the smaller of the two percentages
+falls to 0.05689% at real 3,691 and 0.03874% at complex 3,685.
+The medians are 0.21950% and 0.14920%, respectively.
+These are exact arithmetic counts. They establish no GPU speedup.
+
+### When minimizing total work and products together
+
+The following comparison allows linear operations to increase when
+the reduction in variable products covers their cost. Each total
+includes its products exactly once.
+
+These offers include circuits obtained by [taking an extra binary step
 on selected paths](matrix-multiplication/path-depth.md) or [using cyclic
 torsor grids](matrix-multiplication/lane-grid.md). Both savings below
 compare the same pair of circuits. The reference minimizes total
@@ -53,7 +92,7 @@ relative prices preserve its advantage over the fixed reference. At
 real 4,096 both selections use the same circuit, saving 3.704% of
 linear work and 6.099% of products.
 
-[How to reproduce the counts](matrix-multiplication/joint-savings.md) · [Induction verifier](matrix-multiplication/joint_bound.py) · [Order checker](matrix-multiplication/joint_savings.py)
+[How to reproduce the counts](matrix-multiplication/joint-savings.md) · [Finite verification](matrix-multiplication/joint_bridge.py) · [Unbounded verification](matrix-multiplication/joint_grid.py) · [Order checker](matrix-multiplication/joint_savings.py)
 
 ## How much arithmetic can we save at the same product count?
 
