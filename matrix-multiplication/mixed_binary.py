@@ -1,4 +1,4 @@
-"""An adaptive depth-three binary product with a shared mixed addition.
+"""An adaptive depth-three binary product with a shared addition in each input.
 
 See mixed-binary.md. All row signs, including those of the test map, are
 taken from transported.factor via binary_orientation.directions.
@@ -12,11 +12,12 @@ from weighted_lita import Tape
 
 # Flip row, inner and column index respectively (bits 0, 1, 2).
 # Keys are the zero-based term indices on the first two axes.
-FLIPS = {(0, 4): 1, (6, 3): 1, (5, 4): 6, (6, 4): 2}
+FLIPS = {(0, 4): 3, (2, 4): 2, (5, 4): 6, (6, 0): 2,
+         (6, 3): 1, (6, 4): 6, (6, 5): 4}
 WORDS = tuple(product(RAW, repeat=3))
-ROUNDS = ((63, 44, 50, 45, 31, 34, 22, 22, 14),
-          (64, 46, 56, 55, 35, 33, 21, 12, 5),
-          (64, 46, 56, 55, 37, 36, 19, 9, 5))
+ROUNDS = ((63, 44, 50, 45, 30, 32, 21, 25, 13, 2),
+          (63, 44, 51, 43, 29, 34, 20, 22, 17, 2),
+          (64, 46, 56, 56, 37, 34, 19, 10, 5))
 
 
 def signed_targets(slot):
@@ -30,6 +31,16 @@ def helpers(slot):
     rows = menu(slot, 0)
     raw = [v for v in rows if v in RAW]
     miss, = set(RAW) - set(raw)
+    if slot == 1:
+        # Transpose the first two axes and choose right term 6 as pivot.
+        pivot = rows[6]
+        for z in RAW:
+            yield miss, (rows[4] if z == miss else pivot), z
+        for v in raw:
+            yield v, pivot, miss
+            if v != RAW[0]:
+                yield pivot, v, miss
+        return
     s = rows[4]
     for z in RAW:
         yield (rows[6] if slot == 0 and z == miss else s), miss, z
@@ -54,19 +65,30 @@ def recipes(pool):
     return out
 
 
-def mixed_pair(wires, tape):
-    """Insert Z and its two consumers when all four inputs are present."""
-    a, _, c, d = RAW
-    s, u = menu(0, 0)[4:6]  # normalized c+d, a-c-d
-    source = (s, s, d), (u, s, c), (a, s, c), (a, s, d)
-    if not all(word in wires for word in source):
+def mixed_pair(wires, tape, slot):
+    """Use s+u=a, p±q=v. Share one rank-two sum across two target lines."""
+    a = RAW[0]
+    if slot == 0:
+        s, u = menu(0, 0)[4:6]
+        p, q, v = RAW[3], RAW[2], s
+        sign = 1
+        def word(i, k):
+            return i, s, k
+    else:
+        s, u = menu(1, 0)[6], menu(1, 0)[5]
+        p, q, v = RAW[0], RAW[1], menu(1, 0)[4]
+        sign = -1
+        def word(i, k):
+            return s, i, k
+    source = word(s, p), word(u, q), word(a, q), word(a, p)
+    if not all(item in wires for item in source):
         return False
-    if (s, s, s) in wires or (u, s, s) in wires:
+    if word(s, v) in wires or word(u, v) in wires:
         raise ArithmeticError("mixed output already present")
-    x, y, z, w = (wires[word] for word in source)
-    shared = tape.add(x, -y)
-    wires[s, s, s] = tape.add(shared, z)
-    wires[u, s, s] = tape.add(w, -shared)
+    x, y, z, w = (wires[item] for item in source)
+    shared = tape.add(x, -sign*y)
+    wires[word(s, v)] = tape.add(shared, sign*z)
+    wires[word(u, v)] = tape.add(w, -shared)
     return True
 
 
@@ -78,7 +100,7 @@ def encoder(slot):
     wires = {w: j for j, w in enumerate(WORDS, 1)}
     needed = set(targets + extra)
     if (len(set(targets)) != 343 or len(needed & wires.keys()) != 27
-            or len(needed) != 343 + (9 if slot == 0 else 11)):
+            or len(needed) != 343 + (9 if slot < 2 else 11)):
         raise ArithmeticError("unexpected target or helper count")
     pool = set(RAW).union(*needed)
     lines = recipes(pool)
@@ -98,21 +120,21 @@ def encoder(slot):
                         break
                 if word in wires:
                     break
-        if slot == 0 and len(rounds) == 3:
-            if not mixed_pair(previous, tape):
-                raise ArithmeticError("unavailable inputs to mixed gate")
+        if slot < 2 and not mixed and mixed_pair(previous, tape, slot):
             wires.update(previous)
             mixed = True
+            if len(rounds) != 3:
+                raise ArithmeticError('mixed gate round')
         rounds.append(len(wires) - before)
         if len(wires) == before:
             raise ArithmeticError("unreachable directions", needed - wires.keys())
     if tuple(rounds) != ROUNDS[slot]:
-        raise ArithmeticError("wrong synchronous closure", rounds)
+        raise ArithmeticError('wrong synchronous closure', rounds)
     tape.outputs = []
     for word, original in zip(targets, signed, strict=True):
         sign = (-1)**sum(v != u for v, u in zip(word, original))
         tape.outputs.append(sign*wires[word])
-    if len(tape.gates) != (326, 327, 327)[slot] or tape.scales or mixed != (slot == 0):
+    if len(tape.gates) != (326, 326, 327)[slot] or tape.scales or mixed != (slot < 2):
         raise ArithmeticError("unexpected gate count")
     return tape
 
