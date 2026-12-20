@@ -75,9 +75,8 @@ gate would already produce a simple tensor and the lower bound applies.
 The count concerns forward maps, including the forward **test** map
 before output transposition. It fixes the target directions in the table.
 At higher depths the one-axis argument alone leaves mixed intermediate
-wires open. Changing the child maps by parent term can also change the
-target directions. The result gives no lower bound for unrestricted
-matrix multiplication.
+wires open. The next two sections give separate extensions. Neither gives
+a lower bound for unrestricted matrix multiplication.
 
 
 ## Allowing mixed intermediate wires
@@ -117,10 +116,126 @@ Write a mixed sum as $U+V$ with simple summands, absorbing scalars into the fact
 
 For $|L|=2$ this proves condition 2 for all uses at once. For $|L|\ge3$ flatten along one axis in $L$. The two products on the remaining axes differ on at least two axes. Their span contains just their own two simple directions by the rank argument above. Any other decomposition must use these directions. Independence then determines their partners as well. The simple output was already an input up to scale and can be bypassed.
 
+## Allowing the child orientation to depend on the parent terms
+
+The same lower bound holds for a tree of different binary formulas, under
+the following conditions on one slot. Fix the order of the $j$ tensor axes.
+At the root and after every prefix of chosen terms, prescribe seven distinct
+directions in the next four-dimensional space. Exactly three must be raw
+coordinate lines. Each of the four other directions must have a nonzero
+component on the missing coordinate of **that node**. A target is a product
+of directions along a path of length $j$. Prescribe all $7^j$ targets.
+
+For example, at each node independently permute the two row, inner and
+column indices of the binary product, using the corresponding permutations
+in all three slots. These changes preserve the local tensor. The table above
+shows that all four nonraw directions in each slot touch its missing
+coordinate. This property survives coordinate permutations and nonzero
+diagonal rescalings. For a multiplication algorithm, the choices in the
+three slots must of course still represent the product. The proof for
+each forward map uses only the stated direction conditions.
+
+Assume first that every nonzero wire is simple. We also allow the
+single-output groups of mixed gates in condition 1 above, as proved below.
+The earlier condition 2 for several outputs on two axes was proved for
+fixed target sets. We do not assume that extension for the adaptive tree.
+
+### A span for each deleted axis
+
+Read the factor directions of a simple wire $v$ from the root. Let $h(v)$
+be the first axis that fails to match an allowed direction at the current
+node, or $\infty$ for a target. There is at most one path matching any
+prefix. Write $\pi_k(v)$ for the product of its factors with axis $k$
+deleted. This determines a line irrespective of how the scalar of $v$ is
+distributed among the factors.
+
+For every $k$, let $H_k$ be the span of $\pi_k(v)$ over the simple wires
+seen so far that satisfy **at least one** of the following conditions.
+
+* The factor at $k$ is nonraw, even if an earlier axis failed.
+* $h(v)=k$, even if the factor at $k$ is raw.
+
+There are $3^j$ raw target lines. Each of the other $4^j-3^j$ raw inputs
+can contribute to only one span, at its first failure. Initially
+$\sum_k\dim H_k\le 4^j-3^j$.
+
+At the end, each $H_k$ has dimension $4^{j-1}$. Indeed the directions at
+each node span all four coordinates, so by induction the continuations
+after any prefix span the entire remaining tensor space. For every prefix
+of length $k-1$, take one allowed nonraw direction on axis $k$. The targets
+continuing through that direction contribute the chosen prefix tensored
+with the full suffix space to $H_k$. Varying the prefix spans the remaining
+axes before $k$ as well.
+
+### Charging one simple addition
+
+Suppose the two inputs differ on axis $l$ alone, so that the output $v$
+also has the same outside factors. Proportional inputs cannot increase a
+span. For $k\ne l$ with nonraw factor, both inputs already contribute to
+$H_k$. Their projected span contains $\pi_k(v)$ by linearity, choosing
+representatives with identical outside factors.
+
+On axis $l$, if the output matches the tree through $l$ and its factor is
+nonraw, it touches the missing coordinate there. At least one input must
+touch that coordinate. Such an input either has a nonraw factor or has
+the missing raw line as its first failure. Either way the common projection
+onto the other axes already lies in $H_l$.
+
+Consequently a target gate contributes zero new dimensions. For an
+auxiliary gate there are exactly three cases.
+
+* If $h(v)<l$, both inputs have this same first failure. The projected
+  span there is inherited. Only $H_l$ can grow.
+* If $h(v)=l$, both conditions in the definition can apply to the same
+  axis. Only $H_l$ can grow, by at most one.
+* If $h(v)>l$, the valid-prefix argument settles $H_l$. Only $H_{h(v)}$
+  can grow, even if the two inputs followed different branches after $l$.
+
+The inclusion of raw first failures in the spans is what keeps a change
+of child orientation from giving a second credit to one gate.
+
+### Groups having a single simple output
+
+For a group of $g$ mixed gates with a single simple output $v$, select a
+minimal representation of $v$ among its simple inputs. If $v$ is already
+an input direction it contributes nothing. Otherwise the dependence bound
+above gives a nonempty set $L$ of at most $g+1$ varying axes. Put $l=\min L$.
+For each nonraw factor outside $L$, projection of the dependence shows
+that the corresponding span is inherited. This also applies at a first
+failure earlier than $l$, shared by all the selected inputs.
+
+If $v$ matches the tree through $l$, the span $H_l$ cannot increase. For
+a raw factor there is no contribution. For a nonraw factor contract the
+dependence on axis $l$ with the functional selecting its missing coordinate.
+It is nonzero on the output factor. The inputs agree with the output
+before $l$, so every surviving input already contributes to $H_l$. This
+proves the claim even when their suffixes differ.
+
+A target therefore contributes at most $|L|-1\le g$ dimensions. For an
+auxiliary output the only possible extra contribution outside $L$ is a
+first failure later than $l$, in which case $H_l$ cannot grow. Thus at
+most $|L|\le g+1$ dimensions are added. Counting at the time of each
+simple output allows interleaving the groups.
+
+### Result and check
+
+The necessary dimension gain is at least $j4^{j-1}-4^j+3^j$. Each unit
+is paid by a mixed or simple auxiliary gate. None is charged to the
+$7^j-3^j$ distinct nonraw target lines, which require separate gates.
+Thus the bound $7^j-4^j+j4^{j-1}$ holds under these adaptive choices.
+The uniform tree attains it. At depth two it also holds with arbitrary
+intermediates, since a budget of 40 would force every gate to produce a
+simple target.
+
+The [orientation check](binary_orientation.py) verifies the local tensor
+permutations, the one-gate accounting in finite examples, and the
+deleted-axis spans in a depth-four tree with varying orientations. Run
+`python3 -B -S binary_orientation.py` in this directory.
+
 ## Consequence for the real order 128 tie
 
 The matched order-128 plan uses four binary levels and $7^4=2,401$ ordinary products of side eight. Each costs $8^2(2\cdot8-1)=960$. For the fixed scalar maps acting separately at each block address, both encoders and the forward test need at least 2,401 additions each under the conditions above. Require the same conditions on the forward test obtained by reversing the decoder. A live decoder with $a$ additions, 2,401 inputs and 256 outputs reverses with at most $a+256-2,401$ additions, by summing fan-outs minus one. Hence its charge is at least $2,401+(2,401-256)$. The total is at least
 $$
  2,401\cdot960+64\big(3\cdot2,401+2,401-256\big)=2,903,232.
 $$
-The reference attains this. To lower this count by rescheduling these fixed maps requires a connected calculation with multiple simple outputs across at least three varying axes in an encoder or in the reversed decoder. Other product decompositions, different leaf algorithms and joint processing across block addresses remain open.
+The reference attains this. To lower this count by rescheduling these fixed maps requires a connected calculation with multiple simple outputs across at least three varying axes in an encoder or in the reversed decoder. Parent-dependent orientations satisfying the tree conditions cannot lower the total with simple wires or with single-output mixed groups. Other product decompositions, different leaf algorithms and joint processing across block addresses remain open.
