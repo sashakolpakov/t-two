@@ -1,0 +1,1608 @@
+{
+  "build": [
+    "clang++",
+    "-std=c++17",
+    "-O2",
+    "-fobjc-arc",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "Metal",
+    "-framework",
+    "MetalPerformanceShaders",
+    "native_runner.mm"
+  ],
+  "cases": [
+    {
+      "accuracy": {
+        "mixed": {
+          "entries": 3538944,
+          "errors": {
+            "0": {
+              "max_abs": 8.65189842613745e-06,
+              "relative_frobenius": 1.203610976211551e-07
+            },
+            "1": {
+              "max_abs": 9.352035959864224e-06,
+              "relative_frobenius": 1.204308111165165e-07
+            },
+            "2": {
+              "max_abs": 9.279637573911259e-06,
+              "relative_frobenius": 1.206393679996831e-07
+            }
+          },
+          "sha256": "27fd7beb1480cd5e3e703404689e5aefcf75dde6e5f808850c8b4fe3fa1de434"
+        },
+        "plain": {
+          "entries": 3538944,
+          "errors": {
+            "0": {
+              "max_abs": 3.983235252746908e-06,
+              "relative_frobenius": 7.105141641089893e-08
+            },
+            "1": {
+              "max_abs": 3.7056527801837547e-06,
+              "relative_frobenius": 7.121531458620515e-08
+            },
+            "2": {
+              "max_abs": 4.3166206200595525e-06,
+              "relative_frobenius": 7.110480167142353e-08
+            }
+          },
+          "sha256": "09db65eb51cf256c45de967ef735b1646f4c03b88527f7857d5b590078946394"
+        }
+      },
+      "buffer_bytes": {
+        "a": 28311552,
+        "b": 144,
+        "out": 14155776
+      },
+      "device": "Apple M5",
+      "groups_per_rotation": 12288,
+      "inputs": {
+        "ab": "b34bb90c5a4451b1eba39be4c4e70a368c253f22cc703ed8e796041254f2f397",
+        "ref": "1c3aa54c19292ce494b0692005be51743661a91606cfbb3709c34d5dbd046e5e",
+        "run.metal": "a7069335f5c872e67837fd052079d78baed83142df706d7675b2922e43beac69",
+        "table": "6b3550fc52e2a5d346d636f1f49a26af1f3b0b2ffa5818273f97b9d6b2170d80"
+      },
+      "integer": false,
+      "k": 1,
+      "max_threadgroup_memory_bytes": 32768,
+      "median_samples_ms": {
+        "mixed": 1.2459999416023493,
+        "plain": 0.8694792632013559
+      },
+      "median_submit_ms": {
+        "mixed": 2.0463750000000003,
+        "plain": 1.640459
+      },
+      "metal_fast_math": false,
+      "methods": {
+        "mixed": [
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              0,
+              0
+            ],
+            "source": "run.metal",
+            "threads": 49152
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              589824,
+              6
+            ],
+            "source": "run.metal",
+            "threads": 49152
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              1179648,
+              12
+            ],
+            "source": "run.metal",
+            "threads": 49152
+          }
+        ],
+        "plain": [
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              0,
+              0
+            ],
+            "source": "run.metal",
+            "threads": 49152
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              589824,
+              6
+            ],
+            "source": "run.metal",
+            "threads": 49152
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              1179648,
+              12
+            ],
+            "source": "run.metal",
+            "threads": 49152
+          }
+        ]
+      },
+      "mps_allow_reduced_precision": false,
+      "order": [
+        [
+          "mixed",
+          "plain"
+        ],
+        [
+          "plain",
+          "mixed"
+        ],
+        [
+          "plain",
+          "mixed"
+        ],
+        [
+          "mixed",
+          "plain"
+        ],
+        [
+          "mixed",
+          "plain"
+        ],
+        [
+          "plain",
+          "mixed"
+        ],
+        [
+          "plain",
+          "mixed"
+        ],
+        [
+          "mixed",
+          "plain"
+        ],
+        [
+          "mixed",
+          "plain"
+        ],
+        [
+          "plain",
+          "mixed"
+        ],
+        [
+          "mixed",
+          "plain"
+        ],
+        [
+          "plain",
+          "mixed"
+        ],
+        [
+          "plain",
+          "mixed"
+        ],
+        [
+          "mixed",
+          "plain"
+        ],
+        [
+          "plain",
+          "mixed"
+        ],
+        [
+          "mixed",
+          "plain"
+        ],
+        [
+          "plain",
+          "mixed"
+        ],
+        [
+          "mixed",
+          "plain"
+        ],
+        [
+          "plain",
+          "mixed"
+        ],
+        [
+          "mixed",
+          "plain"
+        ],
+        [
+          "plain",
+          "mixed"
+        ],
+        [
+          "mixed",
+          "plain"
+        ],
+        [
+          "mixed",
+          "plain"
+        ],
+        [
+          "plain",
+          "mixed"
+        ]
+      ],
+      "os": "Version 26.4.1 (Build 25E253)",
+      "recommended_max_working_set_bytes": 19069665280,
+      "samples_ms": {
+        "mixed": [
+          1.2479997240006924,
+          1.2436253018677235,
+          1.248666550964117,
+          1.2435833923518658,
+          1.2467913329601288,
+          1.2543750926852226,
+          1.244750339537859,
+          1.2452085502445698,
+          1.2520416639745235,
+          1.2452080845832825,
+          1.2383749708533287,
+          1.2550000101327896,
+          1.2421663850545883,
+          1.2405002489686012,
+          1.2483750469982624,
+          1.236666925251484,
+          1.2419167906045914,
+          1.2342915870249271,
+          1.2756665237247944,
+          1.2431247159838676,
+          1.2523750774562359,
+          1.7747082747519016,
+          1.2568747624754906,
+          1.262333244085312
+        ],
+        "plain": [
+          0.885416753590107,
+          0.8678752928972244,
+          0.8682501502335072,
+          0.8777081966400146,
+          0.8752504363656044,
+          0.8695833384990692,
+          0.8738753385841846,
+          0.8651246316730976,
+          0.8665830828249454,
+          0.8691246621310711,
+          0.8789580315351486,
+          0.8691665716469288,
+          0.8693751879036427,
+          0.8672503754496574,
+          0.8804998360574245,
+          0.8712918497622013,
+          0.8745002560317516,
+          0.8727917447686195,
+          0.8721663616597652,
+          0.8760001510381699,
+          0.8687917143106461,
+          0.8689169771969318,
+          0.8688750676810741,
+          0.8667916990816593
+        ]
+      },
+      "seed": 801004,
+      "submit_ms": {
+        "mixed": [
+          3.347625,
+          2.383666,
+          1.655917,
+          2.813,
+          4.091041,
+          4.534708,
+          2.190875,
+          1.651458,
+          2.747958,
+          1.846,
+          4.390833,
+          1.690375,
+          1.514208,
+          1.746458,
+          1.679125,
+          1.765292,
+          1.766666,
+          2.393375,
+          3.733125,
+          1.901875,
+          2.603834,
+          2.678,
+          1.86925,
+          1.592583
+        ],
+        "plain": [
+          1.979875,
+          1.802917,
+          1.632959,
+          1.89625,
+          1.249166,
+          1.352917,
+          1.341458,
+          3.480042,
+          1.437958,
+          1.737625,
+          1.647959,
+          1.297583,
+          1.670125,
+          1.523792,
+          1.25775,
+          2.302084,
+          1.263875,
+          1.842,
+          2.091291,
+          2.971917,
+          1.22825,
+          1.23475,
+          2.017125,
+          1.438791
+        ]
+      },
+      "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+      "threads_per_threadgroup": 256,
+      "timing": "GPU command buffer end minus start time, milliseconds",
+      "warmup_order": [
+        "mixed",
+        "plain"
+      ],
+      "warmups": 3
+    },
+    {
+      "accuracy": {
+        "mixed": {
+          "entries": 5308416,
+          "errors": {
+            "00": {
+              "max_abs": 9.535976694508008e-06,
+              "relative_frobenius": 1.2772052424560967e-07
+            },
+            "01": {
+              "max_abs": 8.893418709021716e-06,
+              "relative_frobenius": 1.2793333026053361e-07
+            },
+            "02": {
+              "max_abs": 9.727446054874633e-06,
+              "relative_frobenius": 1.2737560315227204e-07
+            },
+            "10": {
+              "max_abs": 1.0378548594758286e-05,
+              "relative_frobenius": 1.2752256518204809e-07
+            },
+            "11": {
+              "max_abs": 9.042606603060221e-06,
+              "relative_frobenius": 1.2767762360054297e-07
+            },
+            "12": {
+              "max_abs": 8.323597338488753e-06,
+              "relative_frobenius": 1.2792715957185696e-07
+            },
+            "20": {
+              "max_abs": 7.739981992216372e-06,
+              "relative_frobenius": 1.277586255172992e-07
+            },
+            "21": {
+              "max_abs": 7.861142137244315e-06,
+              "relative_frobenius": 1.2760115001813807e-07
+            },
+            "22": {
+              "max_abs": 7.593300224151278e-06,
+              "relative_frobenius": 1.2737951539436455e-07
+            }
+          },
+          "sha256": "e7dce37761be69300f71aec9965462f3e4584f0f70ced1e91476357681ec2df6"
+        },
+        "plain": {
+          "entries": 5308416,
+          "errors": {
+            "00": {
+              "max_abs": 5.650203277696164e-06,
+              "relative_frobenius": 7.98957845686461e-08
+            },
+            "01": {
+              "max_abs": 6.145991243045046e-06,
+              "relative_frobenius": 7.984045869924252e-08
+            },
+            "02": {
+              "max_abs": 6.017254769119518e-06,
+              "relative_frobenius": 7.997026897929332e-08
+            },
+            "10": {
+              "max_abs": 6.4564620956275576e-06,
+              "relative_frobenius": 7.987558648162014e-08
+            },
+            "11": {
+              "max_abs": 6.595602307868376e-06,
+              "relative_frobenius": 8.032148681187447e-08
+            },
+            "12": {
+              "max_abs": 6.927568882986179e-06,
+              "relative_frobenius": 8.020033082393003e-08
+            },
+            "20": {
+              "max_abs": 6.181786805115053e-06,
+              "relative_frobenius": 7.997034452531362e-08
+            },
+            "21": {
+              "max_abs": 6.935742275615553e-06,
+              "relative_frobenius": 8.024737588366123e-08
+            },
+            "22": {
+              "max_abs": 6.699224140760407e-06,
+              "relative_frobenius": 8.002991908604632e-08
+            }
+          },
+          "sha256": "afc5cbdc293cc4398aef243a5d252a833d1ae6bcf819cd7319f1d87a8ac07f62"
+        }
+      },
+      "buffer_bytes": {
+        "a": 42467328,
+        "b": 2592,
+        "out": 21233664
+      },
+      "device": "Apple M5",
+      "groups_per_rotation": 2048,
+      "inputs": {
+        "ab": "fe30c814f9a24e5efd6d4ab6334a35e6a174c496e42472799d1ac0d1ad447b11",
+        "ref": "98031e8ed8d2e418cd1eea5b963f29a16f91b89f85325b47eae428f02f01ef68",
+        "run.metal": "d1848a18187a282e5361d09e7c82723116130d500ed842bdd47a03f43685dd91",
+        "table": "04c1b3677192c1318b1f4276e2f86621a9f4bd2947f34a0b67574eddd605c3e9"
+      },
+      "integer": false,
+      "k": 2,
+      "max_threadgroup_memory_bytes": 32768,
+      "median_samples_ms": {
+        "mixed": 2.72629177197814,
+        "plain": 1.9143540412187576
+      },
+      "median_submit_ms": {
+        "mixed": 3.3605625000000003,
+        "plain": 2.4057915000000003
+      },
+      "metal_fast_math": false,
+      "methods": {
+        "mixed": [
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              0,
+              0
+            ],
+            "source": "run.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              294912,
+              36
+            ],
+            "source": "run.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              589824,
+              72
+            ],
+            "source": "run.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              884736,
+              108
+            ],
+            "source": "run.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              1179648,
+              144
+            ],
+            "source": "run.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              1474560,
+              180
+            ],
+            "source": "run.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              1769472,
+              216
+            ],
+            "source": "run.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              2064384,
+              252
+            ],
+            "source": "run.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              2359296,
+              288
+            ],
+            "source": "run.metal",
+            "threads": 32768
+          }
+        ],
+        "plain": [
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              0,
+              0
+            ],
+            "source": "run.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              294912,
+              36
+            ],
+            "source": "run.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              589824,
+              72
+            ],
+            "source": "run.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              884736,
+              108
+            ],
+            "source": "run.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              1179648,
+              144
+            ],
+            "source": "run.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              1474560,
+              180
+            ],
+            "source": "run.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              1769472,
+              216
+            ],
+            "source": "run.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              2064384,
+              252
+            ],
+            "source": "run.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              2359296,
+              288
+            ],
+            "source": "run.metal",
+            "threads": 32768
+          }
+        ]
+      },
+      "mps_allow_reduced_precision": false,
+      "order": [
+        [
+          "mixed",
+          "plain"
+        ],
+        [
+          "plain",
+          "mixed"
+        ],
+        [
+          "mixed",
+          "plain"
+        ],
+        [
+          "plain",
+          "mixed"
+        ],
+        [
+          "mixed",
+          "plain"
+        ],
+        [
+          "plain",
+          "mixed"
+        ],
+        [
+          "mixed",
+          "plain"
+        ],
+        [
+          "plain",
+          "mixed"
+        ],
+        [
+          "mixed",
+          "plain"
+        ],
+        [
+          "plain",
+          "mixed"
+        ],
+        [
+          "mixed",
+          "plain"
+        ],
+        [
+          "plain",
+          "mixed"
+        ],
+        [
+          "plain",
+          "mixed"
+        ],
+        [
+          "mixed",
+          "plain"
+        ],
+        [
+          "plain",
+          "mixed"
+        ],
+        [
+          "mixed",
+          "plain"
+        ],
+        [
+          "mixed",
+          "plain"
+        ],
+        [
+          "plain",
+          "mixed"
+        ],
+        [
+          "plain",
+          "mixed"
+        ],
+        [
+          "mixed",
+          "plain"
+        ],
+        [
+          "plain",
+          "mixed"
+        ],
+        [
+          "mixed",
+          "plain"
+        ],
+        [
+          "mixed",
+          "plain"
+        ],
+        [
+          "plain",
+          "mixed"
+        ]
+      ],
+      "os": "Version 26.4.1 (Build 25E253)",
+      "recommended_max_working_set_bytes": 19069665280,
+      "samples_ms": {
+        "mixed": [
+          2.7697496116161346,
+          2.7198749594390392,
+          2.7016247622668743,
+          3.1616250053048134,
+          2.793874591588974,
+          2.823458518832922,
+          2.8055417351424694,
+          2.714791800826788,
+          2.7006249874830246,
+          2.719375304877758,
+          2.739083021879196,
+          2.7078334242105484,
+          2.7033332735300064,
+          2.781874965876341,
+          3.147666808217764,
+          2.706958446651697,
+          2.699249889701605,
+          2.7039581909775734,
+          2.707625273615122,
+          2.729250118136406,
+          2.724958583712578,
+          2.727624960243702,
+          3.188708331435919,
+          2.7771247550845146
+        ],
+        "plain": [
+          1.913000363856554,
+          1.9031250849366188,
+          1.9100415520370007,
+          1.9104164093732834,
+          1.9108750857412815,
+          1.9641667604446411,
+          1.9157500937581062,
+          1.9011669792234898,
+          1.9216667860746384,
+          1.8977499566972256,
+          1.9229166209697723,
+          1.9043749198317528,
+          1.9143330864608288,
+          1.9116667099297047,
+          1.8961252644658089,
+          1.9188746809959412,
+          1.9125002436339855,
+          1.924749929457903,
+          1.9626663997769356,
+          1.9180001690983772,
+          1.9144583493471146,
+          1.9232085905969143,
+          1.9262079149484634,
+          1.9143749959766865
+        ]
+      },
+      "seed": 801005,
+      "submit_ms": {
+        "mixed": [
+          3.164875,
+          3.623834,
+          3.08225,
+          4.059,
+          2.98,
+          3.4225,
+          3.15625,
+          3.429041,
+          3.605625,
+          3.288166,
+          4.93475,
+          3.194292,
+          3.12375,
+          3.337625,
+          7.969125,
+          4.7515,
+          3.017333,
+          3.3835,
+          2.990542,
+          2.992333,
+          4.018792,
+          3.878583,
+          3.874458,
+          3.110708
+        ],
+        "plain": [
+          2.291125,
+          2.238125,
+          2.391,
+          2.41875,
+          2.863667,
+          2.352416,
+          3.103292,
+          2.156125,
+          2.554875,
+          2.929125,
+          2.669292,
+          2.531625,
+          2.223084,
+          3.337375,
+          2.437208,
+          2.392833,
+          2.18025,
+          2.649958,
+          2.297,
+          2.301667,
+          2.623292,
+          2.262041,
+          2.545625,
+          2.107167
+        ]
+      },
+      "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+      "threads_per_threadgroup": 256,
+      "timing": "GPU command buffer end minus start time, milliseconds",
+      "warmup_order": [
+        "mixed",
+        "plain"
+      ],
+      "warmups": 3
+    }
+  ],
+  "end": "2026-12-20T15:34:37.831065+00:00",
+  "integer": [
+    {
+      "accuracy": {
+        "mixed": {
+          "entries": 4608,
+          "errors": {
+            "0": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "1": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "2": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            }
+          },
+          "sha256": "7c44b90fdc8f54ef94c9f83b712a6f2c16a467b4fb3cc3e981e76b6484d35040"
+        },
+        "plain": {
+          "entries": 4608,
+          "errors": {
+            "0": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "1": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "2": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            }
+          },
+          "sha256": "7c44b90fdc8f54ef94c9f83b712a6f2c16a467b4fb3cc3e981e76b6484d35040"
+        }
+      },
+      "buffer_bytes": {
+        "a": 36864,
+        "b": 144,
+        "out": 18432
+      },
+      "device": "Apple M5",
+      "groups_per_rotation": 16,
+      "inputs": {
+        "ab": "4fe30b33240fce79f8f26baa3d3c9be38d92e700994b0a7ccb5990331f5a904d",
+        "ref": "58dfb5957b6e909f9e2dea59f6789d84287bbea3484bbee5545b01dea2a636a0",
+        "run.metal": "e08790186153f3f7e46ca1ef68e33c828b96167c5dc776d74ddf39f2b625ea94",
+        "table": "6b3550fc52e2a5d346d636f1f49a26af1f3b0b2ffa5818273f97b9d6b2170d80"
+      },
+      "integer": true,
+      "k": 1,
+      "max_threadgroup_memory_bytes": 32768,
+      "median_samples_ms": {
+        "mixed": 0.12558326125144958,
+        "plain": 0.0816460233181715
+      },
+      "median_submit_ms": {
+        "mixed": 0.611375,
+        "plain": 0.594646
+      },
+      "metal_fast_math": false,
+      "methods": {
+        "mixed": [
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              0,
+              0
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              768,
+              6
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              1536,
+              12
+            ],
+            "source": "run.metal",
+            "threads": 256
+          }
+        ],
+        "plain": [
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              0,
+              0
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              768,
+              6
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              1536,
+              12
+            ],
+            "source": "run.metal",
+            "threads": 256
+          }
+        ]
+      },
+      "mps_allow_reduced_precision": false,
+      "order": [
+        [
+          "plain",
+          "mixed"
+        ],
+        [
+          "mixed",
+          "plain"
+        ]
+      ],
+      "os": "Version 26.4.1 (Build 25E253)",
+      "recommended_max_working_set_bytes": 19069665280,
+      "samples_ms": {
+        "mixed": [
+          0.15700003132224083,
+          0.09416649118065834
+        ],
+        "plain": [
+          0.08216686546802521,
+          0.0811251811683178
+        ]
+      },
+      "seed": 801006,
+      "submit_ms": {
+        "mixed": [
+          0.743208,
+          0.479542
+        ],
+        "plain": [
+          0.796875,
+          0.392417
+        ]
+      },
+      "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+      "threads_per_threadgroup": 256,
+      "timing": "GPU command buffer end minus start time, milliseconds",
+      "warmup_order": [
+        "mixed",
+        "plain"
+      ],
+      "warmups": 1
+    },
+    {
+      "accuracy": {
+        "mixed": {
+          "entries": 41472,
+          "errors": {
+            "00": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "01": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "02": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "10": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "11": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "12": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "20": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "21": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "22": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            }
+          },
+          "sha256": "2cb6756430153cd7c28a733afdf74379eda4412e2f821722cc97d0cdd04e14f6"
+        },
+        "plain": {
+          "entries": 41472,
+          "errors": {
+            "00": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "01": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "02": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "10": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "11": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "12": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "20": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "21": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "22": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            }
+          },
+          "sha256": "2cb6756430153cd7c28a733afdf74379eda4412e2f821722cc97d0cdd04e14f6"
+        }
+      },
+      "buffer_bytes": {
+        "a": 331776,
+        "b": 2592,
+        "out": 165888
+      },
+      "device": "Apple M5",
+      "groups_per_rotation": 16,
+      "inputs": {
+        "ab": "2cd619b05ef8ab5a54c6c72ee748cd20b90b0d967476f4ce13189d243f95fa07",
+        "ref": "dc233ea16ad7d3744734a0916ebf4ea433891199cdd1af25e5fe1b64036225b5",
+        "run.metal": "d1848a18187a282e5361d09e7c82723116130d500ed842bdd47a03f43685dd91",
+        "table": "04c1b3677192c1318b1f4276e2f86621a9f4bd2947f34a0b67574eddd605c3e9"
+      },
+      "integer": true,
+      "k": 2,
+      "max_threadgroup_memory_bytes": 32768,
+      "median_samples_ms": {
+        "mixed": 0.4675416275858879,
+        "plain": 0.4006456583738327
+      },
+      "median_submit_ms": {
+        "mixed": 0.8877710000000001,
+        "plain": 0.856896
+      },
+      "metal_fast_math": false,
+      "methods": {
+        "mixed": [
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              0,
+              0
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              2304,
+              36
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              4608,
+              72
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              6912,
+              108
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              9216,
+              144
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              11520,
+              180
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              13824,
+              216
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              16128,
+              252
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              18432,
+              288
+            ],
+            "source": "run.metal",
+            "threads": 256
+          }
+        ],
+        "plain": [
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              0,
+              0
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              2304,
+              36
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              4608,
+              72
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              6912,
+              108
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              9216,
+              144
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              11520,
+              180
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              13824,
+              216
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              16128,
+              252
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              18432,
+              288
+            ],
+            "source": "run.metal",
+            "threads": 256
+          }
+        ]
+      },
+      "mps_allow_reduced_precision": false,
+      "order": [
+        [
+          "mixed",
+          "plain"
+        ],
+        [
+          "plain",
+          "mixed"
+        ]
+      ],
+      "os": "Version 26.4.1 (Build 25E253)",
+      "recommended_max_working_set_bytes": 19069665280,
+      "samples_ms": {
+        "mixed": [
+          0.44062500819563866,
+          0.49445824697613716
+        ],
+        "plain": [
+          0.40074996650218964,
+          0.40054135024547577
+        ]
+      },
+      "seed": 801007,
+      "submit_ms": {
+        "mixed": [
+          0.814458,
+          0.961084
+        ],
+        "plain": [
+          0.863667,
+          0.850125
+        ]
+      },
+      "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+      "threads_per_threadgroup": 256,
+      "timing": "GPU command buffer end minus start time, milliseconds",
+      "warmup_order": [
+        "mixed",
+        "plain"
+      ],
+      "warmups": 1
+    }
+  ],
+  "numpy": "2.4.4",
+  "scope": "Side-four encoded paths, balanced rotations, FP32, full tile",
+  "sources": {
+    "check_polarization.py": "081a6c4d3d35c8da709cff97c96210f289633394d0f796e74ee440937e09d8eb",
+    "interleaved.py": "d51d5f9ff119e6bec5c86ad121b02b58d6b6af515f0e67467f673be6818a4cf4",
+    "native_runner.mm": "84fa52018fc645a956f1e7492bc25359ae9a0c806433dc2efd5029dec174b34a",
+    "path-sections.json": "180b12f23b90ab922c52995fbf595b0c8e36bc98c003f7c1f3e73d24332173a1",
+    "path_oracle.py": "ee0e26815adf6a0e2150bbbec6962afd8a57fe3220a6c6b95891a679d5347f58",
+    "path_sections.py": "c5103da7993de7e40513141ea70976e40f1e812172b6b059997b6c8d5a4edd7c",
+    "path_shear.py": "c94957625f64c7c63efdd8b22585b87cbb586e0f85430bcdc6566d96e9bf7db5",
+    "path_tiles.metal": "da28240a504e3c7b96574a3cfeed40c2182e73e96654c204f19d2fc677cab351",
+    "path_tiles.py": "64e51c5daba6eb5c65af2e10b32ddaa8c34fc390fec8eedb99556ac65c6f82f3",
+    "shear_potential.py": "88a0f07c57186029e182c29a91c5c777215b40f4c2cc88e78729af014886d306"
+  },
+  "start": "2026-12-20T15:34:34.367829+00:00",
+  "threshold": 2e-06
+}
