@@ -2,8 +2,10 @@
 from math import comb
 
 
-def front(d):
+def front(d,pin=True):
     """Prefix charge, live coordinates per slot, and suffix recomputation."""
+    if not pin:
+        return 48*d*d-2*d+28, 4*d*d+8*d+7, 12*d*(d-1)+15*d
     return 48*d*d+d+64, 4*d*d+8*d+9, 12*d*(d-1)+15*d+2+(d==5)
 
 
@@ -25,7 +27,7 @@ def exchange(a,v,b,j):
             -T*(S*S-v*v))
 
 
-def inspect(tape,d,slot):
+def inspect(tape,d,slot,pin=True):
     T,X,_ = triangles(d)
     p = d*(d-1)
     stages = tape.totals
@@ -51,7 +53,7 @@ def inspect(tape,d,slot):
 
     a = inputs(prefix,prefix+size,0,T)
     b = inputs(prefix+size,len(tape.gates),T,len(tape.outputs))
-    if len(a)!=X or len(a|b)!=front(d)[1]:
+    if len(a)!=X or len(a|b)!=front(d,pin)[1]:
         raise ArithmeticError(("cut widths",d,slot,len(a),len(a|b)))
     # A triangle temporary must never feed an unmodified outer term.
     for index in range(prefix+size,len(tape.gates)):
@@ -80,32 +82,33 @@ def sample(tape,seed):
     return array("I",(read(x)%p for x in tape.outputs))
 
 
-def check(n):
+def check(n,pin=True):
     from path_sums import check_paths
     from shear_potential import axis
     f = c = extra = 0
     for slot in range(3):
-        old = axis(n,slot)
+        old = axis(n,slot,pin)
         reference = sample(old,3*n+slot)
         extra -= len(old.gates)
         del old
-        tape = axis(n,slot,narrow=True)
-        check_paths(tape,n,slot,False)
+        tape = axis(n,slot,pin,narrow=True)
+        check_paths(tape,n,slot,not pin)
         if sample(tape,3*n+slot)!=reference:
             raise ArithmeticError(("signed factors",n,slot))
-        x,y = inspect(tape,n//2,slot)
+        x,y = inspect(tape,n//2,slot,pin)
         f += x
         c += y
         extra += len(tape.gates)
         del tape,reference
-    F,K,D = front(n//2)
+    F,K,D = front(n//2,pin)
     T,X,C = triangles(n//2)
     if (f,c,extra)!=(F,C,D):
         raise ArithmeticError((n,f,c,extra,F,C,D))
-    print("base",n,"front",F,K,D,"triangles",T,X,C,flush=True)
+    print("base",n,"pinned" if pin else "free","front",F,K,D,"triangles",T,X,C,flush=True)
 
 
 if __name__=="__main__":
     import sys
     for side in list(map(int,sys.argv[1:])) or range(10,65,2):
-        check(side)
+        for pinned in (True,False):
+            check(side,pinned)

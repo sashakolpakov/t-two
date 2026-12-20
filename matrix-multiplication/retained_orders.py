@@ -395,6 +395,7 @@ def small(book,tables,node):
     """Only use the stored control price as a candidate. Recheck its optimality."""
     from pathlib import Path
     import csv
+    from interleaved import offered
     options = menu(SMALL)
     with Path(__file__).with_name("selected-pairs.tsv").open() as stream:
         records_in = csv.DictReader(stream,delimiter="\t")
@@ -419,9 +420,13 @@ def small(book,tables,node):
                     raise ArithmeticError(("wrong price",w,n))
                 ties += len(winners)>1
                 seen = set()
-                ppm = 700 if n<4800 else 1100 if n<6540 else 9000
+                ppm = 890 if w==1 else 750
+                if n>=4800:
+                    ppm = 1175
+                if n>=6540:
+                    ppm = 11600 if w==1 else 9600
                 if n&(n-1)==0:
-                    ppm = 2600 if n<4096 else 10000
+                    ppm = max(ppm,2600 if n<4096 else 10000)
                 for c,s,tile,calls in winners:
                     lo,hi = (ranks[s][i]+calls*ranks[tile][i] for i in (0,1))
                     seen.update((lo,hi))
@@ -442,6 +447,10 @@ def small(book,tables,node):
                     if best[0]<ppm:
                         a,b,_ = adjust(s,w,lin,low,start)
                         best = max(best,(ratio(L,R,lin-a,low-b),"cycle"))
+                    if best[0]<ppm and n>=3500:
+                        best = max(best,(offered(s,w,L,R,lin,low,best[0]),"two axes"))
+                        if s!=n and best[0]<ppm:
+                            best = max(best,(offered(n,w,L,R,price-hi,lo,best[0]),"whole"))
                     counts[best[1]] += 1
                     if best[0]<ppm:
                         raise ArithmeticError(("failed minimum",w,n,s,tile,lo,hi,best))
