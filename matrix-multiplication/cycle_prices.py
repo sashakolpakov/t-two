@@ -11,6 +11,8 @@ from itertools import chain
 import cycle_eight
 import cycle_shift
 import marked_grid
+import partial_lanes
+import six_panels
 from batch_only import BASES, covers, density, TAIL
 from broad_prices import INF, MAX, grouped, rectangle_prices, tail
 from eisenstein import exterior
@@ -34,6 +36,11 @@ def entries(p):
             if t % 2:
                 r, l, m, z = cycle_shift.cost(t)
                 yield 2*t*t, r, l+m, z, ("shift", t, 0)
+            else:
+                for a in range(1, min(5, (t-1)//2)+1):
+                    for b in range(a, min(8, t-1-a)+1):
+                        q, r, l, m, z = partial_lanes.cut(t, a, b)
+                        yield q, r, l+m, z, ("cut", t, (a,b))
     elif p in (12, 14):
         for t in range(4, 43):
             for colors in (1, 2):
@@ -88,7 +95,19 @@ def rectangular_catalog(p):
 def rect_price(mode, record, n):
     q, inner, r, ab, out, _ = record
     i, j = ceil(n, 3*q), ceil(n, 2*inner)
-    return r*rectangle_prices(i, j)[mode]+(1+(mode != 0))*(ab*i*j+out*i*i)
+    points = r*rectangle_prices(i, j)[mode]
+    return points+(1+(mode != 0))*(ab*i*j+out*i*i)
+
+
+def lane_price(mode, record, n):
+    """Only change the last contracted coordinate of the unmarked grid."""
+    q, _, _, ab, out, (_, t, _, j) = record
+    i, h = ceil(n, 3*q), ceil(n, 2*q)
+    m = ceil(n-2*(h-1)*q, 2*(q//t))
+    if m == t or h == 1:
+        return INF
+    point = partial_lanes.partial_point(t, m, j, i, h, mode)
+    return point+(1+(mode != 0))*(ab*i*h+out*i*i)
 
 
 def rectangles(n, p, mode):
@@ -97,6 +116,10 @@ def rectangles(n, p, mode):
         q, inner = record[:2]
         for i in chain(range(2*inner, n, 2*inner), range(3*q, n, 3*q), (n,)):
             rect[i] = min(rect[i], rect_price(mode, record, i))
+        method, t, a, _ = record[-1]
+        if method == 14 and a == 0:
+            for i in chain(range(2*(q//t), n, 2*(q//t)), range(3*q, n, 3*q), (n,)):
+                rect[i] = min(rect[i], lane_price(mode, record, i))
     for i in range(n-1, 0, -1):
         rect[i] = min(rect[i], rect[i+1])
     return rect
@@ -224,6 +247,7 @@ class Costs:
     table: Prices
     control: array
     candidate: array
+    encoded: "Costs | None" = None
 
 
 def prepare(mode, real=None, n=MAX):
@@ -242,7 +266,7 @@ def converted(d, e):
     def both(a, b):
         return array("Q", (min(v, b[n]+9*n*n) for n, v in enumerate(a)))
     return Costs(exterior(d.table, e.table), both(d.control, e.control),
-                 both(d.candidate, e.candidate))
+                 both(d.candidate, e.candidate), e)
 
 
 def literal(mode, p, rec, i, h):
@@ -250,8 +274,11 @@ def literal(mode, p, rec, i, h):
     q, r, ab, out, (method, t, a, j) = rec
     w = 1+(mode != 0)
     if p == 1:
-        raw = cycle_shift.cost(t) if method == "shift" else cycle_eight.cost(t)
-        u = 2*t*t
+        if method == "cut":
+            u, *raw = partial_lanes.cut(t, *a)
+        else:
+            raw = cycle_shift.cost(t) if method == "shift" else cycle_eight.cost(t)
+            u = 2*t*t
     elif p in (12, 14):
         if a < 0:
             u, *raw = marked_grid.special(p, t, -a)
@@ -346,6 +373,21 @@ def direct(n, mode, tables, cycle):
         for record in rectangular_catalog(p):
             q, inner, r, ab, out, tag = record
             i, j = ceil(x, q), ceil(y, inner)
+            if p == 14 and tag[2] == 0:
+                t, depth = tag[1], tag[3]
+                m = ceil(y-(j-1)*q, q//t)
+                if j > 1 and m < t:
+                    live = partial_lanes.retained(t, m)*7**depth
+                    def simple(h):
+                        base = (2*h-1)*i*i
+                        return base if not mode else 3*base+2*i*h+(4-mode)*i*i
+                    price = r*simple(j)-(r-live)*(simple(j)-simple(j-1))
+                    price += literal(mode, p, (q,r,ab,out,tag), i, j)
+                    name = f"partial(14,{t},{m},{depth})/{i}x{j}"
+                    if price+extra == target:
+                        return name
+                    if cycle and price+w*(34*x*y+21*x*x)+one == target:
+                        return f"{name}+{label}"
             point = rectangle_prices(i, j)[mode]
             if r*point+w*(ab*i*j+out*i*i)+extra == target:
                 return f"rect/{tag}/{i}x{j}"
@@ -375,7 +417,7 @@ def direct(n, mode, tables, cycle):
 BANDS = {1: ((33645, 10), (50431, 100)),
          2: ((25209, 10), (32500, 100), (38645, 200), (50191, 300), (50439, 400))}
 COMMON_TIES = (1664, 1920, 2176, 2432, 2816, 2944, 3328)
-TIES = {1: COMMON_TIES+(33536,), 2: COMMON_TIES+(11392, 16640, 16768)}
+TIES = {1: COMMON_TIES, 2: COMMON_TIES}
 SAMPLES = (1024, 1536, 1664, 1792, 1920, 2048, 2176, 2432, 2816, 2944, 3072, 3328,
            4096, 4608, 6144, 7168, 8192, 9728, 9856, 10000, 11392, 12288, 13312,
            14848, 16384, 16640, 16768, 19456, 21504, 22016, 24576, 25088, 25209,
@@ -436,15 +478,38 @@ def cycle_rim(c, n):
     return best
 
 
-def optimized(c, n):
-    return min(rim_minimum(c.table, n, c.candidate), cycle_rim(c, n),
-               key=lambda plan: plan[0])
+def panel_rim(c, n, cycle):
+    """Use the same six-panel option in both grid menus."""
+    arr = c.candidate if cycle else c.control
+    w = c.table.width
+    best = (arr[n], n, 0)
+    for t in range(8, 25, 2):
+        s = n-t*t
+        if 8*t*t > n:
+            break
+        core = arr[s]
+        if w == 2:
+            enc = c.encoded.candidate if cycle else c.encoded.control
+            core = enc[s]+9*n*n
+        rim, _ = six_panels.border(n, s, w, t)
+        total = core+rim
+        if total < best[0]:
+            best = (total, s, f"six({t})")
+    return best
+
+
+def optimized(c, n, cycle=True):
+    arr = c.candidate if cycle else c.control
+    options = [rim_minimum(c.table, n, arr), panel_rim(c, n, cycle)]
+    if cycle:
+        options.append(cycle_rim(c, n))
+    return min(options, key=lambda plan: plan[0])
 
 
 def border_bound(c, n):
     """Fallback upper bound using a cycle border or a tile as wide as the border."""
     f, g, w = c.table.value, c.candidate, c.table.width
-    best = cycle_rim(c, n)[0]
+    best = min(cycle_rim(c, n)[0], panel_rim(c, n, True)[0])
     for h in range(1, n//8+1):
         a = ceil(n, h)
         products = 3*a*a-3*a+1
@@ -506,13 +571,18 @@ def sample(c, tables, n):
     plans = []
     for cycle in (False, True):
         arr = c.candidate if cycle else c.control
-        bill, s, b = optimized(c, n) if cycle else rim_minimum(c.table, n, arr)
+        bill, s, b = optimized(c, n, cycle)
         mode = 0
+        panels = str(b).startswith("six(")
         if w == 2:
             plain = tables[1].candidate if cycle else tables[1].control
-            mode = 1 if arr[s] == plain[s] else 2
+            mode = 1 if not panels and arr[s] == plain[s] else 2
         specific = tables[mode].candidate if cycle else tables[mode].control
-        if specific[s]+(9*s*s if mode == 2 else 0) != arr[s]:
+        if panels:
+            rim, _ = six_panels.border(n, s, w, int(b[4:-1]))
+            if specific[s]+rim+9*(w-1)*n*n != bill:
+                raise ArithmeticError("panel conversion")
+        elif specific[s]+(9*s*s if mode == 2 else 0) != arr[s]:
             raise ArithmeticError("exterior conversion")
         plan = direct(s, mode, tables, cycle)
         plans.append(f"{s}:{b}:{mode}:{plan}")
