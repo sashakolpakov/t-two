@@ -51,7 +51,7 @@ def closing(tape,d,slot,g,y,rows,cols,shifted,twice,u,cache,aliases):
     return [read(w) for w in out]
 
 
-def axis(n,slot,pin=True):
+def axis(n,slot,pin=True,*,narrow=False):
     if n not in base.LITA or slot not in range(3):
         raise ValueError("base or slot")
     d = n//2
@@ -152,6 +152,11 @@ def axis(n,slot,pin=True):
     cols[3,d] = total((bottom,cache[3,d,d],-g))
     tape.close("margins")
 
+    if narrow:
+        # Recompute the local sums in the suffix so they need not cross
+        # the tensor factor boundary in triangle_exchange.
+        pairs.clear()
+        aliases.clear()
     out = array("i",base.triangles(d,slot,True,tape,y,cache))
     tape.close("triangles")
     out.extend(path_shear.ordinary(d,slot,shared_lift._Path(tape,pairs),
