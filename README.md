@@ -17,7 +17,7 @@ How many scalar multiplications suffice to multiply two arbitrary complex $n\tim
 | Complex 512 | 387,685,440 | 387,243,392 | 442,048 | +64,512 |
 | Complex 1,024 | 2,629,943,232 | 2,628,598,400 | 1,344,832 | +451,584 |
 
-Restoring six tensor terms makes the origin of the LITA lift freely selectable. Setting it to zero removes enough linear work to pay for the extra products in the larger rows. The complex 128 saving comes entirely from moving the Cartesian conversion inside the binary factors. The [real 128 tie](matrix-multiplication/binary-obstruction.md#consequence-for-the-real-order-128-tie) remains open outside the restricted circuit model.
+Restoring six tensor terms makes the origin of the LITA lift freely selectable. Setting it to zero removes enough linear work to pay for the extra products in the larger rows. The complex 128 saving comes entirely from moving the Cartesian conversion inside the binary factors. At real 128, a [lower bound for partial replacements](matrix-multiplication/binary-obstruction.md#a-bound-for-partial-changes-inside-the-leaves) shows why adding a binary level on any subset of the 8×8 leaves fails in the specified circuit model. Each replacement costs at least 16 extra operations. The unrestricted case remains open.
 
 The uniform bounds are small. Through 1,024 the savings are at least **0.0816% real** and **0.0338% complex** from the respective starting orders. Across all larger orders the combined proof guarantees at least **0.0062% real** and **0.0034% complex**. At powers of two from 2,048 it guarantees **2%** in both fields. These figures concern exact arithmetic. GPU performance and minimum rank remain open.
 

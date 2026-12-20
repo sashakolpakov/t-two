@@ -238,4 +238,57 @@ The matched order-128 plan uses four binary levels and $7^4=2,401$ ordinary prod
 $$
  2,401\cdot960+64\big(3\cdot2,401+2,401-256\big)=2,903,232.
 $$
-The reference attains this. To lower this count by rescheduling these fixed maps requires a connected calculation with multiple simple outputs across at least three varying axes in an encoder or in the reversed decoder. Parent-dependent orientations satisfying the tree conditions cannot lower the total with simple wires or with single-output mixed groups. Other product decompositions, different leaf algorithms and joint processing across block addresses remain open.
+The reference attains this. To lower this count by rescheduling these fixed maps requires a connected calculation with multiple simple outputs across at least three varying axes in an encoder or in the reversed decoder. Parent-dependent orientations satisfying the tree conditions cannot lower the total with simple wires or with single-output mixed groups. We can also rule out some changes of leaf algorithm, allowing processing across block addresses.
+
+## A bound for partial changes inside the leaves
+
+Consider $j\ge1$ adaptive binary levels followed by products of side $t$. Keep the tree conditions above, but treat each $t\times t$ leaf as **one vector space** in each slot. A simple wire separates across the $j$ binary axes and that last space. Its last factor can be an arbitrary linear form on the $t^2$ entries. Allow single-output groups of mixed gates as above, including in the reversed decoder.
+
+For parent word $p$ among the $7^j$ words, take any exact bilinear leaf with $r_p$ scalar products and $A_p,B_p,C_p$ distinct nonzero directions in the left, right and forward test maps. Repeated directions count once, even up to rescaling. All three sets span their leaf spaces, since an input that disappears from a slot of matrix multiplication is zero. The outer maps and leaf maps can be evaluated jointly subject to the wire condition. With $n=2^jt$ their total real arithmetic is at least
+$$
+ \sum_p(A_p+B_p+C_p+2r_p)
+       +\big(3j/4-4\big)n^2. \tag{1}
+$$
+
+To see this, use only the $j$ deleted-axis spans $H_k$ from the adaptive proof. Their final dimensions sum to $j4^{j-1}t^2$ by the spanning property after every prefix. In a given slot let $T$ be its total distinct target count and $R$ the number of raw targets. The binary prefix distinguishes all words, so for the left slot $T=\sum_p A_p$. A raw input contributes initially to at most one span, and to none if it is a target. Thus the initial sum of dimensions is at most $n^2-R$.
+
+The previous gate argument still applies. Changing only the final factor can add no dimension, since all marks depend only on the common prefix and the projected combination is linear. For a single-output mixed group, include the leaf axis among the varying axes in the dependence argument but give it no span. If it alone varies, the same inheritance argument applies. Otherwise the earliest varying axis is binary and the previous charging bound holds. A wire with valid binary prefix and a leaf direction outside the targets qualifies for the same projection bounds as a target.
+
+The $T-R$ nonraw targets and the necessary dimension increases therefore cost at least $T+(j/4-1)n^2$ additions in each slot, using that slot's own $T$. Reverse the decoder to obtain the test map as above. The transpose correction is $\sum_p r_p-n^2$ for live products. Charging the products themselves gives (1). The model requires evaluation of the prescribed products and maps. Replacing the full tensor by a decomposition that mixes different parent words is outside this bound.
+
+### Cutting the leaf into disjoint boxes
+
+Partition the scalar triples of a leaf into disjoint boxes of row, inner and column sizes $(du,ev,fw)$. A box uses a template of shape $(d,e,f)$ with $r$ products and $A,B,C$ distinct factor directions, expanded with classical $(u,v,w)$ products. Any invertible changes of the three local factor spaces preserving the identity and staying inside the box preserve the direction counts. Allow different templates and box shapes throughout the partition.
+
+Charge each of the $Auv$ left directions weight $fw/t$. Its support lies in the row and inner sets of the box. If a direction occurs in several boxes, fix a nonzero coordinate of that direction. All those boxes contain that same row and inner coordinate. Their column sets must be disjoint. Thus the total weight on any left direction is at most one. The corresponding weights for the $Bvw$ right and $Cuw$ test directions are $du/t$ and $ev/t$. Adding twice the product count shows that the contribution of a leaf to the sum in (1) is at least
+$$
+ \sum_{\rm boxes}\frac{uvw}{t}\big(fA+dB+eC+2tr\big).
+$$
+The classical leaf contributes $3t^2+2t^3$. Since $\sum def\,uvw=t^3$, the lower bound on the **excess over classical** is
+$$
+ \sum_{\rm boxes}\frac{uvw}{t}\,\Delta_t,\qquad
+ \Delta_t=fA+dB+eC+2tr-(2t+3)def. \tag{2}
+$$
+The uniform binary schedule with classical leaves attains (1). Thus any improvement by such a partition must use at least one box with $\Delta_t<0$. The argument allows reuse of the same direction across boxes.
+
+### Which replacements fail at side eight?
+
+For $r\le def$, $\Delta_t\ge\Delta_8$ whenever $t\le8$. A classical scalar has $\Delta_t=0$. For the following exact templates all entries are positive. The [Lille files](catalogue.py) are pinned by compressed-file digest. The table uses their actual proportionality classes.
+
+| Template | $r$ | $A,B,C$ | $\Delta_8$ |
+|---|---:|---:|---:|
+| Binary | 7 | 7, 7, 7 | 2 |
+| Hopcroft–Kerr $(3,2,3)$ | 15 | 15, 15, 15 | 18 |
+| Lille 4 | 48 | 48, 48, 48 | 128 |
+| Lille 5 | 93 | 90, 90, 90 | 463 |
+| Lille 6 | 153 | 145, 145, 145 | 954 |
+| Lille 7 | 249 | 237, 237, 237 | 2,444 |
+| Lille 8 | 336 | 336, 336, 336 | 3,712 |
+
+In particular at $j=4,t=8$, replacing any $m$ complete leaves by an extra binary level costs at least
+$$
+ 2{,}903{,}232+16m,
+$$
+because a full binary box has $u=v=w=4$ and contributes $4^3\cdot 2/8=16$ extra operations. Partial boxes from this table cannot beat the baseline either. Other leaf tensors, cancellations across parents and more general mixed circuits remain open.
+
+Run `python3 -B -S leaf_bound.py` to check the binary and rectangular templates and all 2,402 subset sizes. The [checker](leaf_bound.py) also accepts five local compressed [Lille catalogue](https://fmm.univ-lille.fr/) files in order 4 through 8, or `--download` to retrieve them. It checks the digests, all tensor coefficients and all direction counts before testing (2).
