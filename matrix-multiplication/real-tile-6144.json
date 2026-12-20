@@ -1,0 +1,303 @@
+{
+  "buffer_bytes": {
+    "a": 150994944,
+    "b": 150994944,
+    "out": 150994944,
+    "x": 115605504,
+    "y": 115605504,
+    "z": 115605504
+  },
+  "build": [
+    "clang++",
+    "-std=c++17",
+    "-O2",
+    "-fobjc-arc",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "Metal",
+    "-framework",
+    "MetalPerformanceShaders",
+    "native_runner.mm"
+  ],
+  "cycles": 2,
+  "device": "Apple M5",
+  "end": "2026-12-20T20:36:28.220657+00:00",
+  "errors": {
+    "mps": {
+      "entries": 37748736,
+      "max_abs": 0.0016985174739829745,
+      "passed": true,
+      "relative_frobenius": 1.4039083451354932e-06,
+      "sha256": "d2aee2b833b262b89d663ece01dd69c3971981041606fb510947685e5c685234"
+    },
+    "one": {
+      "entries": 37748736,
+      "max_abs": 0.002787537401161444,
+      "passed": true,
+      "relative_frobenius": 2.6262019140575516e-06,
+      "sha256": "dd031fbc4f8f13cebdb01d6d3a56e98df672eb852444fde4d810989ce94db831"
+    },
+    "three": {
+      "entries": 37748736,
+      "max_abs": 0.009026491980478113,
+      "passed": true,
+      "relative_frobenius": 9.20954837225906e-06,
+      "sha256": "5bf820ff25de5d899667327ee191e752534244b42da8785f520e2c55eb9a5243"
+    },
+    "two": {
+      "entries": 37748736,
+      "max_abs": 0.004473235201537307,
+      "passed": true,
+      "relative_frobenius": 4.919930367178774e-06,
+      "sha256": "b2cc9a3cb64e466d63a3f4a32f17b4bb26f4986689aaf532930056784f148651"
+    }
+  },
+  "inputs": {
+    "a": "9e2b93ecae90d8670bb9976ce204dbd908c8d29362744741fa44470c1c382f85",
+    "b": "1debe4b8819095461e1753f031e589125d65fa2280c756329ae5656bba1d4c7d"
+  },
+  "limit": 0.0002,
+  "max_threadgroup_memory_bytes": 32768,
+  "metal_fast_math": false,
+  "mps_allow_reduced_precision": false,
+  "n": 6144,
+  "numpy": "2.4.4",
+  "order": [
+    [
+      "three",
+      "two",
+      "mps",
+      "one"
+    ],
+    [
+      "two",
+      "one",
+      "three",
+      "mps"
+    ],
+    [
+      "one",
+      "mps",
+      "two",
+      "three"
+    ],
+    [
+      "mps",
+      "three",
+      "one",
+      "two"
+    ],
+    [
+      "two",
+      "mps",
+      "three",
+      "one"
+    ],
+    [
+      "mps",
+      "one",
+      "two",
+      "three"
+    ],
+    [
+      "one",
+      "three",
+      "mps",
+      "two"
+    ],
+    [
+      "three",
+      "two",
+      "one",
+      "mps"
+    ]
+  ],
+  "os": "Version 26.4.1 (Build 25E253)",
+  "plan_sha256": "f5bb9f44c4d64333ff5f19019244aed5477d3eb753df7f082c37bb31ff83293b",
+  "recommended_max_working_set_bytes": 19069665280,
+  "samples_ms": {
+    "mps": [
+      537.0604167692363,
+      432.5608750805259,
+      451.03779155761003,
+      459.42079136148095,
+      424.50274992734194,
+      506.3009997829795,
+      442.18104146420956,
+      480.1402082666755
+    ],
+    "one": [
+      451.2928747572005,
+      375.5049998871982,
+      432.5205418281257,
+      413.31745870411396,
+      456.32104156538844,
+      463.3843335323036,
+      404.6221664175391,
+      441.02112483233213
+    ],
+    "three": [
+      345.39912501350045,
+      309.3934585340321,
+      366.7652499862015,
+      344.02062464505434,
+      357.5171250849962,
+      331.5701666288078,
+      330.0660001114011,
+      379.66095795854926
+    ],
+    "two": [
+      449.8107498511672,
+      359.5822500064969,
+      415.61741661280394,
+      374.34912472963333,
+      377.6297499425709,
+      393.57358356937766,
+      414.938666857779,
+      407.431916333735
+    ]
+  },
+  "scope": "GPU-resident FP32 real AB including all packing and unpacking",
+  "seed": 247364,
+  "shaders": {
+    "d1.metal": "c81af3605679bc8716a7155b4c95ef4a88fdb197c88020e71afcf955040b77b7",
+    "d2.metal": "fe6f2478507e583b45e31c4cf57b3a87bcd536ac1eba3857c2dc7ab8eb3ec2c4",
+    "d3.metal": "cca03d97657ae64db3ed174939eac14c0c00925177c4f571d84c95f733076239"
+  },
+  "sources": {
+    "native_runner.mm": "84fa52018fc645a956f1e7492bc25359ae9a0c806433dc2efd5029dec174b34a",
+    "real_tiles.py": "994f076bdfef6c522e0983b5adb39c06e6f284a07bf57c7b1e65f6bf1b56961e",
+    "stream_gemm.py": "d243c1bc377985de3c8dd3cdc4fe56690103ccdbd478983b2ffe53ba4e1c18fb",
+    "tile_bench.py": "e372b3c18e60bc2edff1aa0a848e26ca2906db262cdaadf27734f60b2276b7bb",
+    "tile_maps.py": "dcd0d7ec3fc528d51549a6d9e6fdfccd422ed84b95d08667068405d1cc45a65a",
+    "vendor_gemm.py": "69f0d7b991a6b90de851f4d3ce3d0855b24cc7eba34147e664c3cae56ef2917d"
+  },
+  "start": "2026-12-20T20:36:11.088637+00:00",
+  "stats": {
+    "mps": {
+      "leaf": 6144,
+      "linear": 0,
+      "products": 231928233984,
+      "total": 463818719232
+    },
+    "one": {
+      "leaf": 3072,
+      "linear": 226492416,
+      "products": 202937204736,
+      "total": 406034841600
+    },
+    "three": {
+      "leaf": 768,
+      "linear": 870580224,
+      "products": 155373797376,
+      "total": 311415865344
+    },
+    "two": {
+      "leaf": 1536,
+      "linear": 474218496,
+      "products": 177570054144,
+      "total": 355498721280
+    }
+  },
+  "submit_ms": {
+    "mps": [
+      537.652625,
+      457.688917,
+      463.5375,
+      494.9865,
+      436.1515,
+      506.788291,
+      448.1095,
+      480.659042
+    ],
+    "one": [
+      466.661416,
+      404.549417,
+      459.184709,
+      436.22325,
+      457.141125,
+      464.204458,
+      422.131792,
+      441.921417
+    ],
+    "three": [
+      368.715333,
+      331.920875,
+      386.337917,
+      376.121167,
+      358.499208,
+      342.1225,
+      365.637167,
+      380.5045
+    ],
+    "two": [
+      468.177083,
+      390.374667,
+      417.388583,
+      397.813792,
+      409.811584,
+      418.653334,
+      416.077583,
+      408.253042
+    ]
+  },
+  "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+  "summary": {
+    "samples_ms": {
+      "median_ms": {
+        "mps": 455.2292914595455,
+        "one": 436.7708333302289,
+        "three": 344.7098748292774,
+        "two": 400.5027499515563
+      },
+      "one": {
+        "median_paired_saving": 0.08485258089031972,
+        "time_saved": 0.040547606394429225,
+        "wins": 7
+      },
+      "three": {
+        "median_paired_saving": 0.2523681475770092,
+        "time_saved": 0.24277747215238132,
+        "wins": 8
+      },
+      "two": {
+        "median_paired_saving": 0.15694459973816105,
+        "time_saved": 0.1202175311094904,
+        "wins": 8
+      }
+    },
+    "submit_ms": {
+      "median_ms": {
+        "mps": 472.098271,
+        "one": 449.531271,
+        "three": 367.17625,
+        "two": 412.9445835
+      },
+      "one": {
+        "median_paired_saving": 0.08230979979636571,
+        "time_saved": 0.04780148834732756,
+        "wins": 7
+      },
+      "three": {
+        "median_paired_saving": 0.2242538695696657,
+        "time_saved": 0.2222461454428839,
+        "wins": 8
+      },
+      "two": {
+        "median_paired_saving": 0.13814718532001863,
+        "time_saved": 0.1252995215904953,
+        "wins": 8
+      }
+    }
+  },
+  "threads_per_threadgroup": 256,
+  "timing": "GPU command buffer end minus start time, milliseconds",
+  "warmup_order": [
+    "mps",
+    "one",
+    "three",
+    "two"
+  ],
+  "warmups": 1
+}
