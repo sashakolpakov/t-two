@@ -9,6 +9,7 @@ from functools import cache
 from itertools import chain
 
 import cycle_eight
+import cycle_shift
 import marked_grid
 from batch_only import BASES, covers, density, TAIL
 from broad_prices import INF, MAX, grouped, rectangle_prices, tail
@@ -30,6 +31,9 @@ def entries(p):
         for t in range(4, 65):
             r, l, m, z = cycle_eight.cost(t)
             yield 2*t*t, r, l+m, z, ("cycle", t, 0)
+            if t % 2:
+                r, l, m, z = cycle_shift.cost(t)
+                yield 2*t*t, r, l+m, z, ("shift", t, 0)
     elif p in (12, 14):
         for t in range(4, 43):
             for colors in (1, 2):
@@ -246,7 +250,7 @@ def literal(mode, p, rec, i, h):
     q, r, ab, out, (method, t, a, j) = rec
     w = 1+(mode != 0)
     if p == 1:
-        raw = cycle_eight.cost(t)
+        raw = cycle_shift.cost(t) if method == "shift" else cycle_eight.cost(t)
         u = 2*t*t
     elif p in (12, 14):
         if a < 0:
@@ -370,9 +374,13 @@ def direct(n, mode, tables, cycle):
 # Same reference and large-order proof as batch_only.py.
 BANDS = {1: ((33645, 10), (50431, 100)),
          2: ((25209, 10), (32500, 100), (38645, 200), (50191, 300), (50439, 400))}
-SAMPLES = (1024, 1536, 1664, 2048, 3072, 4096, 4608, 6144, 7168, 8192, 9728, 10000,
-           12288, 13312, 14848, 16384, 16640, 19456, 21504, 22016, 24576, 25088, 25209, 29184, 32256, 32500, 32768,
-           33280, 33536, 33645, 38912, 40960, 44032, 45056, 49152, 50400, 59319, 65536)
+COMMON_TIES = (1664, 1920, 2176, 2432, 2816, 2944, 3328)
+TIES = {1: COMMON_TIES+(33536,), 2: COMMON_TIES+(11392, 16640, 16768)}
+SAMPLES = (1024, 1536, 1664, 1792, 1920, 2048, 2176, 2432, 2816, 2944, 3072, 3328,
+           4096, 4608, 6144, 7168, 8192, 9728, 9856, 10000, 11392, 12288, 13312,
+           14848, 16384, 16640, 16768, 19456, 21504, 22016, 24576, 25088, 25209,
+           29184, 32256, 32500, 32768, 33280, 33536, 33645, 38912, 40960, 44032,
+           45056, 49152, 50400, 59319, 65536)
 
 
 def bridge(f):
@@ -452,7 +460,7 @@ def target(n, w):
         return 100 if w == 1 else 300
     if n % 1024 == 0:
         return 30 if w == 1 else 57
-    return 17 if w == 1 else 11
+    return 17 if w == 1 else 15
 
 
 def verify(c):
@@ -474,13 +482,19 @@ def verify(c):
             if not covers(n, f, z, p, bp, feasible=border_bound(c, n)):
                 raise ArithmeticError(f"gap in all-order estimate at {w,n,bp}")
     print(w, "all integers verified", BANDS[w], "border fallback", fallback, flush=True)
-    for n in range(1536, MAX, 512):
-        bp = target(n, w)
+    ties = []
+    for n in range(1536, MAX, 128):
+        bp = target(n, w) if n % 512 == 0 else 1
         if not covers(n, f, z, p, bp):
             old, new = rim_minimum(c.table, n)[0], optimized(c, n)[0]
-            if 10000*(old-new) < bp*old:
+            if n % 512 and new == old:
+                ties.append(n)
+            elif 10000*(old-new) < bp*old:
                 raise ArithmeticError(f"gap at {w,n,bp,old,new}")
+    if tuple(ties) != TIES[w]:
+        raise ArithmeticError(f"update the reported ties at {w}: {ties}")
     print(w, "every multiple of 512 from 1536 below", MAX, "verified", flush=True)
+    print(w, "other multiples of 128 tied", ties, flush=True)
     if w == 1:
         bridge(f)
 

@@ -4,7 +4,9 @@ How many scalar multiplications suffice to multiply two arbitrary complex $n\tim
 
 ## Savings at practical orders
 
-**Every multiple of 4,096 saves at least 4% of the total arithmetic for real and complex inputs, with no upper cutoff.** Every multiple of 512 from 1,536 also improves. The guaranteed minimum there is 0.17% real and 0.11% complex.
+**Every multiple of 4,096 saves at least 4% of the total arithmetic for real and complex inputs, with no upper cutoff.** Every multiple of 512 from 1,536 also improves. The guaranteed minimum there is 0.17% real and 0.15% complex.
+
+Of the 481 multiples of 128 from 4,096 through 65,536, the method saves arithmetic at **480 real orders and 478 complex orders**. The [complete list of ties](matrix-multiplication/cycle-savings.md#which-multiples-of-128-still-tie) in that range is 33,536 for real inputs and 11,392, 16,640 and 16,768 for complex inputs.
 
 Two exact constructions work together. The [six-label cycle](matrix-multiplication/cycle-eight.md) pairs unwanted terms by relabeling the torsors. The order-four formula has [16 linear dependencies](matrix-multiplication/cycle-savings.md#reusing-an-encoded-matrix-across-three-grids) that let one grid reuse two others' encoded inputs. The combination resolves the two previous ties at real order 33,280 and complex order 25,088.
 
@@ -14,18 +16,21 @@ Two exact constructions work together. The [six-label cycle](matrix-multiplicati
 | 1,536 | 0.172774% | 0.568787% |
 | 2,048 | 3.755506% | 4.107041% |
 | 4,096 | 5.457534% | 5.661333% |
+| 6,144 | 6.807294% | 5.729172% |
 | 8,192 | 7.143247% | 4.401228% |
+| 10,000 | 8.302468% | 4.644919% |
 | 16,384 | 5.753580% | 6.313370% |
-| 16,640 | 0.000000% | 0.000000% |
+| 16,640 | 0.236090% | 0.000000% |
 | 24,576 | 6.431116% | 6.856669% |
 | 25,088 | 0.592849% | 0.381435% |
 | 32,768 | 6.698341% | 7.044884% |
 | 33,280 | 1.567859% | 2.333653% |
+| 33,536 | 0.000000% | 1.932002% |
 | 65,536 | 7.122438% | 14.080670% |
 
 The reference optimizes 179 square steps including 28 pinned LITA bases, rectangular recursion, coordinate changes and tiled remainders. Both sides pay for linear maps, scalings, padding, assembly and conversions. The candidate can evaluate groups of products together on torsor grids. The [exact counts and plans](matrix-multiplication/cycle-samples.tsv) separate the extra effect of the six-label cycle from other grid options. These are arithmetic savings. GPU throughput remains unmeasured for these circuits.
 
-**Without any divisibility requirement**, the proof gives at least 0.10% at every order from 33,645 real or 25,209 complex. The 1% guarantee starts at 50,431 real or 32,500 complex. Smaller orders can still tie, including 16,640 in both fields.
+**Without any divisibility requirement**, the proof gives at least 0.10% at every order from 33,645 real or 25,209 complex. The 1% guarantee starts at 50,431 real or 32,500 complex. [Moving the section zeros](matrix-multiplication/cycle-eight.md#moving-the-section-zeros) lowers the cost of handling odd digit lengths and saves 0.236090% at real order 16,640.
 
 [Proof and worked examples](matrix-multiplication/cycle-savings.md) · [Exact triple check](matrix-multiplication/triple_sharing.py) · [Finite verification](matrix-multiplication/cycle_prices.py) · [Reference and infinite proof](matrix-multiplication/batch-only.md) · [347 interval witnesses](matrix-multiplication/batch-only.tsv)
 

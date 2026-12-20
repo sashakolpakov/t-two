@@ -10,9 +10,9 @@ These are sufficient bounds against the same **unbatched** reference, with no up
 | Every power of two from 2,048 | 3.75% | 4% |
 | Every multiple of 2,048 | 1% | 3% |
 | Every multiple of 1,024 from 2,048 | 0.30% | 0.57% |
-| Every multiple of 512 from 1,536 | 0.17% | 0.11% |
+| Every multiple of 512 from 1,536 | 0.17% | 0.15% |
 
-This does not resolve every smaller order. For example both fields tie at 1,024 and 16,640 in this search. At order one the real reference already uses a single multiplication, so a strict arithmetic saving at every positive order is impossible.
+This does not resolve every smaller order. Both fields tie at 1,024. At 16,640 the complex price ties while the [change of section](cycle-eight.md#moving-the-section-zeros) saves 0.236090% for real inputs. At order one the real reference already uses a single multiplication, so a strict arithmetic saving at every positive order is impossible.
 
 When the order need not be a multiple of anything the following guarantees hold.
 
@@ -23,6 +23,18 @@ When the order need not be a multiple of anything the following guarantees hold.
 | 2% | 98,304 | 38,645 |
 | 3% | 98,304 | 50,191 |
 | 4% | 98,304 | 50,439 |
+
+### Which multiples of 128 still tie?
+
+From 1,536 on, the following list is exhaustive for this search. At every other multiple of 128 the saving is at least **0.01%**, with no upper cutoff. A tie means the search found a circuit matching the reference and found none cheaper. It leaves other constructions open.
+
+| Inputs | Orders that tie |
+|---|---|
+| Both fields | 1,664, 1,920, 2,176, 2,432, 2,816, 2,944, 3,328 |
+| Real only | 33,536 |
+| Complex only | 11,392, 16,640, 16,768 |
+
+In particular, from 4,096 through 65,536 there are 481 multiples of 128. Real arithmetic improves at 480 of them and complex arithmetic at 478. The [sample file](cycle-samples.tsv) includes both fields at every listed tie. The finite check treats the ties by exact optimization and the remaining cases by integer inequalities or exact optimization.
 
 ## What the comparison measures
 
@@ -43,13 +55,13 @@ Both grid menus pay for the ten extra scalings whenever they use shared triples.
 | 2,048 | 3.755506% | 3.755506% | 4.107041% | 4.107041% |
 | 3,072 | 5.291229% | 5.291229% | 5.547042% | 5.547042% |
 | 4,096 | 5.457534% | 5.457534% | 5.661333% | 4.246008% |
-| 6,144 | 5.930953% | 4.686836% | 5.563002% | 0.945181% |
+| 6,144 | 6.807294% | 5.574767% | 5.729172% | 1.119475% |
 | 8,192 | 7.143247% | 1.243303% | 4.401228% | 0.000000% |
-| 10,000 | 7.577898% | 6.617548% | 4.139142% | 2.627332% |
-| 13,312 | 0.987906% | 0.987906% | 0.578723% | 0.000000% |
-| 14,848 | 3.213021% | 3.213021% | 0.113910% | 0.113910% |
+| 10,000 | 8.302468% | 7.349647% | 4.644919% | 3.141085% |
+| 13,312 | 1.700957% | 1.700957% | 0.578723% | 0.000000% |
+| 14,848 | 3.231678% | 3.231678% | 0.151059% | 0.151059% |
 | 16,384 | 5.753580% | 0.000000% | 6.313370% | 0.000000% |
-| 16,640 | 0.000000% | 0.000000% | 0.000000% | 0.000000% |
+| 16,640 | 0.236090% | 0.236090% | 0.000000% | 0.000000% |
 | 19,456 | 0.302863% | 0.000000% | 0.778668% | 0.000000% |
 | 24,576 | 6.431116% | 0.000000% | 6.856669% | 0.000000% |
 | 25,088 | 0.592849% | 0.592849% | 0.381435% | 0.381435% |
@@ -104,7 +116,7 @@ $$
 $$
 and covers sizes through $(Qi,Qh,Qi)$. Here $f$ uses the chosen coordinates and the unbatched square or [rectangular point prices](broad_cover.py). For $p=23,24$ only the square sum $B'+Z'$ is used.
 
-The [finite search](cycle_prices.py) uses $4\le t\le64$ for the cycle and $4\le t\le42$ for the other grids. For $p=12,14$ it permits $0\le a\le\min(3,t-2)$ for square deletion and $a=1,2$ for ordinary third. For $p=24$ it includes the centered variant.
+The [finite search](cycle_prices.py) uses $4\le t\le64$ for the cycle and $4\le t\le42$ for the other grids. In the core it also permits [shifted section zeros](cycle-eight.md#moving-the-section-zeros) for odd cycle lengths, tagged **shift**. The cycle on the border keeps the original sections. For $p=12,14$ it permits $0\le a\le\min(3,t-2)$ for square deletion and $a=1,2$ for ordinary third. For $p=24$ it includes the centered variant.
 
 * For a square step of side $d$ with $r$ products and $A$ map operations, use $v=\lceil n/d\rceil$. Charge $wAv^2+\lfloor r/p\rfloor J+\min(J,(r\bmod p)f(v))$ with point side $\lceil v/Q\rceil$. A short group can be filled with zeros. The cycle can also act alone on the whole core.
 * For the [Hopcroft–Kerr split](transported.md#the-two-optimizations) let $x=\lceil n/3\rceil$, $y=\lceil n/2\rceil$, $h_0=\lceil n/6\rceil$. Pay $w(34xy+21x^2)$ and evaluate 15 products of format $(x,y,x)$. One batch of 12 or 14 uses $i=\lceil x/Q\rceil$, $h=\lceil y/Q\rceil$. Evaluate the rest individually at $f(x)+4f(h_0)+wx^2$ or by the cycle. All 15 may also use the cycle.
@@ -218,7 +230,7 @@ $$
  3{,}982{,}765{,}832{,}290+298{,}084{,}687{,}744+2(34xy+21x^2)+9n^2
  =4{,}286{,}362{,}711{,}370.
 $$
-This saves 0.113910% against 4,291,250,875,670. The earlier search with equal capacities, before introducing mixed groups and shared triples, tied here.
+This saves 0.113910% against 4,291,250,875,670 using the original cycle. Moving the section zeros on the fifteenth rectangle reduces its cost to 296,490,523,520. The full bill falls to 4,284,768,547,146, saving 0.151059%. The earlier search with equal capacities, before introducing mixed groups and shared triples, tied here.
 
 The search offers this additional rule for both $p=12,14$ at every tested digit length and $j=0$. Its tag is **inner**. Put $Q=t^3-t$, $Q_{\rm in}=t^3-4t$ and take $i=\lceil x/Q\rceil$, $h=\lceil y/Q_{\rm in}\rceil$. The rectangular price therefore changes only after multiples of $3Q$ or $2Q_{\rm in}$. This option is present on both sides of the comparison that isolates the cycle.
 
@@ -230,7 +242,7 @@ $$
  \qquad\text{or}\qquad
  U(n)\le (1-\delta)\left[F(a)+(n^2+na+a^2)p(n-b)\right].
 $$
-The first keeps the optimal reference rim and saves enough on the core alone, since $G(n)\le F(n)$. The second pays for the whole candidate using a lower bound on the reference. If necessary, improve $U(n)$ with a cycle border or a tiled rim of thickness $h$ and tile side $h$. For the latter, $a=\lceil n/h\rceil$ gives $3a^2-3a+1$ tiles and $2a^2-5a+2$ merges of area $h^2$, plus the final merge of area $n^2$. Test $1\le h\le\lfloor n/8\rfloor$. The lower bound for the reference still allows **every** legal tile width. Check **each integer** in every claimed finite band. For the multiples of 512 the checker also allows exact optimization of both rims if the interval test is inconclusive. All comparisons use integers, independently of the rounded percentages in the tables.
+The first keeps the optimal reference rim and saves enough on the core alone, since $G(n)\le F(n)$. The second pays for the whole candidate using a lower bound on the reference. If necessary, improve $U(n)$ with a cycle border or a tiled rim of thickness $h$ and tile side $h$. For the latter, $a=\lceil n/h\rceil$ gives $3a^2-3a+1$ tiles and $2a^2-5a+2$ merges of area $h^2$, plus the final merge of area $n^2$. Test $1\le h\le\lfloor n/8\rfloor$. The lower bound for the reference still allows **every** legal tile width. Check **each integer** in every claimed finite band. For multiples of 128 the checker also optimizes both rims exactly if the interval test is inconclusive. It uses the stronger targets above at multiples of 512. It checks the full list of ties in each field. All comparisons use integers, independently of the rounded percentages in the tables.
 
 For larger orders we retain the [347 interval witnesses](batch-only.tsv) and the [unbounded proof](batch-only.md#from-a-finite-list-of-grids-to-all-orders). They already give 4% throughout the complex range from $N$, 1% throughout the real range from $N$ and 4% throughout the real range from $98{,}304$. The only further obligation is to cover the eight real multiples of 4,096 in between. For each row use the unmarked square grid at outer base $d$ with point side $k$. The price includes the outer maps and the short final group.
 
@@ -253,10 +265,11 @@ Thus $U\le0.96(4.5n^{913/331}-8n^2)\le0.96G(n)$ by the [reference floor](batch-o
 
 ## Reproduction
 
-Run the checks sequentially in this directory with standard-library Python 3.11 or later. The checks cover the signed cycle including all 262,144 coefficients at $t=2$, the literal grid projections, all 78 unequal-capacity records, the grouping recurrence, and the shared left maps. The last two commands check finite coverage, the eight additional orders, the reference induction and the unbounded cover. The triple check downloads the pinned Lille order-four tensor by default. To work offline, supply its compressed file with the option `--source PATH`.
+Run the checks sequentially in this directory with standard-library Python 3.11 or later. The checks cover the signed cycle including all 262,144 coefficients at $t=2$, the shifted sections, the literal grid projections, all 78 unequal-capacity records, the grouping recurrence, and the shared left maps. The last two commands check finite coverage, the eight additional orders, the reference induction and the unbounded cover. The triple check downloads the pinned Lille order-four tensor by default. To work offline, supply its compressed file with the option `--source PATH`.
 
 ~~~sh
 python3 -B -S cycle_eight.py
+python3 -B -S cycle_shift.py
 python3 -B -S marked_grid_check.py
 python3 -B -S mixed_groups.py
 python3 -B -S triple_sharing.py
