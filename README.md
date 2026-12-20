@@ -52,6 +52,12 @@ Negative savings mean more operations. No GPU throughput or finite-precision gua
 
 [All-order verifier](matrix-multiplication/packing_cover.py) · [Classification](matrix-multiplication/cover_class.py) · [Tree minimum](matrix-multiplication/tree_minimum.py) · [Earlier remainder proof](matrix-multiplication/rim-cover.md) · [Square recursion](matrix-multiplication/arithmetic-cover.md) · [Base costs](matrix-multiplication/practical_bases.py)
 
+## Can repeated blocks eliminate cross terms?
+
+[An exact identity on six cyclic torsors](matrix-multiplication/paired-six.md) allows eight classical block products to share one grid. Two unintended terms cancel because a coordinate permutation gives them the same three arguments with opposite signs. Forbidding every unintended partition limits this balanced construction to six rows.
+
+**The eight-row construction loses on bilinear product count at every order.** At order 338 it uses 10,718,064 products. Square recursion costs 10,848,432, but a 336 core with a rectangular remainder costs 10,668,848. A classification of 15,719,584 normalized row sets proves that changing the rows, signs or excluded points within the specified pairing rules cannot close the gap. The nine-coordinate construction below is a separate comparison.
+
 ## Centered products on nine cyclic torsors
 
 **Every integer order $n\ge10{,}000$ has a bilinear construction below $n^{\log_{32}(14180)}$.** This is the padding-free power law of the [LITA-32 recursion](https://github.com/khoruzhii/lita/blob/1486ce42b393f689f509ecd79717f8bc98a9d57b/README.md#lita). It equals the actual recursive count at powers of 32. The construction also strictly improves the previous mixed-input calculator throughout that range.
