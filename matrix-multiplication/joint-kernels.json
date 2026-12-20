@@ -1,0 +1,4150 @@
+{
+  "build": [
+    "clang++",
+    "-std=c++17",
+    "-O2",
+    "-fobjc-arc",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "Metal",
+    "-framework",
+    "MetalPerformanceShaders",
+    "native_runner.mm"
+  ],
+  "end": "2026-12-20T15:35:50.898467+00:00",
+  "integer": [
+    {
+      "accuracy": {
+        "cycle": {
+          "entries": 102400,
+          "max_abs": 0.0,
+          "relative_frobenius": 0.0,
+          "sha256": "6546b585b63cb8bc86bdbd1964c5d41278e36e95724068c697c6afb900256638"
+        },
+        "fused": {
+          "entries": 102400,
+          "max_abs": 0.0,
+          "relative_frobenius": 0.0,
+          "sha256": "6546b585b63cb8bc86bdbd1964c5d41278e36e95724068c697c6afb900256638"
+        },
+        "rounds": {
+          "entries": 102400,
+          "max_abs": 0.0,
+          "relative_frobenius": 0.0,
+          "sha256": "6546b585b63cb8bc86bdbd1964c5d41278e36e95724068c697c6afb900256638"
+        },
+        "staged": {
+          "entries": 102400,
+          "max_abs": 0.0,
+          "relative_frobenius": 0.0,
+          "sha256": "6546b585b63cb8bc86bdbd1964c5d41278e36e95724068c697c6afb900256638"
+        }
+      },
+      "buffer_bytes": {
+        "a": 409600,
+        "b": 409600,
+        "dirs": 560,
+        "out": 409600,
+        "routes": 1680,
+        "x": 860160,
+        "y": 860160,
+        "z": 1146880
+      },
+      "device": "Apple M5",
+      "inputs": {
+        "a": "31276b7cbed52f8695bfbe6125b8102848b3a830fccbab06e1cfeae9c3bd9e8a",
+        "b": "9718d84e0e51f923b5b7b7c6656ff59599dce650e9f81315036199c1006e0748",
+        "dirs": "96a997d3e345de1bf4c21106e6b0cce7c2030cf08dc229fed7fa57c14bdc9033",
+        "ref": "76983dd2ba8c2a6e90c62405feab4834a9228ceb539e307c389aeb3f07cdf41e",
+        "routes": "cd5e54d92cccc6b206260d7129297f679b48b0162d5aff2b63e3cb2f1d458176",
+        "triangle_sections.metal": "a47ffaf961d0ea0557a7f5fa617fc889a28095bcf0c0b89660398452f54dcbc8"
+      },
+      "integer": true,
+      "max_threadgroup_memory_bytes": 32768,
+      "median_samples_ms": {
+        "cycle": 0.09502051398158073,
+        "fused": 0.11156243272125721,
+        "rounds": 0.5404374096542597,
+        "staged": 0.14266674406826496
+      },
+      "median_submit_ms": {
+        "cycle": 0.382229,
+        "fused": 0.3842495,
+        "rounds": 0.8302295,
+        "staged": 0.424312
+      },
+      "metal_fast_math": false,
+      "methods": {
+        "cycle": [
+          {
+            "buffers": [
+              "a",
+              "b",
+              "dirs",
+              "z",
+              "out"
+            ],
+            "name": "cycle4",
+            "source": "triangle_sections.metal",
+            "threads": 2240
+          },
+          {
+            "buffers": [
+              "z",
+              "routes",
+              "out"
+            ],
+            "name": "gather",
+            "params": [
+              480
+            ],
+            "source": "triangle_sections.metal",
+            "threads": 960
+          }
+        ],
+        "fused": [
+          {
+            "buffers": [
+              "a",
+              "b",
+              "dirs",
+              "z"
+            ],
+            "name": "fuse",
+            "source": "triangle_sections.metal",
+            "threads": 8960
+          },
+          {
+            "buffers": [
+              "z",
+              "routes",
+              "out"
+            ],
+            "name": "gather",
+            "params": [
+              1600
+            ],
+            "source": "triangle_sections.metal",
+            "threads": 3200
+          }
+        ],
+        "rounds": [
+          {
+            "buffers": [
+              "a",
+              "b",
+              "routes",
+              "out"
+            ],
+            "name": "parallel14",
+            "source": "triangle_sections.metal",
+            "threads": 512
+          }
+        ],
+        "staged": [
+          {
+            "buffers": [
+              "a",
+              "b",
+              "dirs",
+              "x",
+              "y"
+            ],
+            "name": "differences",
+            "source": "triangle_sections.metal",
+            "threads": 6720
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "x",
+              "y",
+              "z"
+            ],
+            "name": "from_sums",
+            "source": "triangle_sections.metal",
+            "threads": 8960
+          },
+          {
+            "buffers": [
+              "z",
+              "routes",
+              "out"
+            ],
+            "name": "gather",
+            "params": [
+              1600
+            ],
+            "source": "triangle_sections.metal",
+            "threads": 3200
+          }
+        ]
+      },
+      "mps_allow_reduced_precision": false,
+      "order": [
+        [
+          "staged",
+          "fused",
+          "rounds",
+          "cycle"
+        ],
+        [
+          "cycle",
+          "rounds",
+          "fused",
+          "staged"
+        ]
+      ],
+      "os": "Version 26.4.1 (Build 25E253)",
+      "recommended_max_working_set_bytes": 19069665280,
+      "samples_ms": {
+        "cycle": [
+          0.09504146873950958,
+          0.09499955922365189
+        ],
+        "fused": [
+          0.11287489905953407,
+          0.11024996638298035
+        ],
+        "rounds": [
+          0.5414998158812523,
+          0.5393750034272671
+        ],
+        "staged": [
+          0.14362484216690063,
+          0.1417086459696293
+        ]
+      },
+      "sections": 2,
+      "seed": 872031,
+      "submit_ms": {
+        "cycle": [
+          0.373083,
+          0.391375
+        ],
+        "fused": [
+          0.356166,
+          0.412333
+        ],
+        "rounds": [
+          0.828709,
+          0.83175
+        ],
+        "staged": [
+          0.415666,
+          0.432958
+        ]
+      },
+      "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+      "threads_per_threadgroup": 256,
+      "timing": "GPU command buffer end minus start time, milliseconds",
+      "warmup_order": [
+        "cycle",
+        "fused",
+        "rounds",
+        "staged"
+      ],
+      "warmups": 1
+    },
+    {
+      "accuracy": {
+        "lane_mixed": {
+          "entries": 4608,
+          "errors": {
+            "0": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "1": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "2": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            }
+          },
+          "sha256": "7c44b90fdc8f54ef94c9f83b712a6f2c16a467b4fb3cc3e981e76b6484d35040"
+        },
+        "lane_plain": {
+          "entries": 4608,
+          "errors": {
+            "0": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "1": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "2": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            }
+          },
+          "sha256": "d9fdd3f572ada605462591c61ac1e94106b2dc21b28fe9c1359cdebca844adc0"
+        },
+        "tile_mixed": {
+          "entries": 4608,
+          "errors": {
+            "0": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "1": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "2": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            }
+          },
+          "sha256": "7c44b90fdc8f54ef94c9f83b712a6f2c16a467b4fb3cc3e981e76b6484d35040"
+        },
+        "tile_plain": {
+          "entries": 4608,
+          "errors": {
+            "0": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "1": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "2": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            }
+          },
+          "sha256": "7c44b90fdc8f54ef94c9f83b712a6f2c16a467b4fb3cc3e981e76b6484d35040"
+        }
+      },
+      "buffer_bytes": {
+        "a": 36864,
+        "b": 144,
+        "out": 18432
+      },
+      "device": "Apple M5",
+      "groups_per_rotation": 16,
+      "inputs": {
+        "ab": "4fe30b33240fce79f8f26baa3d3c9be38d92e700994b0a7ccb5990331f5a904d",
+        "ref": "58dfb5957b6e909f9e2dea59f6789d84287bbea3484bbee5545b01dea2a636a0",
+        "run.metal": "05f967805cb0d33d3b55c8ff5582f7f16cd210c332f93f802c1b4245f84e7d7a",
+        "table": "6b3550fc52e2a5d346d636f1f49a26af1f3b0b2ffa5818273f97b9d6b2170d80",
+        "tiles.metal": "e08790186153f3f7e46ca1ef68e33c828b96167c5dc776d74ddf39f2b625ea94"
+      },
+      "integer": true,
+      "k": 1,
+      "max_threadgroup_memory_bytes": 32768,
+      "median_samples_ms": {
+        "lane_mixed": 0.050666509196162224,
+        "lane_plain": 0.04424992948770523,
+        "tile_mixed": 0.09462493471801281,
+        "tile_plain": 0.08227094076573849
+      },
+      "median_submit_ms": {
+        "lane_mixed": 0.5072715,
+        "lane_plain": 0.42300000000000004,
+        "tile_mixed": 0.5444585,
+        "tile_plain": 0.446917
+      },
+      "metal_fast_math": false,
+      "methods": {
+        "lane_mixed": [
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "mixed_0",
+            "params": [
+              0
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "mixed_1",
+            "params": [
+              768
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "mixed_2",
+            "params": [
+              1536
+            ],
+            "source": "run.metal",
+            "threads": 256
+          }
+        ],
+        "lane_plain": [
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "plain_0",
+            "params": [
+              0
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "plain_1",
+            "params": [
+              768
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "plain_2",
+            "params": [
+              1536
+            ],
+            "source": "run.metal",
+            "threads": 256
+          }
+        ],
+        "tile_mixed": [
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              0,
+              0
+            ],
+            "source": "tiles.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              768,
+              6
+            ],
+            "source": "tiles.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              1536,
+              12
+            ],
+            "source": "tiles.metal",
+            "threads": 256
+          }
+        ],
+        "tile_plain": [
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              0,
+              0
+            ],
+            "source": "tiles.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              768,
+              6
+            ],
+            "source": "tiles.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              1536,
+              12
+            ],
+            "source": "tiles.metal",
+            "threads": 256
+          }
+        ]
+      },
+      "mps_allow_reduced_precision": false,
+      "opposite_zero_signs": {
+        "lane_mixed": 1,
+        "lane_plain": 0,
+        "tile_mixed": 1,
+        "tile_plain": 1
+      },
+      "order": [
+        [
+          "lane_plain",
+          "tile_plain",
+          "tile_mixed",
+          "lane_mixed"
+        ],
+        [
+          "lane_mixed",
+          "tile_mixed",
+          "tile_plain",
+          "lane_plain"
+        ]
+      ],
+      "os": "Version 26.4.1 (Build 25E253)",
+      "recommended_max_working_set_bytes": 19069665280,
+      "samples_ms": {
+        "lane_mixed": [
+          0.05154171958565712,
+          0.04979129880666733
+        ],
+        "lane_plain": [
+          0.04374980926513672,
+          0.04475004971027374
+        ],
+        "tile_mixed": [
+          0.09470805525779724,
+          0.09454181417822838
+        ],
+        "tile_plain": [
+          0.08187536150217056,
+          0.08266652002930641
+        ]
+      },
+      "seed": 801006,
+      "submit_ms": {
+        "lane_mixed": [
+          0.506459,
+          0.508084
+        ],
+        "lane_plain": [
+          0.246542,
+          0.599458
+        ],
+        "tile_mixed": [
+          0.543917,
+          0.545
+        ],
+        "tile_plain": [
+          0.358875,
+          0.534959
+        ]
+      },
+      "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+      "threads_per_threadgroup": 256,
+      "timing": "GPU command buffer end minus start time, milliseconds",
+      "warmup_order": [
+        "lane_mixed",
+        "lane_plain",
+        "tile_mixed",
+        "tile_plain"
+      ],
+      "warmups": 1
+    },
+    {
+      "accuracy": {
+        "lane_mixed": {
+          "entries": 41472,
+          "errors": {
+            "00": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "01": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "02": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "10": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "11": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "12": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "20": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "21": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "22": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            }
+          },
+          "sha256": "2cb6756430153cd7c28a733afdf74379eda4412e2f821722cc97d0cdd04e14f6"
+        },
+        "lane_plain": {
+          "entries": 41472,
+          "errors": {
+            "00": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "01": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "02": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "10": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "11": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "12": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "20": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "21": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "22": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            }
+          },
+          "sha256": "2cb6756430153cd7c28a733afdf74379eda4412e2f821722cc97d0cdd04e14f6"
+        },
+        "tile_mixed": {
+          "entries": 41472,
+          "errors": {
+            "00": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "01": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "02": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "10": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "11": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "12": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "20": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "21": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "22": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            }
+          },
+          "sha256": "2cb6756430153cd7c28a733afdf74379eda4412e2f821722cc97d0cdd04e14f6"
+        },
+        "tile_plain": {
+          "entries": 41472,
+          "errors": {
+            "00": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "01": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "02": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "10": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "11": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "12": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "20": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "21": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            },
+            "22": {
+              "max_abs": 0.0,
+              "relative_frobenius": 0.0
+            }
+          },
+          "sha256": "2cb6756430153cd7c28a733afdf74379eda4412e2f821722cc97d0cdd04e14f6"
+        }
+      },
+      "buffer_bytes": {
+        "a": 331776,
+        "b": 2592,
+        "out": 165888
+      },
+      "device": "Apple M5",
+      "groups_per_rotation": 16,
+      "inputs": {
+        "ab": "2cd619b05ef8ab5a54c6c72ee748cd20b90b0d967476f4ce13189d243f95fa07",
+        "ref": "dc233ea16ad7d3744734a0916ebf4ea433891199cdd1af25e5fe1b64036225b5",
+        "run.metal": "a8297a530f6a13321401f5f5c2b08d2ab54a47dc36ea6f9600d5ee0228d315a4",
+        "table": "04c1b3677192c1318b1f4276e2f86621a9f4bd2947f34a0b67574eddd605c3e9",
+        "tiles.metal": "d1848a18187a282e5361d09e7c82723116130d500ed842bdd47a03f43685dd91"
+      },
+      "integer": true,
+      "k": 2,
+      "max_threadgroup_memory_bytes": 32768,
+      "median_samples_ms": {
+        "lane_mixed": 0.7763542234897614,
+        "lane_plain": 0.6992707494646311,
+        "tile_mixed": 0.44031254947185516,
+        "tile_plain": 0.40035415440797806
+      },
+      "median_submit_ms": {
+        "lane_mixed": 2.212354,
+        "lane_plain": 1.2771455,
+        "tile_mixed": 1.300813,
+        "tile_plain": 0.7883955
+      },
+      "metal_fast_math": false,
+      "methods": {
+        "lane_mixed": [
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "mixed_00",
+            "params": [
+              0
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "mixed_01",
+            "params": [
+              2304
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "mixed_02",
+            "params": [
+              4608
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "mixed_10",
+            "params": [
+              6912
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "mixed_11",
+            "params": [
+              9216
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "mixed_12",
+            "params": [
+              11520
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "mixed_20",
+            "params": [
+              13824
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "mixed_21",
+            "params": [
+              16128
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "mixed_22",
+            "params": [
+              18432
+            ],
+            "source": "run.metal",
+            "threads": 256
+          }
+        ],
+        "lane_plain": [
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "plain_00",
+            "params": [
+              0
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "plain_01",
+            "params": [
+              2304
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "plain_02",
+            "params": [
+              4608
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "plain_10",
+            "params": [
+              6912
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "plain_11",
+            "params": [
+              9216
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "plain_12",
+            "params": [
+              11520
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "plain_20",
+            "params": [
+              13824
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "plain_21",
+            "params": [
+              16128
+            ],
+            "source": "run.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "plain_22",
+            "params": [
+              18432
+            ],
+            "source": "run.metal",
+            "threads": 256
+          }
+        ],
+        "tile_mixed": [
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              0,
+              0
+            ],
+            "source": "tiles.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              2304,
+              36
+            ],
+            "source": "tiles.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              4608,
+              72
+            ],
+            "source": "tiles.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              6912,
+              108
+            ],
+            "source": "tiles.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              9216,
+              144
+            ],
+            "source": "tiles.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              11520,
+              180
+            ],
+            "source": "tiles.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              13824,
+              216
+            ],
+            "source": "tiles.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              16128,
+              252
+            ],
+            "source": "tiles.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              18432,
+              288
+            ],
+            "source": "tiles.metal",
+            "threads": 256
+          }
+        ],
+        "tile_plain": [
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              0,
+              0
+            ],
+            "source": "tiles.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              2304,
+              36
+            ],
+            "source": "tiles.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              4608,
+              72
+            ],
+            "source": "tiles.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              6912,
+              108
+            ],
+            "source": "tiles.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              9216,
+              144
+            ],
+            "source": "tiles.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              11520,
+              180
+            ],
+            "source": "tiles.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              13824,
+              216
+            ],
+            "source": "tiles.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              16128,
+              252
+            ],
+            "source": "tiles.metal",
+            "threads": 256
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              18432,
+              288
+            ],
+            "source": "tiles.metal",
+            "threads": 256
+          }
+        ]
+      },
+      "mps_allow_reduced_precision": false,
+      "opposite_zero_signs": {
+        "lane_mixed": 0,
+        "lane_plain": 0,
+        "tile_mixed": 0,
+        "tile_plain": 0
+      },
+      "order": [
+        [
+          "lane_mixed",
+          "tile_mixed",
+          "tile_plain",
+          "lane_plain"
+        ],
+        [
+          "lane_plain",
+          "tile_plain",
+          "tile_mixed",
+          "lane_mixed"
+        ]
+      ],
+      "os": "Version 26.4.1 (Build 25E253)",
+      "recommended_max_working_set_bytes": 19069665280,
+      "samples_ms": {
+        "lane_mixed": [
+          0.786458607763052,
+          0.7662498392164707
+        ],
+        "lane_plain": [
+          0.7102079689502716,
+          0.6883335299789906
+        ],
+        "tile_mixed": [
+          0.4402501508593559,
+          0.4403749480843544
+        ],
+        "tile_plain": [
+          0.40112482383847237,
+          0.39958348497748375
+        ]
+      },
+      "seed": 801007,
+      "submit_ms": {
+        "lane_mixed": [
+          3.301125,
+          1.123583
+        ],
+        "lane_plain": [
+          1.291916,
+          1.262375
+        ],
+        "tile_mixed": [
+          1.575709,
+          1.025917
+        ],
+        "tile_plain": [
+          0.908833,
+          0.667958
+        ]
+      },
+      "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+      "threads_per_threadgroup": 256,
+      "timing": "GPU command buffer end minus start time, milliseconds",
+      "warmup_order": [
+        "lane_mixed",
+        "lane_plain",
+        "tile_mixed",
+        "tile_plain"
+      ],
+      "warmups": 1
+    }
+  ],
+  "numpy": "2.4.4",
+  "paths": [
+    {
+      "accuracy": {
+        "lane_mixed": {
+          "entries": 3538944,
+          "errors": {
+            "0": {
+              "max_abs": 7.6982241097312e-06,
+              "relative_frobenius": 1.2249108785683447e-07
+            },
+            "1": {
+              "max_abs": 9.352035959864224e-06,
+              "relative_frobenius": 1.228914015554394e-07
+            },
+            "2": {
+              "max_abs": 9.279637573911259e-06,
+              "relative_frobenius": 1.2279207833591185e-07
+            }
+          },
+          "sha256": "0eb251ac7fb67da0707cb82de7f7ae54d5fa4a2d133c1fa4f7ce09204fd5b754"
+        },
+        "lane_plain": {
+          "entries": 3538944,
+          "errors": {
+            "0": {
+              "max_abs": 3.983235252746908e-06,
+              "relative_frobenius": 7.105141641089893e-08
+            },
+            "1": {
+              "max_abs": 3.7056527801837547e-06,
+              "relative_frobenius": 7.121531458620515e-08
+            },
+            "2": {
+              "max_abs": 4.3166206200595525e-06,
+              "relative_frobenius": 7.110480167142353e-08
+            }
+          },
+          "sha256": "09db65eb51cf256c45de967ef735b1646f4c03b88527f7857d5b590078946394"
+        },
+        "tile_mixed": {
+          "entries": 3538944,
+          "errors": {
+            "0": {
+              "max_abs": 8.65189842613745e-06,
+              "relative_frobenius": 1.203610976211551e-07
+            },
+            "1": {
+              "max_abs": 9.352035959864224e-06,
+              "relative_frobenius": 1.204308111165165e-07
+            },
+            "2": {
+              "max_abs": 9.279637573911259e-06,
+              "relative_frobenius": 1.206393679996831e-07
+            }
+          },
+          "sha256": "27fd7beb1480cd5e3e703404689e5aefcf75dde6e5f808850c8b4fe3fa1de434"
+        },
+        "tile_plain": {
+          "entries": 3538944,
+          "errors": {
+            "0": {
+              "max_abs": 3.983235252746908e-06,
+              "relative_frobenius": 7.105141641089893e-08
+            },
+            "1": {
+              "max_abs": 3.7056527801837547e-06,
+              "relative_frobenius": 7.121531458620515e-08
+            },
+            "2": {
+              "max_abs": 4.3166206200595525e-06,
+              "relative_frobenius": 7.110480167142353e-08
+            }
+          },
+          "sha256": "09db65eb51cf256c45de967ef735b1646f4c03b88527f7857d5b590078946394"
+        }
+      },
+      "buffer_bytes": {
+        "a": 28311552,
+        "b": 144,
+        "out": 14155776
+      },
+      "device": "Apple M5",
+      "groups_per_rotation": 12288,
+      "inputs": {
+        "ab": "b34bb90c5a4451b1eba39be4c4e70a368c253f22cc703ed8e796041254f2f397",
+        "ref": "1c3aa54c19292ce494b0692005be51743661a91606cfbb3709c34d5dbd046e5e",
+        "run.metal": "05f967805cb0d33d3b55c8ff5582f7f16cd210c332f93f802c1b4245f84e7d7a",
+        "table": "6b3550fc52e2a5d346d636f1f49a26af1f3b0b2ffa5818273f97b9d6b2170d80",
+        "tiles.metal": "a7069335f5c872e67837fd052079d78baed83142df706d7675b2922e43beac69"
+      },
+      "integer": false,
+      "k": 1,
+      "max_threadgroup_memory_bytes": 32768,
+      "median_samples_ms": {
+        "lane_mixed": 1.4356875326484442,
+        "lane_plain": 1.2388750910758972,
+        "tile_mixed": 1.2449168134480715,
+        "tile_plain": 0.8721458725631237
+      },
+      "median_submit_ms": {
+        "lane_mixed": 2.363375,
+        "lane_plain": 2.0126875,
+        "tile_mixed": 1.940604,
+        "tile_plain": 1.6024795
+      },
+      "metal_fast_math": false,
+      "methods": {
+        "lane_mixed": [
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "mixed_0",
+            "params": [
+              0
+            ],
+            "source": "run.metal",
+            "threads": 196608
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "mixed_1",
+            "params": [
+              589824
+            ],
+            "source": "run.metal",
+            "threads": 196608
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "mixed_2",
+            "params": [
+              1179648
+            ],
+            "source": "run.metal",
+            "threads": 196608
+          }
+        ],
+        "lane_plain": [
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "plain_0",
+            "params": [
+              0
+            ],
+            "source": "run.metal",
+            "threads": 196608
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "plain_1",
+            "params": [
+              589824
+            ],
+            "source": "run.metal",
+            "threads": 196608
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "plain_2",
+            "params": [
+              1179648
+            ],
+            "source": "run.metal",
+            "threads": 196608
+          }
+        ],
+        "tile_mixed": [
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              0,
+              0
+            ],
+            "source": "tiles.metal",
+            "threads": 49152
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              589824,
+              6
+            ],
+            "source": "tiles.metal",
+            "threads": 49152
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              1179648,
+              12
+            ],
+            "source": "tiles.metal",
+            "threads": 49152
+          }
+        ],
+        "tile_plain": [
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              0,
+              0
+            ],
+            "source": "tiles.metal",
+            "threads": 49152
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              589824,
+              6
+            ],
+            "source": "tiles.metal",
+            "threads": 49152
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              1179648,
+              12
+            ],
+            "source": "tiles.metal",
+            "threads": 49152
+          }
+        ]
+      },
+      "mps_allow_reduced_precision": false,
+      "order": [
+        [
+          "lane_plain",
+          "tile_plain",
+          "tile_mixed",
+          "lane_mixed"
+        ],
+        [
+          "lane_mixed",
+          "tile_mixed",
+          "tile_plain",
+          "lane_plain"
+        ],
+        [
+          "tile_plain",
+          "lane_plain",
+          "tile_mixed",
+          "lane_mixed"
+        ],
+        [
+          "lane_mixed",
+          "tile_mixed",
+          "lane_plain",
+          "tile_plain"
+        ],
+        [
+          "lane_mixed",
+          "tile_plain",
+          "lane_plain",
+          "tile_mixed"
+        ],
+        [
+          "tile_mixed",
+          "lane_plain",
+          "tile_plain",
+          "lane_mixed"
+        ],
+        [
+          "tile_mixed",
+          "lane_plain",
+          "lane_mixed",
+          "tile_plain"
+        ],
+        [
+          "tile_plain",
+          "lane_mixed",
+          "lane_plain",
+          "tile_mixed"
+        ],
+        [
+          "tile_plain",
+          "tile_mixed",
+          "lane_mixed",
+          "lane_plain"
+        ],
+        [
+          "lane_plain",
+          "lane_mixed",
+          "tile_mixed",
+          "tile_plain"
+        ],
+        [
+          "tile_plain",
+          "lane_mixed",
+          "tile_mixed",
+          "lane_plain"
+        ],
+        [
+          "lane_plain",
+          "tile_mixed",
+          "lane_mixed",
+          "tile_plain"
+        ],
+        [
+          "tile_mixed",
+          "tile_plain",
+          "lane_mixed",
+          "lane_plain"
+        ],
+        [
+          "lane_plain",
+          "lane_mixed",
+          "tile_plain",
+          "tile_mixed"
+        ],
+        [
+          "lane_mixed",
+          "lane_plain",
+          "tile_mixed",
+          "tile_plain"
+        ],
+        [
+          "tile_plain",
+          "tile_mixed",
+          "lane_plain",
+          "lane_mixed"
+        ],
+        [
+          "tile_mixed",
+          "lane_mixed",
+          "lane_plain",
+          "tile_plain"
+        ],
+        [
+          "tile_plain",
+          "lane_plain",
+          "lane_mixed",
+          "tile_mixed"
+        ],
+        [
+          "lane_mixed",
+          "lane_plain",
+          "tile_plain",
+          "tile_mixed"
+        ],
+        [
+          "tile_mixed",
+          "tile_plain",
+          "lane_plain",
+          "lane_mixed"
+        ],
+        [
+          "lane_plain",
+          "tile_plain",
+          "lane_mixed",
+          "tile_mixed"
+        ],
+        [
+          "tile_mixed",
+          "lane_mixed",
+          "tile_plain",
+          "lane_plain"
+        ],
+        [
+          "lane_plain",
+          "tile_mixed",
+          "tile_plain",
+          "lane_mixed"
+        ],
+        [
+          "lane_mixed",
+          "tile_plain",
+          "tile_mixed",
+          "lane_plain"
+        ]
+      ],
+      "os": "Version 26.4.1 (Build 25E253)",
+      "recommended_max_working_set_bytes": 19069665280,
+      "samples_ms": {
+        "lane_mixed": [
+          1.439499668776989,
+          1.4390000142157078,
+          1.4356249012053013,
+          1.438249833881855,
+          1.4349166303873062,
+          1.4354167506098747,
+          1.4331252314150333,
+          1.4361250214278698,
+          1.4342498034238815,
+          1.441500149667263,
+          1.4327503740787506,
+          1.43512524664402,
+          1.4355001039803028,
+          1.4360002242028713,
+          1.4385413378477097,
+          1.4342083595693111,
+          1.4371252618730068,
+          1.435374841094017,
+          1.4364998787641525,
+          1.4361250214278698,
+          1.435750164091587,
+          1.4418750070035458,
+          1.4352500438690186,
+          1.435374841094017
+        ],
+        "lane_plain": [
+          1.2359162792563438,
+          1.2383749708533287,
+          1.2380420230329037,
+          1.2374999932944775,
+          1.239000353962183,
+          1.2352918274700642,
+          1.2420001439750195,
+          1.239666249603033,
+          1.2395000085234642,
+          1.2345416471362114,
+          1.2469585053622723,
+          1.2414585798978806,
+          1.2384168803691864,
+          1.230000052601099,
+          1.3571251183748245,
+          1.235125120729208,
+          1.2398753315210342,
+          1.2878752313554287,
+          1.2362082488834858,
+          1.2351246550679207,
+          1.2431666254997253,
+          1.2470833025872707,
+          1.244833692908287,
+          1.2387498281896114
+        ],
+        "tile_mixed": [
+          1.2529999949038029,
+          1.24383345246315,
+          1.2337500229477882,
+          1.24662509188056,
+          1.2508747167885303,
+          1.2448751367628574,
+          1.2375833466649055,
+          1.2342501431703568,
+          1.2466246262192726,
+          1.2484998442232609,
+          1.2529999949038029,
+          1.2342086993157864,
+          1.2568747624754906,
+          1.230249647051096,
+          1.240958459675312,
+          1.2542498297989368,
+          1.2610000558197498,
+          1.2536249123513699,
+          1.231249887496233,
+          1.2449584901332855,
+          1.2468751519918442,
+          1.2313751503825188,
+          1.2231250293552876,
+          1.242124941200018
+        ],
+        "tile_plain": [
+          0.8741249330341816,
+          0.8649998344480991,
+          0.8727503009140491,
+          0.8683749474585056,
+          0.8858749642968178,
+          0.8697500452399254,
+          0.8631250821053982,
+          0.8792500011622906,
+          0.8730832487344742,
+          0.8687502704560757,
+          0.8715000003576279,
+          0.8667083457112312,
+          0.8760415948927402,
+          0.8683330379426479,
+          0.8715414442121983,
+          0.8702916093170643,
+          0.8738748729228973,
+          0.8772499859333038,
+          0.8740001358091831,
+          0.8778749033808708,
+          0.8731666021049023,
+          0.8660834282636642,
+          0.8757081814110279,
+          0.8646249771118164
+        ]
+      },
+      "seed": 801004,
+      "submit_ms": {
+        "lane_mixed": [
+          2.124708,
+          3.453208,
+          2.054042,
+          2.484458,
+          2.242292,
+          5.235542,
+          2.041791,
+          2.118167,
+          2.567208,
+          2.189417,
+          1.812458,
+          5.278834,
+          7.357834,
+          9.573334,
+          9.309541,
+          10.851167,
+          8.934459,
+          5.333917,
+          10.028042,
+          1.9315,
+          1.916,
+          1.952417,
+          1.92975,
+          1.944
+        ],
+        "lane_plain": [
+          1.900083,
+          1.946625,
+          1.802416,
+          2.05825,
+          2.166792,
+          1.823208,
+          2.118958,
+          2.28725,
+          1.888416,
+          1.786625,
+          2.85825,
+          1.630875,
+          3.815542,
+          7.399125,
+          11.561833,
+          9.730334,
+          8.211709,
+          14.152084,
+          4.440958,
+          1.743833,
+          1.7485,
+          1.759666,
+          1.757959,
+          1.967125
+        ],
+        "tile_mixed": [
+          1.903333,
+          1.920333,
+          1.960875,
+          1.872583,
+          1.801375,
+          3.192666,
+          7.221709,
+          1.756375,
+          1.526625,
+          1.782167,
+          1.740583,
+          4.489209,
+          7.040875,
+          15.131084,
+          7.077959,
+          9.160167,
+          7.460834,
+          8.622125,
+          4.047167,
+          4.172958,
+          1.760042,
+          1.748542,
+          1.729375,
+          1.7495
+        ],
+        "tile_plain": [
+          1.53325,
+          1.68275,
+          1.608292,
+          1.454541,
+          1.596667,
+          5.04175,
+          1.906458,
+          1.363625,
+          1.131875,
+          1.321167,
+          1.548125,
+          10.135917,
+          7.38875,
+          4.994375,
+          8.266625,
+          7.829875,
+          5.999958,
+          12.312708,
+          5.780291,
+          1.235208,
+          1.383125,
+          1.368209,
+          1.380583,
+          1.383959
+        ]
+      },
+      "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+      "threads_per_threadgroup": 256,
+      "timing": "GPU command buffer end minus start time, milliseconds",
+      "warmup_order": [
+        "lane_mixed",
+        "lane_plain",
+        "tile_mixed",
+        "tile_plain"
+      ],
+      "warmups": 6
+    },
+    {
+      "accuracy": {
+        "lane_mixed": {
+          "entries": 5308416,
+          "errors": {
+            "00": {
+              "max_abs": 8.56758978429184e-06,
+              "relative_frobenius": 1.2980959210652958e-07
+            },
+            "01": {
+              "max_abs": 8.893418709021716e-06,
+              "relative_frobenius": 1.2986587881977676e-07
+            },
+            "02": {
+              "max_abs": 8.78563182027392e-06,
+              "relative_frobenius": 1.294732333100208e-07
+            },
+            "10": {
+              "max_abs": 1.0378548594758286e-05,
+              "relative_frobenius": 1.2930671967504322e-07
+            },
+            "11": {
+              "max_abs": 8.112444582764056e-06,
+              "relative_frobenius": 1.2956982354796365e-07
+            },
+            "12": {
+              "max_abs": 8.323597338488753e-06,
+              "relative_frobenius": 1.29810845738465e-07
+            },
+            "20": {
+              "max_abs": 7.739981992216372e-06,
+              "relative_frobenius": 1.2946000365165546e-07
+            },
+            "21": {
+              "max_abs": 7.537199685714313e-06,
+              "relative_frobenius": 1.2939881456915574e-07
+            },
+            "22": {
+              "max_abs": 7.550066527528543e-06,
+              "relative_frobenius": 1.2921734792650446e-07
+            }
+          },
+          "sha256": "6369e82a53d561a531625479e906f36455586c34a92d9c70a65dcdc90ea843a4"
+        },
+        "lane_plain": {
+          "entries": 5308416,
+          "errors": {
+            "00": {
+              "max_abs": 5.650203277696164e-06,
+              "relative_frobenius": 7.98957845686461e-08
+            },
+            "01": {
+              "max_abs": 6.145991243045046e-06,
+              "relative_frobenius": 7.984045869924252e-08
+            },
+            "02": {
+              "max_abs": 6.017254769119518e-06,
+              "relative_frobenius": 7.997026897929332e-08
+            },
+            "10": {
+              "max_abs": 6.4564620956275576e-06,
+              "relative_frobenius": 7.987558648162014e-08
+            },
+            "11": {
+              "max_abs": 6.595602307868376e-06,
+              "relative_frobenius": 8.032148681187447e-08
+            },
+            "12": {
+              "max_abs": 6.927568882986179e-06,
+              "relative_frobenius": 8.020033082393003e-08
+            },
+            "20": {
+              "max_abs": 6.181786805115053e-06,
+              "relative_frobenius": 7.997034452531362e-08
+            },
+            "21": {
+              "max_abs": 6.935742275615553e-06,
+              "relative_frobenius": 8.024737588366123e-08
+            },
+            "22": {
+              "max_abs": 6.699224140760407e-06,
+              "relative_frobenius": 8.002991908604632e-08
+            }
+          },
+          "sha256": "afc5cbdc293cc4398aef243a5d252a833d1ae6bcf819cd7319f1d87a8ac07f62"
+        },
+        "tile_mixed": {
+          "entries": 5308416,
+          "errors": {
+            "00": {
+              "max_abs": 9.535976694508008e-06,
+              "relative_frobenius": 1.2772052424560967e-07
+            },
+            "01": {
+              "max_abs": 8.893418709021716e-06,
+              "relative_frobenius": 1.2793333026053361e-07
+            },
+            "02": {
+              "max_abs": 9.727446054874633e-06,
+              "relative_frobenius": 1.2737560315227204e-07
+            },
+            "10": {
+              "max_abs": 1.0378548594758286e-05,
+              "relative_frobenius": 1.2752256518204809e-07
+            },
+            "11": {
+              "max_abs": 9.042606603060221e-06,
+              "relative_frobenius": 1.2767762360054297e-07
+            },
+            "12": {
+              "max_abs": 8.323597338488753e-06,
+              "relative_frobenius": 1.2792715957185696e-07
+            },
+            "20": {
+              "max_abs": 7.739981992216372e-06,
+              "relative_frobenius": 1.277586255172992e-07
+            },
+            "21": {
+              "max_abs": 7.861142137244315e-06,
+              "relative_frobenius": 1.2760115001813807e-07
+            },
+            "22": {
+              "max_abs": 7.593300224151278e-06,
+              "relative_frobenius": 1.2737951539436455e-07
+            }
+          },
+          "sha256": "e7dce37761be69300f71aec9965462f3e4584f0f70ced1e91476357681ec2df6"
+        },
+        "tile_plain": {
+          "entries": 5308416,
+          "errors": {
+            "00": {
+              "max_abs": 5.650203277696164e-06,
+              "relative_frobenius": 7.98957845686461e-08
+            },
+            "01": {
+              "max_abs": 6.145991243045046e-06,
+              "relative_frobenius": 7.984045869924252e-08
+            },
+            "02": {
+              "max_abs": 6.017254769119518e-06,
+              "relative_frobenius": 7.997026897929332e-08
+            },
+            "10": {
+              "max_abs": 6.4564620956275576e-06,
+              "relative_frobenius": 7.987558648162014e-08
+            },
+            "11": {
+              "max_abs": 6.595602307868376e-06,
+              "relative_frobenius": 8.032148681187447e-08
+            },
+            "12": {
+              "max_abs": 6.927568882986179e-06,
+              "relative_frobenius": 8.020033082393003e-08
+            },
+            "20": {
+              "max_abs": 6.181786805115053e-06,
+              "relative_frobenius": 7.997034452531362e-08
+            },
+            "21": {
+              "max_abs": 6.935742275615553e-06,
+              "relative_frobenius": 8.024737588366123e-08
+            },
+            "22": {
+              "max_abs": 6.699224140760407e-06,
+              "relative_frobenius": 8.002991908604632e-08
+            }
+          },
+          "sha256": "afc5cbdc293cc4398aef243a5d252a833d1ae6bcf819cd7319f1d87a8ac07f62"
+        }
+      },
+      "buffer_bytes": {
+        "a": 42467328,
+        "b": 2592,
+        "out": 21233664
+      },
+      "device": "Apple M5",
+      "groups_per_rotation": 2048,
+      "inputs": {
+        "ab": "fe30c814f9a24e5efd6d4ab6334a35e6a174c496e42472799d1ac0d1ad447b11",
+        "ref": "98031e8ed8d2e418cd1eea5b963f29a16f91b89f85325b47eae428f02f01ef68",
+        "run.metal": "a8297a530f6a13321401f5f5c2b08d2ab54a47dc36ea6f9600d5ee0228d315a4",
+        "table": "04c1b3677192c1318b1f4276e2f86621a9f4bd2947f34a0b67574eddd605c3e9",
+        "tiles.metal": "d1848a18187a282e5361d09e7c82723116130d500ed842bdd47a03f43685dd91"
+      },
+      "integer": false,
+      "k": 2,
+      "max_threadgroup_memory_bytes": 32768,
+      "median_samples_ms": {
+        "lane_mixed": 5.701875314116478,
+        "lane_plain": 6.701708305627108,
+        "tile_mixed": 1.1690834071487188,
+        "tile_plain": 1.043208409100771
+      },
+      "median_submit_ms": {
+        "lane_mixed": 6.5305,
+        "lane_plain": 7.474813,
+        "tile_mixed": 1.5833335,
+        "tile_plain": 1.357646
+      },
+      "metal_fast_math": false,
+      "methods": {
+        "lane_mixed": [
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "mixed_00",
+            "params": [
+              0
+            ],
+            "source": "run.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "mixed_01",
+            "params": [
+              294912
+            ],
+            "source": "run.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "mixed_02",
+            "params": [
+              589824
+            ],
+            "source": "run.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "mixed_10",
+            "params": [
+              884736
+            ],
+            "source": "run.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "mixed_11",
+            "params": [
+              1179648
+            ],
+            "source": "run.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "mixed_12",
+            "params": [
+              1474560
+            ],
+            "source": "run.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "mixed_20",
+            "params": [
+              1769472
+            ],
+            "source": "run.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "mixed_21",
+            "params": [
+              2064384
+            ],
+            "source": "run.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "mixed_22",
+            "params": [
+              2359296
+            ],
+            "source": "run.metal",
+            "threads": 32768
+          }
+        ],
+        "lane_plain": [
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "plain_00",
+            "params": [
+              0
+            ],
+            "source": "run.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "plain_01",
+            "params": [
+              294912
+            ],
+            "source": "run.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "plain_02",
+            "params": [
+              589824
+            ],
+            "source": "run.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "plain_10",
+            "params": [
+              884736
+            ],
+            "source": "run.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "plain_11",
+            "params": [
+              1179648
+            ],
+            "source": "run.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "plain_12",
+            "params": [
+              1474560
+            ],
+            "source": "run.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "plain_20",
+            "params": [
+              1769472
+            ],
+            "source": "run.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "plain_21",
+            "params": [
+              2064384
+            ],
+            "source": "run.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "out"
+            ],
+            "name": "plain_22",
+            "params": [
+              2359296
+            ],
+            "source": "run.metal",
+            "threads": 32768
+          }
+        ],
+        "tile_mixed": [
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              0,
+              0
+            ],
+            "source": "tiles.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              294912,
+              36
+            ],
+            "source": "tiles.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              589824,
+              72
+            ],
+            "source": "tiles.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              884736,
+              108
+            ],
+            "source": "tiles.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              1179648,
+              144
+            ],
+            "source": "tiles.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              1474560,
+              180
+            ],
+            "source": "tiles.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              1769472,
+              216
+            ],
+            "source": "tiles.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              2064384,
+              252
+            ],
+            "source": "tiles.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "mixed",
+            "params": [
+              2359296,
+              288
+            ],
+            "source": "tiles.metal",
+            "threads": 32768
+          }
+        ],
+        "tile_plain": [
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              0,
+              0
+            ],
+            "source": "tiles.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              294912,
+              36
+            ],
+            "source": "tiles.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              589824,
+              72
+            ],
+            "source": "tiles.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              884736,
+              108
+            ],
+            "source": "tiles.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              1179648,
+              144
+            ],
+            "source": "tiles.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              1474560,
+              180
+            ],
+            "source": "tiles.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              1769472,
+              216
+            ],
+            "source": "tiles.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              2064384,
+              252
+            ],
+            "source": "tiles.metal",
+            "threads": 32768
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "out"
+            ],
+            "name": "plain",
+            "params": [
+              2359296,
+              288
+            ],
+            "source": "tiles.metal",
+            "threads": 32768
+          }
+        ]
+      },
+      "mps_allow_reduced_precision": false,
+      "order": [
+        [
+          "tile_plain",
+          "lane_plain",
+          "tile_mixed",
+          "lane_mixed"
+        ],
+        [
+          "lane_mixed",
+          "tile_mixed",
+          "lane_plain",
+          "tile_plain"
+        ],
+        [
+          "tile_plain",
+          "lane_plain",
+          "lane_mixed",
+          "tile_mixed"
+        ],
+        [
+          "tile_mixed",
+          "lane_mixed",
+          "lane_plain",
+          "tile_plain"
+        ],
+        [
+          "lane_plain",
+          "lane_mixed",
+          "tile_mixed",
+          "tile_plain"
+        ],
+        [
+          "tile_plain",
+          "tile_mixed",
+          "lane_mixed",
+          "lane_plain"
+        ],
+        [
+          "tile_mixed",
+          "lane_mixed",
+          "tile_plain",
+          "lane_plain"
+        ],
+        [
+          "lane_plain",
+          "tile_plain",
+          "lane_mixed",
+          "tile_mixed"
+        ],
+        [
+          "lane_plain",
+          "tile_mixed",
+          "lane_mixed",
+          "tile_plain"
+        ],
+        [
+          "tile_plain",
+          "lane_mixed",
+          "tile_mixed",
+          "lane_plain"
+        ],
+        [
+          "lane_mixed",
+          "tile_plain",
+          "lane_plain",
+          "tile_mixed"
+        ],
+        [
+          "tile_mixed",
+          "lane_plain",
+          "tile_plain",
+          "lane_mixed"
+        ],
+        [
+          "tile_mixed",
+          "tile_plain",
+          "lane_mixed",
+          "lane_plain"
+        ],
+        [
+          "lane_plain",
+          "lane_mixed",
+          "tile_plain",
+          "tile_mixed"
+        ],
+        [
+          "lane_plain",
+          "tile_mixed",
+          "tile_plain",
+          "lane_mixed"
+        ],
+        [
+          "lane_mixed",
+          "tile_plain",
+          "tile_mixed",
+          "lane_plain"
+        ],
+        [
+          "tile_plain",
+          "lane_mixed",
+          "lane_plain",
+          "tile_mixed"
+        ],
+        [
+          "tile_mixed",
+          "lane_plain",
+          "lane_mixed",
+          "tile_plain"
+        ],
+        [
+          "lane_mixed",
+          "lane_plain",
+          "tile_plain",
+          "tile_mixed"
+        ],
+        [
+          "tile_mixed",
+          "tile_plain",
+          "lane_plain",
+          "lane_mixed"
+        ],
+        [
+          "lane_mixed",
+          "lane_plain",
+          "tile_mixed",
+          "tile_plain"
+        ],
+        [
+          "tile_plain",
+          "tile_mixed",
+          "lane_plain",
+          "lane_mixed"
+        ],
+        [
+          "lane_mixed",
+          "tile_mixed",
+          "tile_plain",
+          "lane_plain"
+        ],
+        [
+          "lane_plain",
+          "tile_plain",
+          "tile_mixed",
+          "lane_mixed"
+        ]
+      ],
+      "os": "Version 26.4.1 (Build 25E253)",
+      "recommended_max_working_set_bytes": 19069665280,
+      "samples_ms": {
+        "lane_mixed": [
+          7.427374832332134,
+          9.102375246584415,
+          10.09966665878892,
+          6.504333112388849,
+          6.490083411335945,
+          6.481749936938286,
+          6.590000353753567,
+          6.242916919291019,
+          6.262000184506178,
+          6.200166884809732,
+          5.940375383943319,
+          4.958208650350571,
+          5.463375244289637,
+          4.979374818503857,
+          6.094291340559721,
+          4.981791600584984,
+          5.001249723136425,
+          4.9856663681566715,
+          4.966875072568655,
+          4.989958368241787,
+          4.850666504353285,
+          4.704624880105257,
+          4.536750260740519,
+          4.50987508520484
+        ],
+        "lane_plain": [
+          8.728125132620335,
+          11.079166550189257,
+          12.098083272576332,
+          7.413750048726797,
+          7.452750112861395,
+          7.410374935716391,
+          7.5073749758303165,
+          7.191750220954418,
+          7.196958176791668,
+          6.996749900281429,
+          6.738000083714724,
+          5.976625252515078,
+          6.665416527539492,
+          5.619208328425884,
+          5.650083068758249,
+          6.855166517198086,
+          6.128749810159206,
+          5.646000150591135,
+          5.642958451062441,
+          5.7082087732851505,
+          5.693249870091677,
+          5.226874724030495,
+          5.176750011742115,
+          5.167624913156033
+        ],
+        "tile_mixed": [
+          1.8072500824928284,
+          1.8080002628266811,
+          1.765416469424963,
+          1.7767916433513165,
+          1.7914995551109314,
+          1.562624704092741,
+          1.8432503566145897,
+          1.4012083411216736,
+          1.4201668091118336,
+          1.3807499781250954,
+          1.1457502841949463,
+          1.1338749900460243,
+          1.1432915925979614,
+          1.1452496983110905,
+          1.1327499523758888,
+          1.1439998634159565,
+          1.1332500725984573,
+          1.1430834420025349,
+          1.1724168434739113,
+          1.1657499708235264,
+          1.1920002289116383,
+          1.0534999892115593,
+          1.0565416887402534,
+          1.0952502489089966
+        ],
+        "tile_plain": [
+          1.0573333129286766,
+          1.9367500208318233,
+          1.463250257074833,
+          1.4920835383236408,
+          1.5653748996555805,
+          1.3453750871121883,
+          1.554916612803936,
+          1.0488750413060188,
+          1.0844999924302101,
+          1.0583335533738136,
+          1.037541776895523,
+          0.8538751862943172,
+          1.0649999603629112,
+          1.0626665316522121,
+          1.0027498938143253,
+          0.8539999835193157,
+          0.9343335404992104,
+          0.8625001646578312,
+          0.853000208735466,
+          0.8999579586088657,
+          0.8622501045465469,
+          0.850750133395195,
+          0.8456245996057987,
+          0.8309166878461838
+        ]
+      },
+      "seed": 801005,
+      "submit_ms": {
+        "lane_mixed": [
+          11.023167,
+          18.479958,
+          16.597375,
+          16.416625,
+          11.253375,
+          6.90375,
+          6.968333,
+          6.499666,
+          6.555625,
+          6.505375,
+          6.1485,
+          23.183916,
+          11.786583,
+          14.158583,
+          6.558166,
+          5.387334,
+          5.217792,
+          5.424834,
+          5.212125,
+          5.264792,
+          5.30625,
+          4.997542,
+          4.770083,
+          5.416125
+        ],
+        "lane_plain": [
+          12.237083,
+          19.71575,
+          22.565708,
+          12.335875,
+          12.444375,
+          7.983125,
+          8.089125,
+          7.712709,
+          7.651042,
+          7.290209,
+          6.994333,
+          14.014875,
+          20.319334,
+          19.028125,
+          6.062334,
+          7.298584,
+          6.577208,
+          5.901959,
+          5.941375,
+          5.940958,
+          5.924084,
+          5.460417,
+          6.977834,
+          6.024
+        ],
+        "tile_mixed": [
+          14.14575,
+          2.406333,
+          9.915416,
+          3.68825,
+          6.374083,
+          1.978708,
+          2.413833,
+          1.826542,
+          1.724042,
+          1.593875,
+          1.385042,
+          1.333375,
+          10.139625,
+          1.560084,
+          1.510042,
+          1.572792,
+          1.357833,
+          1.539875,
+          1.425417,
+          1.422291,
+          1.4245,
+          1.286709,
+          1.324625,
+          2.558209
+        ],
+        "tile_plain": [
+          6.336709,
+          6.983333,
+          8.662916,
+          8.36225,
+          2.148417,
+          1.725833,
+          2.333417,
+          1.289083,
+          1.371917,
+          1.343375,
+          1.242334,
+          6.7515,
+          1.759583,
+          6.834792,
+          1.1945,
+          1.259041,
+          1.168625,
+          1.098916,
+          1.097375,
+          1.160875,
+          1.122458,
+          1.077792,
+          1.108625,
+          2.997833
+        ]
+      },
+      "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+      "threads_per_threadgroup": 256,
+      "timing": "GPU command buffer end minus start time, milliseconds",
+      "warmup_order": [
+        "lane_mixed",
+        "lane_plain",
+        "tile_mixed",
+        "tile_plain"
+      ],
+      "warmups": 6
+    }
+  ],
+  "scope": "Encoded FP32 side-four sections. All four schedules in each test share inputs.",
+  "sources": {
+    "check_polarization.py": "081a6c4d3d35c8da709cff97c96210f289633394d0f796e74ee440937e09d8eb",
+    "interleaved.py": "d51d5f9ff119e6bec5c86ad121b02b58d6b6af515f0e67467f673be6818a4cf4",
+    "joint_kernels.py": "24694c8a8966b549b29352eb8b6b578b3ea2d93371661d1b45b1f4181930bb64",
+    "native_runner.mm": "84fa52018fc645a956f1e7492bc25359ae9a0c806433dc2efd5029dec174b34a",
+    "path-sections.json": "180b12f23b90ab922c52995fbf595b0c8e36bc98c003f7c1f3e73d24332173a1",
+    "path-tiles.json": "977a24c03de015b0d8fbd95bfce5dd973a5c6e2d6d9956a74c91a7d29e04d2e4",
+    "path_oracle.py": "ee0e26815adf6a0e2150bbbec6962afd8a57fe3220a6c6b95891a679d5347f58",
+    "path_sections.py": "c5103da7993de7e40513141ea70976e40f1e812172b6b059997b6c8d5a4edd7c",
+    "path_shear.py": "c94957625f64c7c63efdd8b22585b87cbb586e0f85430bcdc6566d96e9bf7db5",
+    "path_tiles.metal": "da28240a504e3c7b96574a3cfeed40c2182e73e96654c204f19d2fc677cab351",
+    "path_tiles.py": "64e51c5daba6eb5c65af2e10b32ddaa8c34fc390fec8eedb99556ac65c6f82f3",
+    "shear_potential.py": "88a0f07c57186029e182c29a91c5c777215b40f4c2cc88e78729af014886d306",
+    "triangle-sections.json": "1620329b824921a6c7fef8c4a00f4f513f0fb643cc8ea24aef821a7913a6c013",
+    "triangle_sections.metal": "33335b9de3a5102c221e3ed5e5c09d19c96d4ae4f70d491093774928e7ac8e7f",
+    "triangle_sections.py": "c65376f444db6132e104cae88a35fe3af61ae4edd396ce0e950650a8a8a7c3cd",
+    "triangle_staged.metal": "93ab8775105ced7dd2b7ac3efc3a4c1f797e8c5413be4b914503d71d5248b8ea"
+  },
+  "start": "2026-12-20T15:35:39.315278+00:00",
+  "threshold": 2e-06,
+  "triangles": [
+    {
+      "accuracy": {
+        "cycle": {
+          "entries": 819200,
+          "max_abs": 3.216573591657834e-05,
+          "relative_frobenius": 1.0076859635130231e-07,
+          "sha256": "1770929ee37f80d3516b071a3f83b25e475191eebdb387af96c7a1a092c5ebb5"
+        },
+        "fused": {
+          "entries": 819200,
+          "max_abs": 3.216573591657834e-05,
+          "relative_frobenius": 1.0076859635130231e-07,
+          "sha256": "1770929ee37f80d3516b071a3f83b25e475191eebdb387af96c7a1a092c5ebb5"
+        },
+        "rounds": {
+          "entries": 819200,
+          "max_abs": 3.216573591657834e-05,
+          "relative_frobenius": 1.0076859635130231e-07,
+          "sha256": "1770929ee37f80d3516b071a3f83b25e475191eebdb387af96c7a1a092c5ebb5"
+        },
+        "staged": {
+          "entries": 819200,
+          "max_abs": 3.216573591657834e-05,
+          "relative_frobenius": 1.0076859635130231e-07,
+          "sha256": "1770929ee37f80d3516b071a3f83b25e475191eebdb387af96c7a1a092c5ebb5"
+        }
+      },
+      "buffer_bytes": {
+        "a": 3276800,
+        "b": 3276800,
+        "dirs": 560,
+        "out": 3276800,
+        "routes": 1680,
+        "x": 6881280,
+        "y": 6881280,
+        "z": 9175040
+      },
+      "device": "Apple M5",
+      "inputs": {
+        "a": "73b464ef3c28db697c789765ca126474d6f28db6f49a41dd91eb7a00de3381dd",
+        "b": "0f7467db83422f8a63ebe7f941396487a2ff5fdb86ef18f27d5e3387ed01ff4f",
+        "dirs": "96a997d3e345de1bf4c21106e6b0cce7c2030cf08dc229fed7fa57c14bdc9033",
+        "ref": "2a74deff154c81d22dccb861c8f72da9376b2b07b0bacd8c7569e175153c2a22",
+        "routes": "cd5e54d92cccc6b206260d7129297f679b48b0162d5aff2b63e3cb2f1d458176",
+        "triangle_sections.metal": "a47ffaf961d0ea0557a7f5fa617fc889a28095bcf0c0b89660398452f54dcbc8"
+      },
+      "integer": false,
+      "max_threadgroup_memory_bytes": 32768,
+      "median_samples_ms": {
+        "cycle": 0.643416540697217,
+        "fused": 0.6228541024029255,
+        "rounds": 1.2791247572749853,
+        "staged": 0.8466874714940786
+      },
+      "median_submit_ms": {
+        "cycle": 1.1565415,
+        "fused": 1.1915209999999998,
+        "rounds": 1.7488329999999999,
+        "staged": 1.358708
+      },
+      "metal_fast_math": false,
+      "methods": {
+        "cycle": [
+          {
+            "buffers": [
+              "a",
+              "b",
+              "dirs",
+              "z",
+              "out"
+            ],
+            "name": "cycle4",
+            "source": "triangle_sections.metal",
+            "threads": 17920
+          },
+          {
+            "buffers": [
+              "z",
+              "routes",
+              "out"
+            ],
+            "name": "gather",
+            "params": [
+              480
+            ],
+            "source": "triangle_sections.metal",
+            "threads": 7680
+          }
+        ],
+        "fused": [
+          {
+            "buffers": [
+              "a",
+              "b",
+              "dirs",
+              "z"
+            ],
+            "name": "fuse",
+            "source": "triangle_sections.metal",
+            "threads": 71680
+          },
+          {
+            "buffers": [
+              "z",
+              "routes",
+              "out"
+            ],
+            "name": "gather",
+            "params": [
+              1600
+            ],
+            "source": "triangle_sections.metal",
+            "threads": 25600
+          }
+        ],
+        "rounds": [
+          {
+            "buffers": [
+              "a",
+              "b",
+              "routes",
+              "out"
+            ],
+            "name": "parallel14",
+            "source": "triangle_sections.metal",
+            "threads": 4096
+          }
+        ],
+        "staged": [
+          {
+            "buffers": [
+              "a",
+              "b",
+              "dirs",
+              "x",
+              "y"
+            ],
+            "name": "differences",
+            "source": "triangle_sections.metal",
+            "threads": 53760
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "x",
+              "y",
+              "z"
+            ],
+            "name": "from_sums",
+            "source": "triangle_sections.metal",
+            "threads": 71680
+          },
+          {
+            "buffers": [
+              "z",
+              "routes",
+              "out"
+            ],
+            "name": "gather",
+            "params": [
+              1600
+            ],
+            "source": "triangle_sections.metal",
+            "threads": 25600
+          }
+        ]
+      },
+      "mps_allow_reduced_precision": false,
+      "order": [
+        [
+          "rounds",
+          "cycle",
+          "staged",
+          "fused"
+        ],
+        [
+          "fused",
+          "staged",
+          "cycle",
+          "rounds"
+        ],
+        [
+          "rounds",
+          "cycle",
+          "fused",
+          "staged"
+        ],
+        [
+          "staged",
+          "fused",
+          "cycle",
+          "rounds"
+        ],
+        [
+          "cycle",
+          "fused",
+          "rounds",
+          "staged"
+        ],
+        [
+          "staged",
+          "rounds",
+          "fused",
+          "cycle"
+        ],
+        [
+          "cycle",
+          "fused",
+          "staged",
+          "rounds"
+        ],
+        [
+          "rounds",
+          "staged",
+          "fused",
+          "cycle"
+        ],
+        [
+          "cycle",
+          "rounds",
+          "fused",
+          "staged"
+        ],
+        [
+          "staged",
+          "fused",
+          "rounds",
+          "cycle"
+        ],
+        [
+          "fused",
+          "cycle",
+          "rounds",
+          "staged"
+        ],
+        [
+          "staged",
+          "rounds",
+          "cycle",
+          "fused"
+        ],
+        [
+          "fused",
+          "rounds",
+          "cycle",
+          "staged"
+        ],
+        [
+          "staged",
+          "cycle",
+          "rounds",
+          "fused"
+        ],
+        [
+          "cycle",
+          "rounds",
+          "staged",
+          "fused"
+        ],
+        [
+          "fused",
+          "staged",
+          "rounds",
+          "cycle"
+        ],
+        [
+          "rounds",
+          "staged",
+          "cycle",
+          "fused"
+        ],
+        [
+          "fused",
+          "cycle",
+          "staged",
+          "rounds"
+        ],
+        [
+          "rounds",
+          "fused",
+          "cycle",
+          "staged"
+        ],
+        [
+          "staged",
+          "cycle",
+          "fused",
+          "rounds"
+        ],
+        [
+          "rounds",
+          "fused",
+          "staged",
+          "cycle"
+        ],
+        [
+          "cycle",
+          "staged",
+          "fused",
+          "rounds"
+        ],
+        [
+          "fused",
+          "rounds",
+          "staged",
+          "cycle"
+        ],
+        [
+          "cycle",
+          "staged",
+          "rounds",
+          "fused"
+        ]
+      ],
+      "os": "Version 26.4.1 (Build 25E253)",
+      "recommended_max_working_set_bytes": 19069665280,
+      "samples_ms": {
+        "cycle": [
+          0.6378334946930408,
+          0.6403336301445961,
+          0.6398335099220276,
+          0.6571249105036259,
+          0.6455001421272755,
+          0.7341667078435421,
+          0.6387499161064625,
+          0.6356248632073402,
+          0.6356253288686275,
+          0.6424169987440109,
+          0.6413748487830162,
+          0.6356253288686275,
+          0.649500172585249,
+          0.6487919017672539,
+          0.6836247630417347,
+          0.6502503529191017,
+          0.6352500058710575,
+          0.6369585171341896,
+          0.6477083079516888,
+          0.6436663679778576,
+          0.6471253000199795,
+          0.6431667134165764,
+          0.7731248624622822,
+          0.6519998423755169
+        ],
+        "fused": [
+          0.9666667319834232,
+          0.6247083656489849,
+          0.6271665915846825,
+          0.6256666965782642,
+          0.6187083199620247,
+          0.6128749810159206,
+          0.7039164192974567,
+          0.633500050753355,
+          0.6188750267028809,
+          0.6180000491440296,
+          1.0818750597536564,
+          0.6240000948309898,
+          0.621291808784008,
+          0.6227917037904263,
+          0.6282082758843899,
+          0.6229165010154247,
+          0.6199581548571587,
+          0.6207916885614395,
+          0.6316248327493668,
+          0.5997917614877224,
+          0.6019165739417076,
+          0.6247502751648426,
+          0.6029997020959854,
+          0.6062500178813934
+        ],
+        "rounds": [
+          1.2417500838637352,
+          1.258375123143196,
+          1.2368750758469105,
+          1.250291708856821,
+          1.2481668964028358,
+          1.2693335302174091,
+          1.2863334268331528,
+          1.3054166920483112,
+          1.272374764084816,
+          1.348291989415884,
+          1.2907502241432667,
+          1.4120000414550304,
+          1.2752916663885117,
+          1.276874914765358,
+          1.2710830196738243,
+          1.3058334589004517,
+          1.3105003163218498,
+          1.3575004413723946,
+          1.2991251423954964,
+          1.2941248714923859,
+          1.2813745997846127,
+          1.3438337482511997,
+          1.2731249444186687,
+          1.2751664035022259
+        ],
+        "staged": [
+          0.8496246300637722,
+          0.8459165692329407,
+          0.858750194311142,
+          0.8581248112022877,
+          0.8525000885128975,
+          0.8425000123679638,
+          0.850750133395195,
+          0.8412497118115425,
+          0.8573750965297222,
+          0.8410834707319736,
+          0.8586249314248562,
+          0.8448748849332333,
+          0.8499580435454845,
+          0.8397912606596947,
+          0.8497918024659157,
+          0.8426248095929623,
+          0.8358750492334366,
+          0.8408753201365471,
+          0.8446667343378067,
+          0.847499817609787,
+          0.8486248552799225,
+          0.8473750203847885,
+          0.841124914586544,
+          0.8459999226033688
+        ]
+      },
+      "sections": 16,
+      "seed": 872047,
+      "submit_ms": {
+        "cycle": [
+          1.123459,
+          1.1445,
+          1.131459,
+          1.154416,
+          1.143667,
+          1.035416,
+          0.99525,
+          1.090042,
+          1.333625,
+          1.520583,
+          1.1465,
+          0.930792,
+          1.158667,
+          1.066541,
+          1.153333,
+          1.575584,
+          1.97425,
+          1.383667,
+          1.416583,
+          1.947833,
+          1.28475,
+          3.216,
+          1.283791,
+          1.284417
+        ],
+        "fused": [
+          1.48575,
+          0.811792,
+          0.944292,
+          1.125042,
+          1.143417,
+          0.920416,
+          0.948792,
+          1.068209,
+          1.35825,
+          1.500125,
+          1.641917,
+          1.03425,
+          0.935667,
+          1.005791,
+          1.521833,
+          2.987416,
+          1.073583,
+          1.0765,
+          1.310458,
+          1.3345,
+          1.239625,
+          1.514875,
+          2.454417,
+          1.34525
+        ],
+        "rounds": [
+          1.7405,
+          1.757166,
+          1.721209,
+          1.738375,
+          1.727833,
+          1.781917,
+          1.775917,
+          1.620208,
+          2.070042,
+          1.906834,
+          1.689458,
+          1.706,
+          1.704708,
+          1.528167,
+          2.00725,
+          1.570375,
+          2.54025,
+          1.684584,
+          1.678875,
+          2.22525,
+          2.734042,
+          6.26825,
+          3.432292,
+          2.010625
+        ],
+        "staged": [
+          1.360666,
+          1.364917,
+          1.172375,
+          1.145792,
+          1.34575,
+          1.35675,
+          1.147334,
+          1.331708,
+          1.701667,
+          1.574,
+          1.128625,
+          1.190125,
+          1.422959,
+          1.143667,
+          1.074125,
+          1.446042,
+          2.040875,
+          1.804334,
+          1.326125,
+          4.126125,
+          1.886291,
+          1.871458,
+          1.887417,
+          1.305917
+        ]
+      },
+      "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+      "threads_per_threadgroup": 256,
+      "timing": "GPU command buffer end minus start time, milliseconds",
+      "warmup_order": [
+        "cycle",
+        "fused",
+        "rounds",
+        "staged"
+      ],
+      "warmups": 6
+    },
+    {
+      "accuracy": {
+        "cycle": {
+          "entries": 1638400,
+          "max_abs": 4.1208157284700064e-05,
+          "relative_frobenius": 1.0091777602978299e-07,
+          "sha256": "c8afef0609bfa6591b515ba5581b01b7842db83bd0be257c5e7f6b81d1c95495"
+        },
+        "fused": {
+          "entries": 1638400,
+          "max_abs": 4.1208157284700064e-05,
+          "relative_frobenius": 1.0091777602978299e-07,
+          "sha256": "c8afef0609bfa6591b515ba5581b01b7842db83bd0be257c5e7f6b81d1c95495"
+        },
+        "rounds": {
+          "entries": 1638400,
+          "max_abs": 4.1208157284700064e-05,
+          "relative_frobenius": 1.0091777602978299e-07,
+          "sha256": "c8afef0609bfa6591b515ba5581b01b7842db83bd0be257c5e7f6b81d1c95495"
+        },
+        "staged": {
+          "entries": 1638400,
+          "max_abs": 4.1208157284700064e-05,
+          "relative_frobenius": 1.0091777602978299e-07,
+          "sha256": "c8afef0609bfa6591b515ba5581b01b7842db83bd0be257c5e7f6b81d1c95495"
+        }
+      },
+      "buffer_bytes": {
+        "a": 6553600,
+        "b": 6553600,
+        "dirs": 560,
+        "out": 6553600,
+        "routes": 1680,
+        "x": 13762560,
+        "y": 13762560,
+        "z": 18350080
+      },
+      "device": "Apple M5",
+      "inputs": {
+        "a": "9feadddc562b309eb27cbcbc2466e2edfa697b88ecf986e02406df1b17746bd9",
+        "b": "4aa1dd777860f4778f85dcceb740c79e7076ac889a9e62d3b091628d30e31611",
+        "dirs": "96a997d3e345de1bf4c21106e6b0cce7c2030cf08dc229fed7fa57c14bdc9033",
+        "ref": "4f274fc0dcf2f9173e6c40010b25bd38638b97aa6cb8967c087d49e1e1cde3e3",
+        "routes": "cd5e54d92cccc6b206260d7129297f679b48b0162d5aff2b63e3cb2f1d458176",
+        "triangle_sections.metal": "a47ffaf961d0ea0557a7f5fa617fc889a28095bcf0c0b89660398452f54dcbc8"
+      },
+      "integer": false,
+      "max_threadgroup_memory_bytes": 32768,
+      "median_samples_ms": {
+        "cycle": 1.331062288954854,
+        "fused": 1.1708543170243502,
+        "rounds": 2.981750061735511,
+        "staged": 1.6713333316147327
+      },
+      "median_submit_ms": {
+        "cycle": 2.0781665,
+        "fused": 1.8771665,
+        "rounds": 3.7045624999999998,
+        "staged": 2.462896
+      },
+      "metal_fast_math": false,
+      "methods": {
+        "cycle": [
+          {
+            "buffers": [
+              "a",
+              "b",
+              "dirs",
+              "z",
+              "out"
+            ],
+            "name": "cycle4",
+            "source": "triangle_sections.metal",
+            "threads": 35840
+          },
+          {
+            "buffers": [
+              "z",
+              "routes",
+              "out"
+            ],
+            "name": "gather",
+            "params": [
+              480
+            ],
+            "source": "triangle_sections.metal",
+            "threads": 15360
+          }
+        ],
+        "fused": [
+          {
+            "buffers": [
+              "a",
+              "b",
+              "dirs",
+              "z"
+            ],
+            "name": "fuse",
+            "source": "triangle_sections.metal",
+            "threads": 143360
+          },
+          {
+            "buffers": [
+              "z",
+              "routes",
+              "out"
+            ],
+            "name": "gather",
+            "params": [
+              1600
+            ],
+            "source": "triangle_sections.metal",
+            "threads": 51200
+          }
+        ],
+        "rounds": [
+          {
+            "buffers": [
+              "a",
+              "b",
+              "routes",
+              "out"
+            ],
+            "name": "parallel14",
+            "source": "triangle_sections.metal",
+            "threads": 8192
+          }
+        ],
+        "staged": [
+          {
+            "buffers": [
+              "a",
+              "b",
+              "dirs",
+              "x",
+              "y"
+            ],
+            "name": "differences",
+            "source": "triangle_sections.metal",
+            "threads": 107520
+          },
+          {
+            "buffers": [
+              "a",
+              "b",
+              "x",
+              "y",
+              "z"
+            ],
+            "name": "from_sums",
+            "source": "triangle_sections.metal",
+            "threads": 143360
+          },
+          {
+            "buffers": [
+              "z",
+              "routes",
+              "out"
+            ],
+            "name": "gather",
+            "params": [
+              1600
+            ],
+            "source": "triangle_sections.metal",
+            "threads": 51200
+          }
+        ]
+      },
+      "mps_allow_reduced_precision": false,
+      "order": [
+        [
+          "fused",
+          "staged",
+          "rounds",
+          "cycle"
+        ],
+        [
+          "cycle",
+          "rounds",
+          "staged",
+          "fused"
+        ],
+        [
+          "fused",
+          "staged",
+          "cycle",
+          "rounds"
+        ],
+        [
+          "rounds",
+          "cycle",
+          "staged",
+          "fused"
+        ],
+        [
+          "cycle",
+          "staged",
+          "rounds",
+          "fused"
+        ],
+        [
+          "fused",
+          "rounds",
+          "staged",
+          "cycle"
+        ],
+        [
+          "cycle",
+          "fused",
+          "rounds",
+          "staged"
+        ],
+        [
+          "staged",
+          "rounds",
+          "fused",
+          "cycle"
+        ],
+        [
+          "cycle",
+          "rounds",
+          "fused",
+          "staged"
+        ],
+        [
+          "staged",
+          "fused",
+          "rounds",
+          "cycle"
+        ],
+        [
+          "staged",
+          "cycle",
+          "rounds",
+          "fused"
+        ],
+        [
+          "fused",
+          "rounds",
+          "cycle",
+          "staged"
+        ],
+        [
+          "fused",
+          "cycle",
+          "staged",
+          "rounds"
+        ],
+        [
+          "rounds",
+          "staged",
+          "cycle",
+          "fused"
+        ],
+        [
+          "rounds",
+          "staged",
+          "fused",
+          "cycle"
+        ],
+        [
+          "cycle",
+          "fused",
+          "staged",
+          "rounds"
+        ],
+        [
+          "staged",
+          "rounds",
+          "cycle",
+          "fused"
+        ],
+        [
+          "fused",
+          "cycle",
+          "rounds",
+          "staged"
+        ],
+        [
+          "rounds",
+          "cycle",
+          "fused",
+          "staged"
+        ],
+        [
+          "staged",
+          "fused",
+          "cycle",
+          "rounds"
+        ],
+        [
+          "rounds",
+          "fused",
+          "staged",
+          "cycle"
+        ],
+        [
+          "cycle",
+          "staged",
+          "fused",
+          "rounds"
+        ],
+        [
+          "rounds",
+          "fused",
+          "cycle",
+          "staged"
+        ],
+        [
+          "staged",
+          "cycle",
+          "fused",
+          "rounds"
+        ]
+      ],
+      "os": "Version 26.4.1 (Build 25E253)",
+      "recommended_max_working_set_bytes": 19069665280,
+      "samples_ms": {
+        "cycle": [
+          1.3197502121329308,
+          1.3278331607580185,
+          1.313625369220972,
+          1.310999970883131,
+          1.3169585727155209,
+          1.306083519011736,
+          1.3049584813416004,
+          1.2996247969567776,
+          1.335791777819395,
+          1.3225413858890533,
+          1.3391249813139439,
+          1.3374998234212399,
+          1.313250046223402,
+          1.305249985307455,
+          1.3509583659470081,
+          1.3483748771250248,
+          1.346750184893608,
+          1.3170000165700912,
+          1.3342914171516895,
+          1.3411669060587883,
+          1.373958308249712,
+          1.337250228971243,
+          1.651541329920292,
+          1.3380004093050957
+        ],
+        "fused": [
+          1.1714999563992023,
+          1.1654999107122421,
+          1.1797500774264336,
+          1.1675418354570866,
+          1.166250091046095,
+          1.1615417897701263,
+          1.1931248009204865,
+          1.1611669324338436,
+          1.244999933987856,
+          1.16275018081069,
+          1.1867498978972435,
+          1.1674165725708008,
+          1.180250197649002,
+          1.170208677649498,
+          1.1601252481341362,
+          1.1629583314061165,
+          1.163541804999113,
+          1.1963751167058945,
+          1.1818748898804188,
+          1.199374906718731,
+          1.1608749628067017,
+          1.1761253699660301,
+          1.1751670390367508,
+          1.1987085454165936
+        ],
+        "rounds": [
+          2.915416844189167,
+          2.9624998569488525,
+          2.902500331401825,
+          2.957874909043312,
+          3.0035413801670074,
+          2.9979581013321877,
+          3.0132499523460865,
+          2.9642912559211254,
+          2.9274164699018,
+          2.9993336647748947,
+          3.0215000733733177,
+          3.034499939531088,
+          3.0105002224445343,
+          2.9269997030496597,
+          2.9201246798038483,
+          2.9718750156462193,
+          2.980499994009733,
+          2.9968335293233395,
+          2.9751667752861977,
+          2.9830001294612885,
+          3.054250031709671,
+          2.998999785631895,
+          2.976750023663044,
+          2.9998747631907463
+        ],
+        "staged": [
+          1.627124845981598,
+          1.6263332217931747,
+          1.6114581376314163,
+          1.65937514975667,
+          1.700500026345253,
+          1.622458454221487,
+          1.6311253421008587,
+          1.6500833444297314,
+          1.6272920183837414,
+          1.7677918076515198,
+          1.6215420328080654,
+          1.6771666705608368,
+          1.6458751633763313,
+          1.6654999926686287,
+          1.6560833901166916,
+          1.6859997995197773,
+          1.73204205930233,
+          1.749624963849783,
+          1.7900834791362286,
+          1.8659583292901516,
+          1.8222085200250149,
+          1.8334165215492249,
+          1.8459581770002842,
+          1.8483749590814114
+        ]
+      },
+      "sections": 32,
+      "seed": 872063,
+      "submit_ms": {
+        "cycle": [
+          1.78075,
+          2.082583,
+          4.498334,
+          1.725625,
+          2.216458,
+          1.769542,
+          4.198208,
+          2.314666,
+          1.59025,
+          2.555792,
+          1.896417,
+          1.962,
+          2.683209,
+          1.558417,
+          1.916083,
+          1.829,
+          1.957292,
+          2.21675,
+          4.272667,
+          2.815,
+          2.07375,
+          1.921792,
+          3.44675,
+          2.107875
+        ],
+        "fused": [
+          1.942542,
+          1.392042,
+          1.721208,
+          1.409834,
+          1.979584,
+          2.355833,
+          2.731917,
+          3.45475,
+          1.740375,
+          1.7755,
+          1.660875,
+          1.579583,
+          2.215084,
+          4.194292,
+          1.617375,
+          2.083542,
+          1.750542,
+          2.658583,
+          1.83925,
+          2.179583,
+          1.875667,
+          1.8715,
+          1.878666,
+          2.028667
+        ],
+        "rounds": [
+          3.710833,
+          3.604583,
+          4.6915,
+          3.709834,
+          4.257125,
+          4.984791,
+          3.699291,
+          3.538833,
+          3.339792,
+          4.245791,
+          3.6275,
+          3.525583,
+          3.479625,
+          5.484875,
+          3.358458,
+          5.592334,
+          4.531667,
+          3.604,
+          3.593875,
+          3.515083,
+          3.72075,
+          4.205667,
+          3.493917,
+          5.220208
+        ],
+        "staged": [
+          2.344167,
+          2.099583,
+          2.1365,
+          2.071125,
+          2.753875,
+          2.868042,
+          2.246791,
+          2.277417,
+          2.3205,
+          2.209708,
+          2.444834,
+          2.091125,
+          2.860959,
+          2.832166,
+          3.273292,
+          2.369291,
+          4.441292,
+          2.19025,
+          4.410416,
+          3.034709,
+          2.535542,
+          2.947292,
+          2.664625,
+          2.480958
+        ]
+      },
+      "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+      "threads_per_threadgroup": 256,
+      "timing": "GPU command buffer end minus start time, milliseconds",
+      "warmup_order": [
+        "cycle",
+        "fused",
+        "rounds",
+        "staged"
+      ],
+      "warmups": 6
+    }
+  ]
+}
