@@ -35,10 +35,10 @@ def paths(n):
     return 3 * (d * (d - 1) - 1)
 
 
-def ordinary(d, slot, tape, g, y, shifted, cols, *, complete=False):
-    """Set complete to retain the two middle triples at every directed edge."""
+def ordinary(d, slot, tape, g, y, shifted, cols, *, complete=False, diagonal=None):
+    """Optionally keep every path or reuse the known sums Y1(i,i)+g."""
     add, total = tape.add, tape.total
-    u = [add(y[1, i, i], g) for i in range(d)]
+    u = diagonal if diagonal is not None else [add(y[1, i, i], g) for i in range(d)]
 
     def cycle(*triple):
         for k in range(3):
