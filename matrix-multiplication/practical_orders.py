@@ -12,9 +12,11 @@ from pathlib import Path
 
 import binary_fringe as fringe
 import cartesian_transfer
+import cropped_maps
 import four_reuse
 import hk_gauge
 import mixed_binary
+import orbit_share
 import origin_prices
 import shared_lift
 import small_shared
@@ -39,7 +41,8 @@ def revised():
             d,r,a,e,q,rebate = data[pos]
             if d!=base*2**j or r!=q*(LITA[base][0]+6):
                 raise ArithmeticError("free-origin menu index")
-            data[pos] = d,r,a-4**j*shared_lift.saving(base),e,q,rebate
+            gain = shared_lift.saving(base)+orbit_share.saving(base)
+            data[pos] = d,r,a-4**j*gain,e,q,rebate
             pos += 1
         elif 3<=base<=8:
             d,r,a,e,q,rebate = data[i]
@@ -96,7 +99,7 @@ def options(n,w,f,rank):
         yield price,tag.replace(" ","-"),3*r
 
 
-def records(menu,extras):
+def records(menu,extras,shifted=None):
     hk = (hk_gauge.INPUTS,hk_gauge.OUTPUT) if extras else (22,21)
     tables = origin_prices.build(menu,LIMIT,hk_maps_cost=hk)
     real,complex_ = endpoints(tables)
@@ -107,6 +110,8 @@ def records(menu,extras):
         for n in range(1,LIMIT+1):
             price = table.value[n]
             row = price,"core",count(w,n,(price,n,0))
+            if shifted and (n,w) in shifted:
+                row = min(row,shifted[n,w])
             if extras and n<=EXTRA:
                 row = min(row,*options(n,w,real.value,rr))
             choices.append(row)
@@ -144,6 +149,9 @@ def records(menu,extras):
 
 
 def check(emit=False):
+    # Build the small incomplete-layer offers before the two price tables.
+    menu = revised()
+    shifted = cropped_maps.prepare(menu,LIMIT,EXTRA)
     mixed_binary.local()
     tapes = [mixed_binary.encoder(s) for s in range(3)]
     reverse = [mixed_binary.verify(s,t) for s,t in enumerate(tapes)]
@@ -165,7 +173,7 @@ def check(emit=False):
     if not reference:
         raise ArithmeticError("missing control overlap")
     before = records(origin_prices.PRIOR,False)
-    after = records(revised(),True)
+    after = records(menu,True,shifted)
     for old,new in zip(before,after,strict=True):
         w,n,c,r,s,b,_,_ = old
         _,_,d,u,y,g,name,tile = new
@@ -175,8 +183,7 @@ def check(emit=False):
         field = "real" if w==1 else "complex"
         if reference.pop((field,n),c)!=c:
             raise ArithmeticError(("prior control differs",field,n))
-        if n<=EXTRA or n%16==0 or n in (3686,3687,3655,3656,3145,3147,3592):
-            put((field,n,c,d,c-d,r,u,s,b,y,g,name,tile))
+        put((field,n,c,d,c-d,r,u,s,b,y,g,name,tile))
         if n in (44,46,48,50,64,128,152,224,256,512,1024,2048,4096):
             print(field,n,c,d,c-d,r,u,round(100*(c-d)/c,6),name,flush=True)
     if reference:
@@ -191,16 +198,21 @@ def check(emit=False):
                           for hi in (256,1024,2048,LIMIT)])
         if len(a)!=LIMIT or max(ties)!=start-1:
             raise ArithmeticError((w,"coverage"))
-        expected = (Fraction(1152,9288517),193) if w==1 else (Fraction(156983,651598053),4096)
+        expected = (Fraction(1152,9288517),193) if w==1 else (Fraction(513445,1954794159),4096)
         if min(t for t in a if t[1]>=start)!=expected:
             raise ArithmeticError((w,"minimum saving"))
         stop = 3687 if w==1 else 3655
         bridge = min(t for t in a if start<=t[1]<=stop)
-        if bridge!=(expected if w==1 else (Fraction(17828601,61181714275),3145)):
+        if bridge!=(expected if w==1 else (Fraction(71491,222478961),3145)):
             raise ArithmeticError((w,"minimum before grid guarantee"))
         print(w,"minimum through",stop,bridge)
-        if sum(x>=Fraction(1,100) for x,n in a if n<=EXTRA)!=(107 if w==1 else 113):
+        counts = tuple(sum(100*x>=1 for x,n in a if n<=stop)
+                       for stop in (EXTRA,1024,2048,LIMIT))
+        if counts!=((117,167,260,538) if w==1 else (116,156,237,409)):
             raise ArithmeticError((w,"one percent count"))
+        practical = sorted(t for t in a if t[1]>=EXTRA)
+        print(w,"throughout 256..4096 minimum, median, maximum",
+              practical[0],practical[len(practical)//2],practical[-1])
     path = Path(__file__).with_name("practical-orders.tsv")
     if emit:
         path.write_bytes(out.getvalue().encode())

@@ -4,34 +4,53 @@ How many real operations suffice to multiply two arbitrary dense $n\times n$ mat
 
 ## Every finite multiplication price from real order 46 and complex order 12
 
-**For every integer order in these ranges there is a circuit that saves at least $49n^2/2048$ real operations while using at most as many variable products as the reference plan.** This holds against the [specified 179-step recursion](matrix-multiplication/double-lift.md#what-is-compared), which optimizes over 28 LITA bases, binary levels, shared paths, rectangular products, classical stopping, complex coordinate choices and a tiled border. It also holds when the reference reoptimizes at any finite product price at least as high as the positive price of a linear operation.
+**At every integer order in these ranges, each repeated-child reference plan admits a circuit that saves at least $49n^2/2048$ real operations with no increase in variable products.** This holds against the [specified 179-step recursion](matrix-multiplication/double-lift.md#what-is-compared), which optimizes over 28 LITA bases, binary levels, shared paths, rectangular products, classical stopping, complex coordinate choices and a tiled border. It also holds when the reference reoptimizes at any finite product price at least as high as the positive price of a linear operation.
 
 The [proof](matrix-multiplication/finite-prices.md) changes the linear maps while retaining the products at most square steps. Two binary rules remain. A finite check on their children and on borders closes the induction. At real order 128, [coupled permutations of the three contracted indices](matrix-multiplication/mixed-binary.md) allow one shared intermediate in each input. The resulting circuit saves 512 additions at the same 1,229,312 products.
 
+The [small-order proof](matrix-multiplication/small-premiums.md) extends the guarantee to **every real order from 30 and every complex order from 8** when a product costs two additions. At real orders 44 and 45 the [uneven split](matrix-multiplication/offcenter.md) costs 440 extra operations at equal prices and saves 6,125 variable products. Against the optimized control the price proof covers both orders whenever a product costs more than $1313/1225$ additions.
+
 ### When every real arithmetic operation costs one
+
+The [translated layer](matrix-multiplication/cropped-maps.md) uses one common origin on both appearances of each matrix index. In a partial layer, some terms vanish and some linear forms agree up to sign. Reusing those forms and inserting a LITA step between the two binary maps improves the comparison at many sizes that fall between powers of two.
 
 The table counts additions, subtractions, fixed nonunit scales and variable products for one dense multiplication, including conversion and assembly. Both sides optimize under these prices. The final column is the new product count minus the control count. A circuit chosen for this table can spend extra products to save more linear work.
 
-| Field and order | Control operations | New operations | Operations saved | Change in variable products |
+| Field and order | Control operations | New operations | Operations saved | Saving | Change in variable products |
+|---|---:|---:|---:|---:|---:|
+| Real 46 | 167,509 | 165,242 | 2,267 | 1.3534% | −1,519 |
+| Real 124 | 2,877,847 | 2,744,269 | 133,578 | 4.6416% | −172,352 |
+| Real 128 | 2,903,232 | 2,902,720 | 512 | 0.0176% | 0 |
+| Real 152 | 5,036,311 | 4,811,077 | 225,234 | 4.4722% | −250,047 |
+| Real 193 | 9,288,517 | 9,287,365 | 1,152 | 0.0124% | 0 |
+| Real 256 | 20,320,640 | 20,168,640 | 152,000 | 0.7480% | +3,072 |
+| Real 512 | 132,794,816 | 132,206,976 | 587,840 | 0.4427% | +21,504 |
+| Real 1,024 | 891,175,232 | 888,964,992 | 2,210,240 | 0.2480% | +150,528 |
+| Real 1,312 | 1,833,834,497 | 1,797,401,461 | 36,433,036 | 1.9867% | −96,376,350 |
+| Real 3,104 | 19,949,559,483 | 19,515,645,299 | 433,914,184 | 2.1751% | −343,673,918 |
+| Real 3,920 | 39,108,358,107 | 37,552,214,022 | 1,556,144,085 | 3.9791% | −2,234,513,232 |
+| Complex 50 | 669,956 | 629,441 | 40,515 | 6.0474% | −19,811 |
+| Complex 124 | 8,785,406 | 8,264,911 | 520,495 | 5.9245% | +382,053 |
+| Complex 128 | 8,791,616 | 8,742,464 | 49,152 | 0.5591% | 0 |
+| Complex 256 | 58,336,320 | 58,039,040 | 297,280 | 0.5096% | +9,216 |
+| Complex 512 | 387,685,440 | 386,556,800 | 1,128,640 | 0.2911% | +64,512 |
+| Complex 1,024 | 2,629,943,232 | 2,625,852,032 | 4,091,200 | 0.1556% | +451,584 |
+| Complex 1,960 | 16,852,862,055 | 16,185,515,676 | 667,346,379 | 3.9598% | −957,648,528 |
+| Complex 2,752 | 42,834,612,521 | 41,744,244,390 | 1,090,368,131 | 2.5455% | −2,004,162,090 |
+| Complex 3,104 | 59,458,506,545 | 58,155,954,440 | 1,302,552,105 | 2.1907% | −1,031,021,754 |
+
+The following summary gives **each integer order from 256 through 4,096 equal weight**. It isolates the new comparison before including the earlier grids and two-lift exchange.
+
+| Field | Lowest saving | Median saving | Highest saving | Orders saving at least 1% |
 |---|---:|---:|---:|---:|
-| Real 46 | 167,509 | 165,242 | 2,267 | −1,519 |
-| Real 128 | 2,903,232 | 2,902,720 | 512 | 0 |
-| Real 152 | 5,036,311 | 4,811,077 | 225,234 | −250,047 |
-| Real 193 | 9,288,517 | 9,287,365 | 1,152 | 0 |
-| Real 256 | 20,320,640 | 20,173,952 | 146,688 | +3,072 |
-| Real 512 | 132,794,816 | 132,228,224 | 566,592 | +21,504 |
-| Real 1,024 | 891,175,232 | 889,049,984 | 2,125,248 | +150,528 |
-| Complex 50 | 669,956 | 629,441 | 40,515 | −19,811 |
-| Complex 128 | 8,791,616 | 8,742,464 | 49,152 | 0 |
-| Complex 256 | 58,336,320 | 58,049,664 | 286,656 | +9,216 |
-| Complex 512 | 387,685,440 | 386,599,296 | 1,086,144 | +64,512 |
-| Complex 1,024 | 2,629,943,232 | 2,626,022,016 | 3,921,216 | +451,584 |
+| Real | 0.0582% at 3,970 | 0.1821% | 3.9791% at 3,920 | 421 of 3,841 |
+| Complex | 0.0263% at 4,096 | 0.1273% | 3.9598% at 1,960 | 293 of 3,841 |
 
-At real order 256 the [shorter closing sums](matrix-multiplication/closing-sums.md) alone save 7,680 operations at fixed product count. Freeing the origin and [recovering the lift from ordinary paths](matrix-multiplication/shared-lift.md) give the larger equal-price saving in the table.
+At real order 256 the [shorter closing sums](matrix-multiplication/closing-sums.md) alone save 7,680 operations at fixed product count. Freeing the origin, [recovering the lift from ordinary paths](matrix-multiplication/shared-lift.md) and [sharing the closing translation](matrix-multiplication/orbit-share.md) give the larger equal-price saving in the table.
 
-The guaranteed relative savings at equal prices are **0.0124% for every real order from 46 and 0.0291% for every complex order from 12**. At every power of two from 2,048 the combined guarantee reaches **2%** in both fields. These are exact arithmetic comparisons with the stated reference family. Real 44 and 45 and complex 11 still tie. Minimum rank and GPU throughput remain open.
+The guaranteed relative savings at equal prices are **0.0124% for every real order from 46 and 0.0321% for every complex order from 12**. At every power of two from 2,048 the combined guarantee reaches **2%** in both fields. These are arithmetic bounds for the specified reference. Real 44 and 45 and complex 11 still tie at equal prices. [Two restricted complex constructions](matrix-multiplication/tiny-complex.md) cannot break the small complex ties. Minimum rank and GPU throughput remain open.
 
-[Proof and scope](matrix-multiplication/finite-prices.md) · [Counts and choices](matrix-multiplication/practical-orders.tsv) · [Induction verifier](matrix-multiplication/finite_prices.py) · [Order-by-order verifier](matrix-multiplication/practical_orders.py)
+[Proof and scope](matrix-multiplication/finite-prices.md) · [All 8,192 comparisons](matrix-multiplication/practical-orders.tsv) · [Induction verifier](matrix-multiplication/finite_prices.py) · [Order-by-order verifier](matrix-multiplication/practical_orders.py)
 
 ## Every multiplication price at every power of two from 2,048
 
