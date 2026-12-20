@@ -6,7 +6,8 @@ How many real operations suffice to multiply two arbitrary dense $n\times n$ mat
 
 **Every power of two from 4,096 onward saves at least 1% in both
 linear operations and variable products. Every integer order from
-6,540 through 16,384 saves at least 0.9% in each.** These arithmetic
+6,540 through 16,384 saves at least 1.16% in each for real matrices
+and 0.96% for complex matrices.** These arithmetic
 bounds cover arbitrary dense real and Cartesian complex matrices,
 including every tie for the least total operation count in the
 [179-step reference](matrix-multiplication/double-lift.md#what-is-compared).
@@ -21,6 +22,12 @@ can share this work. Spending some of the saved linear operations
 on another binary step in selected groups reduces the product count.
 The [exact counts](matrix-multiplication/retained-orders.tsv) include
 the cost of recomputing sums and handling odd sizes.
+
+The [whole-row construction](matrix-multiplication/retained-orders.md#changing-depth-before-the-second-map-finishes)
+combines a pinned first origin with a free second origin. It applies a
+binary change before the second map finishes. For complex order 13,208,
+including its eight-wide rim, the explicit circuit saves 0.9651% in both
+counts. A uniform 1% claim on this interval remains open for complex data.
 
 | Order | Real saving in each count at least | Complex saving in each count at least |
 |---:|---:|---:|
@@ -94,8 +101,8 @@ against any equal-price minimizing plan in either field.
 
 | All integer orders starting at | Guaranteed reduction in each count |
 |---:|---:|
-| 256 | 0.07% |
-| 4,800 | 0.11% |
+| 256 | 0.089% real, 0.075% complex |
+| 4,800 | 0.1175% |
 | 6,540 | 0.40% |
 | 150,000 | 1.00% |
 

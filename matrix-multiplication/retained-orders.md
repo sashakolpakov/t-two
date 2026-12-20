@@ -9,10 +9,10 @@ can depend on the plan.
 
 | Orders | Guaranteed reduction in both counts |
 |---|---:|
-| Every integer from 256 onward | 0.07% |
-| Every integer from 4,800 onward | 0.11% |
+| Every integer from 256 onward | 0.089% real, 0.075% complex |
+| Every integer from 4,800 onward | 0.1175% |
 | Every integer from 6,540 onward | 0.40% |
-| Every integer from 6,540 through 16,384 | 0.90% |
+| Every integer from 6,540 through 16,384 | 1.16% real, 0.96% complex |
 | Every power of two from 256 onward | 0.26% |
 | Every power of two from 4,096 onward | 1.00% |
 | Every integer from 150,000 onward | 1.00% |
@@ -217,6 +217,129 @@ outer transpose correction $R-w(av)^2$ and paying for any exterior
 conversion. It checks that this equals the price obtained by subtracting
 the two savings from the reference before the extra bit.
 
+## Changing depth before the second map finishes
+
+Here is the step that raises the practical interval to 1.16% for real
+matrices and 0.96% for complex matrices. We choose the two bases,
+origins and order of the maps independently of the reference. We can
+then deepen all terms in one row of the tensor product while the second
+index still has very few coordinates.
+
+### The two interfaces
+
+Use axes $a,b$ and $j$ common binary factors with direct side $v=2u+f$.
+The padded order is $N=ab\,2^jv$. For each axis $b=2d$ put
+$\epsilon_b=1$ for the pin and $0$ for the free origin. Use its own
+standalone charge and rank, $e_b=3(d(d-1)-\epsilon_b)$ paths,
+$M_b=r_b-e_b$ groups and $i_b=r_b-4e_b$ isolated terms. Define the
+analogous quantities for $a$.
+
+For the free origin $g=0$ the cut parameters are
+$$
+ F_b=48d^2-2d+28,\qquad K_b=4d^2+8d+7,\qquad
+ D_b=12d(d-1)+15d.
+$$
+Indeed, in each slot the ordinary inputs save $d+7$ gates, the border
+saves one, and the margins save four. Drop the two wires $g,2g$ and
+the scale aliases involving the pin. The [same checker](triangle_exchange.py)
+counts the crossing wires, verifies every signed path and checks the
+costs with either choice of origin.
+
+Write $H_b=G_b-F_b+D_b$ for the suffix. Either prefix order reaches
+the same $K_a$ by $K_b$ array because the two linear maps act on
+different indices. If the first suffix is $a$, the forward cost is
+$$
+ P_{ab}=\min(F_a b^2+K_a F_b,\ F_b a^2+K_b F_a)+H_aK_b+M_aH_b.
+$$
+For a change made after both suffixes take the least of $P_{ab}$,
+$P_{ba}$ and the two uncut costs $G_a b^2+M_aG_b,\ G_b a^2+M_bG_a$.
+For an early change between suffixes pay the actual order.
+
+Let $P$ be this cost. Perform the external binary changes before both
+maps. Expand the internal binary words on the $M_aM_b$ groups.
+For complex inputs use the [three-point split](eisenstein.md) after
+that expansion, charging the exterior conversion once. Before any
+extra depth, the bill with $q=1$ real or $3$ complex is
+$$
+\begin{aligned}
+ R_0 &= q7^j r_a r_b v^3,\\
+ L_0 &= w\left[P(2^jv)^2+3jN^2/4+3(7^j-4^j)v^2M_aM_b\right]\\
+ &\quad+R_0-wN^2+[w=2]\left(3\cdot7^j M_aM_b v^2+9N^2\right).
+\end{aligned}
+$$
+The single transpose correction includes the merges of all repeated
+test outputs. A replacement of an entire core or square pays for the
+entire padded side before cropping.
+
+### Which fringe inverses can be skipped
+
+A late change acts after both base maps, just before the internal
+binary expansions. Keep the earlier values as well. On each
+[one-exterior face](binary-fringe.md#three-inverse-changes-on-the-fringe)
+there is exactly one interior slot. Each internal binary map copies
+four coordinates up to sign and creates three by addition. Thus on
+$4^j$ words that interior slot still has its original value available
+by direct addressing. For complex data two of the three factors in
+that slot project to signed coordinates, so both also have their
+original values available. Use the original interior value and raw
+opposite vector on this face. The leading cube still uses the changed
+value. Keep the inverse correction on all other words and lanes.
+
+For a fixed face the test depends only on the common binary word and
+split lane in the interior slot. All terms of the selected group agree
+on both, including terms sharing a wire in the opposite slot. Different
+faces may use different copy words. No product is added. The earlier
+values are live wires in the forward maps, so reversing the test
+circuit includes all extra uses in the same transpose correction.
+
+Put $J=q7^j(3u^2+uf)$, $E=w4^ju^2$ and $D=w4^juf$. For $k$ path
+indices in a group, the earlier formula therefore improves to
+$$
+ z_k=q7^j4^ku^3,\qquad h_k=3\cdot3^k(J+E-D)-z_k.
+$$
+Taking groups in order $k=2,1,0$ gives multiplicities $e_ae_b$,
+$e_ai_b+e_bi_a$ and $i_ai_b$.
+
+### Whole rows
+
+Fix one path at $a$ and take **every** term at $b$. With suffix $a$
+first, the extra external binary change can act on the $K_b$ wires
+before the second suffix. It commutes with that suffix and is identical
+on each repeated group of the first path. There are three such groups
+per slot. The internal changes still see $M_b$ groups. Charge all
+fringe inverses in this row since the original values after the second
+suffix need no longer be available. Hence
+$$
+ z_{\rm row}=4q7^jr_bu^3,\qquad
+ h_{\rm row}=9(M_bJ+K_bE)-z_{\rm row}.
+$$
+After deepening all double paths, extending a row **replaces** its
+$e_b$ double-path changes. Subtract $e_b(h_2,z_2)$ from its bill.
+After all $e_a$ rows, $i_ae_b$ single paths and $i_ai_b$ isolated
+pairs remain. These sets are disjoint. Exchange the roles of $a,b$
+for the reverse order. The [integer checker](interleaved.py) checks
+endpoints and the adjacent integers to each crossing in these lists.
+
+### Complex examples
+
+For the first two rows use a pinned 22 and free 30. For the last two
+use pinned 26 and free 30. In every case $j=2,v=5$. Select all double
+paths, extend $t$ rows, then take $p$ further combinations of an
+isolated first term and a second path. They are available independently
+of the row count. The program also counts the wires directly with
+$3tM_b$ early groups and $9(e_a-t)e_b+3p$ late groups per slot.
+
+| Order | $t$ | $p$ | Reference $L$ | Reference $R$ | New $L$ | New $R$ | Both save at least |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 13,200 | 172 | 5,595 | 1,912,974,088,425 | 1,119,287,767,500 | 1,894,327,682,928 | 1,108,377,683,280 | 0.9747% |
+| 13,208 | 172 | 8,525 | 1,927,618,698,089 | 1,131,840,652,236 | 1,909,014,467,012 | 1,120,916,785,296 | 0.9651% |
+| 15,600 | 285 | 5,287 | 3,003,984,222,175 | 1,753,769,020,500 | 2,974,524,140,468 | 1,736,569,802,352 | 0.9807% |
+| 15,612 | 286 | 2,989 | 3,033,209,142,847 | 1,780,072,123,284 | 3,003,845,414,672 | 1,762,839,685,488 | 0.9680% |
+
+These examples use the recorded minimizer from the earlier table,
+keeping its exact rim. The all-ties check uses the simpler sequential
+prefixes. Neither calculation rules out a better choice at these orders.
+
 ## Keeping all reference ties
 
 Let $F_w(s)$ denote the least total price of a square **without**
@@ -266,7 +389,9 @@ of the two fractional savings or uses an endpoint. It only needs a
 feasible prefix. For a replacement of the whole core with counts
 $(a,b)$ and reference core product range $[r_-,r_+]$, use
 $x=F_w(s)-r_+-a$ and $y=r_--b$. In particular both gains must
-come from the same candidate. Rims stay unchanged.
+come from the same candidate. Core replacements keep the rim. For
+a replacement of the entire square, use the full minimizing price and
+its full product range instead, and charge no separate rim.
 
 ## Verifying the orders
 
@@ -287,7 +412,12 @@ area bound below. Prune only on strict excess.
 For each attaining placement add the product ranges of core and
 tiles to get $[r_0,r_1]$. Use $L_*=C-r_0,\ R_*=r_1$ for its
 total price $C$. Besides the two leaf rules, allow the [partial pairs
-and cycle constructions](selected-pairs.md) on the core. The check
+and cycle constructions](selected-pairs.md) on the core. From 3,500
+also try the two independent origins on the core or entire square.
+Take $v\in\{4,\ldots,10\}$, $0\le j\le4$, even $14\le a\le b\le50$,
+and the least even $b$ covering the requested side at fixed $a,j,v$,
+with at most 4% padding per dimension. This restricted list suffices.
+The check
 covered 19,957 real and 16,510 complex placements. Real and complex
 orders with multiple minimizing placements numbered 2,226 and 381.
 The number of orders where tied minima can have different product
@@ -403,6 +533,7 @@ the selected groups and requires byte equality with the table.
 
 ~~~sh
 python3 -B -S triangle_exchange.py
+python3 -B -S interleaved.py
 python3 -B -S retained_orders.py small
 python3 -B -S retained_orders.py large
 python3 -B -S retained_orders.py examples

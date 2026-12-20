@@ -92,3 +92,57 @@ def offered(side,w,L,R,linear,products,best):
                         for x,y in prefixes(L,R,linear-l,products-r,steps):
                             best = max(best,min(x*10**6//L,y*10**6//R))
     return best
+
+
+def examples():
+    """Reprice the mixed prefixes at the two narrowest complex cores."""
+    import csv
+    from pathlib import Path
+    control = {}
+    with Path(__file__).with_name("selected-pairs.tsv").open() as stream:
+        for row in csv.DictReader(stream,delimiter="\t"):
+            n = int(row["order"])
+            if row["field"]!="complex" or n not in (13200,13208,15600,15612):
+                continue
+            control[n] = tuple(int(row[k]) for k in
+                               ("control_core","control_linear","control_products"))
+    for n in (13200,13208,15600,15612):
+        s,L,R = control[n]
+        _,A,B = control[s]
+        a,b = s//600,30
+        l,r,steps = plans(a,b,1,0,2,5,2)[1]
+        (count,h,z),(rows,dh,dz),(cap,hh,zz),_ = steps
+        best = (-1,)
+        # The remaining B paths paired with isolated A terms can always be
+        # selected independently, even before all A paths have been extended.
+        for t in range(rows+1):
+            x,y = A-l-count*h-t*dh,B-r+count*z+t*dz
+            k = (x*R-y*L)//(hh*R+zz*L)
+            for p in (min(cap,max(k,0)),min(cap,max(k+1,0))):
+                score = min((x-p*hh)*10**6//L,(y+p*zz)*10**6//R)
+                best = max(best,(score,t,p,L-x+p*hh,R-y-p*zz))
+        score,t,p,x,y = best
+        # Direct wire counts, without the subtraction for an extended row.
+        ra,ea,ga = BASE[a,1]
+        rb,eb,gb = BASE[b,0]
+        fa,ka,da = front(a//2,True)
+        fb,kb,db = front(b//2,False)
+        groups = (ra-ea)*(rb-eb)
+        cut = min(fa*b*b+ka*fb,fb*a*a+kb*fa)
+        suffix = (ga-fa+da)*kb+(ra-ea)*(gb-fb+db)
+        early = 3*t*(rb-eb)
+        late = 9*(ea-t)*eb+3*p
+        terms = 4*t*rb+16*(ea-t)*eb+4*p
+        products = 3*49*(125*ra*rb-8*terms)
+        common = 2*((cut+suffix)*400+3*s*s//2+3*33*25*groups)
+        split = 3*49*25*groups+9*s*s
+        outside = 3*2*16*4*(3*t*kb+late)
+        inside = 3*3*49*14*(early+late)-3*2*16*2*late
+        linear = common+split+outside+inside+products-2*s*s
+        if (x,y)!=(linear+L-A,products+R-B) or score<9600:
+            raise ArithmeticError(("row example",n,best))
+        print(n,"early rows",t,"extra late",p,"linear",x,"products",y,"ppm",score)
+
+
+if __name__=="__main__":
+    examples()

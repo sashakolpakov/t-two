@@ -19,8 +19,9 @@ For those fixed circuits the new one also saves at least $\eta$ in
 $pL+qR$ for any nonnegative prices with $p+q>0$, by adding the two
 weighted inequalities. A new optimization of the reference at each
 price could change its circuit. The [subsequent proof](retained-orders.md)
-covers every tie at equal prices, extends the 0.07% guarantee to all
-larger orders and improves the 6,540–16,384 interval to 0.90%.
+covers every tie at equal prices, extends the guarantee to all
+larger orders and improves the 6,540–16,384 interval to 1.16% real
+and 0.96% complex.
 
 Each line below summarizes the smaller percentage in each row, rounded
 for display. At real 6,539 the same menu gives 0.29954%, so the stronger
