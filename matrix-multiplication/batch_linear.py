@@ -11,8 +11,6 @@ from functools import cache
 from itertools import combinations, permutations
 from math import prod
 
-import numpy as np
-
 from centered import SUPPORTS, bits, certificate, rank_bound
 
 
@@ -144,6 +142,8 @@ def real_cost(counts):
 
 
 def encode(x, row, slot, t, meter):
+    import numpy as np
+
     u, v, w = row
     labels = bits(v)+bits(w) if slot == 0 else bits(w)+bits(u)
     x = x.reshape((t,)*6)
@@ -162,6 +162,8 @@ def encode(x, row, slot, t, meter):
 
 
 def decode(x, row, t, meter):
+    import numpy as np
+
     u, v, _ = row
     x = x.reshape((t+1,)*6)
     for i in reversed(range(6)):
@@ -173,6 +175,8 @@ def decode(x, row, t, meter):
 
 
 def forward(node, arrays, m, name, meter):
+    import numpy as np
+
     if node.leaf >= 0:
         return arrays[node.leaf]
     pieces = [np.broadcast_to(forward(child, arrays, m, name, meter), node.shape(m))
@@ -202,6 +206,8 @@ def transpose(node, z, weight, leaves, meter):
 
 def fixture(sliced=False):
     """Exercise every tree in exact rational arithmetic, including Q and Q^T."""
+    import numpy as np
+
     t = 2
     m = t+1
     meter = Counter()

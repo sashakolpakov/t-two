@@ -2,6 +2,34 @@
 
 How many scalar multiplications suffice to multiply two arbitrary complex $n\times n$ matrices exactly? A formula for all entries of $AB$ gives an upper bound. Establishing a minimum also requires a lower bound.
 
+## Total arithmetic for one real or complex product
+
+**Every integer order from 25,250 has a circuit saving at least 0.5% of total real arithmetic against our optimized unbatched recursion.** The comparison charges input maps, fixed scalings, products, output reconstruction and padding. Both sides have the same improved LITA maps, 35 square bases, rectangular decomposition, classical stopping, optional remainder and conversion to three real products for complex inputs.
+
+| From order | 25,250 | 26,000 | 30,000 | 40,000 | 50,000 | 65,536 | 131,072 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Guaranteed saving | 0.5% | 1% | 1.5% | 2% | 3% | 4% | 10% |
+
+The construction groups terms of a single matrix product. The guarantee uses both the earlier batches and the new weighted sections. A second proof **requires a weighted 24-row batch** and allows ordinary leftovers. It saves at least 1.5% from 40,000 complex and 51,200 real.
+
+How much do the weighted sections add? The **total** columns compare the combined menu to unbatched recursion. The **extra** columns compare to the same search with the earlier 12-, 14- and centered 24-row schedules already available. At 8,192 the earlier batches give the entire saving. At 40,000 the weighted grid lowers the cost again.
+
+| Order | Complex total | Complex extra | Real total | Real extra |
+|---:|---:|---:|---:|---:|
+| 4,096 | 4.030% | 0% | 0% | 0% |
+| 4,608 | 0% | 0% | 0% | 0% |
+| 6,144 | 5.115% | 0% | 4.601% | 0% |
+| 8,192 | 3.322% | 0% | 7.341% | 0% |
+| 16,384 | 5.468% | 0% | 5.768% | 0% |
+| 32,000 | 11.112% | 2.435% | 8.065% | 0% |
+| 32,768 | 6.063% | 0% | 5.584% | 0% |
+| 40,000 | 12.690% | 3.598% | 9.271% | 0.851% |
+| 65,536 | 16.547% | 2.660% | 10.544% | 1.247% |
+
+These are exact-arithmetic circuit comparisons. A uniform extra saving over the earlier batches and a GPU throughput gain remain open.
+
+[Proof and operation counts](matrix-multiplication/section-total.md) · [Map charges](matrix-multiplication/section_arithmetic.py) · [484 interval witnesses](matrix-multiplication/section-total.json) · [Verifier and plan lookup](matrix-multiplication/section_total.py)
+
 ## A product-count guarantee from order 7,680
 
 **Every integer order from 7,680 admits an exact algorithm using at least 1% fewer bilinear products than the padding-free LITA-32 power law $n^{\log_{32}14180}$.** The [proof](matrix-multiplication/weighted-sections.md) also covers fully charged recursion using the listed square bases, arbitrary rectangular Hopcroft–Kerr factors, padding and independently evaluated splits.

@@ -2,6 +2,8 @@
 
 **For every integer order $n\ge 7{,}680$, one dense complex matrix product admits a bilinear algorithm using fewer than $0.99\,n^{\omega_L}$ multiplications**, where $\omega_L=\log_{32}14180$. The factor improves to $0.92$ from 16,384 and $0.80$ from 65,536. This also beats the fully charged recursive family defined [below](#which-recursions-does-this-beat). The proof covers gaps between convenient block sizes.
 
+A [separate total-arithmetic proof](section-total.md) charges the linear maps and compares the weighted grid against earlier batches. The change of metric matters even at order 4,096.
+
 Two comparisons answer different questions.
 
 * The uniform bounds compare a complete construction with a recursive reference including rectangular formulas. They include gains from earlier work.

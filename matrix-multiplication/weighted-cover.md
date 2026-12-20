@@ -68,7 +68,7 @@ Give both sides T at every eligible recursion. Compare its optimized unbatched p
 | 12,288 | 2,458,868,630,400 | 6.77% | 843,927,062,720 | 6.98% |
 | 16,384 | 5,456,451,178,496 | 5.47% | 1,870,729,934,848 | 5.77% |
 
-At order 4,096 the real batch that previously beat P by 0.82% loses its advantage against T. Even the best whole-order batch in this table costs 0.91% more than T. At 6,144 the tested batches beat T for both types. The earlier consecutive-order theorem for batching uses P. Its threshold does not automatically carry over to T.
+At order 4,096 the real batch that previously beat P by 0.82% loses its advantage against T. Even the best whole-order batch in this table costs 0.91% more than T. At 6,144 the tested batches beat T for both types. The earlier consecutive-order theorem for batching uses P. Its threshold does not automatically carry over to T. A [new certificate](section-total.md) gives a 0.5% guarantee against T from 25,250 for both types, including weighted batches and optional remainders.
 
 ## The factorization torsor
 
