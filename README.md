@@ -4,28 +4,28 @@ How many scalar multiplications suffice to multiply two arbitrary complex $n\tim
 
 ## Arithmetic at practical orders
 
-**A uniform saving of at least 0.5% in arithmetic holds from order 10,000 for complex inputs and 13,500 for real inputs.** Both sides can peel off a narrow rim and optimize the remaining square computation. The proof includes all odd orders and sizes between convenient factorizations. At smaller orders there are both gains and losses.
+**For every order from 6,629 for complex inputs and 9,807 for real inputs, the new circuits use at least 0.5% fewer real arithmetic operations than the optimized reference.** The theorem covers odd orders and gaps between convenient sizes. At smaller orders, wins and losses alternate.
 
-The comparison optimizes the reference over 28 even LITA bases through size 64, Strassen–Winograd, six smaller schemes and ordinary multiplication at any stopping size. For complex matrices both sides can switch to three real products at any recursive subproblem. Both charge padding, input and output transformations, additions and fixed scalings. The table uses the [reference with an optional rim](matrix-multiplication/rim-cover.md), including its full search over core and tile sizes.
+Both sides choose among 28 even LITA bases through size 64, Strassen–Winograd, six smaller schemes, Hopcroft–Kerr rectangular multiplication and classical stopping at any size. Both can separate a narrow remainder once. For complex matrices the reference and candidate can switch to three real products at any square recursion level. The counts for one dense product include all padding, additions, fixed scalings and reconstruction. The [proof and complete table](matrix-multiplication/packing-cover.md) give the exact comparison family and costs for both input types.
 
-| Order | Complex reference, real ops | Complex with batches, real ops | Saving | Real-input saving |
+| Order | Complex reference | Complex with batches | Complex saving | Real saving |
 |---:|---:|---:|---:|---:|
-| 2,048 | 19,563,332,608 | 23,750,855,842 | -21.40% | -26.75% |
-| 4,096 | 134,283,615,232 | 139,475,150,808 | -3.87% | -8.96% |
-| 6,144 | 414,805,765,120 | 404,675,579,040 | 2.44% | -2.32% |
-| 8,192 | 929,346,454,528 | 851,633,954,048 | 8.36% | 4.49% |
-| 10,000 | 1,657,851,312,896 | 1,534,601,888,000 | 7.43% | 4.00% |
-| 12,288 | 2,875,038,576,640 | 2,503,743,956,160 | 12.91% | 10.17% |
-| 16,384 | 6,280,393,535,096 | 5,486,937,500,672 | 12.63% | 12.84% |
-| 16,500 | 6,467,064,284,428 | 6,285,877,435,936 | 2.80% | 2.27% |
+| 1,024 | 2,889,751,552 | 3,395,451,392 | -17.50% | -30.13% |
+| 2,048 | 19,563,332,608 | 19,851,238,058 | -1.47% | -8.48% |
+| 3,072 | 60,185,113,600 | 58,938,492,018 | 2.07% | -2.95% |
+| 4,096 | 134,283,615,232 | 128,419,575,520 | 4.37% | 0.82% |
+| 4,608 | 185,728,188,416 | 189,602,977,730 | -2.09% | -3.52% |
+| 6,144 | 414,805,765,120 | 375,756,174,304 | 9.41% | 6.25% |
+| 8,192 | 929,346,454,528 | 841,131,274,696 | 9.49% | 9.97% |
+| 10,000 | 1,657,851,312,896 | 1,495,760,938,629 | 9.78% | 7.55% |
+| 12,288 | 2,875,038,576,640 | 2,463,182,275,456 | 14.33% | 12.32% |
+| 16,384 | 6,280,393,535,096 | 5,469,392,113,664 | 12.91% | 13.24% |
 
-For [square recursion without the rim](matrix-multiplication/arithmetic-cover.md), the guarantees begin at **2% complex and 1% real from 17,000**, rising to **8% from 60,000** and **10% from 131,072** for both. The same analysis also gives the reference its fixed scalings for free in a separate sensitivity check.
+The [twelve-row construction](matrix-multiplication/projected-grid.md) is unique up to relabeling under its two-label cover conditions. Its three binary trees minimize their projected addition counts for every digit length from two onward. This lets us pack six terms from each of two real products and pay separately for the two remaining terms. At complex order 3,072, keeping the full fourteen terms together still loses. Using twelve saves 2.07% against the optimized reference. At real order 4,096 a rectangular outer decomposition with fourteen grouped terms wins.
 
-These are arithmetic bounds for a single matrix product. The complex columns allow conversion on both sides. Negative savings are losses. The new schedules have no GPU timings or finite-precision stability certificate. The [previous GPU measurements](#matched-gpu-timings-with-a-separate-correction-pass) concern a different algorithm.
+Negative savings mean more operations. No GPU throughput or finite-precision guarantee follows. The [previous GPU measurements](#matched-gpu-timings-with-a-separate-correction-pass) concern a different algorithm.
 
-The useful step is to place small matrix blocks at points of the torsor grid. When one slot always participates on an axis, the other two can exclude distinct points. This avoids products that cannot affect any output. At 8,192 the full batch calculation already accounts for most of the gain. Excluding points saves a further 11,107,860,192 real operations.
-
-[Proof with remainders](matrix-multiplication/rim-cover.md) · [Recursive comparisons](matrix-multiplication/arithmetic-cover.md) · [Sparse sections and memory bounds](matrix-multiplication/sparse-grid.md) · [All-order verifier](matrix-multiplication/rim_cover.py) · [Base costs](matrix-multiplication/practical_bases.py)
+[All-order verifier](matrix-multiplication/packing_cover.py) · [Classification](matrix-multiplication/cover_class.py) · [Tree minimum](matrix-multiplication/tree_minimum.py) · [Earlier remainder proof](matrix-multiplication/rim-cover.md) · [Square recursion](matrix-multiplication/arithmetic-cover.md) · [Base costs](matrix-multiplication/practical_bases.py)
 
 ## Centered products on nine cyclic torsors
 

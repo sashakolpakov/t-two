@@ -54,10 +54,12 @@ def rim(model, n, s, b, upper=False):
     return products*model.reference(b)[0]+model.width*additions
 
 
-def cover_one(model, n, budget):
+def cover_one(model, n, budget, anchors=None):
     """Select a sufficient endpoint or extend a smaller circuit by three boxes."""
     best = (n-1, 0, 0, 0)
-    for s, cost, *_ in model.anchors():
+    if anchors is None:
+        anchors = model.anchors()
+    for s, cost, *_ in anchors:
         if cost > budget:
             break
         if s >= n:

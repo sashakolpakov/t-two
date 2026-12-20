@@ -52,13 +52,13 @@ $$
 $$
 Only entries present in both expanded children need sums. The trees were selected by minimizing this recurrence over binary splits of subsets at $t=8$. The proof only requires the displayed witnesses.
 
-For the transpose each child gathers over its broadcast coordinates. Its cost is $L_j(m^{|O_j|-|O|}-1)$. The difference from the forward cost telescopes to root length minus the sum of leaf lengths. Write $H_s$ for the total forward count in each tree. The full bound on linear operations is
+For the transpose each child gathers over its broadcast coordinates. Its cost is $L_j(m^{|O_j|-|O|}-1)$. The difference from the forward cost telescopes to root length minus the sum of leaf lengths. Write $H_s$ for the total forward count in each tree. For the original comparison the [counter](sparse_grid.py) uses the conservative subtraction $14t^6$ for the leaves, retaining a slack of $14(m^3-t^3)t^3$. Its bound on linear operations is
 $$
-A_{14}(t)=42\sum_{i=0}^2m^it^{6-i}+\sum_s H_s+L_{\rm test}-14m^3t^3.
+A_{14}(t)=42\sum_{i=0}^2m^it^{6-i}+\sum_s H_s+L_{\rm test}-14t^6.
 $$
 At $t=8$ every $H_s=749{,}481{,}984$, $L_{\rm test}=384{,}445{,}440$, and $A_{14}=2{,}666{,}552{,}320$. A complex sum counts as two real operations. For block order $k$ multiply the map costs by $k^2$.
 
-Run `python3 -B sparse_grid.py`. The checker enumerates both support polynomials, compares the full 14-row tree costs with actual occupied-array overlaps, and checks 26,595 output entries across batches of 13 and 14 products. At $(t,k)=(2,2)$ it multiplies noncommuting blocks over the Gaussian integers via three real products and compares with four direct real products. At $(3,1)$ it uses ordinary integer entries. The test computes the transpose directly by marginalizing each row. The tree formula above counts the equivalent shared transpose.
+Run `python3 -B sparse_grid.py`. The checker enumerates both support polynomials, compares the full 14-row tree costs with actual occupied-array overlaps, and checks 26,595 output entries across batches of 13 and 14 products. At $(t,k)=(2,2)$ it multiplies noncommuting blocks over the Gaussian integers via three real products and compares with four direct real products. At $(3,1)$ it uses ordinary integer entries. The test computes the transpose directly by marginalizing each row. The tree formula above counts the equivalent shared transpose. The [projected trees](projected-grid.md) save additional operations by removing intermediate entries that no retained product uses.
 
 ## Traversal and working storage
 

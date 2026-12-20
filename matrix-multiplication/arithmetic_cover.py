@@ -57,6 +57,10 @@ class Model:
     def last(self):
         return self.start*32
 
+    @property
+    def real_model(self):
+        return REAL
+
     @cache
     def reference(self, n, free=False):
         """Minimum real operations and a sequence of bases. Last size is classical."""
@@ -66,7 +70,7 @@ class Model:
         if n == 1:
             return best
         if self.allow_3m:
-            work, path = REAL.reference(n, free)
+            work, path = self.real_model.reference(n, free)
             if 3*work+5*n*n < best[0]:
                 best = 3*work+5*n*n, ("3M",)+path
         for d, (r, a, s) in BASES.items():
@@ -124,9 +128,9 @@ class Model:
         if LITA[32] != (14180, 139234, 39890):
             raise ArithmeticError("different LITA base")
         if self.allow_3m:
-            REAL.check_floor()
+            self.real_model.check_floor()
             # 3*lambda_real - 2*lambda_flex leaves enough to absorb 11*n^2/2.
-            if (self.width, num, den, REAL.numerator, REAL.denominator) != (2, 7, 1, 19, 4):
+            if (self.width, num, den, self.real_model.numerator, self.real_model.denominator) != (2, 7, 1, 19, 4):
                 raise ArithmeticError("3M induction parameters changed")
         for n in range(1, 40001):
             lhs = den*(2*self.reference(n, True)[0]+21*self.width*n*n)

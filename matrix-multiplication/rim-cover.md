@@ -4,6 +4,8 @@
 
 The [square recursion comparison](arithmetic-cover.md) gives larger guarantees on its own range. Here **both sides can also peel off a narrow rim once**, using any integer core side $s\ge7n/8$ and any square tile side from 1 through $n$. A smaller square calculation can then bridge the interval before the next good padded size. The reference considers every legal split, including those that do not align with our grids. All the bounds refer to arithmetic on one dense product. No wall times are inferred.
 
+The [later comparison with projected sums and a rectangular base](packing-cover.md) strengthens both sides and lowers the sufficient thresholds. The tables here retain the original square-base menu.
+
 ## Matched point comparisons
 
 The reference columns minimize the stated recursion and optional split. Each candidate is a feasible circuit with at least one aggregate. Both use the same input type and arithmetic rules. Negative savings mean the candidate costs more. The units are real additions and multiplications, with subtractions charged as additions.

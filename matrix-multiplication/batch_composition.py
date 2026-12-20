@@ -50,6 +50,7 @@ def fixture(d, n, batches):
 
 def gaussian_fixture():
     """Whole-product check of the 14-row grids, three-real-product conversion and rim."""
+    from projected_grid import execute as projected
     from sparse_grid import execute, point_products
 
     d, k, t = 4, 3, 2
@@ -95,10 +96,15 @@ def gaussian_fixture():
     z[:s,:s] += core
     z[s:,:] += den*rectangular(x[s:,:s], y[:s,:])
     z[:s,s:] += den*rectangular(x[:s,:s], y[:s,s:])
-    a, b, c, e = (arr[...,j] for arr in (x,y) for j in (0,1))
-    expected = np.stack((a@c-b@e, a@e+b@c), axis=-1)
+    xr, xi, yr, yi = (arr[...,j] for arr in (x,y) for j in (0,1))
+    expected = np.stack((xr@yr-xi@yi, xr@yi+xi@yr), axis=-1)
     if not np.array_equal(z, den*expected):
         raise ArithmeticError("incorrect assembled Gaussian matrix product")
+    alternate = np.concatenate([projected(t,a[i:i+12],b[i:i+12]) for i in range(0,48,12)])
+    repacked = (w.T @ alternate.reshape(len(terms),-1)).reshape(d,d,q,q,2)
+    if not np.array_equal(repacked.transpose(1,2,0,3,4).reshape(s,s,2), core):
+        raise ArithmeticError("incorrect four-batch core")
+    print(f"n={s}, four projected batches of 12 agree with the complete core")
     print(f"n={n}, core {s}, 3 batches of 14 plus 6 singles, rim {n-s}, "
           f"all {n*n} Gaussian integer entries exact")
 
