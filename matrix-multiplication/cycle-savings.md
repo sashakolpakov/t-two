@@ -1,50 +1,44 @@
 # How much does the torsor construction save at practical orders?
 
-**Every positive multiple of 4,096 saves at least 4% of the real arithmetic, for real and complex inputs.** Every multiple of 512 from 1,536 also has a strict saving. Two former ties show why the smaller bound requires different ideas. The [shared order-four inputs](#reusing-an-encoded-matrix-across-three-grids) and the [rectangular border products](#a-shared-core-and-three-rectangular-border-products) together save 0.381435% at complex order 25,088 and 1.567859% at real order 33,280.
+**Every multiple of 128 from 3,456 improves in both fields.** This covers the 481 multiples of 128 between 4,096 and 65,536 and continues without an upper cutoff. The four former ties there are resolved by [three constructions](#three-constructions-for-the-remaining-multiples-of-128). They restrict the digit pairs in a cycle, concentrate padding on the last contracted position, or split a border into six simultaneous panels.
 
-These are sufficient bounds against the same **unbatched** reference, with no upper cutoff. Percentages are fractions of the reference price.
+The following are sufficient bounds against the same optimized **unbatched** reference. Each percentage is a fraction of the reference charge for a single exact dense matrix product.
 
 | Orders | Real saving at least | Complex saving at least |
 |---|---:|---:|
 | Every multiple of 4,096 | 4% | 4% |
 | Every power of two from 2,048 | 3.75% | 4% |
 | Every multiple of 2,048 | 1% | 3% |
-| Every multiple of 1,024 from 2,048 | 0.30% | 0.57% |
+| Every multiple of 1,024 from 4,096 | 1% | 0.57% |
+| Every multiple of 512 from 3,584 | 0.59% | 0.36% |
 | Every multiple of 512 from 1,536 | 0.17% | 0.15% |
+| Every multiple of 256 from 3,584 | 0.23% | 0.03% |
+| Every multiple of 128 from 3,456 | 0.09% | 0.03% |
 
-This does not resolve every smaller order. Both fields tie at 1,024. At 16,640 the complex price ties while the [change of section](cycle-eight.md#moving-the-section-zeros) saves 0.236090% for real inputs. At order one the real reference already uses a single multiplication, so a strict arithmetic saving at every positive order is impossible.
-
-When the order need not be a multiple of anything the following guarantees hold.
+### Every integer order
 
 | Guaranteed saving | Every real order from | Every complex order from |
 |---|---:|---:|
-| 0.10% | 33,645 | 25,209 |
-| 1% | 50,431 | 32,500 |
+| 0.01% | 3,688 | 25,206 |
+| 0.10% | 33,619 | 25,208 |
+| 1% | 38,644 | 25,223 |
 | 2% | 98,304 | 38,645 |
 | 3% | 98,304 | 50,191 |
 | 4% | 98,304 | 50,439 |
 
 ### Which multiples of 128 still tie?
 
-From 1,536 on, the following list is exhaustive for this search. At every other multiple of 128 the saving is at least **0.01%**, with no upper cutoff. A tie means the search found a circuit matching the reference and found none cheaper. It leaves other constructions open.
-
-| Inputs | Orders that tie |
-|---|---|
-| Both fields | 1,664, 1,920, 2,176, 2,432, 2,816, 2,944, 3,328 |
-| Real only | 33,536 |
-| Complex only | 11,392, 16,640, 16,768 |
-
-In particular, from 4,096 through 65,536 there are 481 multiples of 128. Real arithmetic improves at 480 of them and complex arithmetic at 478. The [sample file](cycle-samples.tsv) includes both fields at every listed tie. The finite check treats the ties by exact optimization and the remaining cases by integer inequalities or exact optimization.
+From 1,536 onward, the only ties among multiples of 128 are 1,664, 1,920, 2,176, 2,432, 2,816, 2,944 and 3,328. The list is the same in both fields. At every other multiple of 128 in this range the saving is at least 0.01%. The [sample file](cycle-samples.tsv) records both fields at each tie. A tie leaves other constructions open. Without divisibility constraints, the real price ties at 3,687 and the complex price ties at 25,205, immediately before their respective guarantees. At order one the real reference already uses one multiplication, so a strict saving at every positive order is impossible.
 
 ## What the comparison measures
 
 Use the [unbatched price and rim](batch-only.md#identical-arithmetic-and-recursion-choices) unchanged. Each side gets the same 179 square steps, including 28 pinned LITA bases, the 328-operation order-four maps, the rectangular split, classical stopping, three-real-product conversion and optional three-point coordinates. Both optimize the core and a common tile width for its rim. Charge one per real addition, subtraction, product or fixed nonunit scaling. Signs and copies are free. A fused multiply-add counts as two. Costs include padding, input and output maps, conversions and assembly for one exact square product.
 
-Write $F(n)$ for the best unbatched core and $G(n)$ for the reference after allowing the rim. A candidate may use one torsor grid stage per path through the core. For a tiled rim every tile uses $F$. The candidate may also apply a single cycle to each of the three rectangular products in the rim. The [sample file](cycle-samples.tsv) reports three bills at each order.
+Write $F(n)$ for the best unbatched core and $G(n)$ for the reference after allowing the rim. A candidate may use one torsor grid stage per path through the core. For a tiled rim every tile uses $F$. The candidate may also use one six-panel grid or one cycle on each of the three rectangular border products. If the reference picks a tiled rim, either grid border can be used inside that same reference core. All the original tile and merge costs are retained. The [sample file](cycle-samples.tsv) reports three bills at each order.
 
 * **Unbatched** is $G(n)$.
-* **Without cycle** adds the projected and weighted grids, coordinated restrictions, mixed group sizes, shared triples, transported changes and the option to place a grid below ordinary recursive steps.
-* **With cycle** also permits [the six-label construction](cycle-eight.md), directly, in rectangular products, on leftover terms and on the three parts of the border.
+* **Without cycle** adds the projected and weighted grids, coordinated restrictions, mixed group sizes, shared triples, partial contracted coordinates, six-panel borders, transported changes and the option to place a grid below ordinary recursive steps.
+* **With cycle** also permits [the six-label construction](cycle-eight.md), directly, in rectangular products, on leftover terms and on the three parts of the border. The cycle in the core permits shifted sections and disjoint digit cuts.
 
 Both grid menus pay for the ten extra scalings whenever they use shared triples. The reference and both grid menus use the same unbatched point costs. The total saving compares the first and third bills. The extra saving compares the second and third with the second as denominator. In particular the full saving cannot be attributed to the cycle alone.
 
@@ -54,20 +48,32 @@ Both grid menus pay for the ten extra scalings whenever they use shared triples.
 | 1,536 | 0.172774% | 0.172774% | 0.568787% | 0.568787% |
 | 2,048 | 3.755506% | 3.755506% | 4.107041% | 4.107041% |
 | 3,072 | 5.291229% | 5.291229% | 5.547042% | 5.547042% |
+| 3,456 | 4.386329% | 4.386329% | 4.801039% | 4.801039% |
+| 3,687 | 0.000000% | 0.000000% | 0.614409% | 0.614409% |
+| 3,688 | 0.086789% | 0.086789% | 0.867082% | 0.867082% |
 | 4,096 | 5.457534% | 5.457534% | 5.661333% | 4.246008% |
+| 5,952 | 0.057318% | 0.057318% | 1.603812% | 0.000000% |
+| 5,956 | 0.056919% | 0.056919% | 0.777613% | 0.000000% |
 | 6,144 | 6.807294% | 5.574767% | 5.729172% | 1.119475% |
 | 8,192 | 7.143247% | 1.243303% | 4.401228% | 0.000000% |
 | 10,000 | 8.302468% | 7.349647% | 4.644919% | 3.141085% |
+| 11,392 | 4.100370% | 3.129693% | 0.038486% | 0.038486% |
 | 13,312 | 1.700957% | 1.700957% | 0.578723% | 0.000000% |
-| 14,848 | 3.231678% | 3.231678% | 0.151059% | 0.151059% |
+| 14,848 | 3.231678% | 3.231678% | 1.150916% | 1.107124% |
 | 16,384 | 5.753580% | 0.000000% | 6.313370% | 0.000000% |
-| 16,640 | 0.236090% | 0.236090% | 0.000000% | 0.000000% |
-| 19,456 | 0.302863% | 0.000000% | 0.778668% | 0.000000% |
+| 16,640 | 0.236090% | 0.236090% | 0.030851% | 0.000000% |
+| 16,768 | 2.795470% | 2.431987% | 0.549643% | 0.549643% |
+| 19,456 | 1.123187% | 0.819101% | 1.098735% | 0.322579% |
 | 24,576 | 6.431116% | 0.000000% | 6.856669% | 0.000000% |
 | 25,088 | 0.592849% | 0.592849% | 0.381435% | 0.381435% |
+| 25,205 | 0.651611% | 0.651611% | 0.000000% | 0.000000% |
+| 25,206 | 0.651215% | 0.651215% | 0.054961% | 0.054961% |
+| 25,223 | 0.644853% | 0.644853% | 1.056330% | 0.213447% |
 | 32,768 | 6.698341% | 0.000000% | 7.044884% | 0.000000% |
-| 33,280 | 1.567859% | 1.567859% | 2.333653% | 0.029388% |
-| 33,536 | 0.000000% | 0.000000% | 1.932002% | 0.000000% |
+| 33,280 | 1.567859% | 1.567859% | 2.334837% | 0.030600% |
+| 33,536 | 0.291975% | 0.291975% | 1.932002% | 0.000000% |
+| 33,600 | 0.079753% | 0.079753% | 1.933569% | 0.000000% |
+| 38,644 | 1.094317% | 0.524153% | 2.001512% | 0.000000% |
 | 44,032 | 6.059045% | 0.000000% | 9.353407% | 0.000000% |
 | 45,056 | 5.742872% | 0.000000% | 5.697383% | 0.000000% |
 | 49,152 | 7.030067% | 0.000000% | 7.367566% | 0.099968% |
@@ -125,7 +131,7 @@ The [finite search](cycle_prices.py) uses $4\le t\le64$ for the cycle and $4\le 
 
 In the sample plans **shared** denotes a set of three aligned grid evaluations, **two** a group of two split products and **split** six split products forming fourteen triples. A multiplier in front of a grid counts groups.
 
-At fixed $Q$ the square grid price changes only after multiples of $Q$. With equal capacities the rectangular price changes only after multiples of $2Q$ or $3Q$. The suffix sweep records the cheapest covering endpoint including the final clipped endpoint. Oversizing is legal by padding. The verifier reconstructs the printed core plans independently of the sweep. In the sample file the prefix gives core side, tile width (zero for no rim) and mode (0 real, 1 Cartesian, 2 encoded). The grid tuple gives method, $t$, restriction and $j$. Negative restrictions mean ordinary third with $a$ the absolute value. The suffix after the tuple gives the point side or the two rectangular sides.
+At fixed $Q$ the square grid price changes only after multiples of $Q$. With equal capacities and full contracted positions the rectangular price changes only after multiples of $2Q$ or $3Q$. The suffix sweep records the cheapest covering endpoint including the final clipped endpoint. Oversizing is legal by padding. The verifier reconstructs the printed core plans independently of the sweep. In the sample file the prefix gives core side, tile width (zero for no rim) and mode (0 real, 1 Cartesian, 2 encoded). The grid tuple gives method, $t$, restriction and $j$. Negative restrictions mean ordinary third with $a$ the absolute value. The suffix after the tuple gives the point side or the two rectangular sides.
 
 ## Mixing the group sizes
 
@@ -194,6 +200,94 @@ The three remaining products have shapes $(n,d,n),(d,s,n),(s,s,d)$. They are res
 
 For a general cycle border the search permits $d=uQ$, $Q=2t^2$, $4\le t\le40$, $1\le u\le4$ and $8d\le n$. Round each point dimension up after division by $Q$. At point format $(i,h,j)$ pay $(2h-1)ij$ real operations or three times that plus $ih+hj+2ij$ in three-point complex coordinates. Charge the maps at $w(Lih+Mhj+Zij)$. For a complex border product of original format $(x,y,z)$ pay a further $3(xy+yz+xz)$ to convert the two inputs before padding and decode the output after trimming. The core and the border products each pay their full conversion cost. The sample tag **cycle(t,u)** in the tile field identifies this option. It is available only in the column allowing cycles, alongside the original tiled rim.
 
+## Three constructions for the remaining multiples of 128
+
+These constructions use the same reference. The first lowers the price of a single cycle. The next two are also available in the comparison without the cycle. The [digit checker](partial_lanes.py) and [panel checker](six_panels.py) reconstruct their costs.
+
+### Deleting ordered pairs at 11,392
+
+On the [six-label cycle](cycle-eight.md) take even $t$ and two **disjoint** subsets $X,Y$ of the $u=t-1$ ordinary symbols $3,\ldots,t+1$. Write $a=|X|$, $b=|Y|$, $d=ab$. In both bit blocks of every index delete $X\times Y$ from the ordered digit pairs. The new capacity is $q=2(t^2-d)$. This restricts each block identically in its two occurrences. The relabeling in the cancellation proof preserves the order of the two digits, so the mixed contractions still agree before signs.
+
+In every leaf of slot $s$ one of its two active pairs runs from group $s+1$ to group $s-1$, modulo three. For each $s$ consider points with both labels of the first group in $X$ and both of the second in $Y$. The entire slot vanishes there. In the original grid the remaining two labels could have arbitrary values except for three cases, when both take the same exceptional value. Then the two exclusions cannot fit into an omission edge. The three dead sets are disjoint since $X$ and $Y$ are disjoint. We may save at least
+$$
+ D=3d^2\big[(t+2)^2-3\big]
+$$
+point products.
+
+For the additions, consider one star at addresses where all five projected labels are ordinary. A leaf reads two disjoint pairs, so it disappears at $2du^3-d^2u$ such addresses. If $e$ of the four leaves disappear, the three original additions drop by $\min(e,3)\ge 3e/4$. Summing this inequality and counting two stars per slot saves at least $S=6(2du^3-d^2u)$ additions per forward map. Keep the entire original cost of the individual transforms and final joins. This saving concerns the star tables computed once per projected address, independent of the saving in point products.
+
+Starting with the original $(R,L,M,Z)$, charge
+$$
+ (R-D,\ L-S,\ M-S,\ Z-S-D+4t^4-q^2).
+$$
+The last two terms in the output charge replace the old test dimension by $q^2$ in the transpose identity. Every test input is needed since the products span all outputs. Pruning can only lower the charges. The external basis changes use the reduced $q$ as well.
+
+The **cut** plans allow $1\le a\le5$, $a\le b\le8$, $a+b\le t-1$. At complex order 11,392 take $t=24$, $(a,b)=(1,6)$, one binary step and point side five. The capacity is 11,400. This removes 72,684 points and saves 871,056 forward additions per slot. Including conversion the bill falls from 2,071,691,998,701 for this cycle without deletions to **2,070,718,282,401**. The optimized unbatched bill is 2,071,515,533,238.
+
+### Concentrating the padding at 16,768 and 33,536
+
+In a 14-row rectangular grid the different rows supply **independent** products. Permute the contracted digits separately in each row, with the same permutation in the two slots that read them. The three labels $0,3,4$ meet every contracted omission $O_2$ of the [fourteen rows](sparse_grid.py). Choose the first label in this list that belongs to $O_2$. This puts the restriction for all fourteen rows on just three physical coordinates.
+
+Let $Q=2^jt^3$, $i=\lceil n/(3Q)\rceil$ and $h=\lceil n/(2Q)\rceil$. Fill the first $h-1$ contracted positions of the point product with all digits. In the last position keep only the first
+$$
+ m=\left\lceil\frac{\lceil n/2\rceil-(h-1)Q}{2^jt^2}\right\rceil
+$$
+ordinary values on the chosen label in each row. The other two digits and all binary factors are unrestricted. This covers the requested inner dimension. Use this rule for $h\ge2$ and $1\le m<t$. The test slot reads no contracted index.
+
+At a chosen label the partner indicator is supported on those $m$ values. The center difference is supported there and at the partner's excluded value. Call $R_m$ the number of points with at least one surviving leaf in **each** of the three slots for this last position. The counter groups the two exceptional symbols separately. At the three chosen labels the ordinary choices have multiplicities $m$ and $t-1-m$. At other labels they have multiplicity $t-1$. Multiply the multiplicities and sum over surviving patterns. The independent test constructs supports from the actual columns of every one-label map, including its exceptional values.
+
+Where a required input vanishes, the last contracted term can be omitted. This remains true after every binary step since every block mixed by the step uses the same restriction. Keep the full charges for all maps, including the test transpose. For a point with inner dimension $v$ use
+$$
+ P(v)=(2v-1)i^2
+$$
+in the real case, $3(2v-1)i^2+2iv+2i^2$ in three-point coordinates and one extra $i^2$ in Cartesian coordinates. The new point bill is
+$$
+ 7^j\big[R_m P(h)+(R-R_m)P(h-1)\big].
+$$
+Compare it with the full recursive point option. For these **partial** plans the parameter after $t$ is $m$. The price sweep includes every change of $m$ at the boundaries $2Q/t$ apart, as well as the usual boundaries for $i$.
+
+At both orders $t=8$, $i=11$, $h=17$, $m=3$, $R=378{,}519{,}960$ and $R_m=257{,}951{,}077$. The fifteenth rectangle uses the cycle at $t=20$. Both grids have $j=0$ in the complex case and $j=1$ in the real case.
+
+| Inputs and order | Full circuit before restriction | Saved per point removed from the last position | After restriction | Unbatched |
+|---|---:|---:|---:|---:|
+| Complex 16,768 | 6,030,994,093,795 | 748 | 5,940,808,569,311 | 5,973,642,251,016 |
+| Real 33,536 | 13,942,779,685,632 | 1,694 | 13,738,535,997,830 | 13,778,766,595,416 |
+
+For $t=8$ there is an additional choice, tagged **208**. Three ordinary values on the chosen label give $3\cdot8^2=192$ contracted digits. At a fourth ordinary value, allow just the first two ordinary values on the least-numbered other label of that row's $O_2$. Leave the final digit unrestricted. This supplies $192+2\cdot8=208$. To count the support, represent each row by two pieces and take the union of their supports **within each input**. Use the original row for the sums. A piece supplies a zero test only and incurs no extra arithmetic. At each label the checker enumerates the nine physical values and intersects the surviving masks, summing multiplicities for equal states. It gives $R_{208}=275{,}436{,}236$. The sweep now also checks the extra inner endpoint $2\cdot2^j((h-1)8^3+208)$.
+
+At real order 33,600 take the same $i=11,h=17,j=1$ as at 33,536. The last position needs exactly $(16800-16\cdot1024)/2=208$ digits. The bill is 13,768,189,884,267. This extends the range of the same scheme through the end of the interval between the two nearby changes in the reference.
+
+### Six simultaneous panels at 16,640
+
+Use six labels with the [weighted sections](weighted-sections.md#one-change-of-section) and even digit length $t$. Each row below lists the omitted pair in each slot. The trees use zero-based row numbers.
+
+~~~text
+ 02 13 45
+ 12 04 35
+ 03 24 15
+ 13 05 24
+ 04 25 13
+ 14 35 02
+
+ (((5,3),1),((4,2),0))
+ ((((5,4),3),(2,1)),0)
+ (((5,3),(4,2)),(1,0))
+~~~
+
+Only the six diagonal choices partition the labels among the $6^3$ mixed choices. Every other choice vanishes by a repeated omission. This yields six independent products with $t^2$ digits per index. Count each join by filling its common omissions with ordinary symbols, as in the [projection argument](section-total.md#what-one-weighted-grid-costs). Each forward map pays a further $6(t-1)((t+1)^4-t^4)$ for the leaf transforms. At $t=16$ this gives $R=30{,}121{,}236$ and forward charges $33{,}988{,}590$, $53{,}107{,}500$, $53{,}107{,}500$. Permute the slots together with the sections and trees to apply the cheapest map to the largest area. The actual output slot always pays the transpose adjustment $R-6t^4$ times the point output area per real component.
+
+Choose a core $s=n-t^2$ with $8t^2\le n$ and even $8\le t\le24$. In each border product split the two long axes into six boxes, using every factorization of six. Round the three box dimensions up after dividing by $t^2$ to get the point format $(i,h,k)$. At each point pay $(2h-1)ik$ in real arithmetic, or three times that plus $ih+hk+2ik$ in three-point coordinates. Charge the maps at their respective areas. If the contracted dimension was split $b$ ways, add $b-1$ merges of the original rectangular output. A single conversion charge of $9n^2$ covers the full complex product since the core, panels and final merge all use the same coordinates.
+
+At complex order 16,640 choose the 16,384 core. The three panels have the following full charges including split merges.
+
+| Original format | Split counts | Point format | Real operations |
+|---|---|---|---:|
+| (16640,256,16640) | (1,1,6) | (65,1,11) | 209,159,724,936 |
+| (256,16384,16640) | (1,2,3) | (1,32,22) | 203,646,760,648 |
+| (16384,16384,256) | (3,2,1) | (22,32,1) | 203,646,629,576 |
+
+The core already includes $9s^2$ for conversion. Add $9(n^2-s^2)$, the three panel bills and $2n^2$ for the final merge to 5,228,371,513,600. The result is **5,845,454,495,256** against 5,847,258,431,400. The tile tag is **six(16)** in both grid menus.
+
 ## A close case at 19,456
 
 Here $x=6486$, $y=9728$. Use 14 rows at $t=9$ with one mark and ordinary third. This leaves $q=721$, just enough for $9q\ge x$ and $14q\ge y$. The remaining product uses a cycle at $t=19$ with $q=722$. There are no transported steps. Both have the same point format $(9,14,9)$.
@@ -213,7 +307,7 @@ $$
  8{,}285{,}635{,}188{,}099+651{,}518{,}595{,}216+2(34xy+21x^2)+9n^2
  =8{,}946{,}617{,}985{,}915.
 $$
-Against the unbatched costs of 3,096,138,403,328 and 8,952,716,684,800, these two circuits already save arithmetic. The complex example saves 0.068121%. The table uses cheaper order-four circuits. For real inputs, three shared groups of 12 and one ordinary group of 12 cost 3,086,761,346,823. For complex inputs, three shared groups of 14 and six individual products cost 8,883,004,727,809. Both use $t=10$ with two marks and ordinary third.
+Against the unbatched costs of 3,096,138,403,328 and 8,952,716,684,800, these two circuits already save arithmetic. The complex example saves 0.068121%. The sample table uses the cheaper partial contracted position with $t=9,m=4$ and a shifted cycle for the remaining product. This lowers the prices to 3,061,362,985,554 and 8,854,350,041,130 respectively.
 
 At real order 44,032 the selected plan uses a core of side 44,000 with a tiled border of width 32. Combining 14 shared triples with two split triples costs 27,477,668,693,860 including the border, a saving of 6.059045%.
 
@@ -230,7 +324,7 @@ $$
  3{,}982{,}765{,}832{,}290+298{,}084{,}687{,}744+2(34xy+21x^2)+9n^2
  =4{,}286{,}362{,}711{,}370.
 $$
-This saves 0.113910% against 4,291,250,875,670 using the original cycle. Moving the section zeros on the fifteenth rectangle reduces its cost to 296,490,523,520. The full bill falls to 4,284,768,547,146, saving 0.151059%. The earlier search with equal capacities, before introducing mixed groups and shared triples, tied here.
+This saves 0.113910% against 4,291,250,875,670 using the original cycle. Moving the section zeros on the fifteenth rectangle reduces its cost to 296,490,523,520. The full bill falls to 4,284,768,547,146, saving 0.151059%. The table uses the further improvement to 4,241,862,188,336 from a partial contracted position with $m=5$ at $t=10$.
 
 The search offers this additional rule for both $p=12,14$ at every tested digit length and $j=0$. Its tag is **inner**. Put $Q=t^3-t$, $Q_{\rm in}=t^3-4t$ and take $i=\lceil x/Q\rceil$, $h=\lceil y/Q_{\rm in}\rceil$. The rectangular price therefore changes only after multiples of $3Q$ or $2Q_{\rm in}$. This option is present on both sides of the comparison that isolates the cycle.
 
@@ -242,7 +336,9 @@ $$
  \qquad\text{or}\qquad
  U(n)\le (1-\delta)\left[F(a)+(n^2+na+a^2)p(n-b)\right].
 $$
-The first keeps the optimal reference rim and saves enough on the core alone, since $G(n)\le F(n)$. The second pays for the whole candidate using a lower bound on the reference. If necessary, improve $U(n)$ with a cycle border or a tiled rim of thickness $h$ and tile side $h$. For the latter, $a=\lceil n/h\rceil$ gives $3a^2-3a+1$ tiles and $2a^2-5a+2$ merges of area $h^2$, plus the final merge of area $n^2$. Test $1\le h\le\lfloor n/8\rfloor$. The lower bound for the reference still allows **every** legal tile width. Check **each integer** in every claimed finite band. For multiples of 128 the checker also optimizes both rims exactly if the interval test is inconclusive. It uses the stronger targets above at multiples of 512. It checks the full list of ties in each field. All comparisons use integers, independently of the rounded percentages in the tables.
+The first keeps the optimal reference rim and saves enough on the core alone, since $G(n)\le F(n)$. The second pays for the whole candidate using a lower bound on the reference. If necessary, improve $U(n)$ with a cycle border, a six-panel border or a tiled rim of thickness $h$ and tile side $h$. For the latter, $a=\lceil n/h\rceil$ gives $3a^2-3a+1$ tiles and $2a^2-5a+2$ merges of area $h^2$, plus the final merge of area $n^2$. Test $1\le h\le\lfloor n/8\rfloor$. The lower bound for the reference still allows **every** legal tile width. Check **each integer** in every claimed finite band. If the interval bound is inconclusive, minimize the reference over every legal core side and tile width. Compare the candidate directly with that optimum. The checker applies the stronger targets in the table for multiples of 128 and tests the complete list of ties.
+
+When the reference uses a tiled border with core side $s$, one more feasible price is $G(n)-F(s)+U(s)$ with a cycle or six-panel border on the smaller core. The tag **+rim(s,b)** denotes this case. For example at real order 5,956 the reference uses side 5,952 with unit tiles. A six-panel border at $t=12$ applied to that core replaces 121,290,638,904 by 121,221,117,552. The outside tiles and merges still cost 850,755,184. The new total is 122,071,872,736. This reuse closes the four gaps at 5,953 through 5,956. All comparisons use integers, independently of the rounded percentages in the tables.
 
 For larger orders we retain the [347 interval witnesses](batch-only.tsv) and the [unbounded proof](batch-only.md#from-a-finite-list-of-grids-to-all-orders). They already give 4% throughout the complex range from $N$, 1% throughout the real range from $N$ and 4% throughout the real range from $98{,}304$. The only further obligation is to cover the eight real multiples of 4,096 in between. For each row use the unmarked square grid at outer base $d$ with point side $k$. The price includes the outer maps and the short final group.
 
@@ -270,6 +366,8 @@ Run the checks sequentially in this directory with standard-library Python 3.11 
 ~~~sh
 python3 -B -S cycle_eight.py
 python3 -B -S cycle_shift.py
+python3 -B -S partial_lanes.py
+python3 -B -S six_panels.py
 python3 -B -S marked_grid_check.py
 python3 -B -S mixed_groups.py
 python3 -B -S triple_sharing.py

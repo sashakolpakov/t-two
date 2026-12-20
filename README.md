@@ -4,35 +4,36 @@ How many scalar multiplications suffice to multiply two arbitrary complex $n\tim
 
 ## Savings at practical orders
 
-**Every multiple of 4,096 saves at least 4% of the total arithmetic for real and complex inputs, with no upper cutoff.** Every multiple of 512 from 1,536 also improves. The guaranteed minimum there is 0.17% real and 0.15% complex.
+**Every multiple of 128 from 3,456 onward now saves arithmetic for both real and complex inputs.** This includes all 481 multiples of 128 from 4,096 through 65,536. At every multiple of 4,096 the guarantee is at least **4%** for both fields, with no upper cutoff.
 
-Of the 481 multiples of 128 from 4,096 through 65,536, the method saves arithmetic at **480 real orders and 478 complex orders**. The [complete list of ties](matrix-multiplication/cycle-savings.md#which-multiples-of-128-still-tie) in that range is 33,536 for real inputs and 11,392, 16,640 and 16,768 for complex inputs.
+**Without a divisibility condition**, the construction saves arithmetic at every order from **3,688 for real inputs** and **25,206 for complex inputs**. The minimum guaranteed saving in those ranges is 0.01%. For a uniform 1% saving, the sufficient orders are 38,644 and 25,223 respectively.
 
-Two exact constructions work together. The [six-label cycle](matrix-multiplication/cycle-eight.md) pairs unwanted terms by relabeling the torsors. The order-four formula has [16 linear dependencies](matrix-multiplication/cycle-savings.md#reusing-an-encoded-matrix-across-three-grids) that let one grid reuse two others' encoded inputs. The combination resolves the two previous ties at real order 33,280 and complex order 25,088.
+The [reference](matrix-multiplication/batch-only.md) optimizes 179 square steps including 28 pinned LITA bases, rectangular recursion, coordinate changes and a tiled border. The two sides pay the same rates for all real arithmetic, including additions, multiplications, fixed scalings, padding, conversions and assembly. The candidate also uses torsor grids. These counts give no GPU performance guarantee.
 
 | Order | Real inputs, arithmetic saved | Complex inputs, arithmetic saved |
 |---:|---:|---:|
 | 1,024 | 0.000000% | 0.000000% |
-| 1,536 | 0.172774% | 0.568787% |
 | 2,048 | 3.755506% | 4.107041% |
+| 3,456 | 4.386329% | 4.801039% |
+| 3,688 | 0.086789% | 0.867082% |
 | 4,096 | 5.457534% | 5.661333% |
-| 6,144 | 6.807294% | 5.729172% |
 | 8,192 | 7.143247% | 4.401228% |
 | 10,000 | 8.302468% | 4.644919% |
+| 11,392 | 4.100370% | 0.038486% |
 | 16,384 | 5.753580% | 6.313370% |
-| 16,640 | 0.236090% | 0.000000% |
+| 16,640 | 0.236090% | 0.030851% |
+| 16,768 | 2.795470% | 0.549643% |
 | 24,576 | 6.431116% | 6.856669% |
-| 25,088 | 0.592849% | 0.381435% |
+| 25,206 | 0.651215% | 0.054961% |
 | 32,768 | 6.698341% | 7.044884% |
-| 33,280 | 1.567859% | 2.333653% |
-| 33,536 | 0.000000% | 1.932002% |
+| 33,536 | 0.291975% | 1.932002% |
 | 65,536 | 7.122438% | 14.080670% |
 
-The reference optimizes 179 square steps including 28 pinned LITA bases, rectangular recursion, coordinate changes and tiled remainders. Both sides pay for linear maps, scalings, padding, assembly and conversions. The candidate can evaluate groups of products together on torsor grids. The [exact counts and plans](matrix-multiplication/cycle-samples.tsv) separate the extra effect of the six-label cycle from other grid options. These are arithmetic savings. GPU throughput remains unmeasured for these circuits.
+Three changes close the former ties at 11,392, 16,640, 16,768 and 33,536. A restriction removes unused ordered pairs on the six-label cycle. A common choice of three labels concentrates padding in the last contracted position. Six simultaneous rectangular products cover the border around a smaller square core. The [worked examples](matrix-multiplication/cycle-savings.md#three-constructions-for-the-remaining-multiples-of-128) include each cost and its reference.
 
-**Without any divisibility requirement**, the proof gives at least 0.10% at every order from 33,645 real or 25,209 complex. The 1% guarantee starts at 50,431 real or 32,500 complex. [Moving the section zeros](matrix-multiplication/cycle-eight.md#moving-the-section-zeros) lowers the cost of handling odd digit lengths and saves 0.236090% at real order 16,640.
+Smaller orders still have ties, including 3,328 in both fields, 3,687 for real inputs and 25,205 for complex inputs. The result concerns the specified family of circuits. Minimum tensor rank, memory traffic, numerical error and execution time are separate questions.
 
-[Proof and worked examples](matrix-multiplication/cycle-savings.md) · [Exact triple check](matrix-multiplication/triple_sharing.py) · [Finite verification](matrix-multiplication/cycle_prices.py) · [Reference and infinite proof](matrix-multiplication/batch-only.md) · [347 interval witnesses](matrix-multiplication/batch-only.tsv)
+[Proof and full bounds](matrix-multiplication/cycle-savings.md) · [Exact prices and plans](matrix-multiplication/cycle-samples.tsv) · [Finite verification](matrix-multiplication/cycle_prices.py) · [Infinite-range argument](matrix-multiplication/batch-only.md) · [347 interval witnesses](matrix-multiplication/batch-only.tsv)
 
 ## What further savings persist when both sides can batch
 

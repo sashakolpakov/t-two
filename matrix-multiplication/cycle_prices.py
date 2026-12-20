@@ -103,7 +103,7 @@ def lane_price(mode, record, n):
     """Only change the last contracted coordinate of the unmarked grid."""
     q, _, _, ab, out, (_, t, _, j) = record
     i, h = ceil(n, 3*q), ceil(n, 2*q)
-    m = ceil(n-2*(h-1)*q, 2*(q//t))
+    m = partial_lanes.last(t, ceil(n-2*(h-1)*q, 2**(j+1)))
     if m == t or h == 1:
         return INF
     point = partial_lanes.partial_point(t, m, j, i, h, mode)
@@ -118,7 +118,8 @@ def rectangles(n, p, mode):
             rect[i] = min(rect[i], rect_price(mode, record, i))
         method, t, a, _ = record[-1]
         if method == 14 and a == 0:
-            for i in chain(range(2*(q//t), n, 2*(q//t)), range(3*q, n, 3*q), (n,)):
+            extra = range(416*(q//512), n, 2*q) if t == 8 else ()
+            for i in chain(range(2*(q//t), n, 2*(q//t)), range(3*q, n, 3*q), extra, (n,)):
                 rect[i] = min(rect[i], lane_price(mode, record, i))
     for i in range(n-1, 0, -1):
         rect[i] = min(rect[i], rect[i+1])
@@ -375,8 +376,8 @@ def direct(n, mode, tables, cycle):
             i, j = ceil(x, q), ceil(y, inner)
             if p == 14 and tag[2] == 0:
                 t, depth = tag[1], tag[3]
-                m = ceil(y-(j-1)*q, q//t)
-                if j > 1 and m < t:
+                m = partial_lanes.last(t, ceil(y-(j-1)*q, 2**depth))
+                if j > 1 and m != t:
                     live = partial_lanes.retained(t, m)*7**depth
                     def simple(h):
                         base = (2*h-1)*i*i
@@ -414,15 +415,16 @@ def direct(n, mode, tables, cycle):
 
 
 # Same reference and large-order proof as batch_only.py.
-BANDS = {1: ((33645, 10), (50431, 100)),
-         2: ((25209, 10), (32500, 100), (38645, 200), (50191, 300), (50439, 400))}
+BANDS = {1: ((3688, 1), (33619, 10), (38644, 100)),
+         2: ((25206, 1), (25208, 10), (25223, 100), (38645, 200), (50191, 300), (50439, 400))}
 COMMON_TIES = (1664, 1920, 2176, 2432, 2816, 2944, 3328)
 TIES = {1: COMMON_TIES, 2: COMMON_TIES}
-SAMPLES = (1024, 1536, 1664, 1792, 1920, 2048, 2176, 2432, 2816, 2944, 3072, 3328,
-           4096, 4608, 6144, 7168, 8192, 9728, 9856, 10000, 11392, 12288, 13312,
-           14848, 16384, 16640, 16768, 19456, 21504, 22016, 24576, 25088, 25209,
-           29184, 32256, 32500, 32768, 33280, 33536, 33645, 38912, 40960, 44032,
-           45056, 49152, 50400, 59319, 65536)
+SAMPLES = (1024, 1536, 1664, 1792, 1920, 2048, 2176, 2432, 2816, 2944, 3072,
+           3328, 3456, 3687, 3688, 4096, 4608, 5952, 5956, 6144, 7168, 8192,
+           9728, 9856, 10000, 11392, 12288, 13312, 14848, 16384, 16640, 16768, 19456,
+           21504, 22016, 24576, 25088, 25205, 25206, 25209, 25223, 29184, 32256, 32500,
+           32768, 33280, 33536, 33600, 33645, 38644, 38912, 40960, 44032, 45056, 49152,
+           50400, 59319, 65536)
 
 
 def bridge(f):
@@ -498,11 +500,21 @@ def panel_rim(c, n, cycle):
     return best
 
 
-def optimized(c, n, cycle=True):
+def optimized(c, n, cycle=True, reference=None):
     arr = c.candidate if cycle else c.control
     options = [rim_minimum(c.table, n, arr), panel_rim(c, n, cycle)]
     if cycle:
         options.append(cycle_rim(c, n))
+    # Reuse the exact tiled border of the reference with a new grid on its core.
+    if reference is not None and reference[1] < n:
+        old, inner, tile = reference
+        rim = old-c.table.value[inner]
+        grids = [panel_rim(c, inner, cycle)]
+        if cycle:
+            grids.append(cycle_rim(c, inner))
+        for cost, s, tag in grids:
+            if tag:
+                options.append((cost+rim, s, f"{tag}+rim({inner},{tile})"))
     return min(options, key=lambda plan: plan[0])
 
 
@@ -524,8 +536,12 @@ def target(n, w):
     if n % 2048 == 0:
         return 100 if w == 1 else 300
     if n % 1024 == 0:
-        return 30 if w == 1 else 57
-    return 17 if w == 1 else 15
+        return (30 if n < 4096 else 100) if w == 1 else 57
+    if n % 512 == 0:
+        return (17 if n < 3584 else 59) if w == 1 else (15 if n < 3584 else 36)
+    if n < 3456:
+        return 1
+    return (23 if n % 256 == 0 else 9) if w == 1 else 3
 
 
 def verify(c):
@@ -545,13 +561,17 @@ def verify(c):
         if not covers(n, f, z, p, bp):
             fallback += 1
             if not covers(n, f, z, p, bp, feasible=border_bound(c, n)):
-                raise ArithmeticError(f"gap in all-order estimate at {w,n,bp}")
+                ref = rim_minimum(c.table, n)
+                trial = optimized(c, n, reference=ref)
+                if 10000*(ref[0]-trial[0]) < bp*ref[0]:
+                    raise ArithmeticError(f"gap in all-order estimate at {w,n,bp,ref,trial}")
     print(w, "all integers verified", BANDS[w], "border fallback", fallback, flush=True)
     ties = []
     for n in range(1536, MAX, 128):
-        bp = target(n, w) if n % 512 == 0 else 1
+        bp = target(n, w)
         if not covers(n, f, z, p, bp):
-            old, new = rim_minimum(c.table, n)[0], optimized(c, n)[0]
+            ref = rim_minimum(c.table, n)
+            old, new = ref[0], optimized(c, n, reference=ref)[0]
             if n % 512 and new == old:
                 ties.append(n)
             elif 10000*(old-new) < bp*old:
@@ -566,12 +586,13 @@ def verify(c):
 
 def sample(c, tables, n):
     w = c.table.width
-    old = rim_minimum(c.table, n)[0]
+    ref = rim_minimum(c.table, n)
+    old = ref[0]
     values = [old]
     plans = []
     for cycle in (False, True):
         arr = c.candidate if cycle else c.control
-        bill, s, b = optimized(c, n, cycle)
+        bill, s, b = optimized(c, n, cycle, ref)
         mode = 0
         panels = str(b).startswith("six(")
         if w == 2:
@@ -579,8 +600,11 @@ def sample(c, tables, n):
             mode = 1 if not panels and arr[s] == plain[s] else 2
         specific = tables[mode].candidate if cycle else tables[mode].control
         if panels:
-            rim, _ = six_panels.border(n, s, w, int(b[4:-1]))
-            if specific[s]+rim+9*(w-1)*n*n != bill:
+            name, _, extra = b.partition("+")
+            side = ref[1] if extra else n
+            outside = ref[0]-c.table.value[side] if extra else 0
+            rim, _ = six_panels.border(side, s, w, int(name[4:-1]))
+            if specific[s]+rim+9*(w-1)*side*side+outside != bill:
                 raise ArithmeticError("panel conversion")
         elif specific[s]+(9*s*s if mode == 2 else 0) != arr[s]:
             raise ArithmeticError("exterior conversion")

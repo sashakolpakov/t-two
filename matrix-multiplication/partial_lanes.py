@@ -56,6 +56,9 @@ def polynomial():
 
 @cache
 def retained(t, m):
+    if (t,m) == (8, "208"):
+        # The compressed support count is certified independently by literal().
+        return 275436236
     if not 0 < m < t:
         raise ValueError("need between one and t-1 ordinary digits")
     return sum(v*(t-1)**a*m**b*(t-1-m)**c for (a,b,c),v in polynomial().items())
@@ -91,9 +94,18 @@ def cut(t, a, b):
     return q, r-lost, l-save, l-save, z-save-lost+4*t**4-q*q
 
 
+def last(t, residual):
+    """Count one extra strip of width two at t=8 when the capacity suffices."""
+    if t == 8 and 192 < residual <= 208:
+        return "208"
+    return (residual-1)//(t*t)+1
+
+
 def literal(t, m):
     """Rebuild the active slot masks from each row's actual digit columns."""
-    full = (1 << len(ROWS))-1
+    split = m == "208"
+    pieces = 2 if split else 1
+    full = (1 << (pieces*len(ROWS)))-1
     transitions = []
     for j in range(9):
         center = next(s for s in SLOTS if CENTERS[s] >> j & 1)
@@ -103,13 +115,23 @@ def literal(t, m):
             omitted = next(s for s in SLOTS if row[s] >> j & 1)
             partner = next(s for s in partners if s != omitted)
             root = partners.index(partner)
-            for x in range(t+1):
-                columns[omitted][x] |= 1 << i
-                if x == root or (j == PICK[i] and not 2 <= x <= m+1):
-                    continue
-                columns[center][root] |= 1 << i
-                columns[center][x] |= 1 << i
-                columns[partner][x] |= 1 << i
+            for piece in range(pieces):
+                flag = 1 << (pieces*i+piece)
+                allowed = range(t+1)
+                if j == PICK[i]:
+                    if split:
+                        allowed = (5,) if piece else range(2,5)
+                    else:
+                        allowed = range(2,m+2)
+                elif piece and j == next(h for h in range(9) if h != PICK[i] and row[2] >> h & 1):
+                    allowed = (2,3)
+                for x in range(t+1):
+                    columns[omitted][x] |= flag
+                    if x == root or x not in allowed:
+                        continue
+                    columns[center][root] |= flag
+                    columns[center][x] |= flag
+                    columns[partner][x] |= flag
         transitions.append(Counter(zip(*columns, strict=True)))
     current = Counter({(full, full, full): 1})
     for step in transitions:
@@ -157,7 +179,10 @@ def check():
                 raise ArithmeticError((t,m))
     if (retained(8,2), retained(8,3)) != (194433317,257951077):
         raise ArithmeticError("last-coordinate count")
-    print("literal support matches all 13 cases, t=8 counts", retained(8,2), retained(8,3))
+    if literal(8,"208") != retained(8,"208"):
+        raise ArithmeticError("two strips")
+    print("literal support matches 13 single strips and the double strip",
+          retained(8,2), retained(8,3), retained(8,"208"))
 
 
 if __name__ == "__main__":
