@@ -11,6 +11,8 @@ $$
   7^j-4^j+j4^{j-1}.
 $$
 This gives **41 additions at depth two and 2,401 at depth four**.
+The same bound holds for the larger class of circuits with mixed
+intermediates described below.
 
 ## The three slot maps
 
@@ -72,7 +74,53 @@ gate would already produce a simple tensor and the lower bound applies.
 
 The count concerns forward maps, including the forward **test** map
 before output transposition. It fixes the target directions in the table.
-At higher depths the one-axis argument leaves arbitrary mixed intermediate
+At higher depths the one-axis argument alone leaves mixed intermediate
 wires open. Changing the child maps by parent term can also change the
 target directions. The result gives no lower bound for unrestricted
 matrix multiplication.
+
+
+## Allowing mixed intermediate wires
+
+Call a wire *simple* if its coefficient vector separates across all binary axes, and *mixed* otherwise. Track the same spans as before using only simple wires seen so far.
+
+Cut the circuit at every simple wire. Keep a copy of that wire as an input wherever it is consumed. In each remaining connected group of gates the internal wires are mixed. A simple output gate that reads two mixed wires joins their groups. Connectivity ignores edge directions. Discard dead gates, zero wires and proportional redundancies. The bound still holds if each group satisfies either condition below.
+
+1. It produces only one simple output. This allows arbitrary intermediate sums and internal reuse.
+2. All its simple inputs and outputs agree up to factorwise proportionality outside at most two axes. This allows arbitrary reuse and many simple outputs.
+
+A direct addition of simple wires fits condition 1. These rules also allow **isolated mixed gates with unrestricted fan-out** when each use adds a simple input to give a simple output.
+
+### How far one dependence reaches
+
+In a minimally dependent family of $m$ nonzero simple tensors, at most $m-2$ axes vary in direction. Distinguish one member $u$ and join each other member to the axes where its direction differs from that of $u$. Write $N(B)$ for the axes neighboring a subset $B$ of the other members.
+
+If all other members could be matched to distinct neighboring axes, a product of linear functionals could kill every other member while preserving $u$. Use its matched axis to kill each member, choosing all remaining functionals nonzero on $u$. This contradicts dependence. By Hall's marriage theorem take $B$ maximizing the positive deficiency $|B|-|N(B)|$. The remaining members can be matched outside $N(B)$, since for every subset $C$ of them maximality gives
+$$
+ |N(C)\setminus N(B)|\ge |C|.
+$$
+Contract only outside $N(B)$, killing those remaining members and preserving $u$. All members of $B$ share the outside factor directions of $u$. Contraction is injective on the subspace with those outside factors fixed. Thus we have a dependence among $u$ and $B$ in the original space. Minimality forces $B$ to contain all $m-1$ other members, and positive deficiency gives the bound.
+
+### Paying for the dimension increases
+
+Charge one increase to a simple output with $b=t\ge1$ if it increases the span for $k=t+1$. Any extra increases are for $k\ge t+2$. A required target has $t=0$, so all its increases are extra. We show that the extra increases in each group number at most its count $g$ of mixed gates.
+
+Under condition 1 the group has $g+1$ binary gates. At least $g$ input edges are internal, leaving at most $g+2$ boundary inputs. Represent the output by a minimal subset of these inputs. Together they are minimally dependent, so at most $g+1$ axes vary. Each input in this representation has $b\le t+g+1$. For $k>t+g+1$ the inputs already belong to the tracked span. At most $g$ indices from $t+2$ through $t+g+1$ remain.
+
+Under condition 2 let $c$ count missing factors on the fixed outside axes. Every simple boundary wire has $c\le b\le c+2$. The only possible extra increase is at $t=c$, $k=c+2$. All inputs with $b=c+2$ lie on a single line, with both variable factors missing. When each output is formed, all its simple input ancestors in the group except this line already belong to the tracked span for $k=c+2$. Once an output increases that span using the line, the line itself belongs to the span. This gives at most one extra increase across the group. A group with no mixed gate already satisfies condition 1.
+
+Summing and charging the simple auxiliary outputs as before proves the bound. The argument counts each increase when its simple wire appears, allowing the groups to be interleaved in time.
+
+### Why an isolated mixed gate qualifies
+
+Write a mixed sum as $U+V$ with simple summands, absorbing scalars into the factors. They differ on a set $L$ of at least two axes. A simple output using the sum and one further simple input gives a second two-term decomposition of the same mixed tensor. Flattening against a single axis has rank two exactly on $L$, so both decompositions agree on $L$ as a set and on the outside factor directions.
+
+For $|L|=2$ this proves condition 2 for all uses at once. For $|L|\ge3$ flatten along one axis in $L$. The two products on the remaining axes differ on at least two axes. Their span contains just their own two simple directions by the rank argument above. Any other decomposition must use these directions. Independence then determines their partners as well. The simple output was already an input up to scale and can be bypassed.
+
+## Consequence for the real order 128 tie
+
+The matched order-128 plan uses four binary levels and $7^4=2,401$ ordinary products of side eight. Each costs $8^2(2\cdot8-1)=960$. For the fixed scalar maps acting separately at each block address, both encoders and the forward test need at least 2,401 additions each under the conditions above. Require the same conditions on the forward test obtained by reversing the decoder. A live decoder with $a$ additions, 2,401 inputs and 256 outputs reverses with at most $a+256-2,401$ additions, by summing fan-outs minus one. Hence its charge is at least $2,401+(2,401-256)$. The total is at least
+$$
+ 2,401\cdot960+64\big(3\cdot2,401+2,401-256\big)=2,903,232.
+$$
+The reference attains this. To lower this count by rescheduling these fixed maps requires a connected calculation with multiple simple outputs across at least three varying axes in an encoder or in the reversed decoder. Other product decompositions, different leaf algorithms and joint processing across block addresses remain open.
