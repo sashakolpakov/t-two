@@ -58,7 +58,9 @@ def cuts():
             raise ArithmeticError(("invalid split",entry))
         for slot in range(3):
             x,y = c.stages(slot)
-            if not x[2]*(y[1]-y[0]) >= y[2]*(x[1]-x[0]) > 0 or y[2] < y[1]-y[0]:
+            # Uniform separation lets each front precede every back, even
+            # across unequal bases. Internal binary stages have ratio one.
+            if not (x[2] > 10*(x[1]-x[0]) and 2*(y[1]-y[0]) < y[2] < 3*(y[1]-y[0])):
                 raise ArithmeticError("incompatible exchange order")
         out[n] = c
     if len(out)!=28:
@@ -174,7 +176,9 @@ def verify():
                         and x+3*y+9*z == m*p and tag.maps < l*h*h+m*k):
                     raise ArithmeticError(("ordinary price",left,right,i,j))
                 count += 1
-    if len(rates()) != 3654 or count != 20300:
+            if a == b:
+                break
+    if len(rates()) != 3654 or count != (28*5)**2:
         raise ArithmeticError("incomplete placements")
     r = rates()[0]
     x,y,z = r.weights

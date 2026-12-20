@@ -2,7 +2,33 @@
 
 How many scalar multiplications suffice to multiply two arbitrary complex $n\times n$ matrices exactly? A formula for all entries of $AB$ gives an upper bound. Establishing a minimum also requires a lower bound.
 
-## How much arithmetic do the torsor grids save?
+## Where the arithmetic advantage persists
+
+**At every power of two from 2,048, the combined construction saves at least 2% of the arithmetic in both fields.** At every multiple of 1,024 from 2,048 the bound is 0.75%. At every multiple of 128 from 3,456 it is 0.4%. All three guarantees continue without an upper cutoff.
+
+The control optimizes 179 square steps including 28 LITA bases, shares paths, and has the same shortened linear maps, binary basis changes, rectangular split, complex coordinate options and tiled border. The new construction can also use **torsor grids** and **exchange the order of the linear maps in two tensor factors**. The exchange does each expensive change of coordinates before expanding the other factor. Both methods pay for all real additions, subtractions, scalar products and nonunit scalings for one dense product, including conversions and assembly.
+
+| Order | Real operations saved | Complex operations saved |
+|---:|---:|---:|
+| 1,024 | 0% | 0% |
+| 2,048 | 2.9833% | 3.3388% |
+| 4,096 | 4.6994% | 4.9050% |
+| 8,192 | 5.2103% | 2.2845% |
+| 13,312 | 1.6845% | 1.3352% |
+| 16,384 | 3.5827% | 3.9817% |
+| 25,600 | 1.5688% | 1.0773% |
+| 32,768 | 4.4445% | 4.9173% |
+| 65,536 | 5.1012% | 12.3760% |
+
+At 4,096 real the grids give the entire saving. At 25,600 real the grids tie the control and the exchange removes 100,305,088,800 linear operations while preserving all 2,289,779,310,000 variable products. At 13,312 real the cheaper circuit uses **more** products. The percentages measure total arithmetic. The [product count question](#a-product-count-guarantee-from-order-7680) is separate. No GPU speedup or minimum rank follows.
+
+**For arbitrary integer orders**, including unaligned sides, the minimum saving is 0.01% from 3,687 real and 3,656 complex. It reaches 0.5% from 5,953 real and 3,658 complex and 1% from 60,490 real and 38,659 complex. The immediately preceding orders for the first guarantee tie. Smaller practical orders such as 128, 256 and 1,024 also tie.
+
+[Proof and comparison contract](matrix-multiplication/double-lift.md) · [Four prices by order](matrix-multiplication/double-lift.tsv) · [Finite verifier](matrix-multiplication/lift_comparison.py) · [Unbounded proof checker](matrix-multiplication/grid_tail.py) · [Interval certificates](matrix-multiplication/grid-tail.tsv)
+
+## Earlier comparison isolating the torsor grids
+
+This comparison predates the common corner change and the exchange of two lifts. Its control and percentages use the earlier prices throughout.
 
 For all 16 multiples of 4,096 through 65,536, adding the grids saves **at least 3.2374% for real inputs and 2.2984% for complex inputs**. The control uses the same optimized recursion, including path sharing, the shorter order-four and rectangular maps and 28 LITA bases. The second comparison gives the control the previous grids too, isolating the extra saving from the revised grid maps.
 
