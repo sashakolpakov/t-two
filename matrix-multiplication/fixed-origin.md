@@ -32,7 +32,7 @@ $$
 \end{aligned}
 $$
 Here $(a,b',c,f)=Y(i,j)$, so $A=a+c$, $C=c+f$, $B=a+b'$ and $E=b'+f$.
-Only the second line of entry computations involving $c$ and its descendants
+Only the last line of this display
 depends on the origin. The four path forms on the diagonal are $(0,u_i,0,u_i)$.
 
 The pin is particularly simple. Let $\bar c_{ij}=x_2(i,j)-x_2(j,j)$ and put
