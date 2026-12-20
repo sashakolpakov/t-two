@@ -46,6 +46,12 @@ saving is 1,251,068,600 operations. The separate-factor option already
 saves 28.34% of products. Allowing mixed products contributes only about
 0.33 percentage points here.
 
+The [Metal kernel comparison](fused-sections.md) separates the change
+of outer maps from polarization. Keeping the same two axes with plain
+leaves saves 26.15% of variable products and 2.79% of total arithmetic
+against the recorded reference. This version gave the fastest signed
+path kernels among the four layouts and formulas tested.
+
 The [full table](product-budget.tsv) includes every order in the claim.
 The smallest mixed-menu product reduction is 5.34% at complex order
 10,240. For reductions in **each** count at once, including every

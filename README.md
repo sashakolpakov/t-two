@@ -15,6 +15,14 @@ fewer products. If the objective is the **lowest total arithmetic**,
 a different circuit saves 4.90% of total operations there. None of
 these numbers measures elapsed time.
 
+[Matched Metal kernels](matrix-multiplication/fused-sections.md) now
+cover the delayed triangle sums and signed paths in the complex 4,096
+plan. On Apple M5, fusing the input sums with their products reduced
+median GPU time from **1.671 to 1.171 ms** for 32 triangle sections.
+For the signed paths, the fastest kernels used ordinary products.
+Both results concern encoded blocks. End-to-end GEMM timing for this
+plan remains open. [Raw samples](matrix-multiplication/joint-kernels.json)
+
 [Polynomial identity and proof](matrix-multiplication/polynomial-prices.md) ·
 [All 60 product comparisons](matrix-multiplication/product-budget.tsv) ·
 [90 reoptimized price comparisons](matrix-multiplication/polynomial-prices.tsv)
