@@ -2,6 +2,8 @@
 from collections import Counter
 from functools import cache
 
+import shortened
+import sparse_grid
 from centered import PROFILE, certificate
 from counts import upper_bound
 from order_cover import BASES, blocks, ceil_div
@@ -19,7 +21,7 @@ def root(q, degree):
     return t
 
 
-def menu(q, extended, mixed=False):
+def menu(q, extended, mixed=False, pruned=False):
     prices = {1:min(blocks(q), upper_bound(q,True)[0]) if mixed else blocks(q)}
     offers = list(PUBLISHED.items())
     if extended:
@@ -29,12 +31,19 @@ def menu(q, extended, mixed=False):
         charge = sum(c*m**(3*degree-i) for i,c in enumerate(coefficients))
         if charge < prices.get(p, p*prices[1]):
             prices[p] = charge
+    if extended and pruned:
+        t = root(q, 3)
+        for p, bound in ((13, sparse_grid.rank_bound), (14, sparse_grid.rank_bound),
+                         (23, shortened.rank_bound), (24, shortened.rank_bound)):
+            charge = bound(p, t)
+            if charge < prices.get(p, p*prices[1]):
+                prices[p] = charge
     return prices
 
 
-def solve(r, q, extended, mixed=False):
+def solve(r, q, extended, mixed=False, pruned=False):
     """Cover at least r slots, paying full price for any partly filled group."""
-    prices = menu(q,extended,mixed)
+    prices = menu(q,extended,mixed,pruned)
     cost, parent = [0], [0]
     for k in range(1,r+1):
         price,p = min((c+cost[max(0,k-p)],p) for p,c in prices.items())
@@ -48,7 +57,7 @@ def solve(r, q, extended, mixed=False):
     return cost[-1], dict(groups)
 
 
-def square(n, extended, allow_fringe=False):
+def square(n, extended, allow_fringe=False, pruned=False):
     best = menu(n,False,allow_fringe)[1],1,n,{1:1},()
     for d,r in sorted(BASES.items()):
         q = ceil_div(n,d)
@@ -58,11 +67,11 @@ def square(n, extended, allow_fringe=False):
             if small and 10*d*small**3 >= 9*n:
                 candidates.append((small**3, mixed_fringe(n,d*small**3)))
         for width, rim in candidates:
-            prices = menu(width,extended,allow_fringe)
+            prices = menu(width,extended,allow_fringe,pruned)
             extra = sum(x[0] for x in rim)
             if all(c*r >= (best[0]-extra)*p for p,c in prices.items()):
                 continue
-            charge, mix = solve(r,width,extended,allow_fringe)
+            charge, mix = solve(r,width,extended,allow_fringe,pruned)
             if charge+extra < best[0]:
                 best = charge+extra,d,width,mix,rim
     return best
@@ -87,7 +96,14 @@ def main():
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("orders", nargs="*", type=int)
-    orders = parser.parse_args().orders
+    parser.add_argument("--pruned", action="store_true", help="include shortened and sparse grids")
+    args = parser.parse_args()
+    orders = args.orders
+    if args.pruned:
+        for p in (13, 14):
+            sparse_grid.certificate(p)
+        for p in (23, 24):
+            shortened.plan(p)
     if any(n < 1 for n in orders):
         parser.error("matrix orders must be positive")
     for p in PROFILE:
@@ -95,7 +111,7 @@ def main():
     for n in orders or (1024,2048,3072,4096,6144,8192,10000,12288,16384,24576,32768,65536):
         print(f"n={n}, previous mixed menu {upper_bound(n,True)[0]}")
         for rim in (False,True):
-            old, new = [square(n,more,rim) for more in (False,True)]
+            old, new = [square(n,more,rim,args.pruned) for more in (False,True)]
             print("fringe option" if rim else "padded only",old,new,
                   f"{1-new[0]/old[0]:.3%}")
 

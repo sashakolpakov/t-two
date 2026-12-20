@@ -2,7 +2,30 @@
 
 To separate the contribution of the [new supports](centered.md) from the choice of blocking, [the calculator](batch_compare.py) minimizes twice over the same list of outer tensors, singleton circuits and padding choices. Only the available simultaneous formulas change. Each column counts input-dependent complex scalar multiplications for **one dense square matrix product**. Matrix sizes refer to the original order before any padding.
 
-## Bilinear schedules
+## Sparse and shortened grids
+
+Run `python3 -B batch_compare.py --pruned` to add the [two excluded points](sparse-grid.md) on the 13- and 14-product supports and [shortened corrections](shortened.md) on 23 and 24. Both reference columns use the five published batch formulas and the same blocking options as their respective candidate column. The mixed comparison permits the same alternative scalar leaves and fringe choices on both sides. Each number counts input-dependent complex products for the full square multiplication.
+
+| Order | Bilinear reference | New | Saving | Mixed reference | New | Saving |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1,024 | 201,072,400 | 201,072,400 | 0.000% | 201,072,400 | 201,072,400 | 0.000% |
+| 2,048 | 1,351,819,707 | 1,325,118,120 | 1.975% | 1,347,512,355 | 1,320,810,768 | 1.982% |
+| 3,072 | 4,261,625,379 | 4,162,608,239 | 2.323% | 4,144,189,113 | 4,144,189,113 | 0.000% |
+| 4,096 | 9,298,091,736 | 9,084,479,040 | 2.297% | 9,092,667,826 | 8,740,734,990 | 3.871% |
+| 6,144 | 28,988,558,632 | 28,052,770,318 | 3.228% | 27,959,551,965 | 27,959,551,965 | 0.000% |
+| 8,192 | 61,663,043,831 | 54,595,044,930 | 11.462% | 61,661,608,047 | 54,595,044,930 | 11.460% |
+| 10,000 | 110,265,117,308 | 95,728,474,656 | 13.183% | 110,262,819,916 | 95,728,474,656 | 13.182% |
+| 12,288 | 179,241,010,238 | 162,367,544,102 | 9.414% | 179,235,267,102 | 162,367,544,102 | 9.411% |
+| 16,384 | 372,324,824,994 | 326,040,952,622 | 12.431% | 368,971,980,750 | 326,040,952,622 | 11.635% |
+| 24,576 | 1,094,696,351,269 | 1,040,334,702,609 | 4.966% | 1,093,019,929,147 | 1,040,334,702,609 | 4.820% |
+| 32,768 | 2,349,937,167,564 | 2,268,955,109,793 | 3.446% | 2,349,937,167,564 | 2,267,278,687,671 | 3.517% |
+| 65,536 | 15,608,310,513,360 | 14,805,656,840,325 | 5.142% | 15,607,192,898,612 | 14,805,656,840,325 | 5.136% |
+
+At 2,048 both bilinear columns select three groups of 14 and six single products of order 512. At 3,072 the 153-term outer tensor now uses ten groups of 14 and one of 13. At 4,096 it takes 24 groups of 14. The changes to the scalar map support account for the savings in these rows. At 6,144 the [separate unequal-size construction](asymmetric.md) improves the new bilinear total further to 27,466,896,124 and gives a mixed count of 26,943,149,068. It changes the blocking, so those values are outside this table.
+
+The [full arithmetic comparison](arithmetic-cover.md) charges linear maps, allows inner matrix blocks, and uses a recursive reference optimized for arithmetic. Its eligible circuits and objective differ. These product counts do not predict throughput.
+
+## Original bilinear schedules
 
 The reference has the five exact square batch formulas of [Solomonik and Bläser, Table 3](https://arxiv.org/pdf/2610.26563v2#page=29) with capacities 6, 14, 28, 38 and 105. The extended column adds 23, 24, 28 and 29 with the costs proved here. Both can use ordinary square compositions. No approximate or border-rank formula participates.
 

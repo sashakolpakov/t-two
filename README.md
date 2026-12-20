@@ -2,6 +2,31 @@
 
 How many scalar multiplications suffice to multiply two arbitrary complex $n\times n$ matrices exactly? A formula for all entries of $AB$ gives an upper bound. Establishing a minimum also requires a lower bound.
 
+## Arithmetic at practical orders
+
+**A uniform saving of at least 0.5% in arithmetic holds from order 10,000 for complex inputs and 13,500 for real inputs.** Both sides can peel off a narrow rim and optimize the remaining square computation. The proof includes all odd orders and sizes between convenient factorizations. At smaller orders there are both gains and losses.
+
+The comparison optimizes the reference over 28 even LITA bases through size 64, Strassen–Winograd, six smaller schemes and ordinary multiplication at any stopping size. For complex matrices both sides can switch to three real products at any recursive subproblem. Both charge padding, input and output transformations, additions and fixed scalings. The table uses the [reference with an optional rim](matrix-multiplication/rim-cover.md), including its full search over core and tile sizes.
+
+| Order | Complex reference, real ops | Complex with batches, real ops | Saving | Real-input saving |
+|---:|---:|---:|---:|---:|
+| 2,048 | 19,563,332,608 | 23,750,855,842 | -21.40% | -26.75% |
+| 4,096 | 134,283,615,232 | 139,475,150,808 | -3.87% | -8.96% |
+| 6,144 | 414,805,765,120 | 404,675,579,040 | 2.44% | -2.32% |
+| 8,192 | 929,346,454,528 | 851,633,954,048 | 8.36% | 4.49% |
+| 10,000 | 1,657,851,312,896 | 1,534,601,888,000 | 7.43% | 4.00% |
+| 12,288 | 2,875,038,576,640 | 2,503,743,956,160 | 12.91% | 10.17% |
+| 16,384 | 6,280,393,535,096 | 5,486,937,500,672 | 12.63% | 12.84% |
+| 16,500 | 6,467,064,284,428 | 6,285,877,435,936 | 2.80% | 2.27% |
+
+For [square recursion without the rim](matrix-multiplication/arithmetic-cover.md), the guarantees begin at **2% complex and 1% real from 17,000**, rising to **8% from 60,000** and **10% from 131,072** for both. The same analysis also gives the reference its fixed scalings for free in a separate sensitivity check.
+
+These are arithmetic bounds for a single matrix product. The complex columns allow conversion on both sides. Negative savings are losses. The new schedules have no GPU timings or finite-precision stability certificate. The [previous GPU measurements](#matched-gpu-timings-with-a-separate-correction-pass) concern a different algorithm.
+
+The useful step is to place small matrix blocks at points of the torsor grid. When one slot always participates on an axis, the other two can exclude distinct points. This avoids products that cannot affect any output. At 8,192 the full batch calculation already accounts for most of the gain. Excluding points saves a further 11,107,860,192 real operations.
+
+[Proof with remainders](matrix-multiplication/rim-cover.md) · [Recursive comparisons](matrix-multiplication/arithmetic-cover.md) · [Sparse sections and memory bounds](matrix-multiplication/sparse-grid.md) · [All-order verifier](matrix-multiplication/rim_cover.py) · [Base costs](matrix-multiplication/practical_bases.py)
+
 ## Centered products on nine cyclic torsors
 
 **Every integer order $n\ge10{,}000$ has a bilinear construction below $n^{\log_{32}(14180)}$.** This is the padding-free power law of the [LITA-32 recursion](https://github.com/khoruzhii/lita/blob/1486ce42b393f689f509ecd79717f8bc98a9d57b/README.md#lita). It equals the actual recursive count at powers of 32. The construction also strictly improves the previous mixed-input calculator throughout that range.
@@ -16,18 +41,22 @@ Each translated section sums to zero on one coordinate. On a coordinate shared b
 
 ### Matched comparisons at practical orders
 
-The next columns count **complex products for one matrix multiplication**. Both searches have the same outer tensors, single-product circuits and padding choices. The reference includes all five exact square batch formulas in Solomonik and Bläser's Table 3. The extended search adds the four supports computed here. [Full comparisons, including mixed scalar schedules](matrix-multiplication/batch-comparison.md)
+The columns count **complex scalar multiplications** for one product under the bilinear model. Both searches have the same outer tensors, single-product circuits and padding choices. The reference includes all five exact square batch formulas in Solomonik and Bläser's Table 3. The new column includes [shorter correction grids](matrix-multiplication/shortened.md) and [sparse sections](matrix-multiplication/sparse-grid.md). [Full product comparisons, including mixed scalar schedules](matrix-multiplication/batch-comparison.md)
 
 | Order | Bilinear reference | With new batches | Reduction |
 |---:|---:|---:|---:|
-| 2,048 | 1,351,819,707 | 1,351,819,707 | 0% |
-| 4,096 | 9,298,091,736 | 9,298,091,736 | 0% |
-| 8,192 | 61,663,043,831 | 54,845,859,375 | 11.056% |
-| 12,288 | 179,241,010,238 | 162,904,453,181 | 9.114% |
-| 16,384 | 372,324,824,994 | 327,450,261,054 | 12.053% |
-| 32,768 | 2,349,937,167,564 | 2,271,069,072,441 | 3.356% |
+| 1,024 | 201,072,400 | 201,072,400 | 0.000% |
+| 2,048 | 1,351,819,707 | 1,325,118,120 | 1.975% |
+| 3,072 | 4,261,625,379 | 4,162,608,239 | 2.323% |
+| 4,096 | 9,298,091,736 | 9,084,479,040 | 2.297% |
+| 6,144 | 28,988,558,632 | 28,052,770,318 | 3.228% |
+| 8,192 | 61,663,043,831 | 54,595,044,930 | 11.462% |
+| 10,000 | 110,265,117,308 | 95,728,474,656 | 13.183% |
+| 12,288 | 179,241,010,238 | 162,367,544,102 | 9.414% |
+| 16,384 | 372,324,824,994 | 326,040,952,622 | 12.431% |
+| 32,768 | 2,349,937,167,564 | 2,268,955,109,793 | 3.446% |
 
-The [ordinary real arithmetic analysis](matrix-multiplication/batch-linear.md) uses **only 24-product batches** and counts the linear maps, including recovery. At 16,384 it costs 40.79% fewer real operations than the specified padded $22\cdot22\cdot34$ LITA schedule. At 32,768 it costs 36.12% fewer than $32^3$. At the latter size this schedule uses slightly more products than the minimum in the preceding table. The hardware speed and floating-point behavior of the new constructions remain unmeasured.
+[Unequal digit lengths](matrix-multiplication/asymmetric.md) give a separate count of 27,466,896,124 at 6,144. That construction changes the splits, so it is excluded from this table. The [original fixed-schedule arithmetic analysis](matrix-multiplication/batch-linear.md) counts a full 24-product batch. The optimized arithmetic comparison above also varies the block sizes and the recursion.
 
 Two separate results explain the limits of changing a few LITA terms at a time. [The rank obstruction](matrix-multiplication/path-obstruction.md) rules out improvements confined to individual components at orders 32 and 1,024. [Disjoint two-by-two products](matrix-multiplication/cube-packing.md) reduce the third tensor power, with much smaller savings than batching.
 
