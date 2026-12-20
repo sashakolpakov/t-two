@@ -9,8 +9,10 @@ products made the best measured implementation slower.
 
 These are tests of two parts of the [order-4,096 circuit](polynomial-prices.md).
 They start from resident encoded blocks and finish at their local output
-wires. The full dense multiplication, its accuracy and its speed relative
-to LITA or a library GEMM remain unmeasured for this circuit.
+wires. The [complete GEMM comparison with LITA](stream-gemm.md)
+uses ordinary leaves with the two transformed tensor maps and streams
+the three projections separately. Timing this exact mixed circuit and
+comparing either schedule with a library GEMM remain open.
 
 ## Matched measurements
 

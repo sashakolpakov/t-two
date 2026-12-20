@@ -4,6 +4,20 @@ How many real operations suffice to multiply two arbitrary dense $n\times n$ mat
 
 ## What survives at practical orders?
 
+**Full Cartesian complex GEMM on Apple M5.** Against two levels of
+the pinned LITA-32 formulas on the same Metal backend, the transformed
+maps lowered median GPU time by **4.38% at 2,048, 8.25% at 3,072 and
+6.54% at 4,096**. At 4,096 a separate run with exactly the same
+variable product count as LITA saved **7.20%**. All methods passed
+the complex128 accuracy check. These measurements compare fixed
+tensor implementations with compensated arithmetic.
+
+[Theory, timings and comparison scope](matrix-multiplication/stream-gemm.md) ·
+[4,096 samples](matrix-multiplication/stream-4096.json) ·
+[Equal-rank repeat](matrix-multiplication/stream-equal-4096.json)
+
+### Minimizing products under an arithmetic budget
+
 At **2,048, 4,096, 8,192 and 16,384**, both real and complex matrix
 products can use **at least 11.5% fewer real variable products** while
 keeping total arithmetic at least 1% below the recorded equal-price
@@ -20,8 +34,9 @@ cover the delayed triangle sums and signed paths in the complex 4,096
 plan. On Apple M5, fusing the input sums with their products reduced
 median GPU time from **1.671 to 1.171 ms** for 32 triangle sections.
 For the signed paths, the fastest kernels used ordinary products.
-Both results concern encoded blocks. End-to-end GEMM timing for this
-plan remains open. [Raw samples](matrix-multiplication/joint-kernels.json)
+Both results concern encoded blocks. The full GEMM above uses plain
+leaves and three streamed projections. Timing the exact mixed-product
+plan remains open. [Section samples](matrix-multiplication/joint-kernels.json)
 
 [Polynomial identity and proof](matrix-multiplication/polynomial-prices.md) ·
 [All 60 product comparisons](matrix-multiplication/product-budget.tsv) ·

@@ -1,6 +1,7 @@
 """Check the streamed GEMM receipts and count sparse-map use at each level."""
 from argparse import ArgumentParser
 from collections import Counter
+from itertools import permutations
 from pathlib import Path
 from statistics import median
 from tempfile import TemporaryDirectory
@@ -54,12 +55,18 @@ def review(path,axes):
     assert gs.sha256(gs.shader(n).encode()).hexdigest()==data["source_sha256"]
     assert json.loads(json.dumps({k:gs.manifest(v) for k,v in axes.items()}))==data["stats"]
     order = data["order"]
-    assert data["rank_pairs"]=={"lita":["original","original"],"shear":["free","pinned"]}
+    specs = {"lita":["original","original"],"shear":["free","pinned"]}
+    if "equal" in data["rank_pairs"]:
+        specs["equal"] = ["pinned","pinned"]
+        assert len(order)==6 and set(map(tuple,order))==set(permutations(specs))
+    assert data["rank_pairs"]==specs
     assert data["limit"]==gs.LIMIT and not data["metal_fast_math"]
     assert data["warmups"]>=1 and data["threads_per_threadgroup"]==256
     with TemporaryDirectory() as directory:
         root = Path(directory)
-        plan,_ = gs.make_plan(root,n,axes,data["rank_pairs"],data["batch"],order,data["warmups"])
+        # Buffer IDs follow first use in the original construction order.
+        # The result JSON sorts method names alphabetically on disk.
+        plan,_ = gs.make_plan(root,n,axes,specs,data["batch"],order,data["warmups"])
         assert gs.sha256(json.dumps(plan,sort_keys=True).encode()).hexdigest()==data["plan_sha256"]
         rng = np.random.default_rng(data["seed"])
         checks = {}
@@ -88,16 +95,18 @@ def review(path,axes):
         print(method,bill,error["relative_frobenius"])
     for key in ("samples_ms","submit_ms"):
         pairs = data[key]
-        assert set(pairs)=={"lita","shear"}
+        assert set(pairs)==set(specs)
         assert all(sorted(x)==sorted(pairs) for x in order)
         assert all(len(seq)==len(order) and all(x>0 and math.isfinite(x) for x in seq)
                    for seq in pairs.values())
         med = {k:median(v) for k,v in pairs.items()}
         assert med==data["median_"+key]
-        ratios = [a/b for a,b in zip(pairs["shear"],pairs["lita"],strict=True)]
-        print(key,med,"reduction %",100*(1-med["shear"]/med["lita"]),
-              "paired median reduction %",100*(1-median(ratios)),
-              "faster",sum(x<1 for x in ratios),"/",len(order))
+        print(key,med)
+        for method in list(specs)[1:]:
+            ratios = [a/b for a,b in zip(pairs[method],pairs["lita"],strict=True)]
+            print(method,"reduction %",100*(1-med[method]/med["lita"]),
+                  "paired median reduction %",100*(1-median(ratios)),
+                  "faster",sum(x<1 for x in ratios),"/",len(order))
 
 
 if __name__=="__main__":
@@ -116,5 +125,19 @@ if __name__=="__main__":
     new = 3*(1024*o+14186*i)
     assert (old,new)==(8014621356,7424707752)
     print("per k^2, sparse coefficient applications",old,new,100*(1-new/old),"% removed")
+    prices = {}
+    for name,x,y in [("lita","original","original"),("shear","free","pinned"),
+                     ("equal","pinned","pinned")]:
+        p,q = axes[x],axes[y]
+        products = 3*(int(p[0][2][0])-1)*(int(q[0][2][0])-1)
+        bill = count(1,p,q,products)
+        print(name,"per k^2",bill)
+        prices[name] = bill["linear"],products
+    assert prices["equal"]==(6647492396,603217200)
+    assert prices["equal"][0]<prices["lita"][0] and prices["equal"][1]==prices["lita"][1]
+    a,r = prices["lita"]
+    b,s = prices["shear"]
+    assert a-b==1677374514 and s-r==255240
+    assert (2*3286-1)*(s-r)<a-b<(2*3287-1)*(s-r)
     for p in args.paths:
         review(p,axes)
