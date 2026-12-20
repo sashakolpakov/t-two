@@ -1,5 +1,9 @@
 # A fixed percentage off both parts of a matrix product
 
+The [later calculation](retained-orders.md) strengthens the bounds
+for equal-price minimizers from order 256 onward. It uses the
+large-order result below for the infinite range.
+
 **Theorem.** Use the [179-step reference](double-lift.md#what-is-compared)
 and write $L$ for its linear operations and $R$ for its real variable
 products. The input matrices are arbitrary dense squares. A linear

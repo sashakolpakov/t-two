@@ -4,6 +4,41 @@ How many real operations suffice to multiply two arbitrary dense $n\times n$ mat
 
 ## What survives at practical orders?
 
+**Every power of two from 4,096 onward saves at least 1% in both
+linear operations and variable products. Every integer order from
+6,540 through 16,384 saves at least 0.9% in each.** These arithmetic
+bounds cover arbitrary dense real and Cartesian complex matrices,
+including every tie for the least total operation count in the
+[179-step reference](matrix-multiplication/double-lift.md#what-is-compared).
+The reference includes 28 LITA bases, binary axes, path sharing,
+conversion and optimized borders.
+
+The [proof](matrix-multiplication/retained-orders.md) uses a common
+change of coordinates to simplify the tensor maps. It evaluates the
+first part of an inner map before the outer map expands into thousands
+of terms. Even subproblems using different numbers of binary steps
+can share this work. Spending some of the saved linear operations
+on another binary step in selected groups reduces the product count.
+The [exact counts](matrix-multiplication/retained-orders.tsv) include
+the cost of recomputing sums and handling odd sizes.
+
+| Order | Real saving in each count at least | Complex saving in each count at least |
+|---:|---:|---:|
+| 12,288 | 2.2813% | 1.8419% |
+| 16,384 | 2.3499% | 1.7448% |
+| 24,576 | 1.7102% | 1.2300% |
+| 32,768 | 1.6118% | 1.1287% |
+| 49,152 | 1.1328% | 0.8116% |
+| 58,848 | 0.5977% | 0.4222% |
+| 65,536 | 1.0308% | 2.1501% |
+
+For complex 65,536 the table uses the stronger
+[24-row grid](matrix-multiplication/retained-orders.md#the-grids-and-powers-of-two).
+The other rows use the two nested maps. The smaller of the two
+percentage savings is rounded down. GPU throughput remains unmeasured.
+
+### Earlier selection against one recorded minimizer
+
 **At every integer order from 256 to 16,384 the selected circuit saves
 at least 0.07% in both linear work and variable products. From 6,540
 through 16,384 the minimum guaranteed by the table is 0.38% in both.**
@@ -52,6 +87,20 @@ the previous 0.332% simultaneous saving.
 [Check the signed maps](matrix-multiplication/check_pairs.py) · [Reproduce all prices](matrix-multiplication/select_pairs.py)
 
 ## What can be proved without an upper cutoff?
+
+The [retained bounds](matrix-multiplication/retained-orders.md)
+hold simultaneously for linear operations and variable products,
+against any equal-price minimizing plan in either field.
+
+| All integer orders starting at | Guaranteed reduction in each count |
+|---:|---:|
+| 256 | 0.07% |
+| 4,800 | 0.11% |
+| 6,540 | 0.40% |
+| 150,000 | 1.00% |
+
+Strict savings at every positive order are impossible. At real order
+one the reference has one variable product and zero linear gates.
 
 **From order 228 real and 20 complex, one replacement saves at least 0.01% of
 the linear operations and at least 0.01% of the variable products.**

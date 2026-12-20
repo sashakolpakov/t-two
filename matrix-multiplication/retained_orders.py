@@ -220,20 +220,29 @@ def shifted(book,tables,mode,s):
             saved = q*7**j*4**k*u**3
             linear = 3*3**k*(q*7**j*(3*u*u+f*u)+w*4**j*u*u)-saved
             groups.append((Fraction(linear,saved),count*m,linear,saved,(depth,step,b,j,t)))
-    # When the two children agree, exchange with the entire outer suffix.
-    if parents[1] and single(0,v) and single(0,v)==single(1,v):
-        b,j,_ = single(0,v)
+    # Exchange with the entire outer suffix even when only some binary
+    # axes agree. Pay for the remaining changes after the wider cut.
+    left = single(0,v)
+    right = single(1,v) if parents[1] else None
+    if left and right and left[0]==right[0]:
+        b = left[0]
+        i,j = left[1],right[1]
+        t = ceil(v,b<<i)<<i
+        if t!=(ceil(v,b<<j)<<j):
+            return gain,groups
         A,Z,D = front(a//2)
         F,K,E = front(b//2)
         r,linear = MAPS[a]
-        groups_count = r-parents[1]
+        m = r-parents[1]
         if r!=parents[0]+4*parents[1]:
             raise ArithmeticError("outer multiplicity")
-        t = ceil(v,b<<j)<<j
-        cost = F*t*t+3*j*(b*t)**2//4
+        common = min(i,j)
+        count = parents[0]*(i-common)+3*parents[1]*(j-common)
+        cost = F*t*t+3*common*(b*t)**2//4
+        widening = 3*count*(K-b*b)*t*t//4
         suffix = linear-r+a*a-A
-        gain = max(gain,w*((groups_count-Z)*cost-groups_count*E*t*t
-                           -suffix*(K*t*t-v*v)-D*K*t*t))
+        gain = max(gain,w*((m-Z)*cost-m*E*t*t-widening
+                           -suffix*(K*t*t-v*v)-D*K*t*t-m*((b*t)**2-v*v)))
     return gain,groups
 
 
@@ -382,7 +391,7 @@ def ratio(L,R,x,y):
     return min(SCALE*x//L,SCALE*y//R)
 
 
-def small(tables,node):
+def small(book,tables,node):
     """Only use the stored control price as a candidate. Recheck its optimality."""
     from pathlib import Path
     import csv
@@ -410,27 +419,32 @@ def small(tables,node):
                     raise ArithmeticError(("wrong price",w,n))
                 ties += len(winners)>1
                 seen = set()
-                ppm = 700 if n<6540 else 3800
+                ppm = 700 if n<4800 else 1100 if n<6540 else 9000
+                if n&(n-1)==0:
+                    ppm = 2600 if n<4096 else 10000
                 for c,s,tile,calls in winners:
                     lo,hi = (ranks[s][i]+calls*ranks[tile][i] for i in (0,1))
                     seen.update((lo,hi))
                     L,R = c-lo,hi
                     _,ms = public(tables,w,s)
                     low,high,g,leaves = conservative([node(m,0,s) for m in ms])
-                    if any(ratio(L,R,L-A+B,R-B)>=ppm for A,B,_ in trade(L+R,R,leaves,g)):
-                        counts["leaf"] += 1
-                        continue
-                    lin = f[s]-high
-                    start = lin,low,"control"
-                    a,b,_ = choose(options[w],s,lin,low,s,0,0,start)
-                    if ratio(L,R,lin-a,low-b)>=ppm:
-                        counts["pairs"] += 1
-                        continue
-                    a,b,_ = adjust(s,w,lin,low,start)
-                    if ratio(L,R,lin-a,low-b)>=ppm:
-                        counts["cycle"] += 1
-                        continue
-                    raise ArithmeticError(("failed minimum",w,n,s,tile,lo,hi))
+                    add,groups = shifted(book,tables,ms[0],s) if len(ms)==1 else (0,[])
+                    g += add
+                    best = max((ratio(L,R,L-A+B,R-B),"leaf") for A,B,_ in trade(L+R,R,leaves,g))
+                    if groups:
+                        best = max(best,max((ratio(L,R,x,y),"bundle")
+                                            for x,y in bundles(L,R,g,groups)))
+                    if best[0]<ppm:
+                        lin = f[s]-high
+                        start = lin,low,"control"
+                        a,b,_ = choose(options[w],s,lin,low,s,0,0,start)
+                        best = max(best,(ratio(L,R,lin-a,low-b),"pairs"))
+                    if best[0]<ppm:
+                        a,b,_ = adjust(s,w,lin,low,start)
+                        best = max(best,(ratio(L,R,lin-a,low-b),"cycle"))
+                    counts[best[1]] += 1
+                    if best[0]<ppm:
+                        raise ArithmeticError(("failed minimum",w,n,s,tile,lo,hi,best))
                 rank_ties += len(seen)>1
             print("orders",256,SMALL,"width",w,"placement ties",ties,
                   "product ties",rank_ties,"placements",dict(counts),flush=True)
@@ -485,6 +499,134 @@ def large(book,tables,node):
             raise ArithmeticError("coverage")
 
 
+def grid_powers(tables,node):
+    """Supplement the nested examples with three explicit whole-order grids."""
+    for w in (1,2):
+        n_max = 131072
+        f = array("Q",[0])
+        f.extend(public(tables,w,i)[0] for i in range(1,n_max+1))
+        floor = rim_floor(tables,w,n_max)
+        def ranks(s):
+            if not s:
+                return 0,0
+            _,ms = public(tables,w,s)
+            return conservative([node(m,0,s) for m in ms])[:2]
+
+        for n,recipe in ((131072,(4,13,0,15,48)),) if w==1 else (
+                (65536,(4,8,2,8,48)),(131072,(4,14,1,6,48))):
+            (side,a,b,_) = next(x for x in grids(w,n_max) if x[3]==recipe)
+            if side<n:
+                raise ArithmeticError("short power grid")
+            price = min(border_ties(f,w,floor,n,f[n]))[0]
+            bounds = []
+            for c,s,tile,calls in border_ties(f,w,floor,n,price):
+                if c!=price:
+                    raise ArithmeticError("inconsistent minimum")
+                x,y = ranks(s)
+                u,v = ranks(tile)
+                bounds.append((x+calls*u,y+calls*v))
+            lo,hi = min(x for x,y in bounds),max(y for x,y in bounds)
+            ppm = ratio(price-lo,hi,price-hi-a,lo-b)
+            if ppm<10000:
+                raise ArithmeticError(("power grid",n,w,ppm))
+            print("grid",w,n,side,"total",price,"products",lo,hi,
+                  "new",a,b,"min ppm",ppm,flush=True)
+
+
+def price_from_wires(s,w,groups):
+    """Independent expanded bill for the full exchange including all padding."""
+    # Each branch contains singletons and paths. Recover the two base sizes
+    # directly from the complete groups, without using the reference tables.
+    shapes = {(outer,inner):(b,j,v) for _,_,_,_,(outer,inner,b,j,v) in groups}
+    if len(shapes)!=4 or any(shapes[i,0]!=shapes[i,1] for i in (0,1)):
+        raise ArithmeticError("incomplete example groups")
+    b,i,x = shapes[0,0]
+    other,j,y = shapes[1,0]
+    t = x<<i
+    def paths(d):
+        return 3*((d//2)*(d//2-1)-1)
+    rb,cb = MAPS[b]
+    eb = paths(b)
+    count, = [n for _,n,_,_,tag in groups if tag[:2]==(0,0)]
+    a, = [d for d,(r,_) in MAPS.items() if (r-4*paths(d))*(rb-4*eb)==count]
+    ra,ca = MAPS[a]
+    ea = paths(a)
+    v = ceil(s,a)
+    if b!=other or t!=y<<j or v>b*t:
+        raise ArithmeticError("missing common base")
+    fa,ka,da = front(a//2)
+    fb,kb,db = front(b//2)
+    common = min(i,j)
+    forward = w*fa*v*v
+    forward += w*ka*(fb*t*t+3*common*(b*t)**2//4)
+    forward += w*(ca-ra+a*a-fa+da)*kb*t*t
+    products = 0
+    for terms,copies,depth,leaf in ((ra-4*ea,ra-4*ea,i,x),(4*ea,3*ea,j,y)):
+        forward += w*copies*3*(depth-common)*kb*t*t//4
+        forward += w*copies*(cb-rb+b*b-fb+db)*t*t
+        signed = copies*(rb-eb)
+        forward += w*signed*3*(7**depth-4**depth)*leaf*leaf
+        products += terms*rb*7**depth*leaf**3
+        if w==2:
+            forward += 3*signed*7**depth*leaf*leaf
+    if w==2:
+        products *= 3
+        forward += 9*s*s
+    return forward+products-w*(a*v)**2,products
+
+
+def examples(book,tables,node,write):
+    """Reconstruct whole-square examples at the same price as the best rim."""
+    from pathlib import Path
+    grid_powers(tables,node)
+    orders = (12288,16384,24576,32768,49152,58848,65536)
+    data = ["field\torder\tcontrol_linear\tcontrol_products\tmap_saving\texchange_saving"
+            "\tlinear\tproducts\tmin_ppm\tgroup_prefix"]
+    for w in (1,2):
+        f = [0]+[public(tables,w,n)[0] for n in range(1,orders[-1]+1)]
+        floor = rim_floor(tables,w,orders[-1])
+        for n in orders:
+            if list(border_ties(f,w,floor,n,f[n]))!=[(f[n],n,0,0)]:
+                raise ArithmeticError("alternative border")
+            _,(mode,) = public(tables,w,n)
+            low,R,g,leaves = node(mode,0,n)
+            if low!=R or R!=sum(m*4**k*v**3 for (v,k),m in leaves.items()):
+                raise ArithmeticError("nonunique or incomplete product accounting")
+            L = f[n]-R
+            extra,groups = shifted(book,tables,mode,n)
+            if price_from_wires(n,w,groups)!=(L-g-extra,R):
+                raise ArithmeticError(("direct wire bill",w,n))
+            best = max((min(x*R,y*L),x,y) for x,y in bundles(L,R,g+extra,groups))
+            _,x,y = best
+            # Check the group prefix against the individual leaves it covers.
+            allowed = Counter()
+            used = y
+            linear = 0
+            tag = []
+            for _,count,h,z,(i,k,b,j,v) in sorted(groups):
+                q = 1 if w==1 else 3
+                allowed[v,i+k] += count*q*7**j
+                take = min(count,used//z)
+                if take:
+                    tag.append(".".join(map(str,(i,k,b,j,v,take))))
+                    used -= take*z
+                    linear += take*h
+            if allowed!=leaves or used or linear+x!=g+extra or min(x,y)<=0:
+                raise ArithmeticError(("example reconstruction",w,n))
+            if n in (32768,65536) and (w==1 or n==32768) and ratio(L,R,x,y)<10000:
+                raise ArithmeticError("power guarantee")
+            row = ("real" if w==1 else "complex",n,L,R,g,extra,L-x,R-y,ratio(L,R,x,y),
+                   "/".join(tag))
+            data.append("\t".join(map(str,row)))
+    path = Path(__file__).with_name("retained-orders.tsv")
+    output = ("\n".join(data)+"\n").encode()
+    if write:
+        path.write_bytes(output)
+    if path.read_bytes()!=output:
+        raise ArithmeticError("example table differs")
+    print(len(data)-1,"whole-square examples checked")
+
+
 def crosscheck(book,tables):
     """Direct enumeration of every option, without interval propagation."""
     if len(MENU)!=179 or any(not (r>4*u and a-z>0 and 0<=g<=a-z)
@@ -520,16 +662,19 @@ def crosscheck(book,tables):
                     raise ArithmeticError(("mismatched price or tie",mode,k,s))
 
 
-def main(part):
+def main(part,write):
+    limit = dict(small=SMALL,large=LAST,examples=131072)[part]
     book = CodeBook()
     tables = []
     for mode in range(3):
-        tables.append(build(book,SMALL if part=="small" else LAST,mode,
+        tables.append(build(book,limit,mode,
                             tables[0] if mode else None))
     crosscheck(book,tables)
     node = records(book,tables)
     if part=="small":
-        small(tables,node)
+        small(book,tables,node)
+    elif part=="examples":
+        examples(book,tables,node,write)
     else:
         large(book,tables,node)
 
@@ -537,5 +682,7 @@ def main(part):
 if __name__=="__main__":
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("part",choices=("small","large"))
-    main(parser.parse_args().part)
+    parser.add_argument("part",choices=("small","large","examples"))
+    parser.add_argument("--write-examples",action="store_true")
+    args = parser.parse_args()
+    main(args.part,args.write_examples)

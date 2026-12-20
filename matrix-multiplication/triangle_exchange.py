@@ -19,7 +19,10 @@ def exchange(a,v,b,j):
     F,K,D = front(b//2)
     t = (1+(v-1)//(b<<j))<<j
     S = b*t
-    return ((T-X)*(F*t*t+3*j*S*S//4)-T*D*t*t-C*(K*t*t-v*v))
+    # Each old child could discard the padded test outputs before returning
+    # to the parent. Charge for losing that separate transpose correction.
+    return ((T-X)*(F*t*t+3*j*S*S//4)-T*D*t*t-C*(K*t*t-v*v)
+            -T*(S*S-v*v))
 
 
 def inspect(tape,d,slot):
