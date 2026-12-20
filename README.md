@@ -2,24 +2,33 @@
 
 How many scalar multiplications suffice to multiply two arbitrary complex $n\times n$ matrices exactly? A formula for all entries of $AB$ gives an upper bound. Establishing a minimum also requires a lower bound.
 
-## When both circuits have the same grids
+## How much arithmetic do the torsor grids save?
 
-**Reusing sums on the torsor grids, sharing maps along paths and keeping the LITA center wires lowers the arithmetic cost at every real order from 228 and every complex order from 148.** Both circuits have the same 179 square steps, 28 LITA bases, grid sizes, complex conversions and tiled borders. The comparison counts real arithmetic operations for one exact dense matrix product. It does not establish a lower tensor rank or a GPU speedup.
+For all 16 multiples of 4,096 through 65,536, adding the grids saves **at least 3.2374% for real inputs and 2.2984% for complex inputs**. The control uses the same optimized recursion, including path sharing, the shorter order-four and rectangular maps and 28 LITA bases. The second comparison gives the control the previous grids too, isolating the extra saving from the revised grid maps.
 
-| Order | Real reference | Real revised | Saved | Complex reference | Complex revised | Saved |
-|---:|---:|---:|---:|---:|---:|---:|
-| 256 | 20,352,704 | 20,347,776 | 0.0242% | 58,538,112 | 58,400,448 | 0.2352% |
-| 1,024 | 896,231,168 | 891,688,256 | 0.5069% | 2,646,800,640 | 2,630,969,280 | 0.5981% |
-| 2,048 | 5,908,092,784 | 5,901,893,584 | 0.1049% | 17,480,629,840 | 17,468,231,440 | 0.0709% |
-| 4,096 | 40,000,939,968 | 39,976,143,168 | 0.0620% | 119,028,225,856 | 118,978,632,256 | 0.0417% |
-| 8,192 | 274,883,791,728 | 274,783,509,456 | 0.0365% | 802,024,465,120 | 801,825,960,800 | 0.0248% |
-| 16,384 | 1,815,221,618,048 | 1,814,824,609,408 | 0.0219% | 5,228,371,513,600 | 5,227,750,944,000 | 0.0119% |
+| Order | Real vs no grids | Real vs original grids | Complex vs no grids | Complex vs original grids |
+|---:|---:|---:|---:|---:|
+| 1,024 | 0 | 0 | 0 | 0 |
+| 2,048 | 2.987370% | 0.122379% | 3.341516% | 0.082723% |
+| 4,096 | 4.701770% | 0.072301% | 4.906531% | 0.048595% |
+| 8,192 | 5.229434% | 0.039128% | 2.298422% | 0.026310% |
+| 16,384 | 3.594692% | 0.023248% | 3.989960% | 0.011874% |
+| 32,768 | 4.451641% | 0.010334% | 4.922102% | 0.007076% |
+| 65,536 | 5.105315% | 0.006115% | 12.378449% | 0.000462% |
 
-At real order 4,096 the entire difference comes from two addresses that read the same pair of wires. Forming their sum once saves 24,796,800 additions. Across the multiples of 128 through 8,192 both fields improve at 63 of 64 orders. Both tie at 128. The real 256 improvement uses the extra center change. The grid table isolates the other changes.
+These are counts of real arithmetic operations for one exact dense product, including linear maps, padding, border assembly and complex conversion. The comparison gives no GPU timing or tensor-rank improvement.
 
-The proof covers every intervening integer through 65,536 and gives a uniform positive fraction with no upper cutoff. The uniform bound is about 8.1 × 10⁻¹⁷ of the reference cost, far too small on its own to predict practical gains. The table gives the actual circuit counts at the listed orders.
+Across the **512 multiples of 128** through 65,536, the revised grids win at **458 real** and **448 complex** sizes against either control. The rest tie. The last ties across all integer orders checked are **50,448 real** and **38,100 complex**. At 4,096 real the original and revised grids use the same point products. Reusing sums across addresses saves 24,796,800 additions and pruning unused fibres saves another 4,124,160.
 
-[Proof and finite bounds](matrix-multiplication/grid-reuse.md) · [Grid comparisons](matrix-multiplication/grid-reuse.tsv) · [Center check](matrix-multiplication/center_cover.py) · [Binary map lower bound](matrix-multiplication/binary-obstruction.md)
+[Proof, examples and reproduction](matrix-multiplication/aligned-maps.md) · [Three prices and borders at each sampled order](matrix-multiplication/grid-isolation.tsv) · [Integer verifier](matrix-multiplication/grid_isolation.py)
+
+The saving against the no-grid control is **at least 1% in both fields at every integer order from 3,698 through 4,654**, including the unaligned sizes around 4,096. The [six intervals around powers of two](matrix-multiplication/aligned-maps.md#how-far-the-1-saving-persists) cover 7,265 orders.
+
+## Combined improvements against the earlier reference
+
+When the reference keeps its earlier path and map prices, the full set of changes saves arithmetic at **every real order from 228 and every complex order from 148**, with no upper cutoff. This comparison also credits improvements that work without a torsor grid. The uniform lower bound of about 8.1 × 10⁻¹⁷ of reference cost is too small to imply a practical speedup.
+
+[Combined changes](matrix-multiplication/aligned-costs.tsv) · [Original proof and comparison](matrix-multiplication/grid-reuse.md) · [Earlier grid prices](matrix-multiplication/grid-reuse.tsv) · [Binary map lower bound](matrix-multiplication/binary-obstruction.md)
 
 ## Earlier comparison isolating path sharing
 
