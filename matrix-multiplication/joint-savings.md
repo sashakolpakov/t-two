@@ -18,7 +18,7 @@ a product in both columns does not charge it twice in the total.
 
 At all five powers of two in the range, the same selected circuit saves
 at least 0.49% of total operations and 2.49% of products in both fields.
-The [theorem for all orders from 231](joint-percentage.md) gives uniform
+The [percentage theorem](joint-percentage.md) gives uniform
 percentage bounds and covers every tie of the control. The finite table
 compares to the recorded choice at ties. Both results concern arithmetic
 only. The two optimizers have different menus. A product-only baseline,

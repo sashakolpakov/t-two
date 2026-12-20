@@ -9,15 +9,16 @@ All bills include padding, conversion and output assembly.
 
 | Orders | Which reference plans are covered | Simultaneous reduction in each of $L,R$ |
 |---|---|---:|
-| Every integer $n\ge231$ | Every minimizer of $L+R$, including ties | At least 0.01% |
+| Real $n\ge71$ | Every minimizer of $L+R$, including ties | At least 0.001% |
+| Real $n\ge228$ and complex $n\ge20$ | Every minimizer of $L+R$, including ties | At least 0.01% |
 | Every integer $n\ge500{,}000$ | Every plan in the reference | At least 1% |
 
 For each covered plan there is **one** circuit with $L'\le(1-\delta)L$
 and $R'\le(1-\delta)R$, where $\delta$ is the stated fraction. It may
 depend on the plan. The same circuit saves this fraction of every bill
-$pL+qR$ with nonnegative prices, at least one positive. The second row
+$pL+qR$ with nonnegative prices, at least one positive. The last row
 also applies when the reference is optimized anew at each price.
-The first row compares to the fixed equal-price optimum.
+The first two rows compare to the fixed equal-price optimum.
 
 The smaller bound starts at practical sizes. The
 [order-by-order comparison](joint-savings.md#when-linear-operations-and-products-must-both-decrease)
@@ -25,7 +26,7 @@ usually gives larger gains against the recorded choice. The guarantee has
 no upper cutoff. It proves neither a hardware speedup nor a new exponent
 for unrestricted matrix multiplication.
 
-## Finite range through 500,000
+## Orders 231 through 500,000
 
 Keep the reference border and its exterior conversion, if present.
 The core side $s$ satisfies $7n/8\le s\le n$ and $s\ge225$ by the
@@ -130,6 +131,58 @@ $$
 where $L+5R=C+4R\le11C/3$. The replacements need not repeat in
 unrelated calls. In the reference alone every such independent cube
 exchange would increase the equal-price bill by 32.
+
+## Smaller orders and the placement of complex conversion
+
+The [small-order checker](joint_small.py) considers all minimum-price
+roots, both complex representations and **every** allowed border at
+sides through 230. For each minimizing core keep a lower bound on its
+linear saving $G$ at the original product count. Ignore tile savings.
+Use the finite calculation above with two additional ways to save linear
+operations. These alternatives use the same repeated-child convention
+as the [reference](finite-prices.md). Take the larger guaranteed saving
+when two calculations cover the same core. Never add overlapping savings.
+
+Let a pure binary step have depth $j$, child side $v$, padded side
+$S=2^jv$ and external charge $E=3jS^2/4$. Its internal linear charge
+is $I=4(7^j-4^j)v^2$. The split into three real products costs $c=5$
+linear operations per entry in Cartesian or $c=4$ in encoded coordinates.
+The [external changes](transported.md#give-both-sides-the-order-two-changes)
+are real linear and preserve the three slot dimensions. They commute with
+the coordinate maps of the split. In each of the following alternatives
+the final split is just after the external changes and before the internal
+binary maps.
+
+1. If the split at side $s$ came first and its real child starts with
+   this step, its old charge above the real children of side $v$ was
+   $cs^2+3(E+I)$. The new charge $2E+cS^2+3I$ saves
+   $E-c(S^2-s^2)$. Take the larger of this and the saving from changing
+   the three real maps. When a real child can have different minimizing
+   roots, take the least such bound across those roots.
+2. If the Cartesian binary step came first and **every** minimizing
+   Cartesian child at $v$ takes the split, the old charge was
+   $2(E+I)+5\cdot7^jv^2$. The new charge is $2E+5S^2+3I$.
+   Subtraction gives a saving of $(7^j-4^j)v^2$. This case matters
+   when two placements tie in the control.
+
+The real leaves below the split and their multiplicities stay unchanged.
+Take $J=100000$ at real orders below 228 and $J=10000$ otherwise.
+Use the independent $2\times2\times2$ cubes of the
+[earlier bound](joint-bound.md#two-quantities-in-an-optimal-square),
+of which there are at least $ws^2/9$. At the covered orders the
+checker verifies for every minimizing placement that
+$$
+ Jws^2\ge6C,\qquad 3J(G-11)\ge23C .
+$$
+Since $R\le2C/3$, there are at least $\lceil R/J\rceil$ such cubes.
+Change that many to the seven-product formula. Each removes one product
+and costs eleven linear gates. We have $L+11R=C+10R\le23C/3$, so
+the linear saving is at least $L/J$ and the product saving at least $R/J$.
+
+The check also covers real 40–43, 48–51, 55–59 and 63–67, and complex
+14, 16 and 18. Shorter ranges without a certificate here remain open
+for these methods. Strict improvement at every positive order would
+already fail at real side one, with one product and no linear gates.
 
 ## Large orders from 500,000
 
@@ -279,11 +332,13 @@ counts and small base descriptions.
 
 ~~~sh
 python3 -B -S joint_bound.py
+python3 -B -S joint_small.py
 python3 -B -S joint_bridge.py
 python3 -B -S joint_grid.py --regenerate
 ~~~
 
-The first checks the short cores. The second checks all core budgets
+The first checks the short cores and two-cube counts. The second checks
+small orders and their borders. The third checks all core budgets
 through 500,000. The last checks the lower bounds, reconstructs the
 listed plans, then regenerates the certificate and requires byte equality.
 For a quick check of the stored plans conditional on the lower bounds,

@@ -4,9 +4,12 @@ How many real operations suffice to multiply two arbitrary dense $n\times n$ mat
 
 ## How much of the saving survives at every order?
 
-**From order 231 onward a single replacement saves at least 0.01% of
+**From order 228 real and 20 complex, one replacement saves at least 0.01% of
 the linear operations and at least 0.01% of the variable products.**
-This covers every real and complex integer order, with no upper cutoff.
+This covers every integer order from those thresholds, with no upper cutoff.
+For real orders 71 through 227 the guarantee is 0.001% in each count.
+The [smaller-order check](matrix-multiplication/joint-percentage.md#smaller-orders-and-the-placement-of-complex-conversion)
+also covers real 64 and complex 16.
 Compare against any equal-price minimizer of the
 [179-step reference](matrix-multiplication/double-lift.md#what-is-compared),
 which includes 28 LITA bases, path sharing, both complex coordinate
