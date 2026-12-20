@@ -50,10 +50,10 @@ $(a,b,c,d)$ on the left and $(e,f,g,h)$ on the right.
 | Right | $f-h$ | $e-f+h$ | $e$ | $e$ | $f$ | $-1$ | $e-f$ |
 
 Compute the following three additions in each case.
-$
+$$
  Z=[S,P]-\epsilon[U,Q],\qquad
  [S,V]=Z+\epsilon[A,Q],\qquad [U,V]=[A,P]-Z .
-$
+$$
 Both identities follow by expansion. The four inputs and both outputs
 are directions of the corresponding slot after the coupled coordinate
 changes. The summands of $Z$ have independent factors on both varying
