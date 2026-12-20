@@ -1,5 +1,9 @@
 # A sharp addition bound for the transported binary maps
 
+At depth two the [index basis argument](binary-grid-barrier.md) gives
+the same minimum of 41 even with arbitrary intermediate forms and
+arbitrary invertible changes on each four-dimensional matrix index.
+
 The later [coupled circuit](mixed-binary.md) saves 512 additions at real order 128. Its adaptive directions and shared intermediate with two simple outputs together put it outside the hypotheses below.
 
 Fix one forward slot of the [binary formula](transported.py) and take its
