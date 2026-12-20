@@ -8,6 +8,32 @@ from triangle_exchange import front
 BASE = {(n,pin):(r,e,c-r+n*n) for n,pin,r,c,e in rows()}
 
 
+def postpone(a,pa,suffix,groups,width):
+    """A finishes before B. Reconstruct eligible A outputs only after B."""
+    d = a//2
+    x = 2*(d*(d-1)-pa)
+    triangles = 2*d*(d-1)*(d-2)
+    # Each slot can defer all X,Z sums by sending d diagonal wires.
+    paths = (x-d)*suffix-3*x*(groups-width)
+    # Restore mixed forms with two additions from a pure cycle and two
+    # ordinary edge forms. All three are retained outputs of the first map.
+    mixed = triangles*(suffix-6*(groups-width))
+    return max(0,paths)+max(0,mixed)
+
+
+def paired(v,k,j,w):
+    """Extra linear work and real products saved by scalar polarization."""
+    d = v//2
+    n,s = (1 if w==1 else 3)*7**j,w*4**j
+    terms,groups = 4**k,3**k
+    saved = n*(terms*d*v*v-2*groups*d*v)
+    extra = n*(terms*d*v*v+2*groups*v*(d-1))
+    # Pull back two vectors through the common binary and three-point maps,
+    # then use one signed incidence per path digit before broadcasting.
+    extra += 4*groups*(n-s)*v+2*s*(k*groups//3)*v+2*groups*s*v*v
+    return extra,saved
+
+
 @lru_cache(maxsize=512)
 def plans(a,b,pa,pb,j,v,w):
     """Return a starting bill (L,R) and successive, cumulative choices.
@@ -24,7 +50,9 @@ def plans(a,b,pa,pb,j,v,w):
     prefix = min(fa*b*b+ka*fb,fb*a*a+kb*fa)
     ab = prefix+(ga-fa+da)*kb+ma*(gb-fb+db)
     ba = prefix+(gb-fb+db)*ka+mb*(ga-fa+da)
-    best = min(ab,ba,ga*b*b+ma*gb,gb*a*a+mb*ga)
+    best = min(ab-postpone(a,pa,gb-fb+db,mb,kb),
+               ba-postpone(b,pb,ga-fa+da,ma,ka),
+               ga*b*b+ma*gb,gb*a*a+mb*ga)
 
     n = (a*b*v)<<j
     q = 1 if w==1 else 3
@@ -73,7 +101,7 @@ def prefixes(L,R,x,y,steps):
     yield x,y
 
 
-def offered(side,w,L,R,linear,products,best):
+def offered(side,w,L,R,linear,products,best,*,mixed=False):
     """Compare either the core alone or an entire padded multiplication."""
     for v in (5,6,7,8,9,4,10):
         for j in range(5):
@@ -85,7 +113,12 @@ def offered(side,w,L,R,linear,products,best):
                 if b>50 or a*b*m>side*104//100:
                     continue
                 for pa,pb in ((1,1),(0,1),(1,0),(0,0)):
-                    for l,r,steps in plans(a,b,pa,pb,j,v,w):
+                    routes = plans(a,b,pa,pb,j,v,w)
+                    if mixed:
+                        l,r,steps = routes[0]
+                        routes = ((l,r,tuple((c,*paired(v,2-i,j,w))
+                                             for i,(c,_,_) in enumerate(steps))),)
+                    for l,r,steps in routes:
                         if ((linear-l)*10**6<=best*L and
                                 all(h>=0 for _,h,_ in steps)):
                             continue

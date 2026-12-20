@@ -424,7 +424,7 @@ def small(book,tables,node):
                 if n>=4800:
                     ppm = 1175
                 if n>=6540:
-                    ppm = 11600 if w==1 else 9600
+                    ppm = 11600 if w==1 else 11300
                 if n&(n-1)==0:
                     ppm = max(ppm,2600 if n<4096 else 10000)
                 for c,s,tile,calls in winners:
@@ -451,9 +451,19 @@ def small(book,tables,node):
                         best = max(best,(offered(s,w,L,R,lin,low,best[0]),"two axes"))
                         if s!=n and best[0]<ppm:
                             best = max(best,(offered(n,w,L,R,price-hi,lo,best[0]),"whole"))
-                    counts[best[1]] += 1
                     if best[0]<ppm:
                         raise ArithmeticError(("failed minimum",w,n,s,tile,lo,hi,best))
+                    if w==2 and n>=6540 and best[0]<12800:
+                        p = offered(s,w,L,R,f[s]-high,low,best[0],mixed=True)
+                        if p<12800 and n!=s:
+                            p = offered(n,w,L,R,price-hi,lo,p,mixed=True)
+                        if p<12800:
+                            p = offered(s,w,L,R,f[s]-high,low,p)
+                        if p<12800 and n!=s:
+                            p = offered(n,w,L,R,price-hi,lo,p)
+                        if p<12800:
+                            raise ArithmeticError(("failed scalar minimum",w,n,s,tile,p))
+                    counts[best[1]] += 1
                 rank_ties += len(seen)>1
             print("orders",256,SMALL,"width",w,"placement ties",ties,
                   "product ties",rank_ties,"placements",dict(counts),flush=True)
