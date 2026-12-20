@@ -4,13 +4,39 @@ How many real operations suffice to multiply two arbitrary dense $n\times n$ mat
 
 ## What survives at practical orders?
 
+**Native GPU comparison on Apple M5.** A three-layer seven-product
+split keeps large dense leaves on Apple's MPS engine. Median GPU
+milliseconds for full real FP32 products, including all transforms,
+were as follows. The saving uses the best tested classical grid.
+
+| Order | Single MPS | Best classical grid | Transported split | Standard Strassen | Saved vs grid |
+|---:|---:|---:|---:|---:|---:|
+| 4,096 | 106.15 | 103.40 | 94.48 | 99.98 | 8.63% |
+| 6,144 | 413.52 | 398.57 | 333.29 | 334.43 | 16.38% |
+| 8,192 | 1,214.34 | 951.47 | 786.25 | 778.07 | 17.36% |
+
+The two seven-product versions split their eight rounds evenly at
+8,192. Standard Strassen had lower error. For complex64 at 4,096,
+two layers with three-point coordinates saved **15.87% and 10.59%**
+on two inputs against the fastest direct three-real-product control.
+At fixed depth the coordinates cut relative error by about 18% against
+Gauss. The timing gain comes primarily from reducing the large products.
+
+[Methods, accuracy, controls and timings](matrix-multiplication/vendor-check.md) ·
+[All-order arithmetic bounds](matrix-multiplication/retained-tiles.md) ·
+[Mean-square error proof](matrix-multiplication/product-errors.md#mean-square-error-at-any-depth)
+
+### Comparison within the sparse LITA architecture
+
 **Full Cartesian complex GEMM on Apple M5.** Against two levels of
 the pinned LITA-32 formulas on the same Metal backend, the transformed
 maps lowered median GPU time by **4.38% at 2,048, 8.25% at 3,072 and
 6.54% at 4,096**. At 4,096 a separate run with exactly the same
 variable product count as LITA saved **7.20%**. All methods passed
 the complex128 accuracy check. These measurements compare fixed
-tensor implementations with compensated arithmetic.
+tensor implementations with compensated arithmetic. In the separate
+[vendor comparison](matrix-multiplication/vendor-check.md) that
+transformed sparse implementation was much slower than direct MPS.
 
 [Theory, timings and comparison scope](matrix-multiplication/stream-gemm.md) ·
 [4,096 samples](matrix-multiplication/stream-4096.json) ·

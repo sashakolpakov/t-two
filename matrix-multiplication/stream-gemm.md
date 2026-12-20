@@ -8,7 +8,12 @@ runner, compensated arithmetic, shaders, real leaf size and memory pool.
 Only the three linear maps per level, their sizes and their coefficients
 change. This compares implementations of fixed formulas. It does not
 establish competitiveness with a vendor GEMM or the best possible LITA
-implementation.
+implementation. The [subsequent MPS measurements](vendor-check.md)
+found that the compensated sparse implementation took 27.45 to 53.03 times
+as long as the faster direct vendor control at the tested orders.
+The [large-leaf analysis](retained-tiles.md) gives separate bounds for
+replacing large GEMMs and for lifting better terminals through a common
+outer tensor.
 
 ## Measurements
 

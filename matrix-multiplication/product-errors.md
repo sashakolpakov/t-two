@@ -71,3 +71,55 @@ $$
 \sum_j e^{2ia_j}=\sum_j e^{2ib_j}=\sum_j e^{2ic_j}=0.
 $$
 Three unit complex numbers summing to zero must be equally spaced. Hence all three slots have precisely the equally spaced projective directions used in the upper bound, up to rotations and order. The elliptic projection realizes these directions. The proof only uses the resulting linear forms.
+
+## Mean-square error at any depth
+
+The [full GPU trials](vendor-check.md) suggest a separate question.
+For the same real schedule, three-point coordinates gave about 18%
+less relative Frobenius error than Gauss. A random product-error
+model predicts that ratio independently of the matrix size.
+
+Take independent input vectors $A,B$ with zero mean and identity
+covariance in real coordinates. Normalize a decomposition as
+$\sum_i \lambda_i u_i\otimes v_i\otimes w_i$ with all factors unit
+vectors and $\lambda_i\ge0$. Let the relative perturbations of the
+separate product terms have mean zero and common variance $\sigma^2$,
+be uncorrelated across terms and be independent of the inputs. Keep
+all linear maps exact. Define $J(F)=\sum_i\lambda_i^2$. Then
+$$
+ \mathbb E\|\Delta F\|_F^2=\sigma^2 J(F),\qquad
+ J(G\otimes F)=J(G)J(F).
+$$
+Indeed the cross terms vanish after conditioning on the inputs.
+Each remaining term uses
+$\mathbb E\langle u_i,A\rangle^2=\mathbb E\langle v_i,B\rangle^2=1$
+and $\|w_i\|=1$. Tensoring multiplies the weights pairwise.
+
+For scalar complex multiplication, pairing with its target tensor gives
+$4\le\sum_i\lambda_i$ by the spectral norm bound above. Hence every
+three-term formula has $J\ge16/3$ by Cauchy–Schwarz. The three-point
+weights are all $4/3$ and attain this bound. The Gauss weights are
+$\sqrt2,\sqrt2,2$, giving $J=8$. Thus the three-point formula minimizes
+the root mean square error after tensoring with **any** common real $G$.
+Its ratio to Gauss is
+$$
+ \sqrt{(16/3)/8}=\sqrt{2/3}\simeq0.81650 .
+$$
+The same ratio holds if both RMS errors are divided by the common RMS
+norm of the exact output. This is a ratio of second moments under a
+square root. A single trial measures the error of one realized product.
+
+There is a cost to the particular real seven-product basis. For a rank
+term with coefficients in $\{0,1,-1\}$, its squared weight is the product
+of the three support sizes. Reading the [transported maps](tile_maps.py)
+gives $4,1,4,4,8,27,8$ and therefore $J=56$. The [standard Strassen
+maps](blocked_bench.py) give $8,4,4,4,4,4,4$ and $J=32$. With three
+layers and a common real leaf the predicted RMS ratio is
+$(56/32)^{3/2}\simeq2.315$. The measured relative-error ratios at
+4,096, 6,144 and 8,192 are close to 2.31. Shorter addition tapes can
+therefore accompany larger error amplification.
+
+These calculations explain two empirical regularities under explicit
+hypotheses. Device rounding also occurs in the linear maps, constants
+and accumulations. No independence assumption for actual MPS errors
+was verified.

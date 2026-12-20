@@ -87,9 +87,18 @@ def review(file,mod,n,seed,axes=None):
     return d
 
 
+def check_weights():
+    def weights(forms):
+        return [math.prod(sum(x*x for x in row) for row in rows)
+                for rows in zip(*forms,strict=True)]
+    assert weights([rt.coeffs(i) for i in range(3)])==[4,1,4,4,8,27,8]
+    assert weights(bb.forms())==[8,4,4,4,4,4,4]
+
+
 def main():
     if not __debug__:
         raise RuntimeError("enable assertions")
+    check_weights()
     axes = dict(free=stream_maps.build(0),pinned=stream_maps.build(1))
     ratios = []
     for n in ORDERS:
