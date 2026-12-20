@@ -97,3 +97,5 @@ The right side is at most 99% of the reoptimized control, including when $t=0$.
 ## Reproduction
 
 Run `python3 -B -S weighted_tail.py` from this directory to verify the induction, regenerate the schedules and compare their bytes with [weighted-tail.tsv](weighted-tail.tsv). Add `--intervals` to print the table. The computation uses scalar counts and never allocates a matrix of the target orders.
+
+For a shorter check, run `python3 -B -S weighted_replay.py`. This [second calculation](weighted_replay.py) reads the stored choices, expands each outer order-32 layer at its actual cost, and adds the quadratic allowance just once at the final size. It checks continuity of coverage and 15,789 price endpoints and interior crossings across 750 order intervals. It shares the leaf recursion and directed power bounds with the full verifier and assumes the control lower bound proved above.
