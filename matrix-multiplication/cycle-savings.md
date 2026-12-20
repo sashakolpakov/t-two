@@ -1,6 +1,6 @@
 # How much does the torsor construction save at practical orders?
 
-**For both real and complex inputs the construction saves at least 3% of the total real arithmetic on every power of two from 2,048.** The proof covers every positive multiple of 4,096 and separately covers 2,048. For example the real cost at 4,096 drops from 42,310,023,936 to 40,000,939,968. This uses the [eight block products on six torsors](cycle-eight.md).
+**The construction saves at least 3.75% of the total real arithmetic for real inputs and 3.09% for complex inputs on every power of two from 2,048.** The proof covers every positive multiple of 4,096 and separately covers 2,048. For example the real cost at 4,096 drops from 42,310,023,936 to 40,000,939,968. This uses the [eight block products on six torsors](cycle-eight.md).
 
 Here are sufficient bounds against the same **unbatched** reference, with no upper cutoff. Percentages are fractions of the reference price.
 
@@ -12,7 +12,7 @@ Here are sufficient bounds against the same **unbatched** reference, with no upp
 | Every multiple of 1,024 from 2,048 | 0.20% | 0.06% |
 | Every multiple of 512 from 1,536, except the ties below | 0.17% | 0.06% |
 
-At real order 33,280 and complex orders 14,848 and 25,088 the finite menu ties the reference. The order-1,024 comparison ties for both fields. These equalities concern the tested menu. They leave open better circuits. At order one the real reference already uses a single multiplication, so a strict arithmetic saving at every positive order is impossible.
+At real order 33,280 and complex order 25,088 the finite menu ties the reference. At order 1,024 both fields tie. These equalities concern the tested menu. They leave open better circuits. At order one the real reference already uses a single multiplication, so a strict arithmetic saving at every positive order is impossible.
 
 When the order need not be a multiple of anything the following guarantees hold.
 
@@ -46,7 +46,7 @@ The total saving compares the first and third bills. The extra saving compares t
 | 6,144 | 5.930953% | 5.127202% | 5.563002% | 0.945181% |
 | 8,192 | 7.143247% | 1.620925% | 3.099496% | 0.094346% |
 | 10,000 | 7.577898% | 6.910462% | 4.139142% | 2.627332% |
-| 14,848 | 3.213021% | 3.213021% | 0.000000% | 0.000000% |
+| 14,848 | 3.213021% | 3.213021% | 0.113910% | 0.113910% |
 | 16,384 | 4.178935% | 0.000000% | 4.369985% | 0.000000% |
 | 19,456 | 0.204786% | 0.163074% | 0.068121% | 0.068121% |
 | 25,088 | 0.592849% | 0.592849% | 0.000000% | 0.000000% |
@@ -104,10 +104,10 @@ The [finite search](cycle_prices.py) uses $4\le t\le64$ for the cycle and $4\le 
 
 * For a square step of side $d$ with $r$ products and $A$ map operations, use $v=\lceil n/d\rceil$. Charge $wAv^2+\lfloor r/p\rfloor J+\min(J,(r\bmod p)f(v))$ with point side $\lceil v/Q\rceil$. A short group can be filled with zeros. The cycle can also act alone on the whole core.
 * For the [Hopcroft–Kerr split](transported.md#the-two-optimizations) let $x=\lceil n/3\rceil$, $y=\lceil n/2\rceil$, $h_0=\lceil n/6\rceil$. Pay $w(34xy+21x^2)$ and evaluate 15 products of format $(x,y,x)$. One batch of 12 or 14 uses $i=\lceil x/Q\rceil$, $h=\lceil y/Q\rceil$. Evaluate the rest individually at $f(x)+4f(h_0)+wx^2$ or by the cycle. All 15 may also use the cycle.
-* Keep the [paired option](transported.md) for complex inputs. Of three real products, split two into seven products each, paying $30y^2$ for the two steps. Group 12 or 14 of the resulting products. Pay also for any leftovers, the third real product and the conversion.
+* Keep the [paired option](transported.md#paired-real-products) for complex inputs. Of three real products, split two into seven products each, paying $30y^2$ for the two steps. Group 12 or 14 of the resulting products. Pay also for any leftovers, the third real product and the conversion.
 * Ordinary unbatched recursion may precede the grid. After computing Cartesian and encoded tables separately, charge the exterior $9n^2$ for the encoded choice. Apply the same rule at the actual core side when peeling a rim.
 
-At fixed $Q$ the square grid price changes only after multiples of $Q$. The rectangular price changes only after multiples of $2Q$ or $3Q$. The suffix sweep records the cheapest covering endpoint including the final clipped endpoint. Oversizing is legal by padding. The verifier reconstructs the printed core plans independently of the sweep. In the sample file the prefix gives core side, tile width (zero for no rim) and mode (0 real, 1 Cartesian, 2 encoded). The grid tuple gives method, $t$, restriction and $j$. Negative restrictions mean ordinary third with $a$ the absolute value. The suffix after the tuple gives the point side or the two rectangular sides.
+At fixed $Q$ the square grid price changes only after multiples of $Q$. With equal capacities the rectangular price changes only after multiples of $2Q$ or $3Q$. The suffix sweep records the cheapest covering endpoint including the final clipped endpoint. Oversizing is legal by padding. The verifier reconstructs the printed core plans independently of the sweep. In the sample file the prefix gives core side, tile width (zero for no rim) and mode (0 real, 1 Cartesian, 2 encoded). The grid tuple gives method, $t$, restriction and $j$. Negative restrictions mean ordinary third with $a$ the absolute value. The suffix after the tuple gives the point side or the two rectangular sides.
 
 ## A close case at 19,456
 
@@ -130,9 +130,26 @@ $$
 $$
 The corresponding unbatched costs are 3,096,138,403,328 and 8,952,716,684,800. Only 0.068121% remains in the complex case. At real order 44,032 a different effect matters. The full core ties. Choosing side 44,000 and tile width 32 lowers the cost by 5.499890%.
 
+## Unequal capacities at 14,848
+
+The two free indices need $x=4950$ positions while the inner one needs $y=7424$. On a point of format $(5,8,5)$ the free indices need $\lceil4950/5\rceil=990$ digits each. The inner index needs only $\lceil7424/8\rceil=928$. Charging every index for the same digit set wastes part of this difference.
+
+Use the 14-row grid at $t=10$. Apply square deletion with one mark on $O_0,O_1$ and two marks on $O_2$, the contracted index. This leaves 990, 990 and 960 digits respectively. Duality only needs the **two occurrences of each index** to agree. It places no requirement on different indices. For the leaf transforms use the pruned, zero-extended bound. The transpose adjustment remains $R-14\cdot990^2$ because the test reads the two free indices. With all completions counted as before the parameters are
+$$
+ (R,L,M,Z)=(2318592958,4549782776,4554291149,6892115120).
+$$
+The price of a $(5,8,5)$ point in the three-point coordinates is 1,255. The fifteenth rectangle uses the cycle at $t=25$, capacity 1,250 and point format $(4,6,4)$. Adding the two batch prices, the outer maps and conversion gives
+$$
+ 3{,}982{,}765{,}832{,}290+298{,}084{,}687{,}744+2(34xy+21x^2)+9n^2
+ =4{,}286{,}362{,}711{,}370.
+$$
+This saves 0.113910% against 4,291,250,875,670. With equal capacities only, the finite search ties here.
+
+The search offers this additional rule for both $p=12,14$ at every tested digit length and $j=0$. Its tag is **inner**. Put $Q=t^3-t$, $Q_{\rm in}=t^3-4t$ and take $i=\lceil x/Q\rceil$, $h=\lceil y/Q_{\rm in}\rceil$. The rectangular price therefore changes only after multiples of $3Q$ or $2Q_{\rm in}$. This option is present on both sides of the comparison that isolates the cycle.
+
 ## Covering every order claimed
 
-The finite check first prices every core side through $N=65536$ and verifies the tables are nondecreasing. Write $C$ for the candidate core table including all unbatched options. Use the [rim lower bound](batch-only.md#all-intermediate-integers-below-65536) $p(h)$ per unit area at thickness $h$. Bisect the possible reference core sides into intervals $[a,b]$. For target saving $\delta$ either test suffices,
+The finite check first prices every core side through $N=65536$ and verifies the tables are nondecreasing. Write $C$ for the candidate core table including all unbatched options. Use the [rim lower bound](batch-only.md#all-intermediate-integers-below-65536) $p(h)$ per unit area at thickness $h$. Bisect the possible reference core sides into intervals $[a,b]$. For target saving $\delta$ it suffices to verify one of the following inequalities on each interval.
 $$
  F(a)-C(b)\ge\delta F(n)
  \qquad\text{or}\qquad
@@ -161,7 +178,7 @@ Thus $U\le0.96(4.5n^{913/331}-8n^2)\le0.96G(n)$ by the [reference floor](batch-o
 
 ## Reproduction
 
-Run the checks sequentially in this directory with standard-library Python 3.11 or later. The first verifies the signed cycle including all 262,144 coefficients at $t=2$. The second tests the projections directly. The third checks finite coverage and the eight additional orders. The fourth verifies the reference induction and regenerates the unbounded cover.
+Run the checks sequentially in this directory with standard-library Python 3.11 or later. The first verifies the signed cycle including all 262,144 coefficients at $t=2$. The second tests the projections directly and checks all 78 unequal-capacity records across both kinds of step boundary. The third checks finite coverage and the eight additional orders. The fourth verifies the reference induction and regenerates the unbounded cover.
 
 ~~~sh
 python3 -B -S cycle_eight.py

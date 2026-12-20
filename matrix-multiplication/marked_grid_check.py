@@ -34,7 +34,7 @@ def addresses(t, marks, special, roots, centers):
     return support
 
 
-def physical(p, t, marks, special):
+def physical(p, t, marks, special, *, rectangular=False):
     rows, trees, centers = GRIDS[p]
     radix = t+1
     # Bit address sum_j y_j (t+1)^j with y_j in 0..t.
@@ -61,7 +61,8 @@ def physical(p, t, marks, special):
                 roots.append(1-partners.index(omit))
                 active.append(slot not in partners)
             live = 0
-            for x, y, z in addresses(t, marks, special, tuple(roots), tuple(active)):
+            count = 1 + (omit == 2) if rectangular else marks
+            for x, y, z in addresses(t, count, special, tuple(roots), tuple(active)):
                 live |= ((zero[i] << (x*radix**i)) & (zero[j] << (y*radix**j))
                          & (zero[k] << (z*radix**k)))
             mask &= live
@@ -89,6 +90,11 @@ def physical(p, t, marks, special):
 def check():
     for p in (12, 14):
         verify_support(p)
+        actual = physical(p, 4, 2, False, rectangular=True)
+        expected = tuple(map(sum, grid.special_coefficients(p, 2, rectangular=True)))
+        if actual != expected:
+            raise ArithmeticError((p, actual, expected))
+        print(p, 4, "rectangular", actual)
         for marks in (1, 2):
             t = marks+2
             for special in (True, False):
@@ -103,5 +109,43 @@ def check():
                 print(p, t, "ordinary third" if special else "square", counts)
 
 
+def check_rectangles():
+    """Evaluate both step boundaries using the uncombined map charges."""
+    from broad_cover import rectangle_prices
+    from cycle_prices import rect_price, rectangular_catalog
+
+    for p in (12, 14):
+        seen = set()
+        for row in rectangular_catalog(p):
+            q, k, r, ab, out, tag = row
+            if tag[2] != "inner":
+                continue
+            _, t, _, j = tag
+            seen.add(t)
+            if (q, k, j) != (t**3-t, t**3-4*t, 0):
+                raise ArithmeticError("incorrect digit capacities")
+            _, _, points, left, right, test = grid.rectangular(p, t)
+            for n in (15*q, 15*q+1, 16*k, 16*k+1):
+                x, y = (n+2)//3, (n+1)//2
+                i, h = (x+q-1)//q, (y+k-1)//k
+                for mode, point in enumerate(rectangle_prices(i, h)):
+                    maps = left*i*h+right*h*i+test*i*i
+                    bill = points*point+(2 if mode else 1)*maps
+                    if bill != rect_price(mode, row, n):
+                        raise ArithmeticError((p, t, n, mode))
+        if seen != set(range(4, 43)):
+            raise ArithmeticError("missing rectangular option")
+    n = 14848
+    x, y = 4950, 7424
+    grouped = next(row for row in rectangular_catalog(14) if row[-1] == (14, 10, "inner", 0))
+    last = next(row for row in rectangular_catalog(1) if row[-1] == ("cycle", 25, 0, 0))
+    bill = sum(rect_price(2, row, n) for row in (grouped, last))
+    bill += 2*(34*x*y+21*x*x)+9*n*n
+    if bill != 4286362711370:
+        raise ArithmeticError("order 14848")
+    print("78 unequal-capacity records verified, complex order 14848 costs", bill)
+
+
 if __name__ == "__main__":
     check()
+    check_rectangles()

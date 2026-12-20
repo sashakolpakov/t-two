@@ -98,7 +98,7 @@ def cost(p, t, a):
 
 
 @cache
-def special_coefficients(p, colors):
+def special_coefficients(p, colors, *, rectangular=False):
     """Bit sets represent all patterns on seven labels, sliced on the last two.
 
     States 0,1 exclude the partners in slot order. The next states mark
@@ -107,6 +107,8 @@ def special_coefficients(p, colors):
     if colors not in (0, 1, 2):
         raise ValueError("invalid number of colors")
     rows, trees, centers = GRIDS[p]
+    if rectangular and colors != 2:
+        raise ValueError("need two marks for the contracted index")
     radix = colors+3
     all_bits = (1 << radix**7)-1
     base = []
@@ -132,13 +134,20 @@ def special_coefficients(p, colors):
         present = [[], [], []]
         for row, cuts in zip(rows, selected, strict=True):
             deletes = []
-            for omit, pair in zip(row, cuts, strict=True):
+            for index, (omit, pair) in enumerate(zip(row, cuts, strict=True)):
                 i, j = bits(pair)
                 k = (omit ^ pair).bit_length()-1
                 either_i = sum(states[i][2:-1])
                 either_j = sum(states[j][2:-1])
-                bad = (states[i][2] & either_j) | (states[j][2] & either_i)
-                deletes.append(bad & ~(states[k][0] | states[k][1]))
+                if rectangular:
+                    # O_2 contracts. Its two marked digits need not match.
+                    if index == 2:
+                        deletes.append(either_i & either_j)
+                    else:
+                        deletes.append(states[i][2] & states[j][2])
+                else:
+                    bad = (states[i][2] & either_j) | (states[j][2] & either_i)
+                    deletes.append(bad & ~(states[k][0] | states[k][1]))
             for s in range(3):
                 mask = all_bits
                 for j in bits(511 ^ row[s]):
@@ -189,7 +198,23 @@ def special(p, t, colors):
     return q, r, *bills
 
 
+@cache
+def rectangular(p, t):
+    """Delete one pair on the free indices and four on the inner index."""
+    if t < 4:
+        raise ValueError("need two marks and one free ordinary point")
+    q, inner = t**3-t, t**3-4*t
+    r, *h = [sum(c*(t-3)**i for i, c in enumerate(poly))
+             for poly in special_coefficients(p, 2, rectangular=True)]
+    full = p*(t-1)*t**3*((t+1)**3-t**3)
+    bills = [v+full-save for v, save in zip(h, savings(p, t), strict=True)]
+    bills[-1] += r-p*q*q
+    return q, inner, r, *bills
+
+
 def check():
+    if rectangular(14, 10) != (990, 960, 2318592958, 4549782776, 4554291149, 6892115120):
+        raise ArithmeticError("rectangular charges at digit length ten")
     for p in (12, 14):
         if special_coefficients(p, 0) != EXPECTED[p]:
             raise ArithmeticError("unmarked support")

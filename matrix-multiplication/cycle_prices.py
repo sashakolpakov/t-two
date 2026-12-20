@@ -69,17 +69,27 @@ def squares(p, n, f, w):
     return z
 
 
+@cache
+def rectangular_catalog(p):
+    records = [(q, q, r, ab, z, tag) for q, r, ab, z, tag in catalog(p)]
+    if p in (12, 14):
+        for t in range(4, 43):
+            q, inner, r, l, m, z = marked_grid.rectangular(p, t)
+            records.append((q, inner, r, l+m, z, (p, t, "inner", 0)))
+    return records
+
+
 def rect_price(mode, record, n):
-    q, r, ab, out, _ = record
-    i, j = ceil(n, 3*q), ceil(n, 2*q)
+    q, inner, r, ab, out, _ = record
+    i, j = ceil(n, 3*q), ceil(n, 2*inner)
     return r*rectangle_prices(i, j)[mode]+(1+(mode != 0))*(ab*i*j+out*i*i)
 
 
 def rectangles(n, p, mode):
     rect = array("Q", [INF])*(n+1)
-    for record in catalog(p):
-        q = record[0]
-        for i in chain(range(2*q, n, 2*q), range(3*q, n, 3*q), (n,)):
+    for record in rectangular_catalog(p):
+        q, inner = record[:2]
+        for i in chain(range(2*inner, n, 2*inner), range(3*q, n, 3*q), (n,)):
             rect[i] = min(rect[i], rect_price(mode, record, i))
     for i in range(n-1, 0, -1):
         rect[i] = min(rect[i], rect[i+1])
@@ -237,7 +247,7 @@ def direct(n, mode, tables, cycle):
         price, tag, k = square(1, n)
         if price == target:
             return f"{tag}/{k}"
-        one, label = min((rect_price(mode, rec, n), str(rec[4])) for rec in catalog(1))
+        one, label = min((rect_price(mode, rec, n), str(rec[-1])) for rec in rectangular_catalog(1))
         if w*(34*x*y+21*x*x)+15*one == target:
             return f"rect-all/{label}"
     for p in METHODS[1:]:
@@ -256,9 +266,9 @@ def direct(n, mode, tables, cycle):
             if price+extra == target:
                 return f"pair/{tag}/{k}"
         extra = w*(34*x*y+21*x*x)+(15-p)*(f[x]+4*f[h]+w*x*x)
-        for record in catalog(p):
-            q, r, ab, out, tag = record
-            i, j = ceil(x, q), ceil(y, q)
+        for record in rectangular_catalog(p):
+            q, inner, r, ab, out, tag = record
+            i, j = ceil(x, q), ceil(y, inner)
             point = rectangle_prices(i, j)[mode]
             if r*point+w*(ab*i*j+out*i*i)+extra == target:
                 return f"rect/{tag}/{i}x{j}"
@@ -325,7 +335,7 @@ def verify(c):
                 ties.append(n)
             elif 10000*(old-new) < bp*old:
                 raise ArithmeticError(f"gap at {w,n,bp,old,new}")
-    if ties != ([33280] if w == 1 else [14848, 25088]):
+    if ties != ([33280] if w == 1 else [25088]):
         raise ArithmeticError(f"unexpected ties at {w,ties}")
     print(w, "multiples of 512 verified below", MAX, "ties", ties, flush=True)
     if w == 1:

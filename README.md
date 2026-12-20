@@ -8,7 +8,7 @@ How many scalar multiplications suffice to multiply two arbitrary complex $n\tim
 
 The new [eight-row construction](matrix-multiplication/cycle-eight.md) pairs unwanted terms by relabeling six torsors. It reuses the four distinct block transforms in each slot. At real order 4,096 this alone brings 42,310,023,936 operations down to 40,000,939,968. At 16,384 the best schedule uses a different grid and gets no further saving from the eight-row construction.
 
-| Order | Real operations saved | Complex operations saved |
+| Order | Real inputs, arithmetic saved | Complex inputs, arithmetic saved |
 |---:|---:|---:|
 | 1,024 | 0.000000% | 0.000000% |
 | 1,536 | 0.172774% | 0.568787% |
@@ -16,13 +16,16 @@ The new [eight-row construction](matrix-multiplication/cycle-eight.md) pairs unw
 | 4,096 | 5.457534% | 5.661333% |
 | 8,192 | 7.143247% | 3.099496% |
 | 10,000 | 7.577898% | 4.139142% |
+| 14,848 | 3.213021% | 0.113910% |
 | 16,384 | 4.178935% | 4.369985% |
 | 19,456 | 0.204786% | 0.068121% |
+| 25,088 | 0.592849% | 0.000000% |
 | 32,768 | 4.375561% | 5.128604% |
+| 33,280 | 0.000000% | 1.841045% |
 | 45,056 | 3.881695% | 5.199093% |
 | 65,536 | 6.866043% | 14.080670% |
 
-The [proof](matrix-multiplication/cycle-savings.md) covers every multiple of 1,024 from 2,048, with smaller guarantees between powers of two. Among multiples of 512 from 1,536 the current menu ties at 33,280 real and at 14,848 and 25,088 complex. **For every integer order from 50,431 real or 38,102 complex the saving is at least 1%.** The [exact prices](matrix-multiplication/cycle-samples.tsv) also isolate the extra effect of allowing the new cycle.
+The [proof](matrix-multiplication/cycle-savings.md) covers every multiple of 1,024 from 2,048, with smaller guarantees between powers of two. Among multiples of 512 from 1,536 the current menu ties at 33,280 real and at 25,088 complex. **For every integer order from 50,431 real or 38,102 complex the saving is at least 1%.** The [exact prices](matrix-multiplication/cycle-samples.tsv) also isolate the extra effect of allowing the new cycle.
 
 [Finite verification](matrix-multiplication/cycle_prices.py) · [Independent projection checks](matrix-multiplication/marked_grid_check.py) · [Reference and infinite proof](matrix-multiplication/batch-only.md) · [347 interval witnesses](matrix-multiplication/batch-only.tsv)
 
