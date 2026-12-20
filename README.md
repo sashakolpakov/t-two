@@ -2,23 +2,29 @@
 
 How many scalar multiplications suffice to multiply two arbitrary complex $n\times n$ matrices exactly? A formula for all entries of $AB$ gives an upper bound. Establishing a minimum also requires a lower bound.
 
-## What batching alone saves
+## Savings at practical orders
 
-**Batching saves at least 1% of total arithmetic at every real order from 58,796 and every complex order from 38,644.** Both sides use the same improved maps, coordinates and tile costs. The extra choice is to evaluate independent terms of a single product together on the torsor grids. The unbatched reference already optimizes all 179 square steps, including the revised LITA maps, rectangular recursion, conversion and a tiled remainder.
+**Every power of two from 2,048 saves at least 3.75% for real inputs and 3.09% for complex inputs.** This is a guarantee on total real arithmetic for one exact matrix product. Both sides use the same maps, 179 square options including 28 pinned LITA bases, rectangular recursion, conversions and tiled remainders. The candidate can evaluate terms together on torsor grids. The comparison makes no GPU throughput claim.
 
-| Order | Real inputs, arithmetic saved | Complex inputs, arithmetic saved |
+The new [eight-row construction](matrix-multiplication/cycle-eight.md) pairs unwanted terms by relabeling six torsors. It reuses the four distinct block transforms in each slot. At real order 4,096 this alone brings 42,310,023,936 operations down to 40,000,939,968. At 16,384 the best schedule uses a different grid and gets no further saving from the eight-row construction.
+
+| Order | Real operations saved | Complex operations saved |
 |---:|---:|---:|
-| 4,096 | 0.000000% | 1.478084% |
-| 6,144 | 0.847188% | 4.661885% |
-| 8,192 | 5.613310% | 3.007988% |
-| 12,288 | 4.829910% | 4.264814% |
+| 1,024 | 0.000000% | 0.000000% |
+| 1,536 | 0.172774% | 0.568787% |
+| 2,048 | 3.755506% | 4.107041% |
+| 4,096 | 5.457534% | 5.661333% |
+| 8,192 | 7.143247% | 3.099496% |
+| 10,000 | 7.577898% | 4.139142% |
 | 16,384 | 4.178935% | 4.369985% |
-| 21,504 | 0.371914% | 0.960684% |
-| 32,768 | 2.699116% | 3.984657% |
-| 49,152 | 3.961961% | 5.655623% |
+| 19,456 | 0.204786% | 0.068121% |
+| 32,768 | 4.375561% | 5.128604% |
+| 45,056 | 3.881695% | 5.199093% |
 | 65,536 | 6.866043% | 14.080670% |
 
-With every tile width allowed, the [proof](matrix-multiplication/batch-only.md) guarantees at least 4% at all orders from 98,304 real and 50,439 complex. Each percentage above compares fully charged exact arithmetic at that order. The [counts and proof](matrix-multiplication/batch-only.md#exact-sample-prices), [integer checks](matrix-multiplication/batch_only.py) and [347 interval witnesses](matrix-multiplication/batch-only.tsv) explain the scope. GPU performance remains unmeasured for these circuits.
+The [proof](matrix-multiplication/cycle-savings.md) covers every multiple of 1,024 from 2,048, with smaller guarantees between powers of two. Among multiples of 512 from 1,536 the current menu ties at 33,280 real and at 14,848 and 25,088 complex. **For every integer order from 50,431 real or 38,102 complex the saving is at least 1%.** The [exact prices](matrix-multiplication/cycle-samples.tsv) also isolate the extra effect of allowing the new cycle.
+
+[Finite verification](matrix-multiplication/cycle_prices.py) · [Independent projection checks](matrix-multiplication/marked_grid_check.py) · [Reference and infinite proof](matrix-multiplication/batch-only.md) · [347 interval witnesses](matrix-multiplication/batch-only.tsv)
 
 ## What further savings persist when both sides can batch
 

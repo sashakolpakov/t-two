@@ -1,5 +1,7 @@
 # Eight block products on six cyclic torsors
 
+The [comparison across orders](cycle-savings.md) measures the extra contribution of this cycle separately from other batching methods.
+
 **One real matrix product of order 4,096 can be evaluated in 40,000,939,968 operations.** The [matched unbatched price](batch-only.md#identical-arithmetic-and-recursion-choices) is 42,310,023,936. This saves 5.46%. At 2,048 this construction saves 3.76% and at 1,536 it saves 0.17%. These counts include the linear maps. They give no execution time guarantee.
 
 Each slot of classical two-by-two multiplication reads only four distinct blocks in its eight terms. We exploit that repetition by arranging eight additional contractions that cancel in four pairs. This permits each column of omissions to form the edges of $K_{2,4}$. Two partial sums then suffice at each point. The [earlier six-label construction](weighted-sections.md#a-single-product-with-two-surviving-cross-terms) had fewer point products but lacked these three simultaneous two-label covers.

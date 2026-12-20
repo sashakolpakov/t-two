@@ -1,5 +1,7 @@
 # How much does batching alone save?
 
+The [extended construction](cycle-savings.md) improves the finite thresholds and covers every power of two from 2,048. It uses the same reference and the infinite-range argument below.
+
 **With the same improved linear maps on both sides, evaluating products together saves at least 1% of total real arithmetic at every real square order from 58,796 and every complex square order from 38,644.** There is no upper cutoff. Smaller orders include wins and ties.
 
 | Guaranteed reduction | Real orders from | Complex orders from |

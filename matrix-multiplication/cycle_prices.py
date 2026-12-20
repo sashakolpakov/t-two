@@ -271,13 +271,13 @@ def direct(n, mode, tables, cycle):
 # Same reference and large-order proof as batch_only.py.
 BANDS = {1: ((44168, 10), (50431, 100)),
          2: ((26661, 10), (38102, 100), (38645, 200), (50191, 300), (50439, 400))}
-SAMPLES = (1024, 1536, 2048, 3072, 4096, 4608, 6144, 7168, 8192, 10000, 12288,
-           16384, 19456, 21504, 24576, 32256, 32768, 38912, 40960, 44032, 49152,
-           50400, 59319, 65536)
+SAMPLES = (1024, 1536, 2048, 3072, 4096, 4608, 6144, 7168, 8192, 9728, 10000,
+           12288, 14848, 16384, 19456, 21504, 22016, 24576, 25088, 29184, 32256, 32768,
+           33280, 38912, 40960, 44032, 45056, 49152, 50400, 59319, 65536)
 
 
 def bridge(f):
-    """Cover multiples of 4096 between the 1% and 4% unbounded bands."""
+    """Cover real multiples of 4096 between the 1% and 4% bands."""
     for n, (d, p, t, j) in zip(range(MAX, 98304, 4096), (
             (4, 24, 14, 0), (4, 24, 13, 0), (4, 24, 11, 1), (4, 24, 13, 0),
             (4, 24, 12, 1), (24, 14, 8, 0), (22, 14, 8, 0), (4, 24, 15, 0)
@@ -288,8 +288,8 @@ def bridge(f):
         k = ceil(v, q)
         one = r*f[k]+(ab+z)*k*k
         bill = grouped(rank, p, one, f[v])+a*v*v
-        # bill <= 0.97*(4.5*n^(913/331)-8*n^2).
-        if (200*bill+194*8*n*n)**331 > (97*9)**331*n**913:
+        # bill <= 0.96*(4.5*n^(913/331)-8*n^2).
+        if (200*bill+192*8*n*n)**331 > (96*9)**331*n**913:
             raise ArithmeticError(f"alignment gap at {n}")
         print("bridge", n, d, p, t, j, k, bill)
 
@@ -301,8 +301,8 @@ def verify(c):
            for n in range(1, MAX+1)):
         raise ArithmeticError("core bounds")
     if not (TAIL[w][0][0] == MAX and TAIL[w][0][2] >= BANDS[w][-1][1]
-            and TAIL[1][1][0] == 98304 and TAIL[1][1][2] >= 300
-            and TAIL[2][0][2] >= 300):
+            and TAIL[1][1][0] == 98304 and TAIL[1][1][2] >= 400
+            and TAIL[2][0][2] >= 309):
         raise ArithmeticError("tail bound changed")
     p = density(f)
     for n in range(BANDS[w][0][0], MAX):
@@ -310,18 +310,24 @@ def verify(c):
         if not covers(n, f, z, p, bp):
             raise ArithmeticError(f"gap in all-order estimate at {w,n,bp}")
     print(w, "all intervening integer sizes verified", BANDS[w], flush=True)
-    for n in range(3072, MAX, 2048):
-        if not covers(n, f, z, p, 1):
-            old, new = (rim_minimum(c.table, n, arr)[0] for arr in (f, z))
-            if 10000*(old-new) < old:
-                raise ArithmeticError(f"gap on multiples of 1024 at {w,n,old,new}")
-    for n in range(2048, MAX, 2048):
-        bp = 300 if n % 4096 == 0 or n == 2048 else (40 if w == 1 else 200)
+    ties = []
+    for n in range(1536, MAX, 512):
+        bp = (17 if w == 1 else 6)
+        if n % 1024 == 0:
+            bp = 20 if w == 1 else 6
+        if n % 2048 == 0:
+            bp = 100 if w == 1 else 250
+        if n % 4096 == 0 or n == 2048:
+            bp = (375 if n == 2048 else 388) if w == 1 else 309
         if not covers(n, f, z, p, bp):
             old, new = (rim_minimum(c.table, n, arr)[0] for arr in (f, z))
-            if 10000*(old-new) < bp*old:
-                raise ArithmeticError(f"gap on multiples of 2048 at {w,n,bp,old,new}")
-    print(w, "multiples of 1024 verified below", MAX, flush=True)
+            if old == new:
+                ties.append(n)
+            elif 10000*(old-new) < bp*old:
+                raise ArithmeticError(f"gap at {w,n,bp,old,new}")
+    if ties != ([33280] if w == 1 else [14848, 25088]):
+        raise ArithmeticError(f"unexpected ties at {w,ties}")
+    print(w, "multiples of 512 verified below", MAX, "ties", ties, flush=True)
     if w == 1:
         bridge(f)
 
