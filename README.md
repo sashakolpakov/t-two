@@ -2,7 +2,22 @@
 
 How many scalar multiplications suffice to multiply two arbitrary complex $n\times n$ matrices exactly? A formula for all entries of $AB$ gives an upper bound. Establishing a minimum also requires a lower bound.
 
-## Where the arithmetic advantage persists
+## Does the advantage survive a change in what we count?
+
+**Yes, for the six powers of two from 2,048 through 65,536.** Let one variable multiplication cost any amount from one addition up to counting products alone. At each of these six orders, torsor grids save **at least 2.84% for real matrices and 0.79% for complex matrices** throughout this price range. Both sides reoptimize. The control includes shared paths, 28 LITA bases, binary basis changes, rectangular recursion, complex conversions and a tiled border.
+
+At real order 4,096 the two endpoints illustrate why the comparison requires different circuits.
+
+| What is minimized | Control | Grid witness | Reduction |
+|---|---:|---:|---:|
+| All arithmetic at equal prices | 41,943,103,808 | 39,972,019,008 | 4.70% |
+| Variable products alone | 9,651,475,200 | 9,078,049,232 | 5.94% |
+
+The grid used in the first row has 16,368,568,832 products. It would lose in the second row. The proof specifies a circuit throughout each of 132 exact price intervals. It counts real operations for one dense product, with Cartesian input and output for complex data. GPU timings remain open.
+
+[Proof and six-order comparison](matrix-multiplication/price-curves.md) · [Control prices](matrix-multiplication/price-controls.tsv) · [Interval witnesses](matrix-multiplication/price-intervals.tsv) · [Reproduce](matrix-multiplication/price_curves.py)
+
+## Where the equal-price arithmetic advantage persists
 
 **At every power of two from 2,048, the combined construction saves at least 2% of the arithmetic in both fields.** At every multiple of 1,024 from 2,048 the bound is 0.75%. At every multiple of 128 from 3,456 it is 0.4%. All three guarantees continue without an upper cutoff.
 

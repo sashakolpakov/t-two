@@ -46,8 +46,18 @@ def steps(*, closing=False, gauge=False):
     return tuple(result)
 
 
-def tables(limit, real=None, encoded=False, shared=True, *, closing=False, gauge=False):
-    """At depth k minimize 3^k C + 2(4^k-3^k) R. T[0] minimizes C."""
+def path_weights(k, charges=(1,1)):
+    """Coefficients of unit-cost C and product count R for a depth-k path."""
+    p,q = charges
+    if not (isinstance(p,int) and isinstance(q,int) and 0 <= p <= q and q > 0):
+        raise ValueError("expected integer operation charges 0 <= p <= q, q positive")
+    alpha = p*3**k
+    return alpha, (p+q)*4**k-2*alpha
+
+
+def tables(limit, real=None, encoded=False, shared=True, *, closing=False, gauge=False,
+           charges=(1,1)):
+    """At unit prices minimize 3^k C + 2(4^k-3^k) R. Width stays physical."""
     if limit < 1 or (encoded and real is None):
         raise ValueError("order or coordinate system")
     w = 1 if real is None else 2
@@ -57,7 +67,7 @@ def tables(limit, real=None, encoded=False, shared=True, *, closing=False, gauge
         sizes.append(ceil(sizes[-1], 10))
     out = [None]*len(sizes)
     for k in reversed(range(len(sizes))):
-        alpha, beta = 3**k, 2*(4**k-3**k)
+        alpha, beta = path_weights(k,charges)
         unit = w*alpha
         converted = real[k].value if real else None
         deeper = out[k+1].value if k+1 < len(sizes) else None
@@ -116,19 +126,19 @@ def endpoints(t):
     return (first(t["real"]), exterior(first(t["cartesian"]), first(t["encoded"])))
 
 
-def expand(t, name, n, k=0, *, closing=False, gauge=False):
+def expand(t, name, n, k=0, *, closing=False, gauge=False, charges=(1,1)):
     """Recover (operations, real products) without the weighted recurrence."""
     tab = t[name][k]
     w, code = tab.width, tab.path[n]
     if code == 0:
         c, r = w*(2*w*n-1)*n*n, w*w*n**3
     elif code == 1:
-        c, r = expand(t, "real", n, k, closing=closing, gauge=gauge)
+        c, r = expand(t, "real", n, k, closing=closing, gauge=gauge, charges=charges)
         c, r = 3*c+(4 if name == "encoded" else 5)*n*n, 3*r
     elif code == -1:
         x, y, h = ceil(n, 3), ceil(n, 2), ceil(n, 6)
-        a, b = expand(t, name, x, k, closing=closing, gauge=gauge)
-        g, l = expand(t, name, h, k, closing=closing, gauge=gauge)
+        a, b = expand(t, name, x, k, closing=closing, gauge=gauge, charges=charges)
+        g, l = expand(t, name, h, k, closing=closing, gauge=gauge, charges=charges)
         c = 15*(a+4*g+w*x*x)+w*((22 if closing else 34)*x*y+21*x*x)
         r = 15*(b+4*l)
     else:
@@ -151,16 +161,17 @@ def expand(t, name, n, k=0, *, closing=False, gauge=False):
         total = rank//q
         c, r = w*maps*v*v-total*extra, 0
         if total > 4*e:
-            a, b = expand(t, name, v, k, closing=closing, gauge=gauge)
+            a, b = expand(t, name, v, k, closing=closing, gauge=gauge, charges=charges)
             c += (total-4*e)*(q*a+extra)
             r += (total-4*e)*q*b
         if e:
-            a, b = expand(t, name, v, k+1, closing=closing, gauge=gauge)
+            a, b = expand(t, name, v, k+1, closing=closing, gauge=gauge, charges=charges)
             full, products = q*a+extra, q*b
             saving = full-2*products+w*u*u
             c += e*(4*full-saving)
             r += 4*e*products
-    if not (0 < r <= c and 3**k*c+2*(4**k-3**k)*r == tab.value[n]):
+    alpha,beta = path_weights(k,charges)
+    if not (0 < r <= c and alpha*c+beta*r == tab.value[n]):
         raise ArithmeticError(("plan expansion", name, n, k))
     return c, r
 
