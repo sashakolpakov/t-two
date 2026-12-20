@@ -15,17 +15,19 @@ NAMES = ("real", "cartesian", "encoded")
 FIELDS = ("real", "complex")
 
 
-def build(n, shared):
+def build(n, shared, *, closing=False, menu=None):
+    if menu is None and shared:
+        menu = reuse_catalog
     tables_by_mode, core = {}, {}
     for i, name in enumerate(NAMES):
-        t = tables(n, tables_by_mode.get("real"), i == 2, shared=shared)
+        t = tables(n, tables_by_mode.get("real"), i == 2, shared=shared, closing=closing)
         tables_by_mode[name] = t
         f = t[0].value
         real = tables_by_mode["real"][0].value
-        a,z = cycle_prices.sweep(n, i, f, real, menu=reuse_catalog if shared else None)
+        a,z = cycle_prices.sweep(n, i, f, real, menu=menu)
         for k in range(1,n+1):
             z[k] = min(z[k], a[k])
-        cycle_prices.recurse(z, i, core["real"].value if i else None)
+        cycle_prices.recurse(z, i, core["real"].value if i else None, menu=menu)
         if any(not 0 < z[k] <= f[k] for k in range(1,n+1)):
             raise ArithmeticError("lost standalone option")
         core[name] = Prices(t[0].width,z,None)

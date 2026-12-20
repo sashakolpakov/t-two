@@ -12,28 +12,7 @@ from itertools import product
 import numpy as np
 
 
-# Hopcroft and Kerr (1971) via https://fmm.univ-lille.fr/2x3x3.html
-# The compressed 2x3x3_tensor.mpl.bz2 has SHA-256
-# 1fbe8a519dc73e6a7b8861caac79f19c8ddfc766c39b8ba3357760e9e385b395.
-# Each tuple gives the signed one-based row-major positions of nonzeros.
-# Rotate the catalogue factors to C,A,B for tr(CAB), in catalogue term order.
-HK = (
-    ((1, 2), (4,), (1, -3, -4)),
-    ((3, 4), (2,), (-2, 5, -6)),
-    ((5,), (3,), (-3, -8, 9)),
-    ((6,), (6,), (-6, -7, 9)),
-    ((1, 3), (1, 2), (2,)),
-    ((1, 2, 5, 6), (1, 3), (3,)),
-    ((1,), (1, -4), (1, -2, -7)),
-    ((1, -4), (2, 4), (-2, 4)),
-    ((2, 4), (4, 5), (4,)),
-    ((4,), (2, -5), (4, -5, 8)),
-    ((3, 4, 5, 6), (5, 6), (6,)),
-    ((1, 2, 6), (1, 3, -4), (-3, 7)),
-    ((3, 4, 5), (2, -5, -6), (6, -8)),
-    ((3, 5), (2, 3, -5, -6), (8,)),
-    ((2, 6), (-1, -3, 4, 6), (7,)),
-)
+from hk_maps import HK
 
 
 def _decode_forms():

@@ -135,9 +135,9 @@ def rectangles(n, p, mode, menu=None):
     return rect
 
 
-def group_sweep(n, f, w, grids, single, control, cycle):
+def group_sweep(n, f, w, grids, single, control, cycle, menu=None):
     """Price arbitrary mixtures of disjoint groups at a single square node."""
-    steps = sorted(BASES)
+    steps = sorted(getattr(menu, "outer_steps", BASES))
     for v in range(1, ceil(n, 2)+1):
         half = ceil(v, 2)
         pair = grids[14][half]+30*w*half*half
@@ -191,6 +191,7 @@ def shared_squares(p, n, f, w, menu=None):
 def share_outer(n, f, w, grids, single, z, new, menu=None):
     """One shared group with the remaining terms charged separately."""
     end = ceil(n, 4)
+    outer = getattr(menu, "aligned_four", REWEIGHTED+EXTRA)
     a = shared_squares(12, end, f, w, menu)
     b = shared_squares(14, end, f, w, menu)
     for v in range(1, end+1):
@@ -199,9 +200,9 @@ def share_outer(n, f, w, grids, single, z, new, menu=None):
         four = min(2*pair, grids[12][v], grids[14][v], 12*f[v])
         body = min(b[v]+min(pair, 6*f[v]), a[v]+four)
         i = min(n, 4*v)
-        z[i] = min(z[i], (REWEIGHTED+EXTRA)*w*v*v+body)
+        z[i] = min(z[i], outer*w*v*v+body)
         if single[v] < f[v]:
-            new[i] = min(new[i], (REWEIGHTED+EXTRA)*w*v*v+
+            new[i] = min(new[i], outer*w*v*v+
                          min(b[v]+6*single[v], a[v]+12*single[v]))
         # The transformed order-five scheme has 14 disjoint triples.
         if (v-1)*5 < n:
@@ -221,12 +222,15 @@ def sweep(n, mode, f, real, *, menu=None):
     z = f[:]
     new = squares(1, n, f, w, menu)
     new[0] = 0
+    inputs = getattr(menu, 'hk_inputs', 34)
     one = rectangles(n, 1, mode, menu)
     grids = {p: squares(p, ceil(n, 2), f, w, menu) for p in METHODS[1:]}
     # Reserve the actual cycle prices until all mixed square groups are priced.
     single = array("Q", (min(x,y) for x,y in zip(f,new)))
-    group_sweep(n, f, w, grids, single, z, new)
+    group_sweep(n, f, w, grids, single, z, new, menu)
     share_outer(n, f, w, grids, single, z, new, menu)
+    if hasattr(menu, "aligned_splits"):
+        menu.aligned_splits(n, f, w, new)
     del grids, single
     for p in (12, 14):
         rect = rectangles(n, p, mode, menu)
@@ -234,9 +238,9 @@ def sweep(n, mode, f, real, *, menu=None):
             pair = squares(p, ceil(n, 2), real, 1, menu)
         for i in range(n, 0, -1):
             x, y, h = ceil(i, 3), ceil(i, 2), ceil(i, 6)
-            outside = w*(34*x*y+21*x*x)+(15-p)*(f[x]+4*f[h]+w*x*x)
+            outside = w*(inputs*x*y+21*x*x)+(15-p)*(f[x]+4*f[h]+w*x*x)
             z[i] = min(z[i], rect[i]+outside)
-            exterior_maps = w*(34*x*y+21*x*x)
+            exterior_maps = w*(inputs*x*y+21*x*x)
             new[i] = min(new[i], exterior_maps+min(15*one[i], rect[i]+(15-p)*one[i]))
             if mode:
                 extra = (14-p)*real[y]+30*y*y+real[i]+(5-(mode == 2))*i*i
@@ -248,10 +252,11 @@ def sweep(n, mode, f, real, *, menu=None):
     return z, new
 
 
-def recurse(z, mode, real_core):
+def recurse(z, mode, real_core, *, menu=None):
     """Allow ordinary steps above a grid. The point prices remain fixed."""
     w = 1+(mode != 0)
-    rates = [(d, r, w*a) for d, r, a, _, _ in BASES]
+    inputs = getattr(menu, "hk_inputs", 34)
+    rates = [(d, r, w*a) for d, r, a, _, _ in getattr(menu, "outer_steps", BASES)]
     for i in range(2, len(z)):
         best = z[i]
         if mode:
@@ -262,7 +267,7 @@ def recurse(z, mode, real_core):
             if value < best:
                 best = value
         x, y, h = ceil(i, 3), ceil(i, 2), ceil(i, 6)
-        z[i] = min(best, 15*(z[x]+4*z[h])+w*(34*x*y+36*x*x))
+        z[i] = min(best, 15*(z[x]+4*z[h])+w*(inputs*x*y+36*x*x))
         if z[i] < z[i-1]:
             raise ArithmeticError("nonmonotone core")
 

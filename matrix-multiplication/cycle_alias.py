@@ -97,7 +97,7 @@ def check_structure():
             raise ArithmeticError("different projected wires")
 
 
-def check(t, a=0, b=0):
+def check(t, a=0, b=0, *, routed=None):
     """Execute a dense trilinear fixture and recount the occupied projections."""
     side = t+2
     values = range(side)
@@ -111,7 +111,9 @@ def check(t, a=0, b=0):
     target = sum(data[0][i*n+h]*data[1][h*n+j]*data[2][i*n+j]
                  for i, h, j in product(range(n), repeat=3))
     weights, scale, bank = kernels(t, unit=t % 2 == 0)
-    leaves, shared = {}, {}
+    shifted = t % 2 and not routed
+    route = t % 2 and routed
+    leaves, shared, copies = {}, {}, {}
     for s, c in product(SLOTS, CODES):
         key = (s, block(c, s))
         if key not in shared:
@@ -125,20 +127,26 @@ def check(t, a=0, b=0):
                 v = along(v, axis, bank[(*sorted(set(SLOTS)-{h}), s)], dims)
             shared[key] = v
         v = shared[key]
-        leaves[s, c] = cycle_shift.shifted_values(t, v, c, s) if t % 2 else v
+        leaves[s, c] = cycle_shift.shifted_values(t, v, c, s) if shifted else v
+        if route and s < 2 and key not in copies:
+            copies[key] = [weights[0]*value for value in v]
+    if len(copies) != (8 if route else 0):
+        raise ArithmeticError("incorrect number of weighted block copies")
 
     def read(pt, s, c):
         index = 0
         for h in AXES[c][s]:
             index = side*index+pt[h]
+        if route and routed.scaled(pt,s):
+            return copies[s,block(c,s)][index]
         return leaves[s, c][index]
 
     def live(pt, s, c):
         axes = AXES[c][s]
-        if any(pt[h] == (cycle_shift.excluded(h, s) if t % 2 else s) for h in axes):
+        if any(pt[h] == (cycle_shift.excluded(h, s) if shifted else s) for h in axes):
             return False
         for i, j in (axes[:2], axes[2:]):
-            if t % 2 and s < 2 and min(i, j) < 2:
+            if shifted and s < 2 and min(i, j) < 2:
                 continue
             if pt[i] in X and pt[j] in Y:
                 return False
@@ -149,12 +157,12 @@ def check(t, a=0, b=0):
     alias = {}
     anchor = t+1
     for s, bit in product(SLOTS, range(2)):
-        if t % 2 and s < 2:
+        if shifted and s < 2:
             continue
         center = 2*s+bit
         ids = [c for c in CODES if center in OMIT[c][s]]
         for i, j, k, l in product(range(3, side), range(3, side), values, values):
-            if s in (k, l) or k == l < 3:
+            if s in (k, l) or k == l < 3 or (route and s == 1 and 0 in (k,l)):
                 continue
             if ({i, j} & (set(X) | set(Y)) and
                     any(h in X for h in (i,j,k,l)) and any(h in Y for h in (i,j,k,l))):
@@ -219,9 +227,16 @@ def check(t, a=0, b=0):
             joins.append(len(terms)-1)
         if len(result) == 3:
             count += 1
-            total += prod(weights[h] for h in pt)*prod(result)
+            total += (1 if route else prod(weights[h] for h in pt))*prod(result)
             for s in SLOTS:
                 sums[s] += joins[s]
+    if routed:
+        if total != scale**6*target or tuple(savings) != routed.aliases(t,a,b):
+            raise ArithmeticError("routed contraction or alias count")
+        if (count, *sums) != routed.support(t,a,b):
+            raise ArithmeticError("routed projections")
+        print("routed cycle verified", (t,a,b), "charges", routed.cost(t,a,b))
+        return
     if total != scale**6*target or tuple(savings) != discount(t, a, b):
         raise ArithmeticError("contraction or alias count")
     old, left, right, test = (cycle_shift if t % 2 else cycle_eight).cost(t)

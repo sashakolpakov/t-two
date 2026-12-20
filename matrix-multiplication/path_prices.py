@@ -7,6 +7,7 @@ from array import array
 from functools import cache
 
 import boundary_origin
+import hk_maps
 import path_shear
 from batch_only import BASES
 from eisenstein import exterior
@@ -17,14 +18,21 @@ from weighted_cover import Prices
 
 
 @cache
-def steps():
+def steps(*, closing=False):
     """width, products, shortened linear bill, paths, binary rank, rebate."""
     result = []
     for d, r, a, b, j in BASES:
         e, q, h = 0, 7**j, 4**j
         if b >= 10:
             a -= h*(path_shear.saving(b)+boundary_origin.saving(b))
+            if closing:
+                import center_origin
+                import preweighted_boundary
+                a -= h*(center_origin.saving(b)+preweighted_boundary.saving(b))
             e = path_shear.paths(b)
+        if closing and b == 4:
+            from four_left import MAPS
+            a -= h*(REWEIGHTED-MAPS)
         rebate = e*(4*(q-h)+h)
         if not (d == b*2**j and r % q == 0 and 4*e*q <= r and
                 0 <= rebate <= a <= 53*(r-d*d)):
@@ -33,11 +41,12 @@ def steps():
     return tuple(result)
 
 
-def tables(limit, real=None, encoded=False, shared=True):
+def tables(limit, real=None, encoded=False, shared=True, *, closing=False):
     """At depth k minimize 3^k C + 2(4^k-3^k) R. T[0] minimizes C."""
     if limit < 1 or (encoded and real is None):
         raise ValueError("order or coordinate system")
     w = 1 if real is None else 2
+    inputs = hk_maps.INPUTS if closing else 34
     sizes = [limit]
     while shared and sizes[-1] > 1:
         sizes.append(ceil(sizes[-1], 10))
@@ -50,7 +59,7 @@ def tables(limit, real=None, encoded=False, shared=True):
         f, path = array("Q", [0]), array("h", [0])
         # r0-4e isolated calls and e paths, each with q descendants.
         rates = [(d, r, unit*a, code, e*q, unit*rebate)
-                 for code, (d,r,a,e,q,rebate) in enumerate(steps(), 2)]
+                 for code, (d,r,a,e,q,rebate) in enumerate(steps(closing=closing), 2)]
         for n in range(1, sizes[k]+1):
             best, key = (unit*(2*w*n-1)+beta*w*w*n)*n*n, 0
             if converted is not None:
@@ -59,7 +68,7 @@ def tables(limit, real=None, encoded=False, shared=True):
                     best, key = cost, 1
             if n > 1:
                 x, y, h = (n+2)//3, (n+1)//2, (n+5)//6
-                hk = 15*(f[x]+4*f[h])+unit*(34*x*y+36*x*x)
+                hk = 15*(f[x]+4*f[h])+unit*(inputs*x*y+36*x*x)
                 if hk < best:
                     best, key = hk, -1
                 for d, r, a, code, count, rebate in rates:
@@ -102,20 +111,20 @@ def endpoints(t):
     return (first(t["real"]), exterior(first(t["cartesian"]), first(t["encoded"])))
 
 
-def expand(t, name, n, k=0):
+def expand(t, name, n, k=0, *, closing=False):
     """Recover (operations, real products) without the weighted recurrence."""
     tab = t[name][k]
     w, code = tab.width, tab.path[n]
     if code == 0:
         c, r = w*(2*w*n-1)*n*n, w*w*n**3
     elif code == 1:
-        c, r = expand(t, "real", n, k)
+        c, r = expand(t, "real", n, k, closing=closing)
         c, r = 3*c+(4 if name == "encoded" else 5)*n*n, 3*r
     elif code == -1:
         x, y, h = ceil(n, 3), ceil(n, 2), ceil(n, 6)
-        a, b = expand(t, name, x, k)
-        g, l = expand(t, name, h, k)
-        c = 15*(a+4*g+w*x*x)+w*(34*x*y+21*x*x)
+        a, b = expand(t, name, x, k, closing=closing)
+        g, l = expand(t, name, h, k, closing=closing)
+        c = 15*(a+4*g+w*x*x)+w*((22 if closing else 34)*x*y+21*x*x)
         r = 15*(b+4*l)
     else:
         used, index = divmod(code-2, len(BASES))
@@ -124,17 +133,22 @@ def expand(t, name, n, k=0):
         if base >= 10:
             e = used*path_shear.paths(base)
             maps -= 4**j*(path_shear.saving(base)+boundary_origin.saving(base))
+            if closing:
+                maps -= 4**j*(22*(base//2)+86)
+        if base == 4 and closing:
+            from four_left import MAPS
+            maps -= 4**j*(REWEIGHTED-MAPS)
         v, q = ceil(n, d), 7**j
         u = v*2**j
         extra = 4*w*(q*v*v-u*u)
         total = rank//q
         c, r = w*maps*v*v-total*extra, 0
         if total > 4*e:
-            a, b = expand(t, name, v, k)
+            a, b = expand(t, name, v, k, closing=closing)
             c += (total-4*e)*(q*a+extra)
             r += (total-4*e)*q*b
         if e:
-            a, b = expand(t, name, v, k+1)
+            a, b = expand(t, name, v, k+1, closing=closing)
             full, products = q*a+extra, q*b
             saving = full-2*products+w*u*u
             c += e*(4*full-saving)
