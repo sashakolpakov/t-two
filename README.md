@@ -2,6 +2,49 @@
 
 How many real operations suffice to multiply two arbitrary dense $n\times n$ matrices? Each construction gives an upper bound. The number of variable products is recorded separately, including for complex inputs and outputs in Cartesian coordinates.
 
+## Can one circuit lower both counts?
+
+**Yes, at every integer order from 231.** For each equal-cost minimizing
+plan of the reference below, the [proof](matrix-multiplication/joint-bound.md)
+gives a single replacement saving at least $wn^2$ total operations and
+$\lceil wn^2/16\rceil$ variable products, with $w=1$ real or $2$ complex.
+It uses linear savings from the tensor maps to pay for seven-product
+replacements in selected classical subproblems. The guarantee includes
+all ties in the reference and has no upper cutoff. Its margins are additive.
+
+At practical orders we can do better by [taking an extra binary step
+on selected paths](matrix-multiplication/path-depth.md) or [using cyclic
+torsor grids](matrix-multiplication/lane-grid.md). Both savings below
+compare the same pair of circuits. The reference minimizes total
+operations over its stated menu, so its product column is the product
+count of that plan. The comparison permits different subproblems to
+use different formulas in the replacement.
+
+| Field and order | Control total | New total | Total saved | Control products | New products | Products saved |
+|---|---:|---:|---:|---:|---:|---:|
+| Real 256 | 20,320,640 | 20,094,144 | 1.115% | 7,260,160 | 7,078,912 | 2.496% |
+| Real 512 | 132,794,816 | 131,736,192 | 0.797% | 50,821,120 | 49,552,384 | 2.496% |
+| Real 1,024 | 891,175,232 | 885,872,256 | 0.595% | 355,747,840 | 346,866,688 | 2.496% |
+| Real 2,048 | 6,082,313,408 | 5,900,862,544 | 2.983% | 2,490,234,880 | 2,046,071,104 | 17.836% |
+| Real 3,072 | 18,690,345,972 | 17,880,600,708 | 4.332% | 7,353,974,880 | 6,905,489,976 | 6.099% |
+| Real 4,001 | 39,466,844,176 | 36,681,675,576 | 7.057% | 14,890,393,751 | 13,641,732,626 | 8.386% |
+| Real 4,096 | 41,943,103,808 | 39,972,019,008 | 4.699% | 17,431,644,160 | 16,368,568,832 | 6.099% |
+| Complex 256 | 58,336,320 | 57,832,448 | 0.864% | 21,780,480 | 21,236,736 | 2.496% |
+| Complex 512 | 387,685,440 | 385,212,032 | 0.638% | 152,463,360 | 148,657,152 | 2.496% |
+| Complex 1,024 | 2,629,943,232 | 2,616,844,160 | 0.498% | 1,067,243,520 | 1,040,600,064 | 2.496% |
+| Complex 2,048 | 18,069,464,640 | 17,466,169,360 | 3.339% | 7,470,704,640 | 6,138,213,312 | 17.836% |
+| Complex 3,072 | 55,664,639,964 | 53,109,861,012 | 4.590% | 22,061,924,640 | 20,716,469,928 | 6.099% |
+| Complex 4,001 | 117,536,334,131 | 109,043,072,781 | 7.226% | 44,719,193,254 | 40,973,209,879 | 8.377% |
+| Complex 4,096 | 125,106,826,176 | 118,970,383,936 | 4.905% | 52,294,932,480 | 49,105,706,496 | 6.099% |
+
+Across [every order from 256 through 4,096](matrix-multiplication/joint-savings.tsv),
+the smaller of the two savings has median **0.586% real and 0.486% complex**.
+It falls to **0.0569% at real 3,691** and **0.0390% at complex 3,682**.
+These are operation counts for exact dense multiplication. GPU execution
+time and data movement are unmeasured.
+
+[How to reproduce the counts](matrix-multiplication/joint-savings.md) · [Induction verifier](matrix-multiplication/joint_bound.py) · [Order checker](matrix-multiplication/joint_savings.py)
+
 ## How much arithmetic can we save at the same product count?
 
 **For every integer order from 256 through 4,096, keeping the control’s chosen recursion and product count saves at least $2n^2$ real operations on real matrices and $4n^2$ on complex matrices.** The [matched comparison](matrix-multiplication/sheared-orders.md) checks every size, including odd sizes. Its median saving is 0.1720% real and 0.1237% complex. The improvement is small at many orders.
@@ -10,9 +53,9 @@ The [reference](matrix-multiplication/double-lift.md#what-is-compared) minimizes
 
 The main change is a [common basis shear](matrix-multiplication/edge-shift.md) in all three slots of the trace tensor. Adjacent changes cancel. [Pinning the origin after the shear](matrix-multiplication/fixed-origin.md) keeps six terms zero. At base 32 it brings the linear work from 104,810 to 101,930 operations and preserves all 14,180 products and 717 shared paths.
 
-### What changes when the optimizer may pick another circuit?
+### Earlier comparison isolating the map changes and incomplete blocks
 
-The first two cost columns below have **exactly the same variable products**. The last two counts allow a different plan. The saving compares its total with the control total. For example at real order 1,024, changing the maps saves 2,949,120 operations. Reoptimizing saves 3,783,104 operations while spending 150,528 more products. At order 3,920 the new plan reduces both counts.
+This comparison excludes the new two-depth and lane choices above. The first two cost columns below have **exactly the same variable products**. The last two counts allow a different plan. The saving compares its total with the control total. For example at real order 1,024, changing the maps saves 2,949,120 operations. Reoptimizing saves 3,783,104 operations while spending 150,528 more products. At order 3,920 the new plan reduces both counts.
 
 | Field and order | Control total | Same tree total | Products in both | New plan total | New plan products | Saving |
 |---|---:|---:|---:|---:|---:|---:|
