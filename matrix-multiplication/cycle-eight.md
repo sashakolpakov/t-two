@@ -78,12 +78,40 @@ $$
 $$
 At this digit length the earlier two-cross-term support used 31,967,560 points. This construction spends 2,301 extra point products to obtain the two-star maps.
 
+## Moving the section zeros
+
+At odd digit length, one coordinate in each label has weight $-(t+1)$. The preceding circuit pays up to one scaling at every retained point containing such a coordinate. A change of section moves these scalings to precomputed copies of the leaves. It reduces this part of the charge from order $t^5$ to order $t^4$. At real order 16,640 this is enough for a strict saving.
+
+**Change of representatives.** Only on the two labels $(0,0),(0,1)$, interchange the prescribed zeros of the left and right slots. For an active factor $f$ in input slot $s$, replace it by $f-f(1-s)\mathbf1$. Keep omissions and test factors unchanged. Since the weights sum to zero, the new factor still has weighted mean zero. For any two mean-zero functions $f,g$ and any constants $a,b$,
+$$
+ \langle f-a\mathbf1,g-b\mathbf1\rangle_w=\langle f,g\rangle_w .
+$$
+This suffices for the full tensor. A term with a label omitted at least twice vanishes by the same mean-zero test as before. If any label has three active factors, some other label must have at least two omissions, since there are six omissions in total. All remaining terms use one weighted pair on each label, so their values agree individually with the original terms. In particular the mixed contractions still cancel. There is no requirement that the changed sections themselves commute with the permutations.
+
+**Paying on leaves.** The zero tests now interchange values 0 and 1 on two labels. This bijection of physical addresses preserves the point count $R$ and projected addition count $H$. A label at value zero now forces an omission by the right slot if it is in group 0 and by the left slot otherwise. In both cases it belongs to a different group from the slot forced to omit it. Each omission edge has only one such foreign endpoint. At a retained point each input slot is therefore responsible for at most one nonunit factor.
+
+If a slot is responsible for a factor, every live edge in that slot must contain the specified foreign endpoint. Each of its two stars has at most one surviving leaf. Use the copy of that leaf scaled by $-(t+1)$, paying the usual final addition if both are present. When the slot has no factor, keep the usual star sums. This accounts for the full product of point weights even when two slots each have a factor. No additional projected sums are needed.
+
+**Charge.** Start with the original four transformed blocks per slot. Translating an axis uses at most $t$ subtractions per fibre. Of the $t+2$ values, one becomes zero and the old zero becomes a signed copy of the pivot. There are $(t+1)^3$ relevant fibres. The eight left leaves each use one affected axis. Four right leaves use one and four use two. Precompute one scaled copy for each of the eight leaves in each input slot. If $L$ is the original input charge, the new three charges are
+$$
+ L'=L+8t(t+1)^3+8(t+1)^4,\qquad
+ M'=L+12t(t+1)^3+8(t+1)^4,\qquad
+ Z'=L+R-4t^4 .
+$$
+For $t=29$ this gives $(R,L',M',Z')=(868893104,983459820,986591820,1836779800)$. Use one [transported binary step](cycle-savings.md#transport-and-placement-inside-a-product) and point side five. Put $q=2t^2$. This covers side $2q\cdot5=16820$, with padding included. The full real bill is
+$$
+ 7R\cdot225+25\big[4(L'+M'+Z')+12R+3q^2\big]
+ =2{,}010{,}069{,}898{,}300 .
+$$
+The old circuit at these same parameters cost 2,022,285,631,100. The optimized unbatched reference at 16,640 costs 2,014,826,699,000. The change therefore saves **0.236090% against the reference**. The [checker](cycle_shift.py) enumerates all 4,096 exclusion patterns, verifies all 10,092 one-label pairings of the digit columns at $t=29$, and directly contracts dense integer examples at orders 18 and 50 using the translated sections and scaled leaves.
+
 ## Direct verification
 
 Run the [checker](cycle_eight.py) with standard-library Python.
 
 ~~~sh
 python3 -B -S cycle_eight.py
+python3 -B -S cycle_shift.py
 ~~~
 
-It enumerates all $8^3$ mixed choices, verifies the four permutations and signs, and counts the projected sums. It separately evaluates the raw tensor on integer matrices, sharing each block transform and accumulating the transpose directly. At $t=2$ it tests all $8^6=262144$ coefficients. Four left entries at a time and all right entries are encoded by powers of a radix exceeding twice the coefficient bound $8^3R+1$. Equality of the resulting integers implies coefficientwise equality by reducing successively modulo the radix. At $t=3,4$ it checks every output of a dense integer product of order 18 and 32 respectively. The odd-length test clears the common denominator $(t+1)^6$. Removing the cancellation signs must fail the order-18 test.
+The first script enumerates all $8^3$ mixed choices, verifies the four permutations and signs, and counts the projected sums. It separately evaluates the raw tensor on integer matrices, sharing each block transform and accumulating the transpose directly. At $t=2$ it tests all $8^6=262144$ coefficients. Four left entries at a time and all right entries are encoded by powers of a radix exceeding twice the coefficient bound $8^3R+1$. Equality of the resulting integers implies coefficientwise equality by reducing successively modulo the radix. At $t=3,4$ it checks every output of a dense integer product of order 18 and 32 respectively. The odd-length test clears the common denominator $(t+1)^6$. Removing the cancellation signs must fail the order-18 test.
