@@ -78,10 +78,10 @@ def catalog(p):
     return records
 
 
-def squares(p, n, f, w):
+def squares(p, n, f, w, menu=None):
     """Exact suffix minimum of step functions with endpoints q*k."""
     z = array("Q", [INF])*(n+1)
-    for q, r, ab, out, _ in catalog(p):
+    for q, r, ab, out, _ in (catalog if menu is None else menu.catalog)(p):
         a = w*(ab+out)
         for k in range(1, ceil(n, q)+1):
             m = min(n, q*k)
@@ -119,9 +119,9 @@ def lane_price(mode, record, n):
     return point+(1+(mode != 0))*(ab*i*h+out*i*i)
 
 
-def rectangles(n, p, mode):
+def rectangles(n, p, mode, menu=None):
     rect = array("Q", [INF])*(n+1)
-    for record in rectangular_catalog(p):
+    for record in (rectangular_catalog if menu is None else menu.rectangular_catalog)(p):
         q, inner = record[:2]
         for i in chain(range(2*inner, n, 2*inner), range(3*q, n, 3*q), (n,)):
             rect[i] = min(rect[i], rect_price(mode, record, i))
@@ -177,9 +177,9 @@ def shared_catalog(p):
     return records
 
 
-def shared_squares(p, n, f, w):
+def shared_squares(p, n, f, w, menu=None):
     z = array("Q", [INF])*(n+1)
-    for q, r, linear, _ in shared_catalog(p):
+    for q, r, linear, _ in (shared_catalog if menu is None else menu.shared_catalog)(p):
         for k in range(1, ceil(n, q)+1):
             end = min(n, k*q)
             z[end] = min(z[end], r*f[k]+w*linear*k*k)
@@ -188,11 +188,11 @@ def shared_squares(p, n, f, w):
     return z
 
 
-def share_outer(n, f, w, grids, single, z, new):
+def share_outer(n, f, w, grids, single, z, new, menu=None):
     """One shared group with the remaining terms charged separately."""
     end = ceil(n, 4)
-    a = shared_squares(12, end, f, w)
-    b = shared_squares(14, end, f, w)
+    a = shared_squares(12, end, f, w, menu)
+    b = shared_squares(14, end, f, w, menu)
     for v in range(1, end+1):
         h = ceil(v, 2)
         pair = 90*w*h*h+b[h]
@@ -215,23 +215,23 @@ def share_outer(n, f, w, grids, single, z, new):
                 arr[j] = min(arr[j], five_triples.MAPS*w*v*v+val)
 
 
-def sweep(n, mode, f, real):
+def sweep(n, mode, f, real, *, menu=None):
     """Optionally use one grid stage at the outer node."""
     w = 1+(mode != 0)
     z = f[:]
-    new = squares(1, n, f, w)
+    new = squares(1, n, f, w, menu)
     new[0] = 0
-    one = rectangles(n, 1, mode)
-    grids = {p: squares(p, ceil(n, 2), f, w) for p in METHODS[1:]}
+    one = rectangles(n, 1, mode, menu)
+    grids = {p: squares(p, ceil(n, 2), f, w, menu) for p in METHODS[1:]}
     # Reserve the actual cycle prices until all mixed square groups are priced.
     single = array("Q", (min(x,y) for x,y in zip(f,new)))
     group_sweep(n, f, w, grids, single, z, new)
-    share_outer(n, f, w, grids, single, z, new)
+    share_outer(n, f, w, grids, single, z, new, menu)
     del grids, single
     for p in (12, 14):
-        rect = rectangles(n, p, mode)
+        rect = rectangles(n, p, mode, menu)
         if mode:
-            pair = squares(p, ceil(n, 2), real, 1)
+            pair = squares(p, ceil(n, 2), real, 1, menu)
         for i in range(n, 0, -1):
             x, y, h = ceil(i, 3), ceil(i, 2), ceil(i, 6)
             outside = w*(34*x*y+21*x*x)+(15-p)*(f[x]+4*f[h]+w*x*x)

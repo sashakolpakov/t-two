@@ -155,6 +155,8 @@ For powers of two the [sample file](path-samples.tsv) checks 2,048 through 65,53
 
 ## When both sides can use grids
 
+This comparison isolates path sharing. The [subsequent grid calculation](grid-reuse.md) retains the same reference and also reuses sums across addresses, resolving the ties at 2,048, 4,096 and 8,192.
+
 For a stricter comparison the [control](path_grid_control.py) gives the independent and shared recursions **identical access to the same grid search** through 8,192. This includes the same catalog of digit choices, the same outer map prices and the same border optimization. The only change is whether the individual child circuits can share maps along paths. This control uses the core search in `cycle_prices.sweep` and `recurse`. The separate six-panel border and specialized cycle border searches are excluded on both sides.
 
 The [128 comparisons](path-grid-control.tsv) include every multiple of 128 from 128 through 8,192 in each field. There are **18 wins and 46 ties for real inputs** and **23 wins and 41 ties for complex inputs**. Sharing wins at 1,664, 1,920, 2,176, 2,432, 2,816, 2,944 and 3,328 in both fields. At 2,048, 4,096 and 8,192 the two menus tie in both fields. The 1% theorem above uses the independent reference without grids.

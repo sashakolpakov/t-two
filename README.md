@@ -2,7 +2,26 @@
 
 How many scalar multiplications suffice to multiply two arbitrary complex $n\times n$ matrices exactly? A formula for all entries of $AB$ gives an upper bound. Establishing a minimum also requires a lower bound.
 
-## Savings at practical orders
+## When both circuits have the same grids
+
+**Reusing sums on the torsor grids, sharing maps along paths and keeping the LITA center wires lowers the arithmetic cost at every real order from 228 and every complex order from 148.** Both circuits have the same 179 square steps, 28 LITA bases, grid sizes, complex conversions and tiled borders. The comparison counts real arithmetic operations for one exact dense matrix product. It does not establish a lower tensor rank or a GPU speedup.
+
+| Order | Real reference | Real revised | Saved | Complex reference | Complex revised | Saved |
+|---:|---:|---:|---:|---:|---:|---:|
+| 256 | 20,352,704 | 20,347,776 | 0.0242% | 58,538,112 | 58,400,448 | 0.2352% |
+| 1,024 | 896,231,168 | 891,688,256 | 0.5069% | 2,646,800,640 | 2,630,969,280 | 0.5981% |
+| 2,048 | 5,908,092,784 | 5,901,893,584 | 0.1049% | 17,480,629,840 | 17,468,231,440 | 0.0709% |
+| 4,096 | 40,000,939,968 | 39,976,143,168 | 0.0620% | 119,028,225,856 | 118,978,632,256 | 0.0417% |
+| 8,192 | 274,883,791,728 | 274,783,509,456 | 0.0365% | 802,024,465,120 | 801,825,960,800 | 0.0248% |
+| 16,384 | 1,815,221,618,048 | 1,814,824,609,408 | 0.0219% | 5,228,371,513,600 | 5,227,750,944,000 | 0.0119% |
+
+At real order 4,096 the entire difference comes from two addresses that read the same pair of wires. Forming their sum once saves 24,796,800 additions. Across the multiples of 128 through 8,192 both fields improve at 63 of 64 orders. Both tie at 128. The real 256 improvement uses the extra center change. The grid table isolates the other changes.
+
+The proof covers every intervening integer through 65,536 and gives a uniform positive fraction with no upper cutoff. The uniform bound is about 8.1 × 10⁻¹⁷ of the reference cost, far too small on its own to predict practical gains. The table gives the actual circuit counts at the listed orders.
+
+[Proof and finite bounds](matrix-multiplication/grid-reuse.md) · [Grid comparisons](matrix-multiplication/grid-reuse.tsv) · [Center check](matrix-multiplication/center_cover.py) · [Binary map lower bound](matrix-multiplication/binary-obstruction.md)
+
+## Earlier comparison isolating path sharing
 
 **Sharing recursive linear maps saves at least 0.1% of the arithmetic at every real order from 496 and every complex order from 148.** This compares with the optimized independent recursion using exactly the same shortened maps, 179 square steps, complex conversions and tiled border. There is no upper cutoff. Both sides already have the 28 pinned LITA bases.
 
@@ -19,7 +38,7 @@ Adding torsor grids to the available circuits raises the guarantee against that 
 
 The table isolates sharing with grids disabled on both sides. In a four-term path, one pair of terms shares a left input, another shares a right input, and the third shares an output wire. Combining the last pair before decoding saves a linear map. At 4,096 real this removes 295,289,280 operations while both circuits use 17,431,644,160 scalar products.
 
-**When both sides can also use grids**, [giving them the same grid search](matrix-multiplication/path-sharing.md#when-both-sides-can-use-grids) gives 18 real wins and 23 complex wins across 64 multiples of 128 through 8,192. The remaining cases tie, including 2,048, 4,096 and 8,192 in both fields. The biggest complex saving in this test is 1.601% at 5,888.
+**With the earlier grid maps on both sides**, [giving them the same grid search](matrix-multiplication/path-sharing.md#when-both-sides-can-use-grids) gives 18 real wins and 23 complex wins across 64 multiples of 128 through 8,192. The remaining cases tie, including 2,048, 4,096 and 8,192 in both fields. The biggest complex saving in this test is 1.601% at 5,888.
 
 [Equal-grid comparison](matrix-multiplication/path-grid-control.tsv) · [Proof and worked example](matrix-multiplication/path-sharing.md) · [Prices and product counts](matrix-multiplication/path-samples.tsv) · [Verification](matrix-multiplication/path_bounds.py) · [Dense exact tests](matrix-multiplication/path_product.py)
 
