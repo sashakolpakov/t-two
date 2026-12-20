@@ -6,8 +6,6 @@ the actual points, including the transposed tree, on small integer examples.
 from functools import cache
 from itertools import combinations, product
 
-import numpy as np
-
 from centered import bits, parse
 import sparse_grid
 
@@ -127,6 +125,7 @@ def cost(p, t):
 
 def execute(t, x, y):
     """Dense integer simulation. Count live additions independently of values."""
+    import numpy as np
     x, y = np.asarray(x, dtype=object), np.asarray(y, dtype=object)
     p, a, b, width = x.shape
     c = y.shape[2]
@@ -234,6 +233,7 @@ def execute(t, x, y):
 
 
 def fixture(p, t, i, j, l, width):
+    import numpy as np
     rng = np.random.default_rng(450*p+30*t+width)
     q = t**3
     x = rng.integers(-3, 4, (p,q*i,q*j,width)).astype(object)

@@ -6,6 +6,8 @@ The [twelve-row theorem](projected-grid.md) reduces the number of large sums the
 
 ## Matched comparisons
 
+This benchmark uses the original factored map prices P. The [updated comparison](weighted-cover.md#what-happens-to-the-earlier-batches) gives both sides the cheaper shared and reweighted maps T. Its real order 4,096 result changes sign. The consecutive-order proof on this page applies to P.
+
 Each column counts all real operations for **one** matrix product. Both sides use the same arithmetic rules, the same recursive reference options and the same option to separate a narrow rim. Both can switch a complex square subproblem to three real products. A positive saving means fewer operations. The reference is minimized over its stated family. Each batched price is an attained circuit bound, with no optimality claim for the outer schedule.
 
 | Order | Complex reference | Complex with batches | Saving | Real reference | Real with batches | Saving |

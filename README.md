@@ -4,6 +4,31 @@ How many scalar multiplications suffice to multiply two arbitrary complex $n\tim
 
 ## Arithmetic at practical orders
 
+**Reweighting LITA's triangle terms saves at least 0.01% of total arithmetic at every order from 148 for complex inputs and 210 for real inputs.** This holds against a reference that already shares the same sums. There is a tie one order earlier in each case.
+
+A rank-one tensor lets us move a constant among its three factors while keeping their product unchanged. Putting the closing weight on the left makes many triangles reuse the same weighted entries. At base order 32 this cuts the extra triangle scalings from 1,920 to 1,024. Both ways use 14,180 bilinear products. The extra saving disappears if fixed scalings are free.
+
+The **total** columns include a separate improvement from sharing sums, measured against our previous factored LITA costs. The **weight only** columns measure the extra reduction after that reuse. Each side independently optimizes the same 35 square bases, rectangular recursion, classical stopping, optional narrow remainder and, for complex inputs, conversion to three real products.
+
+| Order | Complex total | Complex weight only | Real total | Real weight only |
+|---:|---:|---:|---:|---:|
+| 256 | 6.269% | 0.1912% | 1.516% | 0.2741% |
+| 1,024 | 4.665% | 0.0666% | 6.739% | 0.0983% |
+| 2,048 | 2.756% | 0.0386% | 4.043% | 0.0573% |
+| 4,096 | 1.606% | 0.0222% | 2.378% | 0.0331% |
+| 4,608 | 1.766% | 0.2478% | 2.178% | 0.0308% |
+| 6,144 | 4.805% | 0.2036% | 1.737% | 0.0252% |
+| 8,192 | 7.039% | 0.2014% | 2.841% | 0.2867% |
+| 16,384 | 8.094% | 0.1207% | 8.250% | 0.1754% |
+
+The total saving is at least **0.6% from 165 complex and 228 real**. These results concern real arithmetic operations for one dense product. GPU performance and floating-point accuracy of these circuits remain unmeasured.
+
+[Proof, exact prices and repriced batches](matrix-multiplication/weighted-cover.md) · [Signed circuits and tests](matrix-multiplication/weighted_lita.py) · [Integer verifier](matrix-multiplication/weighted_cover.py)
+
+## Projected batches against the earlier recursive costs
+
+The next comparison uses the previous factored LITA maps on both sides. Giving both sides the improved maps above changes the result at some orders. At 4,096 real, the best tested whole-order batch costs 0.91% more than the improved unbatched reference. At 6,144 real it saves 4.60%. [Updated comparison](matrix-multiplication/weighted-cover.md#what-happens-to-the-earlier-batches)
+
 **For every order from 6,629 for complex inputs and 9,807 for real inputs, the new circuits use at least 0.5% fewer real arithmetic operations than the optimized reference.** The theorem covers odd orders and gaps between convenient sizes. At smaller orders, wins and losses alternate.
 
 Both sides choose among 28 even LITA bases through size 64, Strassen–Winograd, six smaller schemes, Hopcroft–Kerr rectangular multiplication and classical stopping at any size. Both can separate a narrow remainder once. For complex matrices the reference and candidate can switch to three real products at any square recursion level. The counts for one dense product include all padding, additions, fixed scalings and reconstruction. The [proof and complete table](matrix-multiplication/packing-cover.md) give the exact comparison family and costs for both input types.
