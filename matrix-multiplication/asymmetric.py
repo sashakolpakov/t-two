@@ -9,8 +9,6 @@ from functools import cache
 from itertools import permutations
 from math import prod
 
-import numpy as np
-
 import check
 from batch_compare import BASES, square, winograd
 from centered import bits, certificate, SUPPORTS
@@ -157,6 +155,8 @@ def schedule(name, terms, extended=True, toy=False):
 
 def centered_batch(inputs, digits, rows):
     """Unbounded integer numerators, using one denominator for all outputs."""
+    import numpy as np
+
     def along(a, j, mat):
         return np.moveaxis(np.tensordot(mat, a, axes=(1, j)), 0, j)
 
@@ -229,6 +229,8 @@ def paired(x, y):
 
 
 def fixture(name, terms):
+    import numpy as np
+
     parts, digits, rows, plan, _ = schedule(name, terms, toy=True)
     n, mode = name
     rng = np.random.default_rng(n)

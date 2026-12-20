@@ -2,7 +2,9 @@
 
 **Can the repeated blocks of one dense matrix pair do something unavailable to an independent batch?** Yes. In the balanced six-coordinate construction, forbidding every unintended partition allows at most six rows. Eight rows suffice for all eight classical block products of one matrix pair if two unintended partitions are allowed to cancel. Each of the two by itself would give an error.
 
-**Does this reduce the product count against the recursive reference?** No. A finite classification and an induction rule out a strict win at any order within the class specified below. In particular, trying different row choices in this class cannot repair the shortfall. This conclusion is about the count charged by these constructions. It gives no lower bound for unrestricted matrix multiplication.
+**Does the explicit correction circuit below reduce the product count against the recursive reference?** No. A finite classification and an induction rule out a strict win at any order within the class specified below. In particular, trying different row choices in this class cannot repair the shortfall. This conclusion is about the count charged by these constructions. It gives no lower bound for unrestricted matrix multiplication.
+
+A [different choice of sections](weighted-sections.md#what-changes-on-six-labels) uses one weighted grid and recovers a 2.313% reduction at 338. Its maps and evaluation rule lie outside this classification.
 
 ## The comparison that changes the conclusion
 

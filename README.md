@@ -2,6 +2,32 @@
 
 How many scalar multiplications suffice to multiply two arbitrary complex $n\times n$ matrices exactly? A formula for all entries of $AB$ gives an upper bound. Establishing a minimum also requires a lower bound.
 
+## A product-count guarantee from order 7,680
+
+**Every integer order from 7,680 admits an exact algorithm using at least 1% fewer bilinear products than the padding-free LITA-32 power law $n^{\log_{32}14180}$.** The [proof](matrix-multiplication/weighted-sections.md) also covers fully charged recursion using the listed square bases, arbitrary rectangular Hopcroft–Kerr factors, padding and independently evaluated splits.
+
+| From order | 7,680 | 9,728 | 12,288 | 16,384 | 20,000 | 32,768 | 65,536 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Guaranteed reduction vs the power law | 1% | 4% | 5% | 8% | 11% | 14% | 20% |
+
+The construction gives each tensor slot its own excluded point. Representatives of a weighted quotient can move by constants while preserving all pairings. Choosing their zeros separately lets one grid cancel every repeated omission. For even digit lengths all one-coordinate maps use only signs, sums and copies.
+
+**What the change itself buys.** Both columns below already have the earlier batch formulas and identical options for remainders and padding. Each side chooses its own least costly plan within the tested menu. This isolates a smaller saving and exposes ties.
+
+| Order | Earlier bilinear products | With weighted sections | Incremental saving |
+|---:|---:|---:|---:|
+| 1,024 | 201,072,400 | 201,072,400 | 0% |
+| 2,048 | 1,325,118,120 | 1,296,864,176 | 2.132% |
+| 4,096 | 8,850,410,282 | 8,714,070,264 | 1.540% |
+| 4,608 | 13,373,214,720 | 13,373,214,720 | 0% |
+| 6,144 | 27,060,047,410 | 26,850,646,230 | 0.774% |
+| 8,192 | 54,595,044,930 | 54,264,125,510 | 0.606% |
+| 16,384 | 326,040,952,622 | 324,311,845,968 | 0.530% |
+
+The count excludes linear operations. No timing or GPU speedup follows. The next section measures total arithmetic on a different circuit.
+
+[Proof and matched comparison](matrix-multiplication/weighted-sections.md) · [Exact integer maps](matrix-multiplication/weighted_sections.py) · [228 interval witnesses](matrix-multiplication/section-cover.json) · [Verifier](matrix-multiplication/section_cover.py)
+
 ## Arithmetic at practical orders
 
 **Reweighting LITA's triangle terms saves at least 0.01% of total arithmetic at every order from 148 for complex inputs and 210 for real inputs.** This holds against a reference that already shares the same sums. There is a tie one order earlier in each case.
@@ -56,9 +82,9 @@ Negative savings mean more operations. No GPU throughput or finite-precision gua
 
 [An exact identity on six cyclic torsors](matrix-multiplication/paired-six.md) allows eight classical block products to share one grid. Two unintended terms cancel because a coordinate permutation gives them the same three arguments with opposite signs. Forbidding every unintended partition limits this balanced construction to six rows.
 
-**The eight-row construction loses on bilinear product count at every order.** At order 338 it uses 10,718,064 products. Square recursion costs 10,848,432, but a 336 core with a rectangular remainder costs 10,668,848. A classification of 15,719,584 normalized row sets proves that changing the rows, signs or excluded points within the specified pairing rules cannot close the gap. The nine-coordinate construction below is a separate comparison.
+The [earlier eight-row construction](matrix-multiplication/paired-six.md) uses explicit corrections and loses at every order in its classified family. Changing to [one weighted grid](matrix-multiplication/weighted-sections.md#what-changes-on-six-labels) gives a win at 338. The old cost is 10,718,064, the recursive reference with rectangular peeling uses 10,668,848 and the weighted formula uses **10,422,082**. At 512 the weighted formula still loses. The all-order bound above uses nine labels.
 
-## Centered products on nine cyclic torsors
+## Earlier centered products on nine cyclic torsors
 
 **Every integer order $n\ge10{,}000$ has a bilinear construction below $n^{\log_{32}(14180)}$.** This is the padding-free power law of the [LITA-32 recursion](https://github.com/khoruzhii/lita/blob/1486ce42b393f689f509ecd79717f8bc98a9d57b/README.md#lita). It equals the actual recursive count at powers of 32. The construction also strictly improves the previous mixed-input calculator throughout that range.
 

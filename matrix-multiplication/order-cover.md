@@ -1,5 +1,7 @@
 # A product-count bound for every matrix order from 10,000
 
+The [weighted-grid certificate](weighted-sections.md#certificate-for-every-order) improves the power-law thresholds, starting at 7,680. This earlier certificate also compares with a separate mixed-input calculator.
+
 Let $R_{\mathbb C}(n)$ be the bilinear rank of square matrix multiplication over the complex numbers. Put $\omega_L=\log_{32}(14180)=2.758313982\ldots$, the exponent of the [pinned LITA-32 recursion](https://github.com/khoruzhii/lita/blob/1486ce42b393f689f509ecd79717f8bc98a9d57b/README.md#lita). The following bounds apply at **every** integer order in the indicated ranges. The percentages compare with the real-valued power law $n^{\omega_L}$. At powers of 32 this is the exact unmodified recursive count. Elsewhere it is a padding-free reference.
 
 | Starting at order | Upper bound on $R_{\mathbb C}(n)/n^{\omega_L}$ | Saving at least | Certificate intervals before the next threshold | Intervals using a fringe |
