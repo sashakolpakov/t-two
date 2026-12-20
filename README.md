@@ -2,6 +2,29 @@
 
 How many scalar multiplications suffice to multiply two arbitrary complex $n\times n$ matrices exactly? A formula for all entries of $AB$ gives an upper bound. Establishing a minimum also requires a lower bound.
 
+## A practical gain for complex matrices
+
+**A three-point change of coordinates saves at least 0.2% of total arithmetic at every complex order from 243**, even when the reference optimizes over all five square batching formulas below. Against the unbatched recursion the guarantee reaches **0.5% from 851**. Both sides use the same reweighted LITA formulas, rectangular recursion and optional tiled remainder.
+
+Use the basis $1,\zeta$ with $\zeta^2+\zeta+1=0$. Three zero-sum functions on a common three-point torsor encode the inputs and output test. Each inner complex multiplication uses the usual three real products and needs only **four additions**. Converting the two inputs and output costs nine real operations per matrix entry. A single conversion can serve thousands of inner products.
+
+The table adds the paired and rectangular batch options on both sides. It measures the extra benefit of admitting the new coordinates in the same search. This broader comparison has a tie at 3,072.
+
+| Complex order | Earlier real operations | With coordinate change available | Extra saving |
+|---:|---:|---:|---:|
+| 1,024 | 2,754,950,144 | 2,719,918,848 | 1.2716% |
+| 2,048 | 19,024,126,976 | 18,750,596,352 | 1.4378% |
+| 3,072 | 58,028,657,778 | 58,028,657,778 | 0% |
+| 4,096 | 126,801,958,624 | 125,870,052,802 | 0.7349% |
+| 4,608 | 182,447,527,968 | 179,332,762,464 | 1.7072% |
+| 6,144 | 374,677,763,040 | 368,472,029,024 | 1.6563% |
+| 8,192 | 835,232,807,680 | 824,579,719,040 | 1.2755% |
+| 16,384 | 5,456,451,178,496 | 5,373,117,532,160 | 1.5272% |
+
+The arithmetic model includes fixed real scalings, including those involving $\sqrt3$. GPU speed and numerical accuracy require separate tests.
+
+[Proof and limits](matrix-multiplication/eisenstein.md) · [Exact identities and recurrence](matrix-multiplication/eisenstein.py) · [Square batches](matrix-multiplication/eisenstein_square.py) · [Broader comparison](matrix-multiplication/eisenstein_batches.py)
+
 ## Total arithmetic for one real or complex product
 
 **Every integer order from 25,250 has a circuit saving at least 0.5% of total real arithmetic against our optimized unbatched recursion.** The comparison charges input maps, fixed scalings, products, output reconstruction and padding. Both sides have the same improved LITA maps, 35 square bases, rectangular decomposition, classical stopping, optional remainder and conversion to three real products for complex inputs.

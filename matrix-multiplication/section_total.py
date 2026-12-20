@@ -92,6 +92,16 @@ class Schedules:
             last = min(last, left*self.f[v])
         return groups*one+last+self.w*maps*v*v
 
+    def pair_maps(self, n):
+        return 5*n*n
+
+    def point(self, i, j):
+        w = self.w
+        price = w*(2*w*j-1)*i*i
+        if self.name == "complex":
+            price = min(price, 3*(2*j-1)*i*i+2*i*j+3*i*i)
+        return price
+
     def charge(self, n, plan):
         """Reconstruct an explicit circuit for a given square side."""
         kind, d, p, t, k = plan
@@ -106,16 +116,13 @@ class Schedules:
         if kind == "pair" and self.name == "complex" and d == 2 and k == ceil(n, 2*t**3):
             h, real = ceil(n, 2), self.real.value
             return (rank*real[k]+(a+b+z)*k*k+(14-p)*real[h]+30*h*h
-                    +real[n]+5*n*n)
+                    +real[n]+self.pair_maps(n))
         if kind != "rect" or d != 3 or k != ceil(n, 3*t**3):
             raise ArithmeticError("invalid core dimensions")
         x, y, h = ceil(n, 3), ceil(n, 2), ceil(n, 6)
         j = ceil(y, t**3)
         w = self.w
-        point = w*(2*w*j-1)*k*k
-        if self.name == "complex":
-            point = min(point, 3*(2*j-1)*k*k+2*k*j+3*k*k)
-        return (rank*point+w*((a+b)*k*j+z*k*k+34*x*y+21*x*x)
+        return (rank*self.point(k, j)+w*((a+b)*k*j+z*k*k+34*x*y+21*x*x)
                 +(15-p)*(self.f[x]+4*self.f[h]+w*x*x))
 
     def frontier(self, large=False, batches=BATCHES):

@@ -14,6 +14,8 @@
 
 The 342 intervals in the two main tables allow 12, 14, 23 or 24 rows. A **separate 142 intervals** require a [weighted 24-row grid](weighted-sections.md) in every construction and exclude every other batch size. They certify at least **1.5%** for all complex orders from **40,000** and all real orders from **51,200**. Ordinary products can handle leftovers in both proofs. These are sufficient thresholds. The proof does not give a uniform gain over earlier batching methods or unrestricted matrix algorithms.
 
+A further [change of complex coordinates](eisenstein.md) gives a separate uniform gain against a reference that already has these square batches. The comparisons here keep Cartesian coordinates.
+
 ## How much does changing the grid buy?
 
 Let $G$ be the optimized unbatched price. The earlier menu $A$ includes $G$, projected batches of 12 and 14 and the original centered 24-row grid. The weighted column $B$ requires a 23- or 24-row weighted batch. The combined menu costs $C=\min(A,B)$. Total saving is $1-C/G$ and the increment due to the weighted option is $1-C/A$. A zero increment means that keeping the earlier menu is as good or better. At 8,192 real, for instance, the entire 7.341% comes from the earlier 12-row method.
