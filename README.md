@@ -2,7 +2,25 @@
 
 How many scalar multiplications suffice to multiply two arbitrary complex $n\times n$ matrices exactly? A formula for all entries of $AB$ gives an upper bound. Establishing a minimum also requires a lower bound.
 
-## A retained arithmetic saving for every sufficiently large order
+## What batching alone saves
+
+**Batching saves at least 1% of total arithmetic at every real order from 58,796 and every complex order from 38,644.** Both sides use the same improved maps, coordinates and tile costs. The extra choice is to evaluate independent terms of a single product together on the torsor grids. The unbatched reference already optimizes all 179 square steps, including the revised LITA maps, rectangular recursion, conversion and a tiled remainder.
+
+| Order | Real inputs, arithmetic saved | Complex inputs, arithmetic saved |
+|---:|---:|---:|
+| 4,096 | 0.000000% | 1.478084% |
+| 6,144 | 0.847188% | 4.661885% |
+| 8,192 | 5.613310% | 3.007988% |
+| 12,288 | 4.829910% | 4.264814% |
+| 16,384 | 4.178935% | 4.369985% |
+| 21,504 | 0.371914% | 0.960684% |
+| 32,768 | 2.699116% | 3.984657% |
+| 49,152 | 3.961961% | 5.655623% |
+| 65,536 | 6.866043% | 14.080670% |
+
+With every tile width allowed, the [proof](matrix-multiplication/batch-only.md) guarantees at least 4% at all orders from 98,304 real and 50,439 complex. Each percentage above compares fully charged exact arithmetic at that order. The [counts and proof](matrix-multiplication/batch-only.md#exact-sample-prices), [integer checks](matrix-multiplication/batch_only.py) and [347 interval witnesses](matrix-multiplication/batch-only.tsv) explain the scope. GPU performance remains unmeasured for these circuits.
+
+## What further savings persist when both sides can batch
 
 **The saving persists at every real order from 259 and every complex order from 165.** This [comparison](matrix-multiplication/live-fibres.md) now gives both sides the same three-point coordinates for complex numbers, shared expressions at order four, 179 square steps, five square grids, rectangular and paired batches where applicable, and an optional tiled remainder. The reference uses the previously recorded grid encoders. The candidate also prunes unused sums and uses the revised real maps.
 
@@ -35,7 +53,7 @@ Both sides use the [28 pinned LITA bases](matrix-multiplication/weighted-cover.m
 
 [Proof](matrix-multiplication/live-fibres.md) · [Fibre construction](matrix-multiplication/live_fibres.py) · [Order check](matrix-multiplication/live_fibres_check.py) · [Infinite range](matrix-multiplication/live_cover.py) · [Practical prices](matrix-multiplication/live_prices.py) · [Order-four circuit](matrix-multiplication/four-maps.md) · [Earlier comparison](matrix-multiplication/transported.md)
 
-## Total arithmetic for one real or complex product
+## Earlier comparison against 35 unbatched bases
 
 **Every integer order from 25,250 has a circuit saving at least 0.5% of total real arithmetic against our optimized unbatched recursion.** The comparison charges input maps, fixed scalings, products, output reconstruction and padding. Both sides have the same improved LITA maps, 35 square bases, rectangular decomposition, classical stopping, optional remainder and conversion to three real products for complex inputs.
 
@@ -59,7 +77,7 @@ How much do the weighted sections add? The **total** columns compare the combine
 | 40,000 | 12.690% | 3.598% | 9.271% | 0.851% |
 | 65,536 | 16.547% | 2.660% | 10.544% | 1.247% |
 
-These are exact-arithmetic circuit comparisons. A uniform extra saving over the earlier batches and a GPU throughput gain remain open.
+These are exact-arithmetic circuit comparisons. The incremental effect of adding only the weighted grids to that earlier menu still has ties.
 
 [Proof and operation counts](matrix-multiplication/section-total.md) · [Map charges](matrix-multiplication/section_arithmetic.py) · [484 interval witnesses](matrix-multiplication/section-total.json) · [Verifier and plan lookup](matrix-multiplication/section_total.py)
 
