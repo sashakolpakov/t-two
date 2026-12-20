@@ -9,7 +9,7 @@ For the [179-step control](double-lift.md#what-is-compared), give every real add
 | Real | $228\le n\le1024$ | 0.0816% |
 | Complex | $12\le n\le1024$ | 0.0338% |
 
-There is no upper cutoff in the first two rows. These are bounds on the arithmetic of specified circuits. A strict advantage at every real order is open. The real circuits compared here tie at 128 and 227. The complex ones tie at 11. A tie says nothing about optimality outside the comparison.
+There is no upper cutoff in the first two rows. The circuits compared here tie at real orders 128 and 227 and complex order 11. The later [combined proof](finite-prices.md) breaks both real ties and extends the real range down to 46. A tie says nothing about optimality outside the comparison.
 
 Two distinct changes give the small-order result. At base 32 six extra scalar products make the choice of origin free, allowing many additions to be removed. At smaller complex orders it helps to place the change from two Cartesian coordinates to three real products **inside** a matrix tensor factor. The table separates these effects. Each entry is a complete price for one dense matrix product. A dash means the extra placement was outside the range checked or inapplicable.
 

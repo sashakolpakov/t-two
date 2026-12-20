@@ -1,27 +1,37 @@
 # t-two
 
-How many scalar multiplications suffice to multiply two arbitrary complex $n\times n$ matrices exactly? A formula for all entries of $AB$ gives an upper bound. Establishing a minimum also requires a lower bound.
+How many real operations suffice to multiply two arbitrary dense $n\times n$ matrices? Each construction gives an upper bound. The number of variable products is recorded separately, including for complex inputs and outputs in Cartesian coordinates.
 
-## How small can the orders be?
+## Every finite multiplication price from real order 46 and complex order 12
 
-**At equal arithmetic prices we have a strict saving for every real order from 228 and every complex order from 12.** The comparison is against a [specified 179-step recursion](matrix-multiplication/double-lift.md#what-is-compared), including 28 LITA bases, shared paths, binary basis changes, rectangular products, complex coordinate choices and a tiled border. Both sides reoptimize. We count real additions, subtractions, fixed nonunit scales and variable products for one exact dense product, including conversion and assembly.
+**For every integer order in these ranges there is a circuit that saves at least $49n^2/2048$ real operations while using at most as many variable products as the reference plan.** This holds against the [specified 179-step recursion](matrix-multiplication/double-lift.md#what-is-compared), which optimizes over 28 LITA bases, binary levels, shared paths, rectangular products, classical stopping, complex coordinate choices and a tiled border. It also holds when the reference reoptimizes at any finite product price at least as high as the positive price of a linear operation.
+
+The [proof](matrix-multiplication/finite-prices.md) changes the linear maps while retaining the products at most square steps. Two binary rules remain. A finite check on their children and on borders closes the induction. At real order 128, [coupled permutations of the three contracted indices](matrix-multiplication/mixed-binary.md) allow one shared intermediate in each input. The resulting circuit saves 512 additions at the same 1,229,312 products.
+
+### When every real arithmetic operation costs one
+
+The table counts additions, subtractions, fixed nonunit scales and variable products for one dense multiplication, including conversion and assembly. Both sides optimize under these prices. The final column is the new product count minus the control count. A circuit chosen for this table can spend extra products to save more linear work.
 
 | Field and order | Control operations | New operations | Operations saved | Change in variable products |
 |---|---:|---:|---:|---:|
-| Real 128 | 2,903,232 | 2,903,232 | 0 | 0 |
-| Real 256 | 20,320,640 | 20,254,464 | 66,176 | +3,072 |
-| Real 512 | 132,794,816 | 132,550,272 | 244,544 | +21,504 |
-| Real 1,024 | 891,175,232 | 890,338,176 | 837,056 | +150,528 |
+| Real 46 | 167,509 | 165,242 | 2,267 | −1,519 |
+| Real 128 | 2,903,232 | 2,902,720 | 512 | 0 |
+| Real 152 | 5,036,311 | 4,811,077 | 225,234 | −250,047 |
+| Real 193 | 9,288,517 | 9,287,365 | 1,152 | 0 |
+| Real 256 | 20,320,640 | 20,173,952 | 146,688 | +3,072 |
+| Real 512 | 132,794,816 | 132,228,224 | 566,592 | +21,504 |
+| Real 1,024 | 891,175,232 | 889,049,984 | 2,125,248 | +150,528 |
+| Complex 50 | 669,956 | 629,441 | 40,515 | −19,811 |
 | Complex 128 | 8,791,616 | 8,742,464 | 49,152 | 0 |
-| Complex 256 | 58,336,320 | 58,210,688 | 125,632 | +9,216 |
-| Complex 512 | 387,685,440 | 387,243,392 | 442,048 | +64,512 |
-| Complex 1,024 | 2,629,943,232 | 2,628,598,400 | 1,344,832 | +451,584 |
+| Complex 256 | 58,336,320 | 58,049,664 | 286,656 | +9,216 |
+| Complex 512 | 387,685,440 | 386,599,296 | 1,086,144 | +64,512 |
+| Complex 1,024 | 2,629,943,232 | 2,626,022,016 | 3,921,216 | +451,584 |
 
-Restoring six tensor terms makes the origin of the LITA lift freely selectable. Setting it to zero removes enough linear work to pay for the extra products in the larger rows. The complex 128 saving comes entirely from moving the Cartesian conversion inside the binary factors. At real 128, a [lower bound for partial replacements](matrix-multiplication/binary-obstruction.md#a-bound-for-partial-changes-inside-the-leaves) shows why adding a binary level on any subset of the 8×8 leaves fails in the specified circuit model. Each replacement costs at least 16 extra operations. The unrestricted case remains open.
+At real order 256 the [shorter closing sums](matrix-multiplication/closing-sums.md) alone save 7,680 operations at fixed product count. Freeing the origin and [recovering the lift from ordinary paths](matrix-multiplication/shared-lift.md) give the larger equal-price saving in the table.
 
-The uniform bounds are small. Through 1,024 the savings are at least **0.0816% real** and **0.0338% complex** from the respective starting orders. Across all larger orders the combined proof guarantees at least **0.0062% real** and **0.0034% complex**. At powers of two from 2,048 it guarantees **2%** in both fields. These figures concern exact arithmetic. GPU performance and minimum rank remain open.
+The guaranteed relative savings at equal prices are **0.0124% for every real order from 46 and 0.0291% for every complex order from 12**. At every power of two from 2,048 the combined guarantee reaches **2%** in both fields. These are exact arithmetic comparisons with the stated reference family. Real 44 and 45 and complex 11 still tie. Minimum rank and GPU throughput remain open.
 
-[Proof and small orders](matrix-multiplication/zero-section.md) · [Closing sums](matrix-multiplication/closing-sums.md) · [Counts before moving conversion](matrix-multiplication/zero-section.tsv) · [Cartesian conversion and odd borders](matrix-multiplication/cartesian_transfer.py)
+[Proof and scope](matrix-multiplication/finite-prices.md) · [Counts and choices](matrix-multiplication/practical-orders.tsv) · [Induction verifier](matrix-multiplication/finite_prices.py) · [Order-by-order verifier](matrix-multiplication/practical_orders.py)
 
 ## Every multiplication price at every power of two from 2,048
 

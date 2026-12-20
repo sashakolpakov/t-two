@@ -56,12 +56,13 @@ def path_weights(k, charges=(1,1)):
 
 
 def tables(limit, real=None, encoded=False, shared=True, *, closing=False, gauge=False,
-           charges=(1,1), menu=None):
+           charges=(1,1), menu=None, hk_maps_cost=None):
     """Use a custom square menu only with a matching path decoder."""
     if limit < 1 or (encoded and real is None):
         raise ValueError("order or coordinate system")
     w = 1 if real is None else 2
-    inputs = hk_maps.INPUTS if closing else 34
+    inputs,outputs = ((hk_maps.INPUTS if closing else 34,21)
+                      if hk_maps_cost is None else hk_maps_cost)
     if menu is None:
         menu = steps(closing=closing,gauge=gauge)
     if any(e and d<10 for d,_,_,e,_,_ in menu):
@@ -87,7 +88,7 @@ def tables(limit, real=None, encoded=False, shared=True, *, closing=False, gauge
                     best, key = cost, 1
             if n > 1:
                 x, y, h = (n+2)//3, (n+1)//2, (n+5)//6
-                hk = 15*(f[x]+4*f[h])+unit*(inputs*x*y+36*x*x)
+                hk = 15*(f[x]+4*f[h])+unit*(inputs*x*y+(outputs+15)*x*x)
                 if hk < best:
                     best, key = hk, -1
                 for d, r, a, code, count, rebate in rates:

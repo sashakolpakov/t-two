@@ -1,5 +1,7 @@
 # Transporting a binary basis across an incomplete block
 
+This comparison isolates incomplete blocks. The later [coupled circuit](mixed-binary.md) breaks the real order-128 tie. The [combined proof](finite-prices.md) includes both constructions.
+
 **Of the 182 real orders through 227 tied by the previous menu, shared fringe corrections break 98 ties. Removing zero products from padded binary powers breaks another 23.** The 121 new wins include 61 odd orders. At order 152 the real cost drops by 225,234 operations, or 4.47%. At complex order 50 the saving against the same control exceeds 6%.
 
 Use equal cost per real addition, subtraction, fixed nonunit scale and variable product. Signs and copies are free. Both sides start and end in Cartesian coordinates for complex matrices. The [control](path-sharing.md) uses the 179 square steps with shortened maps and the common corner change, full path optimization, rectangular and classical rules, both complex modes and the optimized tiled border. The previous menu adds [closing sums and the zero section](zero-section.md) and, for complex matrices, the [Cartesian options](cartesian_transfer.py). Here we test those options through 227. Both new choices also compete for core and tile prices. This is an exact operation comparison. Wall time, memory traffic and numerical accuracy are separate questions.

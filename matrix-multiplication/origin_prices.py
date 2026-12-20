@@ -39,14 +39,14 @@ def menus():
     return PRIOR,tuple(old),tuple(old+extra)
 
 
-def build(menu,limit=N):
-    opts = dict(menu=menu,closing=True,gauge=True)
+def build(menu,limit=N,*,hk_maps_cost=None):
+    opts = dict(menu=menu,closing=True,gauge=True,hk_maps_cost=hk_maps_cost)
     real = tables(limit,**opts)
     return dict(real=real,cartesian=tables(limit,real,**opts),
                 encoded=tables(limit,real,True,**opts))
 
 
-def plans(menu,records):
+def plans(menu,records,*,hk_maps_cost=(22,21)):
     """Expand one optimizer choice into unweighted charges and product counts."""
     @cache
     def visit(mode,n,k):
@@ -61,7 +61,8 @@ def plans(menu,records):
             x,y,h = ceil(n,3),ceil(n,2),ceil(n,6)
             a,b = visit(mode,x,k)
             g,j = visit(mode,h,k)
-            c = 15*(a+4*g+w*x*x)+w*(22*x*y+21*x*x)
+            left_right,test = hk_maps_cost
+            c = 15*(a+4*g+w*x*x)+w*(left_right*x*y+test*x*x)
             r = 15*(b+4*j)
         else:
             share,key = divmod(code-2,len(menu))

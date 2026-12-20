@@ -1,5 +1,7 @@
 # A sharp addition bound for the transported binary maps
 
+The later [coupled circuit](mixed-binary.md) saves 512 additions at real order 128. Its adaptive directions and shared intermediate with two simple outputs together put it outside the hypotheses below.
+
 Fix one forward slot of the [binary formula](transported.py) and take its
 $j$-fold tensor power, $j\ge1$. A wire is a linear form on the $4^j$ input
 entries. Suppose every nonzero wire has a coefficient vector of the form
