@@ -75,7 +75,8 @@ maps alone. It places no ceiling on runtime improvements.
 
 The six-torsor construction with side-eight leaves has an arithmetic
 advantage of 27.03% over standard Strassen with the same leaves.
-Both would need a separate implementation study. To see why layout
+The [separate Metal experiment](cycle-gpu.md) now times both methods,
+including the cycle's recomputed sums and zero padding. To see why layout
 matters, suppose each FP32 leaf has two packed inputs and one packed
 output, each written and read once. For $r$ leaves of side $m$ these
 buffers account for $24rm^2$ logical bytes. This gives 320.13 GiB for

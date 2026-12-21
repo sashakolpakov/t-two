@@ -37,8 +37,11 @@ leaves on both sides. We prove a separate orbit minimum for a balanced
 order-four formula and a propagation bound with factor $48/49$.
 A GPU experiment uses this balanced formula with much larger leaves.
 At 8192 the timed pair differs by 1.83\% in arithmetic and by a
-median 3.25\% in paired GPU time. The six-torsor circuit has no
-corresponding hardware measurement.
+median 3.25\% in paired GPU time. In a separate Metal experiment the
+six-torsor kernel saves 24.87\% of arithmetic after recomputation
+and 27.95\% in paired GPU time against full-depth Strassen with
+the same side-eight leaves. Three-level Strassen with large MPS
+leaves is faster than either small-leaf implementation.
 \end{abstract}
 
 \section{Which operations change?}
@@ -765,6 +768,116 @@ endpoints. Run \texttt{check\_printed.py} for the order-four extension.
 The script \texttt{measured\_counts.py} reads the native records,
 verifies the two represented schedules' counts and recomputes their
 paired summaries. All three use only the Python standard library.
+
+\section{A Metal measurement of the six-torsor product}
+
+Use the side-eight circuit from the previous section. The exterior bit
+comes first in each matrix index, followed by the block bit, the two
+base-$t$ digits and the index within the leaf. The simultaneous choice
+of indexing on rows, inner indices and columns leaves the output in
+ordinary row-major order. The preliminary binary sums commute with
+the digit maps. The seven actual products still take place within
+each live grid point.
+
+\paragraph{Streaming the product.}
+Put $m=t+2$, $d=t+1$. Each axis stores the $t$ signed copies and
+one pivot, omitting the prescribed zero. One thread handles each
+four-component vector along a fibre. Group consecutive pairs of
+values of $p_1$ and keep a strip of values of $p_0$ in memory.
+A threadgroup fixes $p_0,\ldots,p_3$. In round $r$ row $p_4=x$
+visits column $p_5=(x+r)\bmod m$. Each column then has exactly one
+writer, with a barrier between rounds. The weight sign is
+$(-1)^{p_0+p_1+p_2+p_3+r}$ since $m$ is even.
+A point survives precisely when each slot $s$ has at most one
+coordinate equal to $s$ among its two labels and at most one among
+the four others. Skip all multiplications at the remaining points.
+
+For the binary output put $H=p_1'-p_2'-p_5'$ where $p_i'$ now
+denotes the $i$th of the seven products. Return
+$(H+p_7',H+p_6',p_2'+p_4',p_3'+p_5')$ before weighting.
+Row and column sums accumulate in registers and threadgroup memory
+respectively. Finish the other omitted-coordinate sums and transpose
+the four axis transforms. A returned tuple $(a,d',u,v)$ gives
+$(a+u,v,u,d'+v)$ after the exterior transpose. The full array
+of point products would take $18^6\cdot16^2\cdot4$ bytes at 8192.
+The shared Metal buffers for all four methods take less than
+2946 MiB there.
+
+\paragraph{Extra additions.}
+With $b$ strips and point side $k$, the generated grid maps cost
+\[
+ k^2\left[4(3t-2)(d^4-t^4)+3(3+b)m^5+2R
+            +2(m-1)m^5+8md^4\right].
+\]
+The two forward axis transforms use $t-1$ additions per fibre and
+their test adjoint uses $t$. Each four-leaf star costs three additions
+even with padded zeros. The star omitting $p_0$ is formed once per
+strip. Two input sums remain per live point. The last terms price
+two length-$m$ projections and eight second projections, each of
+the latter including its addition to the accumulator. At 8192,
+$t=k=16$ and $b=3$. Adding the exterior, internal binary and leaf
+operations from the preceding section gives $284\,939\,564\,096$
+operations, a saving of $24.87\%$ against $379\,244\,081\,472$.
+This charges $8\,209\,088\,000$ extra operations over the pruned
+circuit. Address operations, memory traffic, barriers and shuffles
+are outside both scalar bills.
+
+\paragraph{Matched and practical controls.}
+Each SIMD group of 32 lanes evaluates an $8\times8$ product with
+two entries per lane. Each entry uses two four-term dot chains
+and a final addition. The full-depth Strassen implementation uses
+this identical routine. It streams the outer levels and fuses the
+last two levels, avoiding the storage of 49 intermediate products
+per group. The two additional controls are direct MPS and three
+Strassen levels with MPS leaves of order $n/8$.
+
+\begin{center}
+\small
+\begin{tabular}{rrrrrrr}
+\toprule
+ &\multicolumn{4}{c}{Median GPU time (ms)}&
+ \multicolumn{2}{c}{Cycle saving vs.\ deep $\st$}\\
+Order & Cycle & Deep $\st$ & $\st^3$ & MPS & Operations & GPU time\\
+\midrule
+2048 & 55.25 & 59.14 & 8.24 & 5.45 & 2.54\% & 6.20\%\\
+4096 & 493.72 & 613.92 & 69.53 & 73.55 & 23.66\% & 17.56\%\\
+8192 & 2992.20 & 4163.12 & 497.28 & 816.12 & 24.87\% & 27.95\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+At 2048 use $t=8,k=16$, at 4096 use $t=16,k=8$, both with $b=1$.
+The latter uses a single classical product per point and omits the
+binary maps. Deep $\st$ stops at side eight throughout.
+
+All four methods ran on the same Apple M5. Use resident real FP32
+inputs, fast math and reduced precision disabled, and one serial
+queue with shared buffers per input pair. The Gaussian seeds were
+the order plus 138927, 381719 and 573047. Each method ran one warmup
+and four timed calls per input, once in each position with each
+ordered neighbor pair occurring once. GPU intervals span the first
+command buffer's start to the last buffer's end including gaps,
+transforms and output assembly. Generation, compilation, file I/O
+and comparison are outside the clocks. On each first warmup, compare
+every entry to a panelwise FP64 product as above. The largest relative
+Frobenius errors at 8192 in table order were
+$2.1342\cdot10^{-5},6.8388\cdot10^{-5},4.5996\cdot10^{-6}$
+and $1.6206\cdot10^{-6}$, rounded up. Ternary integer fixtures at
+128, 256 and 512 gave exact equality for all four methods.
+
+Time savings are medians of within-round fractional reductions.
+The cycle won 11, 12 and 12 of the twelve GPU comparisons with
+deep $\st$ in increasing size order. At 8192 the three input-wise
+median savings were 28.63\%, 27.75\% and 28.76\%. The pooled median
+including submission and waiting was 27.88\%. The cycle took
+6.03 times as long as $\st^3$ and 3.76 times as long as direct MPS
+on paired GPU clocks at 8192. The repeated rounds describe this
+machine and these implementations. They do not establish a timing
+bound or isolate the cost of memory traffic.
+
+The generator \texttt{cycle\_gpu.py} and the record checker
+\texttt{check\_cycle\_gpu.py} use NumPy. The latter regenerates
+shader, schedule and operand hashes and checks the dispatch counts
+and paired statistics. Repeating the full products requires Metal.
 
 \begin{thebibliography}{9}
 \bibitem{strassen} V. Strassen, \emph{Gaussian elimination is not optimal},

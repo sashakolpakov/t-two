@@ -6,16 +6,33 @@ How many real operations suffice to multiply two arbitrary dense $n\times n$ mat
 
 ### Direct comparison with Strassen
 
-**Arithmetic and timing answer different questions here.** At order
-8,192 the two measured GPU schedules differ by 1.83% in represented
-operations. A separate construction on six cyclic torsors saves
-27.03% of arithmetic with the same 8×8 classical leaves as its
-standard Strassen control. Its runtime remains unmeasured.
+**At 8,192, the six-torsor kernel used 24.87% fewer scalar operations
+and took 27.95% less GPU time than full-depth Strassen with the same
+8×8 Metal multiply.** It won all 12 rounds across three input pairs.
+Three-level Strassen (S3) with 1,024-side MPS leaves was faster than
+both. For this order the cycle took 6.03 times as long as S3 and 3.76
+times as long as direct MPS in the paired comparisons.
 
-| Real 8,192 comparison | Common leaf size | Reference operations | Candidate operations | Arithmetic saved | Paired GPU time saved |
-|---|---:|---:|---:|---:|---:|
-| Standard vs cycle with shared binary sums | 8 | 379,244,081,472 | 276,730,476,096 | **27.03%** | Unmeasured |
-| Three-level Strassen vs balanced G | 1,024 | 737,982,545,920 | 724,513,587,200 | **1.83%** | **3.25%** in the six-method trial |
+| Order | Cycle GPU ms | Strassen to 8 GPU ms | S3 GPU ms | Direct MPS GPU ms | Operations saved vs Strassen to 8 | Paired GPU time saved vs Strassen to 8 |
+|---:|---:|---:|---:|---:|---:|---:|
+| 2,048 | 55.25 | 59.14 | 8.24 | 5.45 | 2.54% | 6.20% |
+| 4,096 | 493.72 | 613.92 | 69.53 | 73.55 | 23.66% | 17.56% |
+| 8,192 | 2,992.20 | 4,163.12 | 497.28 | 816.12 | **24.87%** | **27.95%** |
+
+These are real FP32 products on the same Apple M5, including all
+transforms. Times are medians. Percentages use paired ratios.
+At 8,192 the pruned cycle costs 276,730,476,096 operations, saving
+27.03%. The executed kernel costs 284,939,564,096 including extra
+additions for padding and recomputation, against 379,244,081,472
+for the matched Strassen control. The [four-way comparison](matrix-multiplication/cycle-gpu.md)
+includes error checks, raw records and a reproducible count of the
+generated schedules.
+
+### Earlier comparison with larger leaves
+
+At 8,192 the balanced G and S3 schedules with 1,024-side leaves
+differ by 1.83% in represented operations. Their median paired GPU
+saving in the six-method trial was 3.25%.
 
 The [matched counts for eight orders](matrix-multiplication/six-way.md#operation-counts-for-these-exact-gpu-schedules)
 include both timing clocks. The data do not identify a memory bottleneck.
@@ -26,7 +43,7 @@ across two experiments.** Median paired time savings were 2.32% on
 the GPU and 2.23% from command creation to completion. Relative error
 fell by about 29%. The result at 4,096 remains mixed.
 
-The latest experiment compared six native FP32 methods on each of
+This experiment compared six native FP32 methods on each of
 16 input pairs. The first three timing columns are median GPU
 milliseconds. The last two compare G with S3 within the same round.
 

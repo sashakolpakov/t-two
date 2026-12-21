@@ -153,9 +153,11 @@ in $p$, so the bound holds throughout the interval even when the
 reference reoptimizes. A scalar price model omits memory and
 instruction scheduling.
 
-The [timed schedules](six-way.md) use 1,024-side leaves at 8,192.
-Their exact cost reduction is **1.83%**. Neither of the small-leaf
-circuits above has a GPU timing in these records.
+The [side-eight Metal comparison](cycle-gpu.md) charges extra additions
+for padding and for regenerating one partial sum in three strips. Its
+executed schedule saves **24.87%** in scalar arithmetic. The side-four
+version remains untimed. The [large-leaf experiment](six-way.md) uses
+1,024-side leaves at 8,192. Its exact cost reduction is **1.83%**.
 
 ## One replacement without a circuit table
 
