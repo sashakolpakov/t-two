@@ -47,6 +47,46 @@ give the operation comparison and the assumptions behind the perturbation
 model. The [larger arithmetic savings](strassen-bound.md) involve
 different circuits and smaller leaves.
 
+### Operation counts for these exact GPU schedules
+
+The [count checker](measured_counts.py) matches the original run
+records to the two formulas and recomputes both paired clocks. Each
+line uses the same two methods, order and leaf size for all three
+percentages. The integer bills are for the represented classical
+leaf algorithms, with each fused multiply-add priced at two.
+
+| Order | Leaf | S3 operations | G operations | Arithmetic saved | GPU time saved | Wall time saved |
+|---:|---:|---:|---:|---:|---:|---:|
+| 3,072 | 384 | 39,039,713,280 | 38,466,846,720 | 1.47% | 1.96% | 1.66% |
+| 4,096 | 512 | 92,422,275,072 | 90,934,083,584 | 1.61% | 2.06% | 3.90% |
+| 4,608 | 576 | 131,538,235,392 | 129,357,471,744 | 1.66% | 1.92% | 1.63% |
+| 5,120 | 640 | 180,375,961,600 | 177,316,659,200 | 1.70% | 1.12% | 1.95% |
+| 6,144 | 768 | 311,532,650,496 | 306,070,290,432 | 1.75% | 1.06% | 1.91% |
+| 6,656 | 832 | 396,009,582,592 | 388,978,663,424 | 1.78% | 2.78% | 1.26% |
+| 7,168 | 896 | 494,524,219,392 | 485,650,694,144 | 1.79% | 3.01% | 2.07% |
+| 8,192 | 1,024 | 737,982,545,920 | 724,513,587,200 | 1.83% | 3.25% | 3.27% |
+
+At 8,192 the 336 ordinary leaf products alone cost 721,202,184,192
+operations. Even if every pack and scatter were free, the arithmetic
+advantage over S3 could reach only 2.274%. Reaching 24% with the
+same classical leaf size would allow at most 261 products, before
+paying for maps. This limits the arithmetic gain from improving the
+maps alone. It places no ceiling on runtime improvements.
+
+The six-torsor construction with side-eight leaves has an arithmetic
+advantage of 27.03% over standard Strassen with the same leaves.
+Both would need a separate implementation study. To see why layout
+matters, suppose each FP32 leaf has two packed inputs and one packed
+output, each written and read once. For $r$ leaves of side $m$ these
+buffers account for $24rm^2$ logical bytes. This gives 320.13 GiB for
+the side-eight cycle and 404.08 GiB for the side-eight Strassen tree,
+versus 7.88 and 8.04 GiB for G and S3. Fusion, registers, cache and
+map intermediates can change actual traffic substantially. These
+figures describe a hypothetical buffer interface. No bandwidth or
+transfer bottleneck was measured.
+
+[Full counts and timing data](six-way/operations.csv)
+
 ## Did G consistently win within a round?
 
 Each cell gives the median of $100(1-t_G/t_{reference})$ and the

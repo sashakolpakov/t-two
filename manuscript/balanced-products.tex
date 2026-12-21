@@ -28,17 +28,17 @@
 \maketitle
 \vspace{-2em}
 \begin{abstract}
-We give a circuit with 336 block products in place of three standard
-Strassen levels and an exact certificate for its order-four part.
-A geometric argument identifies the minimizing bases for a mean-square
-perturbation coefficient, even when a basis mixes tensor digits.
-A second argument compares arithmetic with a recursion that selects its
-own depth. For real orders from 4,096 on, one replacement of two splits
-saves at least 1.62\% against optimally stopped, padded standard Strassen.
-We also give a rational lower bound surviving arbitrary box tilings
-and an exact factor of $48/49$ in a recursive upper-to-lower cost ratio.
-All comparisons count arithmetic or specify a perturbation model.
-Elapsed time requires a device experiment.
+We prove that a construction on six cyclic torsors uses at least
+24.17\% fewer real arithmetic operations at every order $n\ge8192$
+than any tree of standard Strassen splits, rectangular tilings,
+padding and classical stops under explicit gate charges.
+At 8192 the saving is 27.03\% with identical $8\times8$ classical
+leaves on both sides. We prove a separate orbit minimum for a balanced
+order-four formula and a propagation bound with factor $48/49$.
+A GPU experiment uses this balanced formula with much larger leaves.
+At 8192 the timed pair differs by 1.83\% in arithmetic and by a
+median 3.25\% in paired GPU time. The six-torsor circuit has no
+corresponding hardware measurement.
 \end{abstract}
 
 \section{Which operations change?}
@@ -230,73 +230,77 @@ criteria see~\cite{accuracy,accuratefour}.
 
 \section{A lower envelope that allows independent stopping}
 
-For real data set $w=1$ and for Cartesian complex data set $w=2$.
-Fix $b=2(2w-1)$ and $c\in\{4,5,6\}$. We compare with finite trees
-of square calls. Costs are real operations and every child pays its
-whole cost independently. The allowed rules are as follows.
+For real data put $w=1$ and $b=2$. For Cartesian complex data put
+$w=2$ and $b=6$. Let $c\in\{4,5,6\}$. A rectangular problem
+$(x,y,z)$ multiplies an $x\times y$ matrix by a $y\times z$ matrix.
+All sizes are positive integers. The reference is any finite tree
+of the following operations with independent child charges.
 \begin{itemize}
-\item Stop at side $s$ for at least $bs^3-ws^2$. This gives the real
-dot-product bill and discounts ordinary complex products.
-\item Split into seven children of side $u\ge\lceil s/2\rceil$, paying
-at least $3cwu^2$ extra. The choices $3c=18,15$ include the standard
-and Winograd addition schedules. The choice 12 grants an additional
-discount to the reference.
-\item Convert a complex product to three real products at the same
-side for at least $s^2$ extra, with the same $c$ in the real children.
-\item Partition the cube of triples of indices into disjoint boxes
-of sizes $x_i,y_i,z_i$, with $y_i$ contracted. Use a full square
-child of side at least $\max(x_i,y_i,z_i)$ for each, and pay at least
-$w(\sum_i x_i z_i-s^2)$ to combine the useful outputs.
-\item Pad and crop freely, charging the full padded computation.
+\item Stop for at least $bxyz-wxz$. This gives the classical real bill
+and discounts ordinary complex products.
+\item Split into seven children with dimensions at least the rounded-up
+halves $A,B,C$ of $x,y,z$, paying at least
+$w[(c-1)(AB+BC+AC)+3AC]$ extra.
+For $c=6$ the standard schedules pay $5,5,8$ block additions on the
+two inputs and output. For $c=5$ the Winograd schedules pay $4,4,7$.
+The choice $c=4$ grants a further discount.
+\item Partition the index triples into disjoint rectangular boxes
+$(x_i,y_i,z_i)$. Pay for each child and at least
+$w(\sum_i x_i z_i-xz)$ to add its useful outputs.
+\item Pad any dimensions, paying the full padded bill and cropping
+freely. A complex product may instead use three real products of the
+same shape and at least $xz$ extra operations.
 \end{itemize}
-These rules permit tiling a boundary separately and choosing different
-depths in each child. Shared child computations, pruned interiors of
-padded calls or dedicated rectangular primitives can fall outside them.
+This includes independent edge strips and unequal stopping depths.
+Sharing transforms between children below the stated charges,
+specialized rectangular identities and pruning within a charged call
+can take a circuit outside the family.
 
 \begin{theorem}\label{depth}
-Let $a=w(c-1)$. For $s\ge1$ define
+Write $r=7/8$, $u=7/4$, $a=w(c-1)$. Every reference bill is at least
 \[
- D(s)=\min_{j\in\mathbb Z_{\ge0}}\left[
- bs^3(7/8)^j+as^2(7/4)^j\right],\qquad H(s)=D(s)-cws^2.
+ H(x,y,z)=\min_{j\ge0}\left[bxyz\,r^j+
+ \frac a3(xy+yz+xz)(u^j-1)\right]-wxz,
+ \qquad j\in\mathbb Z.
 \]
-Every allowed bill is at least $H(s)$. The least minimizing $j$ is the
-first with $bs\le 6a\,2^j$. For $s\ge16$, $D(4s)=49D(s)$.
+For squares abbreviate $H(s,s,s)$ by $H(s)$ and put
+$D(s)=H(s)+cws^2$. Then
+\[
+ D(s)=\min_{j\ge0}\{ bs^3r^j+as^2u^j\}.
+\]
+The first minimizing $j$ is the least with $bs\le6a\,2^j$, and
+$D(4s)=49D(s)$ for $s\ge16$ at unit prices. The real lower bound
+also holds when a variable product costs $p>0$ and $b=1+p$, with
+additions still costing one.
 \end{theorem}
 \begin{proof}
-Subtract successive expressions inside the minimum. The difference
-at $j+1$ minus $j$ has the sign of $6a\,2^j-bs$, proving the stopping
-rule. For $s\ge16$ the depth chosen at $4s$ is exactly two more, since
-$6a/b\le15$. Substitution gives the scaling law.
-
-Write $H(s)=s^3\phi(s)-ws^2$ where
+Induct on the tree. Depth zero gives the stopping bound. Each branch
+of $H$ increases in $y$ for all positive sizes. Once $y\ge1$, the
+coefficient of $x$ in that branch satisfies
 \[
- \phi(s)=\min_{j\ge0}
- \left[b(7/8)^j+\frac{a}{s}\big((7/4)^j-1\big)\right].
+ byz\,r^j+(a/3)(y+z)(u^j-1)-wz
+ \ge wz(r^j+u^j-2)\ge0,
 \]
-Each branch is nonincreasing, while multiplying it by $s$ makes it
-increasing. The same monotonicities hold after taking the minimum.
-Thus $s\phi(s)\ge\phi(1)=b\ge w$ and
-$H(s)=s^2(s\phi(s)-w)$ is nondecreasing.
+since $b\ge w$, $a/3\ge w$ and $ru>1$. The same holds for $z$.
+This proves monotonicity for padding. It also permits rounding the
+three half sizes up, starting with $y/2$ even if $y=1$.
 
-Induct on the finite tree. The depth-zero expression covers direct
-stopping and monotonicity covers padding. Separating $j=0$ from
-$j\ge1$ gives for $s\ge2$
-\[
- H(s)=\min\{bs^3-ws^2,\ 7H(s/2)+3cw(s/2)^2\}.
-\]
-This proves the split case by monotonicity. At side one the children
-alone suffice. With subscripts indicating $w$, the formula for $\phi$
-gives $\phi_2(s)=3\phi_1(3s/2)\le3\phi_1(s)$, so
-$H_2(s)\le3H_1(s)+s^2$.
+At the exact halves the split charge plus seven copies of $H$ equals
+the same minimum with $j\ge1$. This follows by replacing $j$ by $j+1$
+and using $r=7/8$, $u=7/4$. Rounding can only increase the bound.
+For tiling, $(H+wxz)/(xyz)$ is nonincreasing in each dimension,
+since every branch has that property. Each child's shifted cost per
+triple thus dominates the parent's. Sum over child volumes and
+subtract $wxz$ once. For complex conversion, the volume coefficient
+triples and the surface coefficient doubles, so
+$H_2(x,y,z)\le3H_1(x,y,z)+xz$ at the unit prices of the two fields.
 
-For one box put $v=\max(x,y,z)\le s$. Its child costs at least $H(v)$.
-Since $v^3-xyz\ge v(v^2-xz)$ and $v\phi(v)\ge w$, we have
-\[
- H(v)+wxz=\phi(v)v^3-w(v^2-xz)
- \ge\phi(v)xyz\ge\phi(s)xyz.
-\]
-Sum over the boxes and subtract $ws^2$ once. Their volumes sum to
-$s^3$, completing the induction.
+On a square, each successive difference in $D$ has the sign of
+$6a\,2^j-bs$, giving the stated cutoff. At $s\ge16$ the first
+minimizing depth at $4s$ is exactly two larger for the unit prices
+since $6a/b\le15$. Substitution proves the scaling law there.
+For arbitrary prices the same law holds whenever $s\ge6a/b$.
+Also $H(s)/s^2$ is nondecreasing by the formula for $D$.
 \end{proof}
 
 \section{A replacement with no large circuit table}
@@ -399,11 +403,12 @@ because $\lambda\ge c\beta$. Apply the lower bound.
 \end{proof}
 
 \paragraph{Finite application and its dependencies.}
-The next table uses the existing circuit dossier in the accompanying
-repository. It is a comparison of arithmetic, separate from the fixed
-GPU circuit. Theorem~\ref{replace} and the balance and propagation
-proofs above require none of these finite data.
-For $256\le n\le16384$ use the sum of the linear and product counts in
+The next table combines two constructions. The three real entries
+starting at 8192 are proved independently in Section~\ref{sixcase}.
+The remaining entries use the following finite circuit dossier.
+Theorem~\ref{replace} and the balance and propagation proofs require
+none of these data. For $256\le n\le16384$ use the sum of the
+linear and product counts in
 the respective real or complex row of \texttt{selected-pairs.tsv}.
 These rows choose different formulas by order, including translated
 sections and partial expansions with shared linear maps.
@@ -432,7 +437,7 @@ From order &18&15&12&18&15&12\\
 2,048 &17.49&13.72&9.48&11.79&7.73&2.35\\
 4,096 &19.31&15.95&11.28&13.92&10.83&4.92\\
 6,144 &21.52&17.97&13.04&18.47&14.91&10.60\\
-8,192 &23.24&19.42&15.20&20.80&17.94&12.50\\
+8,192 &24.17&20.41&16.27&20.80&17.94&12.50\\
 12,288 &25.93&23.03&18.09&22.91&19.74&15.16\\
 49,149 &27.32&24.47&19.61&24.39&21.28&16.80\\
 \bottomrule
@@ -440,11 +445,11 @@ From order &18&15&12&18&15&12\\
 \end{center}
 Entries are guaranteed percentages saved relative to the specified
 reference charges, rounded down. The dash leaves that comparison open.
-For a finite column compute the largest $U(n)/H(n)$ from each starting
+For the dossier entries compute the largest $U(n)/H(n)$ from each starting
 order through 49,148. With $j$ the minimizing depth, all comparisons
 use integers after multiplying $D(n)$ by $8^j$, giving
 $7^j n^2(bn+w(c-1)2^j)$.
-In the band $12288\le m\le49148$ compute instead the additional
+In the band $12288\le m\le49148$ also compute the
 maximum of $V(m)/D(m-1)$. Upper bounds for these six maxima in column
 order are
 \[
@@ -453,7 +458,7 @@ order are
 \]
 Each $\alpha_i(48/49)$ is already below the finite maximum for
 the row starting at 12,288. This verifies the infinite extension of
-every earlier row. The last row follows from $k=1$ and the rounded
+every earlier dossier entry. The last row follows from $k=1$ and the rounded
 $\alpha_i$. The specific scaling of the ratio relies on charging all
 reference children. Device time requires separate measurements.
 
@@ -465,6 +470,301 @@ and \texttt{integer\_depth.py} to compare the resulting bills. All four
 run in \texttt{matrix-multiplication} with \texttt{python3 -B -S}.
 The comparison uses the dossier's circuit identities and prices as inputs.
 The final integer comparison alone cannot certify those identities.
+
+\section{A uniform real saving from six cyclic torsors}\label{sixcase}
+\begin{theorem}\label{cycles}
+At every integer $n\ge8192$, one circuit for arbitrary dense real
+matrices uses at least 24.17\% fewer unit-cost operations than every
+standard Strassen tree of Theorem~\ref{depth}. Against the 15- and
+12-addition charges the corresponding guarantees are 20.41\% and
+16.27\%. This construction requires no selected-pairs price table.
+\end{theorem}
+
+\paragraph{The core identity.}
+Fix a digit length $t\ge2$ and set $q=2t^2$. Use the pairing
+$\sum A_{ih}B_{hj}Z_{ij}$, so the third slot here is the transpose of
+the trace test. Each index consists of a block bit and two ordered
+digits in $[t]$. The three block bits are $c=(j_0,i_0,h_0)$.
+Slot $s=0,1,2$ ignores bit $s$. Make six labels $(g,b)$, with
+$g$ modulo three and $b$ a bit. At each label take a cyclic torsor
+of $t+2$ points, numbered $0,\ldots,t+1$ from a chosen origin.
+Use common weights $\omega_y=(-1)^y$ for even $t$, and
+$\omega=(-(t+1),1,\ldots,1)$ for odd $t$. They sum to zero.
+
+For a block triple $c$ put $\epsilon=(-1)^{\sum c_i}$ and
+$x_s=\bigoplus_{i\ne s}c_i$. Form the ordered omission pair
+\[
+ O_s(c)=((s,x_s),(s+\epsilon,1-x_{s+\epsilon})),
+\]
+reversing the displayed order when $\epsilon=-1$. Slot $s$ omits
+its own pair, using constant one there. The four active labels
+for the two ordered digit pairs are $(O_1,O_2)$ in $A$,
+$(O_2,O_0)$ in $B$ and $(O_1,O_0)$ in $Z$.
+For a label with active slots $r<h$ list the points outside
+$\{r,h\}$ in increasing order as $v_i$. In these slots use respectively
+the columns
+\[
+ e_{v_i}-(\omega_{v_i}/\omega_h)e_h,\qquad
+ e_{v_i}/\omega_{v_i}-e_r/\omega_r .
+\]
+Each has weighted mean zero. Their weighted pairing at digits $i,j$
+is $\delta_{ij}$. In each slot transform the indicated block along
+its four active labels and sum its eight contributions over $c$.
+For negative orientation give the two input contributions sign
+$(-1)^{x_1}$ and the test sign $+1$. All positive signs are $+1$.
+Multiply the three sums at each point of the sixfold product and
+sum with product weights.
+
+To check this construction, expand over $8^3$ choices of one code
+per slot. Any label omitted at least twice gives zero by the mean
+or the total weight. Thus only triples partitioning the six labels
+by their omissions can survive. The eight equal-code triples give
+the required contractions by the pairings. Here is a finite
+verification of the other terms, also implemented in
+\texttt{cycle\_bound.py}. For each surviving triple $(c_0,c_1,c_2)$
+renumber labels by their positions in the concatenation
+$O_0(c_0),O_1(c_1),O_2(c_2)$. Record the three block choices (delete
+bit $s$ from $c_s$) and all nine ordered pairs $O_j(c_s)$ after
+renumbering. Among unequal codes there are four distinct records,
+each occurring twice with opposite product signs. Equal records
+give identical contractions because one relabeling preserves
+all digit orders, maps, weights and blocks. They cancel.
+This finite check uses only bits and is independent of $t$.
+
+\paragraph{Counting the maps.}
+Put $z=t-1$. A leaf in slot $s$ requires its four active coordinates
+to differ from $s$. The eight omission edges in that slot join
+each of its own two labels to each of the other four. Group the
+leaves by their omitted own label, forming two stars. For a star
+sum the live leaves once on the other five coordinates. At a full
+point needing both stars add them. Retain a point if every slot
+has at least one live leaf. The following rows give coefficients in
+ascending powers of $z$.
+\begin{center}
+\begin{tabular}{lrrrrrrr}
+\toprule
+&1&$z$&$z^2$&$z^3$&$z^4$&$z^5$&$z^6$\\
+\midrule
+Retained points $R$&16&168&372&312&114&18&1\\
+Sums per slot $J_0$&0&104&364&376&146&22&1\\
+Points with a zero $W$&16&168&344&248&68&6&0\\
+\bottomrule
+\end{tabular}
+\end{center}
+To reproduce these counts enumerate $\{0,1,2,*\}^6$ with $*$ any
+ordinary coordinate. A retained word with $i$ ordinary coordinates
+contributes $z^i$ to $R$, also to $W$ if it contains 0, and to the
+addition count of each slot having both star sums. A group of
+$\ell>1$ live leaves adds $(\ell-1)z^{i-1}$ when its omitted center
+has type $*$. Filling that center with an ordinary point preserves
+the group and can only help other slots. Thus each needed projection
+is charged once.
+
+The same four transformed blocks serve both orientations in a slot,
+since the active slot pair of each ordered digit is fixed. Extending
+one digit axis from $t$ entries to $t+1$ supported entries costs
+$t-1$ additions per fibre. At odd $t$ at most one scale is needed
+per fibre, either on an exceptional digit or on the sum. Let
+$o=t\bmod 2$. Telescoping the four increases of the block volume gives
+the following forward budget per slot and total budget on side $qk$
+with ordinary point products of side $k$:
+\[
+ \begin{aligned}
+ L&=J_0+4(t-1+o)((t+1)^4-t^4),\\
+ C(t,k)&=k^2\big[R(2k-1)+3L+R-q^2+oW\big].
+ \end{aligned}
+\]
+The transpose adds $R-q^2$ sums by the live-wire argument of
+Appendix~\ref{cert}. Unused wires may be dropped first. All test
+inputs matter since products span the output space. The product
+weight costs at most one combined constant scale per affected point.
+The identity lifts to square blocks by bilinearity, with $Rk^3$
+variable products.
+
+\paragraph{Edges and exact finite verification of Theorem~\ref{cycles}.}
+For a box write $E=T+xz$ for its shifted bill. These bills add
+over any disjoint partition of the triples, including the cost of
+merging useful outputs. To handle an edge use the following
+constructive recurrence with $a,b,c$ the floors of the three half
+sizes and $v=xyz-8abc$:
+\[
+ E(x,y,z)=\min\{2xyz,\ 7E(a,b,c)+5(ab+bc+ca)+2v\}.
+\]
+Omit the second option when any half vanishes. This uses one
+standard split on $(2a,2b,2c)$ and direct multiplication on the
+remaining triples. The split pays $5,5,8$
+additions, and shifting costs changes 8 to $8-7+4=5$.
+
+For each distinct core side $s=2t^2k$, $20\le t\le48$, $4\le k\le16$,
+retain the least $C(t,k)$. For a given $n$ consider the four largest
+distinct sides below $n$ and the four smallest at least $n$.
+For $s\ge n$ charge the full padded core. For $s<n$ put $d=n-s$ and pay
+\[
+ C(t,k)+s^2+E(d,n,n)+E(s,d,n)+E(s,s,d)-n^2 .
+\]
+The three boxes are disjoint, partitioned by the first coordinate
+outside the core. Take the cheapest of these eight constructions
+as $U(n)$. The restriction to eight choices just specifies an upper bound.
+
+The verifier enumerates all 24,573 integers from $8192$ through
+$4(8192-1)=32764$. The entries below are upper bounds with denominator
+10,000. The maximizing order of each ratio is 8255, where
+$U=293\,705\,264\,469$ and $(t,k)=(32,4)$.
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Reference additions &18&15&12\\
+\midrule
+$10000\,U(n)/H(n)$ &7583&7959&8373\\
+$10000\,(U(n)+(205/16)n^2)/D(n-1)$ &7600&7978&8395\\
+\bottomrule
+\end{tabular}
+\end{center}
+For a direct integer check replace $D(s)$ by
+$7^j s^2(2s+(c-1)2^j)/8^j$ at its first minimizing depth
+and cross multiply. In every column the second row times $48/49$
+is below the first row. Theorem~\ref{tail} with $N=8192$ therefore
+proves the same bounds at all subsequent orders. This establishes
+Theorem~\ref{cycles}. The standard column uses standard edge splits
+throughout the base band. The same upper circuit is also compared
+with the cheaper reference charges in the other columns.
+
+\section{What can be compared at order 8192?}
+
+\paragraph{Exact arithmetic.}
+For $c=6$ and $c=5$ the minimizing depth in Theorem~\ref{depth} is
+10. Both bounds are attained by full uniform trees with classical
+side-eight leaves, since $8192/2^{10}=8$. At $t=32$, $k=4$ the cycle
+has $R=1\,517\,767\,301$, $L=1\,680\,764\,293$ and no nonunit
+scales. The unpadded bill is
+\[
+ C(32,4)=112R+16(3L+R-2048^2)=274\,883\,791\,728 .
+\]
+This saves 27.52\% against standard Strassen and 23.90\% against
+Winograd, rounding to nearest. Even separately, variable products
+fall by 32.84\% and linear operations by 24.24\% against the
+unit-price optimal standard tree.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Formula & Leaf & Variable products & Linear operations & Total\\
+\midrule
+Standard &8&144\,627\,327\,488&234\,616\,753\,984&379\,244\,081\,472\\
+Winograd &8&144\,627\,327\,488&216\,605\,446\,912&361\,232\,774\,400\\
+Cycle and binary &8&114\,579\,981\,824&162\,150\,494\,272&276\,730\,476\,096\\
+Cycle &4&97\,137\,107\,264&177\,746\,684\,464&274\,883\,791\,728\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Equal side-eight leaves.}
+Take $t=16$, $k=16$, so $q=512$, $R=31\,969\,861$ and
+$L=37\,919\,685$. Apply a standard binary digit to each point.
+The following factorization lets six additions run before grid
+expansion. On a row-major tuple $(a,b,c,d)$ prepare the two sums
+$(u,v)$ in the indicated slot, retaining $a,d$. Then put $h=a+d$.
+Use the output test paired entrywise with the result.
+\[
+\begin{array}{c|c|c}
+ & (u,v) & \text{seven forms}\\ \hline
+ A &(c+d,a+b)&(h,u,a,d,v,u-h,v-h)\\
+ B &(a+b,c+d)&(h,a,u-h,v-h,d,u,v)\\
+ Z &(a+c,b+d)&(h,u-h,v,u,v-h,d,a)
+\end{array}
+\]
+These give precisely the displayed standard Strassen products and
+their coefficients. The two preliminary sums in each slot act on
+the binary digit only. They commute with the cycle maps on the other
+digits by $(M\otimes I)(I\otimes F)=M\otimes F$, with identity
+sizes chosen to fit. The preliminary maps are square and their
+transposes cost the same. The remaining three additions per slot,
+plus three for transposing the test, cost 12 per point position.
+Thus the total with identical classical leaf size to the reference is
+\[
+ 16^2(3L+R-q^2)+6(8192/2)^2+8^2 R(12+7\cdot15)
+ =276\,730\,476\,096.
+\]
+The 27.03\% reduction includes sharing those preliminary sums.
+Giving the reference a discount for sharing can reduce the margin.
+For example the 12-addition model gives a lower bound of
+$343\,221\,467\,328$, against which this bill saves 19.37\%.
+The 24.17\% uniform statement specifically uses the 18-addition
+standard family.
+
+\paragraph{Changing arithmetic prices.}
+Keep the $t=32$ cycle fixed and price variable products at $p$ with
+additions at one. Against standard Strassen with its depth reoptimized,
+the two endpoint comparisons are
+\[
+\begin{array}{c|r|r|r}
+ p &\text{optimal depth}&\text{standard bill}&\text{cycle bill}\\ \hline
+ 1/2 &9&299\,182\,525\,184&226\,315\,238\,096\\
+ 8 &12&1\,272\,995\,769\,308&954\,843\,542\,576
+\end{array}
+\]
+Both bounds from Theorem~\ref{depth} are attained. The cycle bill is
+at most $0.7565$ times the standard minimum at both endpoints.
+For each fixed reference tree the difference between $0.7565$ times
+its cost and the cycle cost is affine in $p$, hence nonnegative
+throughout $[1/2,8]$. Minimizing over trees proves at least 24.35\%
+savings on that interval at order 8192. A scalar price ratio alone
+does not account for machine throughput or data access.
+
+\paragraph{The measured pair has side-1024 leaves.}
+Theorem~\ref{small} gives the following counts for the two actual
+schedules used in a six-method experiment on one Apple M5. Times
+are marginal medians of 24 GPU calls, in milliseconds.
+\begin{center}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Formula & Leaf products & Map operations & Total operations & GPU ms\\
+\midrule
+$\st^3$ &343&1\,755\,316\,224&737\,982\,545\,920&538.88\\
+$\sg$ &336&3\,311\,403\,008&724\,513\,587\,200&512.78\\
+\bottomrule
+\end{tabular}
+\end{center}
+The operation saving is 1.8251\%. The median of the 24
+\emph{within-round} time savings $1-t_{\sg}/t_{\st^3}$ is 3.25\%
+on the GPU and 3.27\% from submission through completion. The paired
+statistic retains the round matching lost in the marginal medians.
+The two fresh Gaussian input pairs gave 11 wins each in 12 GPU
+rounds. Including 32 earlier rounds with the same two shaders in
+a four-method design yields 49 wins in 56 pairs and a 2.32\%
+median GPU saving.
+
+In the six-method design, the seed offsets were 381719 and 573047
+plus the order. The same resident real FP32 inputs, MPS arithmetic
+settings, serial queue and memory pool served every method. Reduced
+precision and fast math were disabled. Each method occupied each
+position twice per input, and each ordered neighbor pair occurred
+twice within rounds. The GPU clock ran from command-buffer start to
+end, including packing, all products and reconstruction. Submission
+time also included encoding and the wait for completion. Compilation,
+generation, I/O and checking were outside the clocks. Each first warmup
+output passed the full panelwise FP64 check at relative Frobenius
+tolerance $2\cdot10^{-4}$. Repeated calls on one device share thermal
+and scheduling conditions.
+
+There is an arithmetic ceiling for optimizing only the maps. Write
+$P=1024^2(2\cdot1024-1)$ and $S=737\,982\,545\,920$. Even free
+maps would save only $1-336P/S=2.274\%$ at the same classical leaf
+price. A 24\% cut would require at most
+$\lfloor0.76 S/P\rfloor=261$ such leaves. This ceiling applies to
+arithmetic, with no timing implication. No six-torsor kernel was
+timed in these trials. In particular the trials cannot attribute
+a gap to memory traffic.
+
+\paragraph{Verification.}
+Run \texttt{cycle\_bound.py} for the cancellation records, cost
+polynomials, binary coefficients, complete finite band and price
+endpoints. Run \texttt{check\_printed.py} for the order-four extension.
+The script \texttt{measured\_counts.py} reads the native records,
+verifies the two represented schedules' counts and recomputes their
+paired summaries. All three use only the Python standard library.
 
 \begin{thebibliography}{9}
 \bibitem{strassen} V. Strassen, \emph{Gaussian elimination is not optimal},

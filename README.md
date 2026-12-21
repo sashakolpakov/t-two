@@ -6,6 +6,20 @@ How many real operations suffice to multiply two arbitrary dense $n\times n$ mat
 
 ### Direct comparison with Strassen
 
+**Arithmetic and timing answer different questions here.** At order
+8,192 the two measured GPU schedules differ by 1.83% in represented
+operations. A separate construction on six cyclic torsors saves
+27.03% of arithmetic with the same 8×8 classical leaves as its
+standard Strassen control. Its runtime remains unmeasured.
+
+| Real 8,192 comparison | Common leaf size | Reference operations | Candidate operations | Arithmetic saved | Paired GPU time saved |
+|---|---:|---:|---:|---:|---:|
+| Standard vs cycle with shared binary sums | 8 | 379,244,081,472 | 276,730,476,096 | **27.03%** | Unmeasured |
+| Three-level Strassen vs balanced G | 1,024 | 737,982,545,920 | 724,513,587,200 | **1.83%** | **3.25%** in the six-method trial |
+
+The [matched counts for eight orders](matrix-multiplication/six-way.md#operation-counts-for-these-exact-gpu-schedules)
+include both timing clocks. The data do not identify a memory bottleneck.
+
 **At real order 8,192 on an Apple M5, the balanced 336-product
 kernel won 49 of 56 GPU pairs against three standard Strassen levels
 across two experiments.** Median paired time savings were 2.32% on
@@ -50,13 +64,17 @@ digits even with changes mixing their coordinates.
 
 For every integer order from 4,096 a single balanced step over
 optimally stopped children saves at least **1.62% of real arithmetic**
-against the standard split, stop and pad family. A different construction
-using the full circuit collection gives a larger arithmetic guarantee
-even when the reference may tile the boundary. The guaranteed savings
-against that standard Strassen family are **19.31% real and 13.92%
-complex** from order 4,096 and **23.24% and 20.80%** from order
-8,192. A shifted cost ratio contracts by **48/49** per further
-fourfold scale above the checked band.
+against the standard split, stop and pad family.
+
+**For every real order from 8,192 on, the cycle construction with
+its rank-48 extension saves at least 24.17% in arithmetic** against
+the defined 18-addition standard Strassen family, allowing
+rectangular tiling, padding and arbitrary stopping. The
+[cycle verifier](matrix-multiplication/cycle_bound.py) covers 24,573
+consecutive orders. The balanced order-four extension contracts a
+shifted cost ratio by **48/49** per fourfold scale. Against Winograd
+the uniform saving is 20.41%. The broader circuit collection gives
+20.80% for complex data against standard Strassen.
 [Reference family and all-order proof](matrix-multiplication/strassen-bound.md)
 
 ### Earlier comparison with classical blocking
