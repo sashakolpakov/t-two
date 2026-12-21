@@ -1,0 +1,289 @@
+{
+  "buffer_bytes": {
+    "a": 1048576,
+    "b": 1048576,
+    "out": 1048576,
+    "scratch": 29503488
+  },
+  "build": [
+    "clang++",
+    "-std=c++17",
+    "-O2",
+    "-fobjc-arc",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "Metal",
+    "-framework",
+    "MetalPerformanceShaders",
+    "native.mm"
+  ],
+  "cohort": "small",
+  "device": "Apple M5",
+  "driver_sha256": "5d7b11daf391e194c3c3192fdebce58b69f2de9d6295fea69ee7f9158717fda2",
+  "end": "2026-12-21T22:19:43.897969+00:00",
+  "errors": {
+    "cycle": {
+      "entries": 262144,
+      "max_abs": 0.0,
+      "passed": true,
+      "relative_frobenius": 0.0,
+      "sha256": "6923906fe6022d143fa532482b4eae0fccd49dad357f43c474a46b531f13e565"
+    },
+    "cycle_hw": {
+      "entries": 262144,
+      "max_abs": 0.0,
+      "passed": true,
+      "relative_frobenius": 0.0,
+      "sha256": "6923906fe6022d143fa532482b4eae0fccd49dad357f43c474a46b531f13e565"
+    },
+    "standard": {
+      "entries": 262144,
+      "max_abs": 0.0,
+      "passed": true,
+      "relative_frobenius": 0.0,
+      "sha256": "c5270f1dd1cb94e3abc37e1c96b04b7ad4a5232442f89107babd9c4ef6f12583"
+    },
+    "standard_hw": {
+      "entries": 262144,
+      "max_abs": 0.0,
+      "passed": true,
+      "relative_frobenius": 0.0,
+      "sha256": "c5270f1dd1cb94e3abc37e1c96b04b7ad4a5232442f89107babd9c4ef6f12583"
+    }
+  },
+  "free_pct_before": 49,
+  "inputs": {
+    "a": "bd9ee8f455d59ceaad069589c9efac82fe650c15b047220454da41b5549b0cb3",
+    "b": "f59972f1e0c9ce63a7dcdb749e24a255d843ceaee52947ad8dd49ddf78767adc"
+  },
+  "integer": true,
+  "labels": [
+    "cycle",
+    "standard",
+    "cycle_hw",
+    "standard_hw"
+  ],
+  "limit": 0.0002,
+  "max_threadgroup_memory_bytes": 32768,
+  "metal_fast_math": false,
+  "mps_allow_reduced_precision": false,
+  "n": 512,
+  "numpy": "2.4.4",
+  "order": [
+    [
+      "standard_hw",
+      "standard",
+      "cycle_hw",
+      "cycle"
+    ],
+    [
+      "standard",
+      "cycle",
+      "standard_hw",
+      "cycle_hw"
+    ],
+    [
+      "cycle_hw",
+      "standard_hw",
+      "cycle",
+      "standard"
+    ],
+    [
+      "cycle",
+      "cycle_hw",
+      "standard",
+      "standard_hw"
+    ]
+  ],
+  "os": "Version 26.4.1 (Build 25E253)",
+  "pair_positions": [
+    0,
+    1,
+    4,
+    5,
+    8,
+    9,
+    12,
+    13,
+    2,
+    3,
+    6,
+    7,
+    10,
+    11,
+    14,
+    15,
+    16,
+    17,
+    20,
+    21,
+    24,
+    25,
+    28,
+    29,
+    18,
+    19,
+    22,
+    23,
+    26,
+    27,
+    30,
+    31
+  ],
+  "plan_sha256": "0b0019067dcef32bd92d8e91e050f6e74d30ba81868a6b8e55656e4588bf1659",
+  "profile": null,
+  "recommended_max_working_set_bytes": 19069665280,
+  "samples_ms": {
+    "cycle": [
+      4.367250017821789,
+      4.364791791886091,
+      4.359083250164986,
+      5.437708459794521
+    ],
+    "cycle_hw": [
+      1.900416798889637,
+      1.8737916834652424,
+      2.3776250891387463,
+      1.898166723549366
+    ],
+    "standard": [
+      1.7967917956411839,
+      2.7398746460676193,
+      1.78816681727767,
+      1.7893332988023758
+    ],
+    "standard_hw": [
+      0.6295833736658096,
+      0.6059580482542515,
+      0.6605833768844604,
+      0.5871253088116646
+    ]
+  },
+  "seed": 237243,
+  "shaders": {
+    "cycle.metal": "add5231d906ee9ecb9ba320bb5b25cd7ce5104769ec2f7e9f9e23771e991176c",
+    "cycle_hw.metal": "87a5fc7a5d643285924df93c944879dc2bfb7dd72a2999268f99baf5959aeaf6",
+    "standard.metal": "dfe1d8f69cc17f046a87275f44a8f413cdb49c8e141b4deb9865d86946e28595",
+    "standard_hw.metal": "780077d9784a3d33febaa505ee0aa0c2eef5003055c5ce5b6d74d38bc46a63e2"
+  },
+  "sources": {
+    "blocked_bench.py": "62c88c697d9733d6adc42048b049b095b187bafe685d5a0f9d3f121737d5ccb3",
+    "cycle_control.py": "37569ca1e35c0276f4f13d05b75f3abceee6b92bc873eb361d1b61c088fad6a9",
+    "cycle_eight.py": "d4b534e2129076db22e28f5c48c02b453a6b5ce4b68b6d1bb239fda9448fbc48",
+    "cycle_gpu.py": "ee32acbbdc7ea0d45b0aba821d10373eb2eec2ac813d062588b70a89562c1fd7",
+    "cycle_metal.py": "36792420d3c1a58d5a2a48bd430809c49f813fb3262c0aa8f5da83036b173d6b",
+    "cycle_native.py": "4f903cc9b4c98c03a3686e982c72d51a3a0bd47451dfcdcb9ef5232b43fd716d",
+    "cycle_patch.py": "b9b929071314cd38220b55ba9094ce102fd6d969ec20d14820bb4e4d4ec683a6",
+    "cycle_trials.py": "293bdb156ff5b5e2330d2e220b521439b321298a097d8a4d4af199b2923333df",
+    "cycle_workspace": "4efecc9321e38e06a60eb9282d6b37d30037926a422d001cc29ecb237bf85629",
+    "face_metal.py": "b58b920de659947f85143e7f58ec8346f528b95b8b7d544adb64c8e7ca8c0964",
+    "native_runner.mm": "84fa52018fc645a956f1e7492bc25359ae9a0c806433dc2efd5029dec174b34a",
+    "orbit_maps.py": "d741f990e72521a88de742ee70704946e16056402d24c97e9081fc6e99e4bcff",
+    "rank_duel.py": "bc70bb8b8d1f7f9f3531fd69c725cbb64a82da96ac92aa1ace333aa4645601a0",
+    "real_tiles.py": "994f076bdfef6c522e0983b5adb39c06e6f284a07bf57c7b1e65f6bf1b56961e",
+    "stream_gemm.py": "d243c1bc377985de3c8dd3cdc4fe56690103ccdbd478983b2ffe53ba4e1c18fb",
+    "tile_bench.py": "e372b3c18e60bc2edff1aa0a848e26ca2906db262cdaadf27734f60b2276b7bb",
+    "tile_maps.py": "dcd0d7ec3fc528d51549a6d9e6fdfccd422ed84b95d08667068405d1cc45a65a",
+    "vendor_gemm.py": "69f0d7b991a6b90de851f4d3ce3d0855b24cc7eba34147e664c3cae56ef2917d"
+  },
+  "start": "2026-12-21T22:19:43.721150+00:00",
+  "stats": {
+    "cycle": {
+      "binary": 1,
+      "exterior": 393216,
+      "grid_adds": {
+        "axes": 3778560,
+        "first_projection": 19906560,
+        "point_inputs": 13634048,
+        "second_projection": 7680000,
+        "stars": 23887872
+      },
+      "ideal": 234047040,
+      "inner": 20451072,
+      "leaf": 8,
+      "live": 26629,
+      "points": 46656,
+      "products": 95438336,
+      "stages": 205,
+      "strips": 1,
+      "t": 4,
+      "tiles": 186403,
+      "total": 268678208
+    },
+    "cycle_hw": {
+      "binary": 1,
+      "exterior": 393216,
+      "grid_adds": {
+        "axes": 3778560,
+        "first_projection": 19906560,
+        "point_inputs": 13634048,
+        "second_projection": 7680000,
+        "stars": 23887872
+      },
+      "ideal": 234047040,
+      "inner": 20451072,
+      "leaf": 8,
+      "live": 26629,
+      "points": 46656,
+      "products": 95438336,
+      "stages": 205,
+      "strips": 1,
+      "t": 4,
+      "tiles": 186403,
+      "total": 268678208
+    },
+    "standard": {
+      "depth": 6,
+      "leaf": 8,
+      "products": 60236288,
+      "stages": 7,
+      "tiles": 117649,
+      "total": 156547392
+    },
+    "standard_hw": {
+      "depth": 6,
+      "leaf": 8,
+      "products": 60236288,
+      "stages": 7,
+      "tiles": 117649,
+      "total": 156547392
+    }
+  },
+  "submit_ms": {
+    "cycle": [
+      11.082209,
+      7.493791,
+      8.452292,
+      6.052458
+    ],
+    "cycle_hw": [
+      8.378625,
+      3.343125,
+      3.047833,
+      3.06875
+    ],
+    "standard": [
+      6.121459,
+      5.013667,
+      2.288583,
+      2.268375
+    ],
+    "standard_hw": [
+      6.491167,
+      1.354791,
+      2.73725,
+      0.841792
+    ]
+  },
+  "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+  "threads_per_threadgroup": 256,
+  "timing": "GPU command buffer end minus start time, milliseconds",
+  "warmup_order": [
+    "cycle",
+    "cycle_hw",
+    "standard",
+    "standard_hw"
+  ],
+  "warmups": 1
+}

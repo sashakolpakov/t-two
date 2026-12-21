@@ -37,11 +37,13 @@ leaves on both sides. We prove a separate orbit minimum for a balanced
 order-four formula and a propagation bound with factor $48/49$.
 A GPU experiment uses this balanced formula with much larger leaves.
 At 8192 the timed pair differs by 1.83\% in arithmetic and by a
-median 3.25\% in paired GPU time. In a separate Metal experiment the
-six-torsor kernel saves 24.87\% of arithmetic after recomputation
-and 27.95\% in paired GPU time against full-depth Strassen with
-the same side-eight leaves. Three-level Strassen with large MPS
-leaves is faster than either small-leaf implementation.
+median 3.25\% in paired GPU time. With hardware matrix instructions
+on both sides the full cycle saves 24.87\% of represented arithmetic
+after recomputation and 19.34\% in paired GPU time against full-depth
+Strassen. For larger leaves a restriction gives classical trilinear
+aggregation. At 8192 a paired implementation saves 25.22\% of GPU
+time against direct MPS but takes 10.56\% longer than three-level
+Strassen.
 \end{abstract}
 
 \section{Which operations change?}
@@ -879,7 +881,175 @@ The generator \texttt{cycle\_gpu.py} and the record checker
 shader, schedule and operand hashes and checks the dispatch counts
 and paired statistics. Repeating the full products requires Metal.
 
+\paragraph{Equal optimization of the side-eight leaf.}
+A follow-up compared the two explicit-shuffle methods with two
+versions using the same FP32 \texttt{simdgroup\_multiply} instruction.
+For a SIMD lane $i=0,\ldots,31$, write $i=(b_4 b_3 b_2 b_1 b_0)_2$.
+The measured index of the consecutive pair in a row-major tile
+is $(b_4 b_2 b_1 b_3 b_0)_2$. A tagged tile checks the permutation
+at run time. Packing and reconstruction incorporate this permutation.
+Each method retains its own grid or recursion and the represented
+classical scalar count. The native reduction can round differently.
+
+\begin{center}
+\small
+\begin{tabular}{lrrr}
+\toprule
+At 8192 & Shuffle GPU ms & Native GPU ms & Paired saving\\
+\midrule
+Cycle &3106.14&1718.81&42.82\%\\
+Ten standard levels &4369.01&2175.73&49.34\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+The cycle saved 27.78\% with shuffles in these new rounds.
+With both leaves optimized it won all 12 pairs, saving 19.34\%
+on the GPU and 19.66\% including submission. The three input-wise
+GPU savings were 18.20\%, 22.82\% and 16.16\%. The largest relative
+errors after optimization were below $2.20\cdot10^{-5}$ for the
+cycle and $7.27\cdot10^{-5}$ for ten standard levels. A separate
+diagnostic with extra command boundaries measured 1929 and 921 ms
+respectively for the original and optimized point-product and first
+projection stage of the cycle. We excluded this run from all paired
+results.
+
+\section{Larger leaves by pairing two products}\label{aggregation}
+
+The full cycle operates on small leaves. To expose native products
+of larger order we use a different circuit derived by grouping the
+six labels. The resulting two-product identity is the classical
+trilinear aggregation of disjoint products~\cite[Section~9]{pan}.
+Here we give the reduction, the signed corrections and the comparison
+with the same native leaf calls.
+
+\paragraph{From six labels to three.}
+In the proof of Section~\ref{sixcase}, group the expansion by the
+three omitted own bits $a$. Each odd group cancels. In an even group
+the surviving codes are $c$ and its bitwise complement, both diagonal
+triples. Put $u_s=(s,a_s)$ and name the other labels $x,y,z$ in
+slot order. The two omission triples are
+\[
+ ((u_0,y),(u_1,z),(u_2,x)),\qquad
+ ((z,u_0),(x,u_1),(y,u_2)).
+\]
+Keep just these two codes in each slot. A mixed choice still vanishes.
+The $u_s$ indices pair as ordinary matrix indices and can be absorbed
+into the inner blocks. The positive product has row, inner and column
+indices $(z,x,y)$ and the negative orientation has $(x,y,z)$.
+We can reindex the two independent products separately. In the new
+circuit each of $x,y,z$ occurs in a fixed slot in both orientations,
+respectively the left input, right input and test. Use the difference
+$e_i-e_0$ in this common slot and the copy $e_j$ in the other active
+slot, with ordinary unweighted summation. The pairing is $\delta_{ij}$.
+In a mixed choice exactly one of the three indices appears in its
+common slot alone and sums to zero. This change of sections uses
+the restriction to two codes.
+
+\paragraph{Evaluation with ordered blocks.}
+For two independent products $AB,UV$ of $t$ by $t$ blocks of side $k$,
+let $x,y,z$ range over $1,\ldots,t$. Form
+\[
+ D_{xyz}=(A_{zx}+U_{xy})(B_{xy}+V_{yz}),\qquad
+ R_{xy}=U_{xy}B_{xy}.
+\]
+The two outputs are
+\begin{align*}
+ (AB)_{zy}
+ &=\sum_x D_{xyz}
+    -\Big(\sum_x(A_{zx}+U_{xy})\Big)V_{yz}-\sum_xR_{xy},\\
+ (UV)_{xz}
+ &=\sum_y D_{xyz}
+    -A_{zx}\Big(\sum_y(B_{xy}+V_{yz})\Big)-\sum_yR_{xy}.
+\end{align*}
+Direct expansion cancels all undesired terms without commuting
+factors. The three correction arrays are the faces $x=0,y=0,z=0$
+respectively. Two zero coordinates annihilate an entire slot.
+Hence the cost per pair is $t^3+3t^2$ block products. For each
+input, use $t^3$ ordinary sums, $2t(t-1)$ additions for the margins
+and $t^2$ joins. Each output costs $t^2(t-1)$ reductions, $2t^2$
+subtractions and $t(t-1)$ additions for its margin of $R$.
+This gives $(4t^3+10t^2-6t)k^2$ linear operations per pair.
+
+\paragraph{A choice of outer products.}
+Use one Strassen step at $n=2tk$. Compute $p_1$ by another
+$\log_2 t$ standard steps. Pair $(p_2,p_3),(p_5,p_4),(p_6,p_7)$.
+These independent uses of the identity give a hybrid algorithm,
+with all seven exterior forms evaluated once. The Metal schedule
+stores $U,B$ and the four relevant margins, then streams one $z$
+slice with $t^2+2t$ batched products at a time. Each block entry
+belongs to a single thread when the contributions overlap. For $t=8$
+there are $343+3\cdot704=2455$ products and $10746k^2$ map operations.
+At $n=16k$ the three arithmetic bills are
+\[
+ \begin{array}{ll}
+ \text{three standard levels, side }2k &k^2(5488k+5324),\\
+ \text{three pairs and one remainder, side }k &k^2(4910k+8291),\\
+ \text{four standard levels, side }k &k^2(4802k+10469).
+ \end{array}
+\]
+Thus the paired circuit beats three levels in this model for every
+integer $k\ge6$, but four levels cost less for $k\ge21$.
+These comparisons fix the depth of each control.
+
+\paragraph{Practical measurements.}
+All six methods used the same native MPS multiplication, row-major
+FP32 inputs and final output. Write $P_t$ for the paired algorithm.
+The equal leaf comparisons are $P_4$ with $\st^3$ and $P_8$ with
+$\st^4$. For the latter pair the outer scheduling and the routine
+for $p_1$ are also shared. The three-level control uses the fused
+pack and reconstruction of the earlier large-leaf experiment.
+Each row gives median GPU milliseconds for full products.
+
+\begin{center}
+\small
+\begin{tabular}{rrrrrrr}
+\toprule
+Order & MPS & $\st^2$ & $\st^3$ & $P_4$ & $\st^4$ & $P_8$\\
+\midrule
+4096 &72.94&68.66&68.57&89.79&83.72&82.51\\
+6144 &313.48&240.23&217.86&271.17&282.14&268.48\\
+8192 &806.11&590.04&538.11&649.48&591.50&587.64\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At 8192 the arithmetic cost of $P_8$ is $661\,182\,480\,384$,
+10.41\% lower than $\st^3$ and 2.15\% higher than $\st^4$.
+The paired GPU time of $P_8$ was 10.56\% higher than $\st^3$
+(three wins in 18), 0.30\% lower than $\st^4$ (11 wins) and
+25.22\% lower than direct MPS (16 wins). The three input-wise
+savings against $\st^4$ were $-0.27\%,0.73\%,3.85\%$, so the
+small median does not establish a consistent advantage.
+The largest relative errors for $P_8,\st^4,\st^3$ were respectively
+below $3.82\cdot10^{-6},6.53\cdot10^{-6},4.61\cdot10^{-6}$.
+At 4096 direct MPS also beat $P_8$ by the paired comparison.
+
+\paragraph{Protocol for both follow-up experiments.}
+We used one Apple M5 and Gaussian FP32 operands with NumPy seeds
+$n+236731,n+652921,n+891377$. Within each input and experiment,
+one serial queue and one allocation pool served all methods. Each
+method ran once as a warmup and then once in each round. A balanced
+order put each method once in every position and each ordered pair
+of neighbors together once. This gives four rounds per input for the
+hardware leaf experiment and six for the MPS experiment. Each
+measurement spans a complete row-major product including transforms
+and assembly. The same GPU and submission clocks, precision settings
+and full warmup checks as above apply. In the hardware experiment
+the output buffer can temporarily hold an input star before the
+final output pass. We check every entry against FP64. Both experiments
+also gave exact results on the integer fixture of order 512. The two
+experiments used identical input bytes at 8192 and separate schedules.
+Time ratios pair calls only within the same experiment and round.
+
+Run \texttt{check\_pair\_faces.py} for the restriction, correction
+terms and operation counts. Run \texttt{check\_cycle\_trials.py} with
+NumPy to regenerate the execution plans, source and input hashes
+and the paired comparisons.
+
 \begin{thebibliography}{9}
+\bibitem{pan} V. Ya. Pan, \emph{Fast matrix multiplication and its
+algebraic neighbourhood}, Sbornik: Mathematics 208 (2017), 1661--1704,
+Section~9. \href{https://doi.org/10.1070/SM8833}{doi:10.1070/SM8833}.
 \bibitem{strassen} V. Strassen, \emph{Gaussian elimination is not optimal},
 Numerische Mathematik 13 (1969), 354--356.
 \href{https://doi.org/10.1007/BF02165411}{doi:10.1007/BF02165411}.

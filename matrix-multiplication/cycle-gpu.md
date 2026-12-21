@@ -1,5 +1,7 @@
 # Six cyclic torsors on Metal
 
+This experiment used explicit shuffles in the 8×8 dot products. The [follow-up](cycle-trials.md) gives both methods hardware matrix instructions and tests a separate paired construction with large MPS leaves.
+
 At **8,192** the cycle used **24.87% fewer scalar operations** and took **27.95% less GPU time** than a full-depth Strassen implementation using the same 8×8 multiplication routine. It won all 12 paired rounds. **Three-level Strassen with 1,024×1,024 MPS leaves was fastest** at that order. In paired comparisons the cycle took 6.03 times as long as three-level Strassen and 3.76 times as long as direct MPS.
 
 ## Same 8×8 leaf, complete real FP32 products on one Apple M5

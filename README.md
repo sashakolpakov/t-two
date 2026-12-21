@@ -4,7 +4,38 @@ How many real operations suffice to multiply two arbitrary dense $n\times n$ mat
 
 ## What survives at practical orders?
 
-### Direct comparison with Strassen
+### Practical comparison with optimized Strassen
+
+**Three-level Strassen was fastest in the new Apple M5 trials.**
+At 8,192 the paired version of the tensor took 10.56% longer than
+three-level Strassen and 25.22% less time than direct MPS. Compared
+with four-level Strassen at the same 512-side leaf size, it saved
+0.30% in paired GPU time, with the direction varying between inputs.
+
+| Real FP32 order | Paired tensor GPU ms | S4 GPU ms | S3 GPU ms | Direct MPS GPU ms |
+|---:|---:|---:|---:|---:|
+| 4,096 | 82.51 | 83.72 | **68.57** | 72.94 |
+| 6,144 | 268.48 | 282.14 | **217.86** | 313.48 |
+| 8,192 | 587.64 | 591.50 | **538.11** | 806.11 |
+
+Each median covers 18 complete products. The time percentages use
+within-round ratios. The paired version uses a restriction of the
+six-label identity and Pan's two-product aggregation on three pairs
+of Strassen products. Its arithmetic bill at 8,192 is 10.41% below
+S3's and 2.15% above S4's.
+
+In a separate 8,192 experiment, the hardware matrix instruction cut
+the original six-torsor kernel's GPU time by **42.82%**. Giving
+full-depth Strassen the same change cut its time by **49.34%**.
+With both optimized, the cycle saved **19.34%** in paired GPU time,
+winning all 12 rounds at the same 8×8 leaf size. Its modeled
+arithmetic saving remained 24.87%.
+
+[Matched trials, formulas and controls](matrix-multiplication/cycle-trials.md) ·
+[All raw records](matrix-multiplication/cycle-trials/) ·
+[Paired results](matrix-multiplication/cycle-trials/summary.csv)
+
+### Earlier comparison with explicit shuffle leaves
 
 **At 8,192, the six-torsor kernel used 24.87% fewer scalar operations
 and took 27.95% less GPU time than full-depth Strassen with the same
