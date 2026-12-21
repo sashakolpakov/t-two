@@ -25,6 +25,13 @@ WR had higher numerical error than RS. Both passed the common
 FP64 reference check. Memory pressure rose during all three
 10,240 trials, so the timing needs confirmation with more headroom.
 
+The [smaller buffer layout](matrix-multiplication/wide-trials.md#reusing-the-cut-storage)
+cuts the shared pool by 303 MiB at 9,216 and 347 MiB at 10,240.
+Replaying the first input at each order reproduced all eight warmup
+digests per order. With normal memory pressure at every sample,
+WR saved 7.57% and 7.36% of paired GPU time against RS at 9,216
+and 10,240. These are separate one-input results.
+
 We used cyclic groups of nine and ten labels to schedule a variant of
 the LITA tensor. A separate proof gives **8.13% arithmetic savings
 at every order from 10,240** against seven-product trees whose

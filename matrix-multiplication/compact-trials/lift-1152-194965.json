@@ -1,0 +1,528 @@
+{
+  "buffer_bytes": {
+    "a": 5308416,
+    "b": 5308416,
+    "out": 5308416,
+    "tmp0": 5062656,
+    "tmp1": 5062656,
+    "tmp2": 4718592,
+    "tmp3": 2228224,
+    "tmp4": 2228224
+  },
+  "build": [
+    "clang++",
+    "-std=c++17",
+    "-O2",
+    "-fobjc-arc",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "Metal",
+    "-framework",
+    "MetalPerformanceShaders",
+    "native.mm"
+  ],
+  "cohort": "lift",
+  "device": "Apple M5",
+  "driver_sha256": "84fa52018fc645a956f1e7492bc25359ae9a0c806433dc2efd5029dec174b34a",
+  "end": "2026-12-21T23:43:19.463064+00:00",
+  "errors": {
+    "fixed3": {
+      "entries": 1327104,
+      "max_abs": 0.0,
+      "passed": true,
+      "relative_frobenius": 0.0,
+      "sha256": "f8c828c07be54874a4252a3393872213143dc31ff6b4511f6adc67026b534115"
+    },
+    "mps": {
+      "entries": 1327104,
+      "max_abs": 0.0,
+      "passed": true,
+      "relative_frobenius": 0.0,
+      "sha256": "f8c828c07be54874a4252a3393872213143dc31ff6b4511f6adc67026b534115"
+    },
+    "wide": {
+      "entries": 1327104,
+      "max_abs": 0.00293731689453125,
+      "passed": true,
+      "relative_frobenius": 7.37500207933835e-06,
+      "sha256": "3157db29096e26d2dfc935f9a971fff128b95d16af3c3e779c573dc089c4213c"
+    },
+    "wide_reg": {
+      "entries": 1327104,
+      "max_abs": 0.004558563232421875,
+      "passed": true,
+      "relative_frobenius": 1.0748244243159161e-05,
+      "sha256": "68ad42aab945e542f54dee767ccbea49af4ae2abdb066304947d37663204850c"
+    }
+  },
+  "free_pct_before": 50,
+  "inputs": {
+    "a": "82d7d2c438b00e644e6a9d0fbbd3bfca8b8efdd72fac358472b77b0c6da9da00",
+    "b": "a1c1d63ab89be2ab48dc8aa2f48fd37b67c86a918cfa6d8db5cc3e9903041f19"
+  },
+  "integer": true,
+  "labels": [
+    "fixed3",
+    "mps",
+    "wide",
+    "wide_reg"
+  ],
+  "limit": 0.0002,
+  "max_threadgroup_memory_bytes": 32768,
+  "metal_fast_math": false,
+  "mps_allow_reduced_precision": false,
+  "n": 1152,
+  "numpy": "2.4.4",
+  "order": [
+    [
+      "fixed3",
+      "mps",
+      "wide",
+      "wide_reg"
+    ],
+    [
+      "mps",
+      "wide_reg",
+      "fixed3",
+      "wide"
+    ],
+    [
+      "wide_reg",
+      "wide",
+      "mps",
+      "fixed3"
+    ],
+    [
+      "wide",
+      "fixed3",
+      "wide_reg",
+      "mps"
+    ]
+  ],
+  "os": "Version 26.4.1 (Build 25E253)",
+  "pair_positions": [
+    0,
+    1,
+    4,
+    5,
+    8,
+    9,
+    12,
+    13,
+    2,
+    3,
+    6,
+    7,
+    10,
+    11,
+    14,
+    15,
+    16,
+    17,
+    20,
+    21,
+    24,
+    25,
+    28,
+    29,
+    18,
+    19,
+    22,
+    23,
+    26,
+    27,
+    30,
+    31
+  ],
+  "plan_sha256": "5c89acb476556861dd56d9d8a44864af511393d14bac92500be6d90e72ef5d41",
+  "profile": null,
+  "recommended_max_working_set_bytes": 19069665280,
+  "samples_ms": {
+    "fixed3": [
+      4.565958399325609,
+      2.606291323900223,
+      2.5605829432606697,
+      2.6179999113082886
+    ],
+    "mps": [
+      3.619666676968336,
+      2.0375000312924385,
+      2.0371251739561558,
+      2.0357496105134487
+    ],
+    "wide": [
+      3.5876664333045483,
+      3.672666847705841,
+      3.635041881352663,
+      3.647708334028721
+    ],
+    "wide_reg": [
+      3.751000389456749,
+      3.76725010573864,
+      3.7955832667648792,
+      3.7672496400773525
+    ]
+  },
+  "seed": 194965,
+  "shaders": {
+    "fixed3.metal": "fbf3d7e65a518597a5f5429cfecee2a49ba1c44eaa44c2a77b2a8cca3bf8d5b3",
+    "wide.metal": "204f502a58f35e0546b5023378648d86828ee9ca26cb590b3d08a7d2610c9e0e",
+    "wide_reg.metal": "8b57a1d89257ce9e5e8d3fc438bd80241631b2e16304b3790fd23e68d2849c73"
+  },
+  "sources": {
+    "affine_planes.py": "deba7366431d643811f308a7e83ee3cb3292b03ba88fe53f159f824cd43f93d4",
+    "balanced_duel.py": "ad980a5eacfef67deeee8273f5cd08edf58999d548f4bfd13fa15d269ce70598",
+    "blocked_bench.py": "62c88c697d9733d6adc42048b049b095b187bafe685d5a0f9d3f121737d5ccb3",
+    "center_origin.py": "870c73869e1c64563ca73b03d49b25f109fc8713bebcee695b662dfff6f24ded",
+    "check_printed.py": "67b830ae19f8f1a2a5d8aed0e4f43a5014666f1b3c8087449bb5859195eb89f8",
+    "circuits": "4649bc07f1ee3f1484097aba127ab51bc55f597e346cf7f2683c8dabef5c3778",
+    "compact_trials.py": "d67a73346be2c3fc9ae228fb66f50b00f998d924a75a3495041cf72a7b96dc53",
+    "compact_wide.py": "4e1d6c4edfe1f750b0357073a1338a9c05fe43af4afe789c143ea835a001d9fd",
+    "cycle_control.py": "37569ca1e35c0276f4f13d05b75f3abceee6b92bc873eb361d1b61c088fad6a9",
+    "cycle_eight.py": "d4b534e2129076db22e28f5c48c02b453a6b5ce4b68b6d1bb239fda9448fbc48",
+    "cycle_gpu.py": "ee32acbbdc7ea0d45b0aba821d10373eb2eec2ac813d062588b70a89562c1fd7",
+    "cycle_metal.py": "36792420d3c1a58d5a2a48bd430809c49f813fb3262c0aa8f5da83036b173d6b",
+    "cycle_native.py": "4f903cc9b4c98c03a3686e982c72d51a3a0bd47451dfcdcb9ef5232b43fd716d",
+    "cycle_patch.py": "b9b929071314cd38220b55ba9094ce102fd6d969ec20d14820bb4e4d4ec683a6",
+    "cycle_trials.py": "293bdb156ff5b5e2330d2e220b521439b321298a097d8a4d4af199b2923333df",
+    "face_metal.py": "b58b920de659947f85143e7f58ec8346f528b95b8b7d544adb64c8e7ca8c0964",
+    "fragment_cut.py": "5c88a4aa7ee782ef5524b29d79b7bdba1d9f92a17b600d204c896c247b878367",
+    "irregular_cut.py": "f4456808a074eb1ac7901aa2d68c21ffe3392d2600b909beb1dde392d3874255",
+    "larger_groups.py": "1babce7540ccdf6bcc1f2309053d4bbd91641d2330e1dc2bfbaa26725d25cc3e",
+    "lift_moments.py": "c32fe70aaf0e3736070c99985a90914750372ea26441995ef468456df1f8ae5c",
+    "native_runner.mm": "84fa52018fc645a956f1e7492bc25359ae9a0c806433dc2efd5029dec174b34a",
+    "orbit_maps.py": "d741f990e72521a88de742ee70704946e16056402d24c97e9081fc6e99e4bcff",
+    "path_shear.py": "c94957625f64c7c63efdd8b22585b87cbb586e0f85430bcdc6566d96e9bf7db5",
+    "plane_incidence.py": "567264f8dab2364fd8715ade3c32d8bf31221bc2f37c0a417dfba919e096547b",
+    "plane_metal.py": "d6a453453216ce3939b66f9bfc262e1c0472106275b0ec53fec19fe9a880f0b5",
+    "plane_trials.py": "3dccfd023c762c98d69fca42b82884cb07e63595d8eb8a83cbdb323c602ea2e6",
+    "practical_bases.py": "3561d06c683321dde50fff999453d86dcc2a00def89428adaf75eb899091255f",
+    "preweighted_boundary.py": "0be89e5429f9ac5142e9db728a549d9de44f27b8c000dbb4d38aa20683eba76c",
+    "rank_duel.py": "bc70bb8b8d1f7f9f3531fd69c725cbb64a82da96ac92aa1ace333aa4645601a0",
+    "real_tiles.py": "994f076bdfef6c522e0983b5adb39c06e6f284a07bf57c7b1e65f6bf1b56961e",
+    "register_leaf.py": "d71b8234a2605d9f9bd1b7af0b68cb4bd884fca1a27d79ce17f83590dd3645ff",
+    "register_trials.py": "f8b6807f589475a8b0fead3cff2b9e0ad3253847f4a0b3394dbb8c6ac54ce3cb",
+    "seven_trials.py": "3e132b3e05e9bcae3c2d020a4e957c0d367cfbe5c85422cde4322c30304e1056",
+    "shared_lift.py": "0ff6d3a2acaa200920b8fad31b53a87ebf5ba001f08e1c415fecaeec3ef78d9c",
+    "shear_potential.py": "88a0f07c57186029e182c29a91c5c777215b40f4c2cc88e78729af014886d306",
+    "stream_gemm.py": "d243c1bc377985de3c8dd3cdc4fe56690103ccdbd478983b2ffe53ba4e1c18fb",
+    "tile_bench.py": "e372b3c18e60bc2edff1aa0a848e26ca2906db262cdaadf27734f60b2276b7bb",
+    "tile_maps.py": "dcd0d7ec3fc528d51549a6d9e6fdfccd422ed84b95d08667068405d1cc45a65a",
+    "vendor_gemm.py": "69f0d7b991a6b90de851f4d3ce3d0855b24cc7eba34147e664c3cae56ef2917d",
+    "weighted_lita.py": "9189fbb0ea9b68b846b0d7c611f0557fa78e9fe52affef296f41fa0534d56c50",
+    "wide_control.py": "5ba5b226b688cdbfdd7cbd1e24c816892828eceed15da5ae366535bb17ef0dc0",
+    "wide_metal.py": "13c6c248710f58eed0dbbd09cc36a7b35160758cf8e6e106ca7cf4bd0acd33cf",
+    "wide_trials.py": "de9b9f443cdf4807c3e4ed8274c462d4ce4990c33b91848eaced35224c8fb4b3",
+    "zero_section.py": "b8b4d9155488627deeee02241ba5b4ccbf59047f3e147d3fa763ce5ddde7693d"
+  },
+  "start": "2026-12-21T23:43:08.330148+00:00",
+  "stats": {
+    "fixed3": {
+      "depth": 3,
+      "leaf": 144,
+      "products": 1024192512,
+      "tiles": 343,
+      "total": 2075984640
+    },
+    "mps": {
+      "depth": 0,
+      "leaf": 1152,
+      "products": 1528823808,
+      "tiles": 1,
+      "total": 3056320512
+    },
+    "wide": {
+      "batches": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        136,
+        136,
+        136,
+        136,
+        136,
+        136,
+        136,
+        136,
+        136,
+        136,
+        136,
+        136,
+        130,
+        114
+      ],
+      "forward": [
+        6743,
+        6370,
+        6370
+      ],
+      "inner_maps": 0,
+      "leaf": 64,
+      "linear": 90877952,
+      "live": 403,
+      "map_words": 73031680,
+      "order": 18,
+      "products": 793772032,
+      "rank": 3028,
+      "tiles": 3028,
+      "total": 1666019328,
+      "widths": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        60,
+        60,
+        60,
+        67,
+        55
+      ]
+    },
+    "wide_reg": {
+      "batches": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        136,
+        136,
+        136,
+        136,
+        136,
+        136,
+        136,
+        136,
+        136,
+        136,
+        136,
+        136,
+        130,
+        114
+      ],
+      "forward": [
+        6743,
+        6370,
+        6370
+      ],
+      "inner_maps": 86818816,
+      "leaf": 32,
+      "linear": 90877952,
+      "live": 403,
+      "map_words": 73031680,
+      "order": 18,
+      "products": 694550528,
+      "rank": 3028,
+      "tiles": 21196,
+      "total": 1566797824,
+      "widths": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        60,
+        60,
+        60,
+        67,
+        55
+      ]
+    }
+  },
+  "submit_ms": {
+    "fixed3": [
+      5.253833,
+      3.170458,
+      3.058917,
+      4.3125
+    ],
+    "mps": [
+      3.895834,
+      2.322,
+      2.290458,
+      2.330416
+    ],
+    "wide": [
+      4.650208,
+      4.780333,
+      4.718208,
+      4.731167
+    ],
+    "wide_reg": [
+      4.06075,
+      4.088708,
+      4.14975,
+      4.287834
+    ]
+  },
+  "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+  "threads_per_threadgroup": 256,
+  "timing": "GPU command buffer end minus start time, milliseconds",
+  "vm_samples": [
+    [
+      1797896585.265604,
+      1
+    ],
+    [
+      1797896585.7743092,
+      1
+    ],
+    [
+      1797896586.2843819,
+      1
+    ],
+    [
+      1797896586.793449,
+      1
+    ],
+    [
+      1797896587.2950442,
+      1
+    ],
+    [
+      1797896587.802649,
+      1
+    ],
+    [
+      1797896588.307793,
+      1
+    ],
+    [
+      1797896588.8179562,
+      1
+    ],
+    [
+      1797896589.318128,
+      1
+    ],
+    [
+      1797896589.822753,
+      1
+    ],
+    [
+      1797896590.326441,
+      1
+    ],
+    [
+      1797896590.8282108,
+      1
+    ],
+    [
+      1797896591.3333519,
+      1
+    ],
+    [
+      1797896591.842219,
+      1
+    ],
+    [
+      1797896592.3454988,
+      1
+    ],
+    [
+      1797896592.851166,
+      1
+    ],
+    [
+      1797896593.3570619,
+      1
+    ],
+    [
+      1797896593.862293,
+      1
+    ],
+    [
+      1797896594.370749,
+      1
+    ],
+    [
+      1797896594.8778949,
+      1
+    ],
+    [
+      1797896595.385664,
+      1
+    ],
+    [
+      1797896595.88842,
+      1
+    ],
+    [
+      1797896596.3984902,
+      1
+    ],
+    [
+      1797896596.906571,
+      1
+    ],
+    [
+      1797896597.411048,
+      1
+    ],
+    [
+      1797896597.9177978,
+      1
+    ],
+    [
+      1797896598.422595,
+      1
+    ],
+    [
+      1797896598.924553,
+      1
+    ],
+    [
+      1797896599.427625,
+      1
+    ],
+    [
+      1797896599.5651991,
+      1
+    ]
+  ],
+  "warmup_order": [
+    "fixed3",
+    "mps",
+    "wide",
+    "wide_reg"
+  ],
+  "warmups": 1
+}

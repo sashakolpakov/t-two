@@ -2109,6 +2109,111 @@ these sessions on one Apple M5. Run \texttt{check\_wide\_trials.py}
 to check source and plan commitments, the control and lift counts,
 input digests and the paired summaries.
 
+\subsection{Reusing storage without changing the products}
+\label{compact}
+A cut wire holds a $k$ by $k$ block. Keep the inputs read-only,
+reserve $p$ slots each for the two leaf operands and their result,
+and execute whole batches in sequence. A permutation of batches
+must preserve the summand order on every output wire.
+Here $p$ is the maximum batch size.
+The first $p$ slots of the final output hold the leaf result. The
+remaining $4d^2-p$ are available until the final scatter.
+Both prefixes are formed once before the first batch. An input
+wire lives until its last use. Each output wire lives from its
+first contribution until the final scatter. We allow neither
+recomputation nor encoding several live blocks in one slot.
+
+\begin{lemma}
+For these lifetimes and dedicated leaf buffers the minimum total
+allocation, including original inputs and final output, is
+2150 slots for $d=9$ and 2602 slots for $d=10$.
+\end{lemma}
+\begin{proof}
+Let $v$ be the cut width in one slot of the tensor, $c_j$ the
+number of distinct output wires touched through batch $j$, and
+$e_j$ the combined number of input wires whose last use is at
+or before $j$. Each batch reads its inputs before updating the
+output. An input may therefore retire in the same batch that
+first writes a new output wire. The peak cut occupancy is
+\[
+  2v+E,\qquad E=\max\{0,\max_j(c_j-e_j)\}.
+\]
+The finite lists of Section~\ref{wide} give the following values,
+numbering batches from zero.
+\begin{center}\small
+\begin{tabular}{rrrrrrr}
+\toprule
+$d$ & $v$ & $p$ & $E$ & Maximizing $j$ & Peak cut & Total\\
+\midrule
+9&403&136&288&6--9&1094&2150\\
+10&487&144&396&12&1370&2602\\
+\bottomrule
+\end{tabular}
+\end{center}
+To check that reordering cannot lower this peak, let $S_i$ be
+the output wires of batch $i$. Draw $i\to j$ when $i<j$ and
+$S_i\cap S_j\ne\emptyset$. A valid order must respect all arrows.
+Delete the unique vertex with no incoming arrows as long as
+it is unique. Applying this test to the listed batches forces
+the first 18 batches at $d=9$ and the first 20 at $d=10$, in
+the displayed order. Both first peaks are in these forced prefixes.
+The address checker repeats the test using the emitted writes.
+
+Adding $8d^2$ slots for the two inputs and $3p$ dedicated leaf
+slots gives the lower bound. The output tail counts toward the
+cut storage.
+
+For attainment let $t=(4d^2-p)/2$. From each input put the $t$
+wires with latest last use in the output tail. This leaves
+$v-t$ slots in each of two separate arrays. Assign the first $E$
+output wires in order of first contribution to a third array.
+Assign the rest in that order to slots in the separate input
+arrays in order of retirement. For every $j$ the number of such
+assignments required is at most $\max(0,c_j-E)\le e_j$.
+If an input side has already retired any tail wires, all $v-t$
+of its separate slots are available for reuse, and $v-t\ge v-E$.
+Thus excluding the tail from reuse never prevents an assignment.
+All accumulated output wires stay outside the final destination,
+so its scatter can use a different lane permutation safely.
+\end{proof}
+
+The construction changes only the buffer bindings and offsets.
+The sorted scratch capacities are $(309,309,288,136,136)$ and
+$(396,359,359,144,144)$ slots. Both leaf variants use these pools, and
+all six controls fit them. At $k=512$ a slot holds one MiB of
+FP32 data. The savings are 303 and 347 MiB, respectively.
+They concern the shared data buffers. Neither compiler memory
+nor physical memory traffic is measured by this count.
+\texttt{check\_compact\_wide.py} reconstructs the lifetimes from
+the emitted addresses, checks every read and accumulation, and
+compares each arithmetic statement and leaf with its original.
+
+For a separate replay we used the first archived input at each
+size and preserved the device, driver, method order and precision.
+The two ternary fixtures each matched four original warmup digests.
+The two full products each matched eight. Every warmup passed the
+FP64 check. Here are the GPU medians in ms and savings paired
+against $R_S$ over eight rounds on this one input per order.
+\begin{center}\small
+\begin{tabular}{rrrrrr}
+\toprule
+$n$ & $W_R$ & $R_S$ & GPU saved & Wall saved & GPU wins\\
+\midrule
+9216&570.68&609.73&7.57\%&7.55\%&6/8\\
+10240&722.61&803.74&7.36\%&7.14\%&7/8\\
+\bottomrule
+\end{tabular}
+\end{center}
+The replay required at least $50\%$ reported free memory before
+preparation and before timing. One attempt at 10240 stopped before
+timing at the second check. The completed runs at 9216 and 10240 had
+121 and 164 pressure samples respectively during the driver,
+all normal. The largest sampling interval was below 0.52 seconds.
+These observations supplement the three-input results. Comparisons
+across sessions do not isolate a speed effect of buffer reuse.
+Run \texttt{check\_compact\_trials.py} to check the plans,
+warmup digests, memory samples and paired data.
+
 \clearpage
 \begin{thebibliography}{9}
 \bibitem{lita} \texttt{khoruzhii/lita},

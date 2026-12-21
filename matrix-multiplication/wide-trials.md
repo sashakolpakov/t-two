@@ -81,7 +81,47 @@ Only the repeated-transform variant at the two specific test orders was run as W
 
 **Removing the stopping rule changes the conclusion.** Six ordinary levels with terminal widths 144 and 160 cost 714,284,303,616 and 978,210,534,400 operations respectively. Both counts are below WR. This depth was not timed. The earlier uniform theorem for six torsors has different arithmetic and leaves.
 
-## Protocol and replay
+## Reusing the cut storage
+
+We implemented a second layout for both W and WR. It preserves the batch order, every arithmetic expression and the number of explicit loads and stores. It reduces the requested shared Metal buffers by 303 and 347 MiB. These counts exclude compiler and operating system memory. The smaller allocation alone implies no time saving.
+
+| Order | Active cut blocks at peak | Old pool, MiB | New pool, MiB | Saved |
+|---:|---:|---:|---:|---:|
+| 9,216 | 1,094 | 2,453 | 2,150 | 12.35% |
+| 10,240 | 1,370 | 2,949 | 2,602 | 11.77% |
+
+Each block holds $512^2$ FP32 scalars. The output has room after the largest leaf batch for 188 or 256 blocks. We fill that space with the last input wires to expire, half from each input. Every batch first reads its two sets of inputs, then forms products and accumulates contributions. After the last read we can use an input slot for a new output wire. We keep accumulated wires outside the final destination to avoid races with reconstruction.
+
+For this fixed order, if $c_j$ output wires have started and $e_j$ input wires have expired through batch $j$, the cut needs $2v+\max(0,\max_j(c_j-e_j))$ blocks for input width $v$. The [allocator](compact_wide.py) attains this simultaneously-live lower bound with the three leaf buffers reserved and no recomputation. The [address checker](check_compact_wide.py) independently replays every block reference and verifies the original statement order. The proof in Section 14 states the precise storage assumptions.
+
+Allowing the batches to move while preserving the summand order at every output wire cannot shrink the peak further. Join each earlier batch to every later one with which it shares an output wire. The unique possible first batch, then the unique possible next batch and so on force the first 18 or 20 positions respectively. Both peaks occur inside these fixed prefixes. The address checker verifies the dependencies on the generated programs.
+
+### Replaying the first saved input
+
+We used the first seed at each tested order and kept the same device, precision, driver, methods and round order. The parent samples macOS memory pressure every half second. At practical orders the replay requires normal pressure and at least 50% reported free memory before input generation and again before launching the native driver. Each warmup is validated against FP64 and its SHA-256 digest is compared with the original. This is a separate reproducibility check on one input per order. The timing ratios below compare WR and RS within the replay, with eight paired rounds. They cannot measure a causal speed change from the earlier layout across sessions.
+
+| Order | WR GPU ms | RS GPU ms | GPU saved | Wall saved | GPU wins | Normal pressure samples during driver |
+|---:|---:|---:|---:|---:|---:|---:|
+| 9,216 | 570.68 | 609.73 | 7.57% | 7.55% | 6/8 | 121/121 |
+| 10,240 | 722.61 | 803.74 | 7.36% | 7.14% | 7/8 | 164/164 |
+
+The first attempt at 10,240 reached 50% free memory, then stopped before timing when the second check read 48%. Both successful full-size runs recorded 51% just before the driver. No timed round was dropped or rerun. The largest interval between pressure samples was below 0.52 s. Both runs matched all eight earlier warmup digests. Against the balanced RG variant the paired GPU savings were 5.69% and 8.08%, respectively.
+
+The two ternary fixtures at 1,152 and 1,280 each matched four earlier warmup digests. Full-size tests compare every warmup entry for all eight methods. For the checks use [saved replays](compact-trials/), [paired timing table](compact-trials/summary.csv), [source](compact_trials.py) and [replay checker](check_compact_trials.py).
+
+~~~sh
+python3 -B check_compact_wide.py
+python3 -B check_compact_trials.py | diff -u compact-trials/summary.csv -
+~~~
+
+To repeat an individual run use a new directory, the original size and the corresponding seed equal to the size plus 193813. For example the first practical order uses this command.
+
+~~~sh
+VECLIB_MAXIMUM_THREADS=2 OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 \
+  python3 -B compact_trials.py --size 9216 --seed 203029 --directory fresh-compact
+~~~
+
+## Original protocol and replay
 
 Each order used three pairs of Gaussian inputs with seeds equal to the order plus 193813, 483953 and 748651. Within each run all eight methods read the same resident matrices. A complete warmup per method preceded eight timed rounds. Methods were balanced across positions and each ordered pair of immediate neighbors occurred once within rounds. One serial Metal queue and one GPU benchmark were active. Fast math and MPS reduced precision were disabled. The GPU clock spans the first GPU start through the last GPU completion. The wall clock adds encoding, submission and waiting. Both clocks include all transforms and outputs. Compilation, data preparation, file transfers and validation were outside both clocks.
 
