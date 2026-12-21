@@ -7,31 +7,57 @@ How many real operations suffice to multiply two arbitrary dense $n\times n$ mat
 ### Direct comparison with Strassen
 
 **At real order 8,192 on an Apple M5, the balanced 336-product
-kernel beat three levels of standard Strassen in 27 of 32 paired
-rounds.** The median paired GPU time saving was 2.25% and relative
-Frobenius error fell by 29%. Both kernels use seven batches of FP32
-MPS products. The Lille identity cuts the number of products per
-batch from 49 to 48. A compatible basis change halves the modeled mean-square error
-relative to the two standard digits it replaces.
+kernel won 49 of 56 GPU pairs against three standard Strassen levels
+across two experiments.** Median paired time savings were 2.32% on
+the GPU and 2.23% from command creation to completion. Relative error
+fell by about 29%. The result at 4,096 remains mixed.
 
-| Order | Paired GPU time saved | Wins | Relative error reduction |
-|---:|---:|---:|---:|
-| 4,096 | −0.63% | 15/32 | 28.9% |
-| 6,144 | 1.18% | 23/32 | 29.0% |
-| 8,192 | 2.25% | 27/32 | 29.0% |
+The latest experiment compared six native FP32 methods on each of
+16 input pairs. The first three timing columns are median GPU
+milliseconds. The last two compare G with S3 within the same round.
 
-The time advantage is inconclusive at 4,096. Using a three-point
-outer digit instead cut error by about 41% at a small time penalty.
-[Full timings, exact gauge certificate and error proof](matrix-multiplication/balanced-strassen.md)
+| Order | Direct MPS | Strassen S3 | Balanced G | Paired GPU time saved | Wins |
+|---:|---:|---:|---:|---:|---:|
+| 3,072 | 24.51 | 27.15 | 25.76 | 1.96% | 17/24 |
+| 4,096 | 72.32 | 66.98 | 67.54 | 2.06% | 17/24 |
+| 4,608 | 130.25 | 108.13 | 105.43 | 1.92% | 15/24 |
+| 5,120 | 169.25 | 137.96 | 135.81 | 1.12% | 17/24 |
+| 6,144 | 317.64 | 234.84 | 233.00 | 1.06% | 16/24 |
+| 6,656 | 400.09 | 284.84 | 278.77 | 2.78% | 21/24 |
+| 7,168 | 489.33 | 344.72 | 334.08 | 3.01% | 22/24 |
+| 8,192 | 800.19 | 538.88 | 512.78 | 3.25% | 22/24 |
 
-**Total arithmetic across all orders** gives a larger gap using the
-full tensor and torsor circuit collection. At every integer order from
-4,096 the guaranteed reductions against the defined standard Strassen
-family are **19.14% real and 13.60% complex**. At every order from
-8,192 they are **22.62% and 20.49%**. The reference can choose
-its stopping depth and tile the boundary. The proof includes separate
-comparisons with 15- and 12-addition steps.
-[Theorem, control family and exact checks](matrix-multiplication/strassen-bound.md)
+The medians of within-round ratios can give a different ordering
+from separate time medians, as at 4,096. The balanced kernel was
+fastest by median GPU time at the six tested orders from 4,608 on.
+The translated three-point outer digit QG gave about 41% lower
+error than S3 at a time penalty. Direct MPS was the most accurate.
+
+[Six-method timings and errors](matrix-multiplication/six-way.md) ·
+[Raw results](matrix-multiplication/six-way/) ·
+[Earlier four-method comparison](matrix-multiplication/balanced-strassen.md)
+
+### What the proofs establish
+
+The [paper](manuscript/balanced-products.pdf) and its
+[standalone TeX source](manuscript/balanced-products.tex) give the
+complete order-four circuit. The [integer checker](matrix-multiplication/check_printed.py)
+expands the printed wires directly. The Lille tensor saves one product
+per group of 49. Balancing its three bases minimizes the modeled
+mean-square coefficient on its compatible basis orbit. The proof
+identifies every minimizing basis and covers products of balanced
+digits even with changes mixing their coordinates.
+
+For every integer order from 4,096 a single balanced step over
+optimally stopped children saves at least **1.62% of real arithmetic**
+against the standard split, stop and pad family. A different construction
+using the full circuit collection gives a larger arithmetic guarantee
+even when the reference may tile the boundary. The guaranteed savings
+against that standard Strassen family are **19.31% real and 13.92%
+complex** from order 4,096 and **23.24% and 20.80%** from order
+8,192. A shifted cost ratio contracts by **48/49** per further
+fourfold scale above the checked band.
+[Reference family and all-order proof](matrix-multiplication/strassen-bound.md)
 
 ### Earlier comparison with classical blocking
 

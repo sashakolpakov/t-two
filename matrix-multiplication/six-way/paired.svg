@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 970 562" font-family="system-ui, sans-serif" role="img">
+<title>Paired time saved by G over three levels of Strassen on Apple M5</title>
+<rect width="970" height="562" fill="white"/>
+<text x="26" y="36" font-size="23" fill="#18304a" text-anchor="start" font-weight="650">Time saved by the 336-product kernel over three-level Strassen</text>
+<text x="26" y="65" font-size="16" fill="#18304a" text-anchor="start" font-weight="400">Apple M5  /  resident FP32  /  24 paired rounds per order  /  positive values favor G</text>
+<rect x="16" y="118" width="938" height="47" fill="#f2f6fa"/>
+<rect x="16" y="212" width="938" height="47" fill="#f2f6fa"/>
+<rect x="16" y="306" width="938" height="47" fill="#f2f6fa"/>
+<rect x="16" y="400" width="938" height="47" fill="#f2f6fa"/>
+<text x="166" y="107" font-size="14" fill="#18304a" text-anchor="middle" font-weight="400">-2%</text>
+<path d="M166 114V495" stroke="#d1dce6" stroke-width="1.5"/>
+<text x="268" y="107" font-size="14" fill="#18304a" text-anchor="middle" font-weight="400">0%</text>
+<path d="M268 114V495" stroke="#526b7e" stroke-width="1.5"/>
+<text x="370" y="107" font-size="14" fill="#18304a" text-anchor="middle" font-weight="400">2%</text>
+<path d="M370 114V495" stroke="#d1dce6" stroke-width="1.5"/>
+<text x="472" y="107" font-size="14" fill="#18304a" text-anchor="middle" font-weight="400">4%</text>
+<path d="M472 114V495" stroke="#d1dce6" stroke-width="1.5"/>
+<text x="574" y="107" font-size="14" fill="#18304a" text-anchor="middle" font-weight="400">6%</text>
+<path d="M574 114V495" stroke="#d1dce6" stroke-width="1.5"/>
+<text x="676" y="107" font-size="14" fill="#18304a" text-anchor="middle" font-weight="400">8%</text>
+<path d="M676 114V495" stroke="#d1dce6" stroke-width="1.5"/>
+<text x="100" y="107" font-size="15" fill="#18304a" text-anchor="end" font-weight="600">Order</text>
+<text x="748" y="107" font-size="15" fill="#18304a" text-anchor="end" font-weight="600">GPU</text>
+<text x="833" y="107" font-size="15" fill="#18304a" text-anchor="end" font-weight="600">Wall</text>
+<text x="932" y="107" font-size="15" fill="#18304a" text-anchor="end" font-weight="600">GPU wins</text>
+<g><title>3072 GPU quartiles -0.362%, 1.958%, 7.535%</title>
+<text x="100" y="146" font-size="16" fill="#18304a" text-anchor="end" font-weight="600">3,072</text>
+<path d="M249.6 137H652.3" stroke="#83c9c0" stroke-width="6"/>
+<circle cx="367.9" cy="137" r="6" fill="#006d67"/>
+<path d="M352.6 143l6 6 -6 6 -6 -6Z" fill="#b74c14"/>
+<text x="748" y="146" font-size="16" fill="#006d67" text-anchor="end" font-weight="600">1.96%</text>
+<text x="833" y="146" font-size="16" fill="#b74c14" text-anchor="end" font-weight="600">1.66%</text>
+<text x="932" y="146" font-size="16" fill="#18304a" text-anchor="end" font-weight="400">17/24</text>
+</g>
+<g><title>4096 GPU quartiles -0.795%, 2.056%, 4.135%</title>
+<text x="100" y="193" font-size="16" fill="#18304a" text-anchor="end" font-weight="600">4,096</text>
+<path d="M227.5 184H478.9" stroke="#83c9c0" stroke-width="6"/>
+<circle cx="372.9" cy="184" r="6" fill="#006d67"/>
+<path d="M466.7 190l6 6 -6 6 -6 -6Z" fill="#b74c14"/>
+<text x="748" y="193" font-size="16" fill="#006d67" text-anchor="end" font-weight="600">2.06%</text>
+<text x="833" y="193" font-size="16" fill="#b74c14" text-anchor="end" font-weight="600">3.90%</text>
+<text x="932" y="193" font-size="16" fill="#18304a" text-anchor="end" font-weight="400">17/24</text>
+</g>
+<g><title>4608 GPU quartiles -1.198%, 1.917%, 5.007%</title>
+<text x="100" y="240" font-size="16" fill="#18304a" text-anchor="end" font-weight="600">4,608</text>
+<path d="M206.9 231H523.4" stroke="#83c9c0" stroke-width="6"/>
+<circle cx="365.8" cy="231" r="6" fill="#006d67"/>
+<path d="M351.3 237l6 6 -6 6 -6 -6Z" fill="#b74c14"/>
+<text x="748" y="240" font-size="16" fill="#006d67" text-anchor="end" font-weight="600">1.92%</text>
+<text x="833" y="240" font-size="16" fill="#b74c14" text-anchor="end" font-weight="600">1.63%</text>
+<text x="932" y="240" font-size="16" fill="#18304a" text-anchor="end" font-weight="400">15/24</text>
+</g>
+<g><title>5120 GPU quartiles -0.056%, 1.118%, 2.892%</title>
+<text x="100" y="287" font-size="16" fill="#18304a" text-anchor="end" font-weight="600">5,120</text>
+<path d="M265.1 278H415.5" stroke="#83c9c0" stroke-width="6"/>
+<circle cx="325.0" cy="278" r="6" fill="#006d67"/>
+<path d="M367.4 284l6 6 -6 6 -6 -6Z" fill="#b74c14"/>
+<text x="748" y="287" font-size="16" fill="#006d67" text-anchor="end" font-weight="600">1.12%</text>
+<text x="833" y="287" font-size="16" fill="#b74c14" text-anchor="end" font-weight="600">1.95%</text>
+<text x="932" y="287" font-size="16" fill="#18304a" text-anchor="end" font-weight="400">17/24</text>
+</g>
+<g><title>6144 GPU quartiles -1.240%, 1.058%, 4.310%</title>
+<text x="100" y="334" font-size="16" fill="#18304a" text-anchor="end" font-weight="600">6,144</text>
+<path d="M204.8 325H487.8" stroke="#83c9c0" stroke-width="6"/>
+<circle cx="321.9" cy="325" r="6" fill="#006d67"/>
+<path d="M365.5 331l6 6 -6 6 -6 -6Z" fill="#b74c14"/>
+<text x="748" y="334" font-size="16" fill="#006d67" text-anchor="end" font-weight="600">1.06%</text>
+<text x="833" y="334" font-size="16" fill="#b74c14" text-anchor="end" font-weight="600">1.91%</text>
+<text x="932" y="334" font-size="16" fill="#18304a" text-anchor="end" font-weight="400">16/24</text>
+</g>
+<g><title>6656 GPU quartiles 0.626%, 2.775%, 3.499%</title>
+<text x="100" y="381" font-size="16" fill="#18304a" text-anchor="end" font-weight="600">6,656</text>
+<path d="M299.9 372H446.4" stroke="#83c9c0" stroke-width="6"/>
+<circle cx="409.5" cy="372" r="6" fill="#006d67"/>
+<path d="M332.1 378l6 6 -6 6 -6 -6Z" fill="#b74c14"/>
+<text x="748" y="381" font-size="16" fill="#006d67" text-anchor="end" font-weight="600">2.78%</text>
+<text x="833" y="381" font-size="16" fill="#b74c14" text-anchor="end" font-weight="600">1.26%</text>
+<text x="932" y="381" font-size="16" fill="#18304a" text-anchor="end" font-weight="400">21/24</text>
+</g>
+<g><title>7168 GPU quartiles 0.374%, 3.010%, 4.160%</title>
+<text x="100" y="428" font-size="16" fill="#18304a" text-anchor="end" font-weight="600">7,168</text>
+<path d="M287.1 419H480.1" stroke="#83c9c0" stroke-width="6"/>
+<circle cx="421.5" cy="419" r="6" fill="#006d67"/>
+<path d="M373.5 425l6 6 -6 6 -6 -6Z" fill="#b74c14"/>
+<text x="748" y="428" font-size="16" fill="#006d67" text-anchor="end" font-weight="600">3.01%</text>
+<text x="833" y="428" font-size="16" fill="#b74c14" text-anchor="end" font-weight="600">2.07%</text>
+<text x="932" y="428" font-size="16" fill="#18304a" text-anchor="end" font-weight="400">22/24</text>
+</g>
+<g><title>8192 GPU quartiles 1.310%, 3.248%, 4.251%</title>
+<text x="100" y="475" font-size="16" fill="#18304a" text-anchor="end" font-weight="600">8,192</text>
+<path d="M334.8 466H484.8" stroke="#83c9c0" stroke-width="6"/>
+<circle cx="433.7" cy="466" r="6" fill="#006d67"/>
+<path d="M434.7 472l6 6 -6 6 -6 -6Z" fill="#b74c14"/>
+<text x="748" y="475" font-size="16" fill="#006d67" text-anchor="end" font-weight="600">3.25%</text>
+<text x="833" y="475" font-size="16" fill="#b74c14" text-anchor="end" font-weight="600">3.27%</text>
+<text x="932" y="475" font-size="16" fill="#18304a" text-anchor="end" font-weight="400">22/24</text>
+</g>
+<text x="26" y="520" font-size="15" fill="#18304a" text-anchor="start" font-weight="400">Circle and bar show the GPU median and middle 50% of paired savings. Diamond shows the wall median.</text>
+<text x="26" y="544" font-size="15" fill="#18304a" text-anchor="start" font-weight="400">Each pair uses the same inputs and round. The bars describe spread across rounds.</text>
+</svg>

@@ -1,5 +1,11 @@
 # A balanced 336-product kernel against standard Strassen
 
+The [six-method follow-up](six-way.md) adds two fresh inputs at
+eight sizes, direct MPS and a lower-addition binary control. The
+[proof paper](../manuscript/balanced-products.pdf) supplies the exact
+410-gate circuit and proves the equality cases for the orbit minimum.
+This page preserves the earlier four-method and screening protocols.
+
 For real FP32 products at order **8,192**, the balanced formula won
 **27 of 32** paired GPU rounds on an Apple M5. The median of the
 within-round time reductions was **2.25%**. Relative Frobenius error
