@@ -4,9 +4,37 @@ How many real operations suffice to multiply two arbitrary dense $n\times n$ mat
 
 ## What survives at practical orders?
 
-### Practical comparison with optimized Strassen
+### Giving both methods a final split in registers
 
-**Three-level Strassen was fastest in the new Apple M5 trials.**
+**The advantage against the fastest Strassen control is small.**
+On the Apple M5, a SIMD group now accumulates seven products per
+16×16 region before recombining them. Both the balanced tensor RG
+and standard Strassen RS get this optimization. The balanced tensor
+uses the order-four, rank-48 formula. The six-torsor algorithm is
+a separate construction.
+
+| Order | RG GPU ms | RS GPU ms | Three-level Strassen ms | RG ops saved vs RS | Paired GPU time saved vs RS | Wins vs RS |
+|---:|---:|---:|---:|---:|---:|---:|
+| 4,096 | 74.51 | 74.27 | 73.31 | 1.57% | 1.59% | 15/24 |
+| 6,144 | 231.63 | 235.93 | 241.61 | 1.73% | 2.07% | 16/24 |
+| 8,192 | 530.94 | 536.76 | 558.82 | 1.81% | 1.23% | 14/24 |
+
+Times are separate medians of complete FP32 products. The percentages
+pair calls within each round, so the direction can differ at 4,096.
+At 8,192 RG saved 3.35% in paired GPU time against three-level
+Strassen and 1.23% against the faster RS. The fractional arithmetic
+gain over RS tends to 1/49. A separate proof shows why relocating
+origins in the three-label pairing cannot beat standard Strassen's
+leaf count at any power-of-two tile count per side above one.
+
+[Full comparison and three-label limit](matrix-multiplication/register-trials.md) ·
+[Proof paper](manuscript/balanced-products.pdf) ·
+[Raw trials](matrix-multiplication/register-trials/) ·
+[Paired data](matrix-multiplication/register-trials/summary.csv)
+
+### Earlier comparison with MPS leaves
+
+**Three-level Strassen was fastest in this Apple M5 experiment.**
 At 8,192 the paired version of the tensor took 10.56% longer than
 three-level Strassen and 25.22% less time than direct MPS. Compared
 with four-level Strassen at the same 512-side leaf size, it saved

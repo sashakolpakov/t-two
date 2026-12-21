@@ -43,7 +43,11 @@ after recomputation and 19.34\% in paired GPU time against full-depth
 Strassen. For larger leaves a restriction gives classical trilinear
 aggregation. At 8192 a paired implementation saves 25.22\% of GPU
 time against direct MPS but takes 10.56\% longer than three-level
-Strassen.
+Strassen. We prove a sharp live-point bound for three labels.
+Giving both the balanced tensor and standard Strassen a final
+split in registers yields a 1.23\% paired GPU saving at 8192
+for the balanced tensor. Its arithmetic advantage in this
+matched family is bounded above by $1/49$.
 \end{abstract}
 
 \section{Which operations change?}
@@ -1045,6 +1049,276 @@ Run \texttt{check\_pair\_faces.py} for the restriction, correction
 terms and operation counts. Run \texttt{check\_cycle\_trials.py} with
 NumPy to regenerate the execution plans, source and input hashes
 and the paired comparisons.
+
+\section{Why three labels stop at a pair}\label{pairlimit}
+
+One label per matrix index gives three labels. Splitting every
+index into two ordered digits gives six. We now ask what prevents
+the smaller grid from doing more work per point. The restriction
+below applies to a single, separable evaluation grid. It allows
+different sections in every occurrence of every label.
+
+\paragraph{Model.}
+Fix $t\ge2$. For each task use one permutation of three labels as
+the omissions in the left, right and test slots. The other two
+labels in each slot index its two independent matrix digits.
+Each label has $m=t+1$ points and a fixed nonsingular diagonal
+matrix of real weights $W$. Omitted sections are constant one.
+Every active occurrence has a real $m$ by $t$ matrix of sections.
+For each matched pair $U,V$ on a diagonal task require $U^T W V=I_t$.
+Take tensor products over the active labels, sum the tasks in each
+slot, then contract the three sums with the product weights.
+Count one block product at every point where all three slot forms
+are nonzero. This counts a particular evaluation rule and allows
+no additional corrections or subsequent decomposition of its terms.
+
+\begin{theorem}\label{pairsharp}
+At most two independent products fit this model. For two, the
+minimum number of live points is
+\[
+ (t+1)^3-3(t+1)=t^3+3t^2-2.
+\]
+The minimum also holds for any pair of distinct terms from one
+standard Strassen split. At every $t=2^d$, $d\ge1$, this number
+strictly exceeds the $2\cdot7^d$ equal-size leaf products of two
+standard trees.
+\end{theorem}
+
+\begin{proof}
+For fixed task choices in the three slots the coefficient tensor,
+up to reordering digits, factors over the labels. Two active
+occurrences on a label give a pairing of rank at least
+$2t-m=t-1$, by the rank inequality for a product of matrices.
+Thus a triple whose omissions partition the labels always survives.
+For independent tasks every mixed triple must vanish separately.
+If two tasks agree on an omission in a slot, exchanging that
+slot produces a mixed partition. So any two omission permutations
+must differ everywhere. Three such permutations, if present, give
+a Latin square of order three. After renaming, they are
+$012,120,201$. Taking respectively the first, second and third
+slots of these rows gives the mixed partition $021$.
+
+Now fix a pair. Each label has a common slot, active in both tasks,
+and two partners, each active in just one. A mixed triple has labels
+with one, two and three active slots. On the last, two sections
+$U,V$ come from the same task. Write $u_p,v_p$ for their rows.
+The matrices $u_p^Tv_p$ span at least $t$ dimensions, since their
+weighted sum is $I_t$ and each has rank at most one. Indeed a
+spanning subset of fewer than $t$ such matrices would be insufficient.
+If the three-way factor vanished, every vector of entries
+$((u_p^Tv_p)_{ab})_p$ would be orthogonal under $W$ to all $t$
+columns of the third map. This confines these vectors to dimension
+one, a contradiction. The two-active factor is also nonzero.
+Hence the singleton must have weighted mean zero.
+
+Each of the six occurrences in common slots is a singleton for
+one mixed triple. Its columns therefore span the weighted
+mean-zero hyperplane. No row of such a map is zero, since every
+weight is nonzero. A partner has rank $t$, so at most one row
+can vanish. Independence of the two task forms in each slot means
+that slot vanishes only if both its partners vanish, at fixed values
+of two different labels. Each slot can therefore remove at most
+one line of $m$ points.
+
+To attain the bound use unweighted points $0,\ldots,t$.
+Both common maps have columns $e_i-e_0$ for $1\le i\le t$.
+Use $e_i$ for the first task's partner and
+$e_i-\mathbf1_{i=1}\mathbf1$ for the other's. Both pair to
+the identity, and all singletons sum to zero. The partners
+vanish at 0 and 1 respectively. Two deleted lines assign
+different values to their shared fixed label, so the three
+lines are disjoint. Distinct Strassen terms are independent in
+each slot as a pair, giving the same argument by linear projection.
+Finally the excess at $d=1,\dots,5$ is respectively
+$4,12,16,60,2224$, and $8^6>2\cdot7^6$ settles all $d\ge6$.
+\end{proof}
+
+\begin{theorem}
+Even a choice of three distinct terms from a single standard
+Strassen split cannot be evaluated together in the model above.
+\end{theorem}
+
+\begin{proof}
+For every choice of three, the corresponding outer forms are linearly
+independent in at least two slots. All pairs are independent in
+every slot. Both statements follow by row reduction on the seven
+forms in Section~1, including the output coefficients as test forms.
+Call the independent slots $A,B$ and the third $C$. Let $T_{ijl}$
+be the digit tensor for choices $i,j,l$ in the three slots. Project
+on the outer forms $A_i,B_i$ and subtract the correct diagonal.
+Independence of the other two $C$ forms gives $T_{iil}=0$ for
+$l\ne i$. Thus the omissions in $C$ must all be different,
+since a partition cannot vanish. Rename labels so that they are
+$i$ in row $i$. Write $(\alpha_i,\beta_i,i)$ for that row.
+
+In $T_{iil}$ with $l=\alpha_i$ the singleton is $B_i$ on
+$\alpha_i$. The other factors are nonzero by the previous proof.
+Thus $B_i$ is centered there, meaning its columns have weighted
+mean zero. Likewise $A_i$ is centered on $\beta_i$.
+For $i\ne j$ with $\alpha_i\ne\beta_j$ there is a unique $k$
+completing the partition, so $T_{ijk}\ne0$. Projecting onto
+$A_i,B_j$ gives $\sum_l C_l\otimes T_{ijl}=0$. This is impossible
+if the $C$ forms are independent. Otherwise their only dependence
+up to scale has all three coefficients nonzero. The three tensors
+$T_{ijl}$ must therefore be nonzero and proportional.
+
+If $\alpha_i=\alpha_j$, then $\alpha_i\ne\beta_j$ but
+$T_{ij,\alpha_i}=0$ by centering of $B_j$. The same argument
+with $A_i$ rules out $\beta_i=\beta_j$. Hence $\alpha,\beta$
+are the two opposite three-cycles. Take $j=\alpha_i$ and
+$k=\beta_i$. Then $\beta_j=i$ and $\alpha_j=k$.
+Both $A_i$ and $B_j$ are centered on $k$. Flatten the tensor with
+their two $k$ digits on one side and all remaining digits on the
+other. For $T_{ijk}$ this gives rank one, since $C_k$ omits $k$.
+For $T_{iji}$ all three maps are active on $k$.
+
+The $t+1$ row outer products of the two centered maps are
+independent. In each map the first $t$ rows are a basis and the
+last is a linear combination with every coefficient nonzero.
+In these bases the first $t$ outer products are diagonal units
+and the last has nonzero off-diagonal entries. Contracting their
+full-column-rank matrix with $W$ and the third map gives flattening
+rank $t$. The factors on the other labels are nonzero by the
+required proportionality. This contradicts rank one.
+\end{proof}
+
+\paragraph{What the restriction leaves open.}
+The two-task minimum at $t=8$ is 702 instead of 704, giving 2449
+leaves with the remainder, still above 2401. Increasing the number
+of labels changes the combinatorics. For example, six independent
+tasks on two digits per index can use the omission rows
+\[
+\begin{array}{ccc@{\quad}ccc}
+01&23&45&02&14&35\\
+03&25&14&12&45&03\\
+23&15&04&34&02&15
+\end{array}
+\]
+where each half-row is a task. Only diagonal triples partition
+the six labels, as checking $6^3$ choices shows. With the $t+2$
+point sections of Section~\ref{sixcase}, repeated omissions vanish.
+This is a different grid from the eight dependent tasks of that
+section. The restriction proves no general minimum on the number
+of torsors. The integer checker \texttt{check\_pair\_limit.py}
+expands the split-pivot construction through $t=6$ and verifies
+the finite omission and independence checks.
+
+\section{One split in GPU registers}\label{registers}
+
+A different way to recover larger batches is to keep a binary digit
+inside each GPU work group. Compare two choices of the outer tensor,
+$\st^3$ and $\sg=\st\otimes\bal$, using exactly the same inner kernel.
+Denote these full products by $R_S,R_G$. The six-label grid is a
+separate algorithm. Here we use the balanced order-four tensor from
+Appendix~\ref{cert}. Set $n=8m=16h$ with $32\mid m$. The outer maps
+pack respectively 343 and 336 pairs of side $m$ in seven batches.
+Each packed pair represents one ordinary product.
+
+\paragraph{Contraction.}
+Index the rows and columns of a packed matrix by
+$(i,a,p)$, where $0\le i<m/16$, $a\in\{0,1\}$ and $0\le p<8$.
+The middle bit is the binary digit. One 32-lane SIMD group owns
+two consecutive $i$ values and two consecutive column values $j$.
+For each of the $m/16$ inner indices it takes the four $8$ by $8$
+fragments of the left matrix at each $i$, and the analogous right
+fragments at each $j$. Apply the five input additions in each such
+set. For each of the four $(i,j)$ pairs, accumulate seven matrix
+products in separate registers. Finally use the eight output
+additions once per pair. Linearity of the output map interchanges
+it with summation over inner indices. The ordered Strassen identity
+then proves correctness of the contraction. The realized layout
+pairs two horizontally adjacent fragments for each vector load.
+It is checked by a device permutation probe before each trial.
+
+\begin{theorem}
+With the same transmitted data format, charging repeated input maps
+and an initial addition into every zero accumulator, the two
+represented operation counts are
+\[
+ R_S=h^2\left(\frac{40131}{8}h+9440\right),\qquad
+ R_G=h^2(4914h+15320).
+\]
+Thus $R_G$ saves arithmetic for $h\ge58$ in this family. Its
+fractional saving is strictly below $1/49$ and tends to $1/49$.
+\end{theorem}
+\begin{proof}
+For each of $b=343,336$ packed pairs respectively, the seven
+$h$-side products cost $14h^3$ under the stated charge. Each
+input form is recomputed across $m/32$ groups on the other axis.
+The added cost of this digit is $(10m/32+8)h^2$. The outer maps
+cost $Lm^2$ in total with $L=1674,3158$ respectively. Thus
+\[
+ R=h^2\left[b\left(\tfrac{117}{8}h+8\right)+4L\right].
+\]
+Subtraction gives $h^2(819h/8-5880)$ and the indicated bound.
+\end{proof}
+
+At $n=8192$, the bills are $675\,761\,094\,656$ for $R_S$
+and $663\,561\,961\,472$ for $R_G$. Relative to $\st^3$ with
+classical leaves of side 1024 the latter saves 10.08\%.
+Relative to $R_S$ it saves 1.81\%. The standard four-level
+MPS schedule costs $647\,257\,915\,392$ under the classical
+leaf convention. It shares input sums and has a smaller arithmetic
+bill, but writes and reads the next level of packed results.
+The kernel counts refer to the scalar circuits. They are not
+hardware instruction counts.
+
+\paragraph{Measurements on the Apple M5.}
+We timed eight methods in the same runs. The table gives medians
+of 24 complete GPU intervals per cell in milliseconds. The
+$\st^j$ columns use MPS leaves after $j$ standard splits and $P_8$
+is the 2455-product version from Section~\ref{aggregation}.
+\begin{center}\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{r rrrrrrrr}
+\toprule
+$n$ & MPS & $\st^2$ & $\st^3$ & $\st^4$ & $P_8$ & $\sg$ & $R_S$ & $R_G$\\
+\midrule
+4096 &82.44&77.99&73.31&94.13&95.84&73.25&74.27&74.51\\
+6144 &326.28&263.46&241.61&288.58&284.07&237.45&235.93&231.63\\
+8192 &848.52&617.65&558.82&602.06&599.63&540.83&536.76&530.94\\
+\bottomrule
+\end{tabular}
+\end{center}
+The next percentages compare $R_G$ with $R_S$ on identical
+register schedules. Time savings are medians of within-round
+fractions $1-T(R_G)/T(R_S)$, multiplied by 100. At 4096 the
+separate medians reverse the paired ordering. A win means
+strictly less GPU time in that round.
+\begin{center}\small
+\begin{tabular}{rrrrrrr}
+\toprule
+$n$ & operations saved & GPU saved & wall saved & wins & error $R_G$ & error $R_S$\\
+\midrule
+4096&1.57\%&1.59\%&1.65\%&15/24&3.300&4.657\\
+6144&1.73\%&2.07\%&2.16\%&16/24&4.017&5.670\\
+8192&1.81\%&1.23\%&1.25\%&14/24&4.625&6.531\\
+\bottomrule
+\end{tabular}
+\end{center}
+The errors are the largest measured relative Frobenius errors
+in units of $10^{-6}$ over the three inputs at each size.
+At 8192 the input-wise paired GPU savings were $1.41\%$,
+$0.64\%$, $1.33\%$. Relative to $\st^3$, $R_G$ saved $3.35\%$
+in paired GPU time. Relative to $\sg$ with MPS leaves,
+it was $0.11\%$ slower by the paired measure and won 11 of 24 rounds.
+Neither comparison demonstrates a large speed advantage.
+
+Seeds were $n$ plus 184177, 501103 and 764411. Each Gaussian input
+pair used one serial queue, one shared buffer pool, a full warmup
+per method and eight rounds balancing positions and immediate
+predecessors as in Section~\ref{aggregation}. Both times include
+all packing, multiplication and reconstruction. The wall interval
+also covers command creation, submission and waiting. Precision was
+real FP32 throughout, with fast math and reduced precision disabled.
+We checked every warmup entry against FP64 at the same tolerance
+and obtained exact agreement on a separate ternary fixture of
+order 512. Trials share a single device and ordinary system load.
+A CPU replay of earlier records overlapped part of the third
+8192 timing session. No concurrent GPU test was run. The register
+schedule was chosen using separate development runs. The data are
+descriptive. Run \texttt{check\_register\_trials.py} with NumPy
+to check the maps, shader bills, trial records and paired summaries.
 
 \begin{thebibliography}{9}
 \bibitem{pan} V. Ya. Pan, \emph{Fast matrix multiplication and its
