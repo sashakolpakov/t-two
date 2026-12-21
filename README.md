@@ -4,6 +4,40 @@ How many real operations suffice to multiply two arbitrary dense $n\times n$ mat
 
 ## What survives at practical orders?
 
+### Holding the register leaf at 256
+
+On the Apple M5 the wider cyclic schedules (WR) gave the fastest
+median complete FP32 product among eight tested methods at both
+orders. RS was the fastest standard Strassen control. The two methods
+use the same 32 by 32 register microkernel. Their final matrix
+product sizes differ.
+
+| Order | WR GPU ms | RS GPU ms | WR ops saved | Paired GPU saved | Paired wall saved | GPU wins |
+|---:|---:|---:|---:|---:|---:|---:|
+| 9,216 | 576.56 | 597.28 | 21.98% | 3.58% | 3.09% | 14/24 |
+| 10,240 | 747.30 | 814.08 | 25.03% | **7.56%** | 7.35% | 21/24 |
+
+Each time is a separate median. Savings pair complete products in
+the same rounds over three inputs. At 10,240 the paired GPU savings
+against RS were 8.68%, 7.56% and 6.44% on those inputs. Against
+the balanced rank-48 alternative RG the paired saving was 4.85%.
+WR had higher numerical error than RS. Both passed the common
+FP64 reference check. Memory pressure rose during all three
+10,240 trials, so the timing needs confirmation with more headroom.
+
+We used cyclic groups of nine and ten labels to schedule a variant of
+the LITA tensor. A separate proof gives **8.13% arithmetic savings
+at every order from 10,240** against seven-product trees whose
+classical stops have contracted length at least 256, even granting the
+controls free intermediate linear maps. Smaller leaves change that
+comparison. Six standard levels beat WR's arithmetic count at both
+measured orders.
+
+[Schedules, proof and reproduction](matrix-multiplication/wide-trials.md) ·
+[Paper](manuscript/balanced-products.pdf) ·
+[All paired results](matrix-multiplication/wide-trials/summary.csv) ·
+[Arithmetic certificates](matrix-multiplication/retained-wide.json)
+
 ### Moving the input layout through the tensor
 
 A new GPU implementation groups the 2,234 products of an order-16
