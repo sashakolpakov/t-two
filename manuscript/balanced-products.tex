@@ -1,0 +1,605 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor}
+\geometry{margin=1in,headheight=14pt}
+\definecolor{ink}{RGB}{23,61,89}
+\usepackage[colorlinks=true,allcolors=ink,pdftitle={Balanced products and integer recursion depths},pdfauthor={Alexander Kolpakov}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\F}{\mathrm F}
+\newcommand{\st}{\mathsf S}
+\newcommand{\eqd}{\mathsf Q}
+\newcommand{\bal}{\mathsf B}
+\newcommand{\sg}{\mathsf G}
+\newcommand{\qg}{\mathsf{QG}}
+\newcommand{\sprod}[2]{\langle #1,#2\rangle}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{2em}
+\title{\color{ink}Balanced products and integer recursion depths\\[3pt]
+\large Arithmetic and perturbation bounds for dense matrix multiplication}
+\author{Alexander Kolpakov --- Thanksgiving 2026}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-2em}
+\begin{abstract}
+We give a circuit with 336 block products in place of three standard
+Strassen levels and an exact certificate for its order-four part.
+A geometric argument identifies the minimizing bases for a mean-square
+perturbation coefficient, even when a basis mixes tensor digits.
+A second argument compares arithmetic with a recursion that selects its
+own depth. For real orders from 4,096 on, one replacement of two splits
+saves at least 1.62\% against optimally stopped, padded standard Strassen.
+We also give a rational lower bound surviving arbitrary box tilings
+and an exact factor of $48/49$ in a recursive upper-to-lower cost ratio.
+All comparisons count arithmetic or specify a perturbation model.
+Elapsed time requires a device experiment.
+\end{abstract}
+
+\section{Which operations change?}
+Let $\st$ denote the standard seven-product split~\cite{strassen}.
+Write $A=(a,b,c,d)$ and $B=(e,f,g,h)$ in row-major order. The products are
+\[
+ (a+d)(e+h),\ (c+d)e,\ a(f-h),\ d(g-e),\ (a+b)h,\ (c-a)(e+f),\ (b-d)(g+h).
+\]
+Writing these as $p_1,\ldots,p_7$, the output in the same order is
+\[
+ (p_1+p_4-p_5+p_7,\ p_3+p_5,\ p_2+p_4,\ p_1-p_2+p_3+p_6).
+\]
+Expansion gives $AB$ and the two input maps and output map use
+$5+5+8=18$ additions. Our order-four digit $\bal$ is a balanced
+representative of the real rank-48 construction in the Lille
+catalogue~\cite{lille,dps}. The count 48 is inherited. Appendix~\ref{cert}
+specifies every wire of the chosen representative.
+
+A real addition, subtraction, variable product or fixed nonunit scale
+costs one, a sign or copy costs zero and a fused multiply-add costs two.
+A digit with $r$ products and $a$ linear operations applied to blocks of
+side $m$ costs $rC(m)+am^2$, where $C$ is the child bill. This follows
+by applying each scalar linear gate to all positions in its block.
+Every product has its left input before its right input, so the identities
+remain valid for square blocks. The trace notation below is used to
+certify the scalar coefficient tensor.
+
+\begin{theorem}\label{small}
+At order $8m$ with ordinary real leaves of side $m$, replace $\st^3$
+by $\sg=\st\otimes\bal$, outer digit first. The variable product saving
+is $7m^3$, the total saving is $(14m-1491)m^2$, and the linear saving
+including dot-product additions is $(7m-1491)m^2$.
+\end{theorem}
+\begin{proof}
+Two inner standard splits cost $49C(m)+198m^2$ and $\bal$ costs
+$48C(m)+410m^2$ by Appendix~\ref{cert}. Each outer split adds
+$18(4m)^2$. Substituting $C(m)=(2m-1)m^2$ gives bills
+$(686m+1331)m^2$ and $(672m+2822)m^2$. Subtract the variable products
+from the difference to get the last claim.
+\end{proof}
+The total improves for $m\ge107$ and both counts improve for $m\ge214$.
+Common padding to $8\lceil n/8\rceil$ preserves these bill differences
+for full padded calls. For example, at $n=8192$ the bills are
+$737\,982\,545\,920$ and $724\,513\,587\,200$.
+
+\section{Three translations and a balanced digit}
+For a formula of order $d$ write the scalar identity as
+\[
+ \tr(X_0X_1X_2)=\sum_{i=1}^r\prod_{s=0}^2\sprod{M_{si}}{X_s},
+ \qquad \sprod{M}{X}=\tr(M^T X).
+\]
+Thus the output coefficient is $M_{2i}^T$. Define
+$w_i=\prod_s\|M_{si}\|_{\F}^2$ and $J=\sum_i w_i$.
+Indices of slots are taken modulo three. Compatible changes
+$M_{si}\mapsto P_s^{-1}M_{si}P_{s+1}$ with $P_s\in\GL_d(\R)$ preserve
+the identity, since the corresponding substitutions
+$P_s^{-T}X_s P_{s+1}^T$ cancel inside the trace.
+One can independently scale each triple of factors by three nonzero
+numbers of product one without changing the term or $J$.
+
+Take a three-point set with a free transitive cyclic action, with no
+preferred origin. In the zero-sum plane of real functions on this set,
+let $q_i$ be the projection of coordinate vector $i$, in orthonormal
+coordinates. Then
+\[
+ \sum_iq_i=0,\qquad \sum_iq_i q_i^T=I,\qquad
+ q_i^T q_j=\delta_{ij}-1/3.
+\]
+The three-point digit $\eqd$ uses the trace triple $(I,I,I)$ and the six
+oriented triangles of distinct points with factors
+$D_{ij},D_{jk},D_{ki}$, where $D_{ij}=q_i(q_j-q_i)^T$.
+Each form takes an evaluation difference at two translates.
+This is the simplex identity of Grochow and Moore~\cite{gm}.
+
+To prove it, sum the triangle terms over all triples, including the
+zero terms with a repeated index. Expand the three differences.
+Three forward evaluations give $\tr(X_0X_1X_2)$ by the resolution
+of the identity. Three diagonal choices give $-\prod_s\tr(X_s)$.
+In any mixed choice some forward edge follows a diagonal choice.
+Its initial index occurs only once, so summing that index gives zero.
+Adding the trace triple proves the identity.
+
+For a direct comparison with $\st$, put $P=[q_0,-q_1]$. Under
+$M\mapsto P^{-1}MP$ the six forms in order $01,02,10,12,20,21$
+become
+\[
+ -a-b,\quad -a,\quad -c-d,\quad -d,\quad c-a,\quad b-d .
+\]
+The triangles $102,021,120,012,201,210$ give terms 2 through 7
+of $\st$ with cancelling signs, and the trace gives term 1.
+Thus the second measured variant $\qg=\eqd\otimes\bal$ is in
+the compatible basis orbit of $\sg$. The translation construction
+changes the coordinates and the perturbation coefficient. The single
+product removed in each group comes from $\bal$.
+
+\section{Orbit minimum and equality}
+For each slot let
+\[
+ L_s=\sum_i\frac{w_i M_{si}M_{si}^{T}}{\|M_{si}\|_{\F}^2},
+ \qquad R_s=\sum_i\frac{w_i M_{si}^{T}M_{si}}{\|M_{si}\|_{\F}^2}.
+\]
+Assume all factors are nonzero. Call a formula balanced if
+$L_s=R_s=(J/d)I$ for every $s$. Tensor products multiply $J$,
+since Frobenius norms multiply. They also take each Gram matrix to the
+Kronecker product of its counterparts by distributing the two sums.
+
+\begin{theorem}\label{orbit}
+Any product of digits $\bal$ and $\eqd$ minimizes $J$ over its
+full compatible basis orbit, including changes mixing the digits.
+Equality holds exactly when each vertex change is a nonzero scalar
+times an orthogonal matrix. Here
+\[
+ J(\bal)=512,\qquad J(\eqd)=200/9,\qquad J(\st)=32.
+\]
+\end{theorem}
+\begin{proof}
+Appendix~\ref{cert} proves the balanced identities for $\bal$.
+For $\eqd$, the trace term weighs $8$ and each triangle weighs
+$(4/3)^3$ since $\|q_i\|^2=2/3$ and $\|q_j-q_i\|^2=2$.
+Both Grams are invariant under rotation by $120^\circ$, which
+permutes the summands. A real symmetric two-by-two matrix with this
+invariance is scalar. Its trace is $J$. The displayed $\st$ formulas
+give one weight of 8 and six of 4. Thus all the claimed products of
+balanced digits are balanced.
+
+Write any further change as $P_s=e^{H_s}O_s$ by polar decomposition,
+where $H_s$ is real symmetric and $O_s$ orthogonal. Remove the
+orthogonal factors, which preserve each norm. Interpolate by replacing
+each $H_s$ with $tH_s$. In orthonormal eigenbases of the three $H_s$,
+each matrix entry acquires a factor $e^{t(h_{s+1,b}-h_{s,a})}$.
+Each coordinate $x_\ell$ of the ordered list
+$\big(\bigotimes_s M_{si}\big)_i$ therefore becomes
+$e^{t\lambda_\ell}x_\ell$ for a real number $\lambda_\ell$.
+Differentiating the norms in the original basis gives
+\[
+ 2\sum_\ell x_\ell^2\lambda_\ell=J'(0)
+ =2\sum_s\tr\big(H_s(R_{s-1}-L_s)\big)=0.
+\]
+Since $e^u\ge1+u$, we obtain the quantitative bound
+\[
+ J(1)-J(0)
+ =\sum_\ell x_\ell^2(e^{2\lambda_\ell}-1)
+ \ \ge\ \sum_\ell x_\ell^2(e^{\lambda_\ell}-1)^2\ \ge 0.
+\]
+Indeed the difference is $2\sum_\ell x_\ell^2(e^{\lambda_\ell}-1-\lambda_\ell)$.
+The right side measures squared displacement of the ordered tensor
+terms after removal of the orthogonal factors.
+
+Equality forces every term to be unchanged. Equality of two nonzero
+simple tensors implies corresponding factors are proportional, by
+contracting the other slots against linear forms. Thus each column
+space of $M_{si}$ is invariant under $e^{-H_s}$. In particular every
+rank-one column line is an eigenline of $H_s$.
+
+In each slot of $\bal$, Appendix~\ref{cert} gives a spanning set of
+rank-one column lines connected by nonorthogonality. That is, the
+graph joining lines with nonzero inner product is connected.
+For $\eqd$ the three lines of the $q_i$ have this property.
+In a tensor product all combinations of these lines occur, span the
+product space, and remain connected by varying one coordinate at a
+time. Eigenvectors with distinct eigenvalues of a symmetric matrix are
+orthogonal. Thus every $H_s$ is scalar. Conversely vertex scalars
+cancel in each weight, and orthogonal changes preserve the norms.
+\end{proof}
+
+\paragraph{Meaning for error.}
+Assume independent, centered real inputs with identity covariance
+in vectorized coordinates. Conditioned on the inputs, let relative
+product perturbations $\varepsilon_i$ have mean zero and covariance
+$\sigma^2 I$ for a common $\sigma>0$. Keep the linear operations exact. Then
+\[
+ \mathbb E\|\Delta\|_{\F}^2
+ =\sigma^2\sum_i
+ \mathbb E\sprod{M_{0i}}{X_0}^2\,
+ \mathbb E\sprod{M_{1i}}{X_1}^2\,\|M_{2i}\|_{\F}^2
+ =\sigma^2 J .
+\]
+Conditioning removes cross terms and isotropy evaluates the two
+moments. A common classical leaf at side $m$ multiplies each
+$J$ by $m^3$, since it has $m^3$ unit terms.
+The ratios of root mean square errors of $\sg,\qg$ to $\st^3$ are
+therefore $1/\sqrt2$ and $5/(6\sqrt2)$. Against the balanced
+$\eqd^3$ instead, $\qg$ has ratio $18\sqrt2/25>1$ while using
+336 instead of 343 block products. Orbit optimality leaves other
+decompositions open. FP32 also rounds the linear maps and the
+accumulations. The formula concerns the square root of a ratio of second moments, with
+no worst-case guarantee on individual inputs. For other accuracy
+criteria see~\cite{accuracy,accuratefour}.
+
+\section{A lower envelope that allows independent stopping}
+
+For real data set $w=1$ and for Cartesian complex data set $w=2$.
+Fix $b=2(2w-1)$ and $c\in\{4,5,6\}$. We compare with finite trees
+of square calls. Costs are real operations and every child pays its
+whole cost independently. The allowed rules are as follows.
+\begin{itemize}
+\item Stop at side $s$ for at least $bs^3-ws^2$. This gives the real
+dot-product bill and discounts ordinary complex products.
+\item Split into seven children of side $u\ge\lceil s/2\rceil$, paying
+at least $3cwu^2$ extra. The choices $3c=18,15$ include the standard
+and Winograd addition schedules. The choice 12 grants an additional
+discount to the reference.
+\item Convert a complex product to three real products at the same
+side for at least $s^2$ extra, with the same $c$ in the real children.
+\item Partition the cube of triples of indices into disjoint boxes
+of sizes $x_i,y_i,z_i$, with $y_i$ contracted. Use a full square
+child of side at least $\max(x_i,y_i,z_i)$ for each, and pay at least
+$w(\sum_i x_i z_i-s^2)$ to combine the useful outputs.
+\item Pad and crop freely, charging the full padded computation.
+\end{itemize}
+These rules permit tiling a boundary separately and choosing different
+depths in each child. Shared child computations, pruned interiors of
+padded calls or dedicated rectangular primitives can fall outside them.
+
+\begin{theorem}\label{depth}
+Let $a=w(c-1)$. For $s\ge1$ define
+\[
+ D(s)=\min_{j\in\mathbb Z_{\ge0}}\left[
+ bs^3(7/8)^j+as^2(7/4)^j\right],\qquad H(s)=D(s)-cws^2.
+\]
+Every allowed bill is at least $H(s)$. The least minimizing $j$ is the
+first with $bs\le 6a\,2^j$. For $s\ge16$, $D(4s)=49D(s)$.
+\end{theorem}
+\begin{proof}
+Subtract successive expressions inside the minimum. The difference
+at $j+1$ minus $j$ has the sign of $6a\,2^j-bs$, proving the stopping
+rule. For $s\ge16$ the depth chosen at $4s$ is exactly two more, since
+$6a/b\le15$. Substitution gives the scaling law.
+
+Write $H(s)=s^3\phi(s)-ws^2$ where
+\[
+ \phi(s)=\min_{j\ge0}
+ \left[b(7/8)^j+\frac{a}{s}\big((7/4)^j-1\big)\right].
+\]
+Each branch is nonincreasing, while multiplying it by $s$ makes it
+increasing. The same monotonicities hold after taking the minimum.
+Thus $s\phi(s)\ge\phi(1)=b\ge w$ and
+$H(s)=s^2(s\phi(s)-w)$ is nondecreasing.
+
+Induct on the finite tree. The depth-zero expression covers direct
+stopping and monotonicity covers padding. Separating $j=0$ from
+$j\ge1$ gives for $s\ge2$
+\[
+ H(s)=\min\{bs^3-ws^2,\ 7H(s/2)+3cw(s/2)^2\}.
+\]
+This proves the split case by monotonicity. At side one the children
+alone suffice. With subscripts indicating $w$, the formula for $\phi$
+gives $\phi_2(s)=3\phi_1(3s/2)\le3\phi_1(s)$, so
+$H_2(s)\le3H_1(s)+s^2$.
+
+For one box put $v=\max(x,y,z)\le s$. Its child costs at least $H(v)$.
+Since $v^3-xyz\ge v(v^2-xz)$ and $v\phi(v)\ge w$, we have
+\[
+ H(v)+wxz=\phi(v)v^3-w(v^2-xz)
+ \ge\phi(v)xyz\ge\phi(s)xyz.
+\]
+Sum over the boxes and subtract $ws^2$ once. Their volumes sum to
+$s^3$, completing the induction.
+\end{proof}
+
+\section{A replacement with no large circuit table}
+Consider the real subfamily with direct stopping, padding and
+standard splits only, at their stated costs. Let $S_c(n)$ be its
+minimum for $c=6$ or for a 15-addition Winograd split with $c=5$.
+For clarity, the latter uses $s=c'+d$, $t=f-e$, $u=s-a$, $v=h-t$
+with $c'$ the lower-left entry of the left matrix. Its seven
+products and seven reconstruction additions are
+\[
+ (p_1,\ldots,p_7)=(ae,bg,(b-u)h,d(v-g),st,uv,(a-c')(h-f)),
+\]
+\[
+ r=p_1+p_6,\quad z=r+p_7,\qquad
+ (p_1+p_2,(r+p_5)+p_3,z-p_4,z+p_5).
+\]
+Expansion gives the ordinary product. There are four pre-additions
+on each input.
+
+\begin{theorem}\label{replace}
+For every integer $n\ge1024$, put $m=\lceil n/4\rceil$.
+Using $\bal$ over 48 children of cost $S_c(m)$ saves at least
+the following percentages of $S_c(n)$.
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+Every order from & 1,024 & 2,048 & 4,096 & 6,144 & 8,192\\
+\midrule
+Standard &0.75&1.30&1.62&1.73&1.80\\
+Winograd &0.48&1.15&1.53&1.68&1.75\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{theorem}
+\begin{proof}
+The minimum with at most $j$ splits on each path is nondecreasing
+in size, by induction from the direct cost. Padding cannot reduce that
+minimum. Passing to unrestricted depth therefore gives
+\[
+ S_c(n)=\min\{(2n-1)n^2,\ 7S_c(t)+3ct^2\},\qquad t=\lceil n/2\rceil .
+\]
+At $n\ge39$ even splitting once into direct children beats stopping.
+Indeed the direct cost at $2t-1$ minus that split is
+$2t^3-(21+3c)t^2+16t-3>0$ for $t\ge20$.
+Thus the top two splits occur throughout the stated range.
+Put $h=S_c(m)/m^2$ and $z=3c(7+(t/m)^2)$. The old and new costs
+divided by $m^2$ are $49h+z$ and $48h+410$ respectively.
+The fraction saved,
+\[
+ f(h,z)=\frac{h+z-410}{49h+z},
+\]
+increases in $z$ and in $h$, since $49\cdot410-48z>0$ for $z\le198$.
+For a column beginning at $4M$, we have
+\[
+ h\ge H(M)/M^2,\qquad z\ge3c\big(7+(2-1/M)^2\big).
+\]
+Here $H(m)/m^2$ is nondecreasing by the proof of Theorem~\ref{depth},
+and $t\ge2m-1$. Substitution and rounding down gives the table.
+For example at $M=1024$ the minimizing depth is 7 and the $h$ bounds
+are $17196099/16384$ and $4097235/4096$ respectively.
+\end{proof}
+
+\section{Retaining a gain through arbitrary orders}
+We now return to the full comparison family in Theorem~\ref{depth}.
+This section separates a general propagation theorem from a finite
+computer-assisted application that uses a larger collection of circuits.
+
+\begin{theorem}\label{tail}
+Fix an integer $N\ge17$. Put $\lambda=410/(48-16)=205/16$ and
+$V(n)=U(n)+\lambda w n^2$. Suppose we have circuits of bill $U(m)$ with
+\[
+ V(m)\le\alpha D(m-1)\qquad (N\le m\le4(N-1)),\qquad 0<\alpha\le1 .
+\]
+Above this interval use $\bal$ on side $\lceil n/4\rceil$ children.
+For all integers $k\ge0$ and $n\ge 4^k(N-1)+1$ the resulting bill
+obeys
+\[
+ \frac{U(n)}{\text{cost of any allowed reference at }n}
+ \le \alpha(48/49)^k .
+\]
+\end{theorem}
+\begin{proof}
+Write $m=\lceil n/4\rceil$. For the recursive step, $n\le4m$ gives
+\[
+ V(n)\le48U(m)+(410+16\lambda)wm^2=48V(m).
+\]
+On the other hand $n-1\ge4(m-1)$ gives
+$D(n-1)\ge49D(m-1)$ by monotonicity and Theorem~\ref{depth}.
+Thus each step contracts $V(n)/D(n-1)$ by a factor at most $48/49$
+relative to the child. The first band contains exactly the integer
+sides from $N$ up to the start of the next band minus one.
+Since $m-1=\lfloor(n-1)/4\rfloor$, an order in the stated range makes
+at least $k$ steps before entering the first band.
+Put $\beta=\alpha(48/49)^k$. Then
+\[
+ U(n)\le\beta D(n-1)-\lambda w n^2
+ \le\beta(D(n)-cw n^2)=\beta H(n)
+\]
+because $\lambda\ge c\beta$. Apply the lower bound.
+\end{proof}
+
+\paragraph{Finite application and its dependencies.}
+The next table uses the existing circuit dossier in the accompanying
+repository. It is a comparison of arithmetic, separate from the fixed
+GPU circuit. Theorem~\ref{replace} and the balance and propagation
+proofs above require none of these finite data.
+For $256\le n\le16384$ use the sum of the linear and product counts in
+the respective real or complex row of \texttt{selected-pairs.tsv}.
+These rows choose different formulas by order, including translated
+sections and partial expansions with shared linear maps.
+The file's SHA-256 is
+\begin{center}
+\small\texttt{ceae1fa63b033102aa4b38a2fe353f81a4ec842eb26cc2364a6343422fef4863}.
+\end{center}
+For $16385\le n\le49148$, use the minimum of $rU(m)+wa m^2$,
+$m=\lceil n/d\rceil$, over the square steps $(d,r,a)$ of
+\texttt{path\_prices.steps(closing=True,gauge=True)} with $2\le d\le64$.
+Here $a$ is the independent linear cost of the step, with no discount
+for sharing across children. The minimum is over available constructions
+only. Every child has side at least 257 and strictly smaller than $n$.
+Use Theorem~\ref{tail} at $N=12288$ for all remaining orders.
+
+\begin{center}
+\small
+\begin{tabular}{rrrrrrr}
+\toprule
+& \multicolumn{3}{c}{Real} & \multicolumn{3}{c}{Complex}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+From order &18&15&12&18&15&12\\
+\midrule
+512 &12.59&8.68&4.27&7.58&3.64&---\\
+1,024 &15.92&12.10&7.79&10.38&6.53&0.83\\
+2,048 &17.49&13.72&9.48&11.79&7.73&2.35\\
+4,096 &19.31&15.95&11.28&13.92&10.83&4.92\\
+6,144 &21.52&17.97&13.04&18.47&14.91&10.60\\
+8,192 &23.24&19.42&15.20&20.80&17.94&12.50\\
+12,288 &25.93&23.03&18.09&22.91&19.74&15.16\\
+49,149 &27.32&24.47&19.61&24.39&21.28&16.80\\
+\bottomrule
+\end{tabular}
+\end{center}
+Entries are guaranteed percentages saved relative to the specified
+reference charges, rounded down. The dash leaves that comparison open.
+For a finite column compute the largest $U(n)/H(n)$ from each starting
+order through 49,148. With $j$ the minimizing depth, all comparisons
+use integers after multiplying $D(n)$ by $8^j$, giving
+$7^j n^2(bn+w(c-1)2^j)$.
+In the band $12288\le m\le49148$ compute instead the additional
+maximum of $V(m)/D(m-1)$. Upper bounds for these six maxima in column
+order are
+\[
+ (\alpha_1,\ldots,\alpha_6)
+ = (7419,7710,8206,7718,8036,8493)/10000.
+\]
+Each $\alpha_i(48/49)$ is already below the finite maximum for
+the row starting at 12,288. This verifies the infinite extension of
+every earlier row. The last row follows from $k=1$ and the rounded
+$\alpha_i$. The specific scaling of the ratio relies on charging all
+reference children. Device time requires separate measurements.
+
+\paragraph{Reproduction.}
+The short verifier \texttt{check\_printed.py} expands the appendix directly.
+For the finite application, run \texttt{check\_pairs.py} for the
+shared maps, \texttt{select\_pairs.py} to reproduce the finite selection,
+and \texttt{integer\_depth.py} to compare the resulting bills. All four
+run in \texttt{matrix-multiplication} with \texttt{python3 -B -S}.
+The comparison uses the dossier's circuit identities and prices as inputs.
+The final integer comparison alone cannot certify those identities.
+
+\begin{thebibliography}{9}
+\bibitem{strassen} V. Strassen, \emph{Gaussian elimination is not optimal},
+Numerische Mathematik 13 (1969), 354--356.
+\href{https://doi.org/10.1007/BF02165411}{doi:10.1007/BF02165411}.
+\bibitem{gm} J. A. Grochow and C. Moore, \emph{Designing Strassen's
+algorithm}, \href{https://arxiv.org/abs/1708.09398}{arXiv:1708.09398}.
+\bibitem{dps} J.-G. Dumas, C. Pernet and A. Sedoglavic,
+\emph{A non-commutative algorithm for multiplying $4\times4$ matrices
+using 48 non-complex multiplications},
+\href{https://arxiv.org/abs/2506.13242}{arXiv:2506.13242}.
+\bibitem{lille} A. Sedoglavic, Universit\'e de Lille,
+\href{https://fmm.univ-lille.fr/4x4x4.html}{Catalogue of fast matrix multiplication,
+entry $\langle4,4,4:48\rangle$}, tensor representation.
+\bibitem{accuracy} J.-G. Dumas, C. Pernet and A. Sedoglavic,
+\emph{Strassen's algorithm is not optimally accurate},
+\href{https://arxiv.org/abs/2402.05630}{arXiv:2402.05630}.
+\bibitem{accuratefour} J.-G. Dumas, C. Pernet and A. Sedoglavic,
+\emph{A more accurate rational non-commutative algorithm for multiplying
+$4\times4$ matrices using 48 multiplications},
+\href{https://arxiv.org/abs/2603.18699}{arXiv:2603.18699}.
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{The order-four circuit}\label{cert}
+For each slot $A,B,C$ start with wires 1 through 16 in row-major
+order. Each token before the equals sign creates one new wire, starting
+at 17. For example \texttt{-17+9} adds the negative of wire 17 to wire 9.
+The prefixes \texttt{h} and \texttt{t} multiply a wire by $1/2$ and 3.
+After the equals sign read 48 signed wire numbers in term order.
+Thus the following lists define the coefficient matrices without
+any external tensor file.
+
+\begingroup\small
+\begin{verbatim}
+A
+2+11 8-13 9+15 7-12 1+14 17-18 4-6 4+6 9-15 17+18
+1-14 7+12 12-15 7-9 9-14 4+14 4+7 6-12 1+15 1+6
+11+13 8-11 11-16 20-21 2-8 5-11 10-13 2+16 24+25 3+8
+8-10 3+13 27+28 8+11 2+5 2+8 19+23 2-13 11-13 2+13
+h19 h37 57-58 h20 h38 60+61 29-39 h22 h40 64+65
+h23 h41 -67-68 h30 h42 70+71 -31+43 32+44 h26 h45
+-75+76 h33 h46 -78-79 34+47 h35 -33+46 -60+61 h29 h48
+-82-86 h49 75+88 30-42 -34+47 h28 h50 92-93 h32 h36
+h51 -96+97 h24 h52 -99+100 h53 64+102 67-68 h27 h54
+-105-106 -64+102 h25 h55 109-110 h21 h56 -112+113 -112-113 h34
+57+58 75-88 -75-76 h44 -95+120 -36-51 31+43 -64+65 35-48 -105+106
+h39 85+127 109+110 -99-100 92+93 h31
+=
+59 62 63 66 69 72 73 74 77 80
+81 82 83 84 85 87 89 90 70 91
+94 -95 98 101 103 104 107 108 111 114
+115 -116 117 118 119 121 122 -96 123 124
+125 126 128 -78 129 130 131 132
+\end{verbatim}
+\begin{verbatim}
+B
+12-16 1-9 2+6 7+15 4-8 5-13 10+14 3+11 7-15 17-21
+18+22 19-23 2-6 20-24 1+9 19+23 12+16 20+24 18-22 17+21
+3-11 25+26 29-30 5+13 31-32 25-28 10-14 33-34 29+35 4+8
+27+33 31+36 h37 h38 49-50 h27 h28 52+53 -14+15 h17
+h39 56-57 h40 h41 59+60 1+2 h6 h7 -63+64 -13+16
+h18 h42 67+68 9+12 -5-6 12+67 h24 72-73 -9+10 h43
+57+76 -15+56 h23 78+79 9-12 h19 h44 -82+83 2+3 2+67
+86+73 -63-64 h45 76-89 h20 16-91 h22 92+93 1-2 52-53
+91+60 h26 h35 -98+99 h46 -83-101 -67+50 -49-68 h30 h36
+105+106 h47 -101+108 -6-91 110-93 h32 h34 -112+113 -56-89 h48
+91-116 15-16 1+4 -1+82 h21 120-121 7+8 -82-108 -11+12 -98-99
+15+16 9+56 128-79 -105+106 -59+116 112+113 7-82 133-121
+=
+51 54 55 58 61 62 65 66 69 70
+71 74 75 77 80 81 84 85 87 88
+90 94 95 96 97 100 102 103 104 107
+109 111 114 115 117 118 119 122 123 124
+125 126 127 129 130 131 132 134
+\end{verbatim}
+\endgroup
+\clearpage
+\begingroup\small
+\begin{verbatim}
+C
+1+5 4+16 8+12 9+13 2-14 3-7 6-10 11-15 2+14 3+7
+6+10 11+15 17+20 18+19 21-23 22+24 21+23 18-19 22-24 4-16
+17-20 9-13 1-5 8-12 9+10 25+27 26+28 29+30 5-8 31+32
+1-4 2+3 9-10 34+35 14+15 29-30 5+8 25-27 38-39 33-37
+34-35 36-40 38+39 14-15 26-28 36+40 31-32 33+37 11-12 65-41
+h42 h43 -67+68 h44 69+70 h46 45-72 -47+48 h50 -49+75
+t9 -77-13 78+17 79-19 80-36 -6-7 82-45 t8 -84-12 85-18
+86-22 87-28 h52 51-89 t10 -6+91 92-21 93-24 94-26 6-7
+96+53 t4 -98-16 99+17 100+19 101+38 h54 75-103 h55 104-105
+3+4 h56 107+108 103-105 h57 110+111 13-16 113-51 -41+111 -11-12
+116-49 h58 72-118 h59 119+120 13+16 122-60 t3 124-7 125+21
+126-24 127+27 h61 -108-129 h62 130-131 h63 53-133 3-4 h64
+135+136 t14 2-138 139+20 140-23 141+39 70-60 118+120 144+133 t5
+1+146 147+20 148+23 149-25 -129+131 151-136 47+48 67+68 154-89 t15
+11-156 157-18 158+22 159+40
+=
+66 71 -8 73 74 33 32 -4 76 -29
+3 81 5 83 88 -37 90 -10 95 -35
+97 102 31 106 109 112 114 115 117 121
+123 128 132 134 137 -34 -14 142 15 143
+9 145 -30 150 152 153 155 160
+\end{verbatim}
+\endgroup
+
+\paragraph{Finite certificate.}
+Let $X_{si}$ be twice the coefficient matrix of output $i$ of program
+$s$, and $N_{si}=\sum_{ab}(X_{si})_{ab}^2$. The following integer
+identities can be checked by substitution. Use doubled coordinate
+vectors for the initial wires and exact integer halving for \texttt{h}.
+For all $1\le a,b,c,d,e,f\le4$ the 4,096 entries satisfy
+\[
+ \sum_{i=1}^{48}(X_{0i})_{ab}(X_{1i})_{cd}(X_{2i})_{ef}
+ =8\delta_{bc}\delta_{de}\delta_{fa}.
+\]
+This proves the trace identity coefficient by coefficient. Put
+$W_i=N_{0i}N_{1i}N_{2i}$. There are 32 values $512$ and 16 values
+$1024$, so $\sum_i W_i/64=512$. For each $s$ the two matrix sums
+\[
+ \sum_i (W_i/N_{si}) X_{si}X_{si}^T
+ =\sum_i (W_i/N_{si}) X_{si}^T X_{si}=8192 I_4
+\]
+give the stated Grams on division by 64. For slot $A$, terms
+$3,14,5,10$ have rank one and column lines generated respectively by
+$e_3+e_4,e_2+e_3,e_1-e_2,e_1+e_2$. For $B$ take $3,10,7,6,5$,
+and for $C$ take $27,1,3,5,2$. Both latter lists give the lines of
+$e_4,e_3,e_2,e_1,\sum_j e_j$ in that order. These sets span and are
+connected by nonorthogonality as used in Theorem~\ref{orbit}.
+
+\paragraph{Cost.}
+The three programs use respectively $(80,36),(88,30),(120,24)$ sums
+and scales. For the test program with $a$ sums and $s$ scales, reverse
+accumulation sends $2a+s+48$ contributions to $16+a+s$ live wires.
+All wires occur, and the first contribution to each is free, so the
+transpose uses $a+32$ sums and $s$ scales. Transposing the final index
+pair is a permutation. The combined cost is $116+118+144+32=410$.
+\end{document}

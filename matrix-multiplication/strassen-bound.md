@@ -1,22 +1,27 @@
-# Total arithmetic against recursively tiled Strassen multiplication
+# Arithmetic against recursively tiled Strassen multiplication
 
 **For every integer order from 4,096 onward**, explicit dense real
-circuits save at least **19.14%** of the total arithmetic of the
+circuits save at least **19.31%** of the total arithmetic of the
 standard Strassen family defined below. Against the 15-addition
-Strassen–Winograd family the saving is **15.60%**. Granting the
-reference a binary step with only 12 additions still leaves **10.80%**.
+Strassen–Winograd family the saving is **15.95%**. Granting the
+reference a binary step with only 12 additions still leaves **11.28%**.
 The reference chooses its own recursion, stopping orders, tiling and
 padding. The theorem also covers Cartesian complex inputs and outputs.
 
+[Proofs and printed circuit](../manuscript/balanced-products.pdf) ·
+[TeX](../manuscript/balanced-products.tex) ·
+[Exact comparisons](integer_depth.py)
+
 | Every order from | Real 18 | Real 15 | Real 12 | Complex 18 | Complex 15 | Complex 12 |
 |---:|---:|---:|---:|---:|---:|---:|
-| 512 | 12.27% | 8.52% | 3.42% | 7.06% | 3.05% | — |
-| 1,024 | 15.59% | 11.94% | 6.97% | 9.85% | 5.93% | 0.62% |
-| 2,048 | 17.15% | 13.54% | 8.64% | 11.26% | 7.38% | 2.12% |
-| 4,096 | 19.14% | 15.60% | 10.80% | 13.60% | 9.82% | 4.68% |
-| 6,144 | 20.95% | 17.49% | 12.79% | 18.21% | 14.62% | 9.75% |
-| 8,192 | 22.62% | 19.22% | 14.62% | 20.49% | 17.00% | 12.27% |
-| 12,288 | 25.57% | 22.30% | 17.87% | 22.71% | 19.31% | 14.71% |
+| 512 | 12.59% | 8.68% | 4.27% | 7.58% | 3.64% | — |
+| 1,024 | 15.92% | 12.10% | 7.79% | 10.38% | 6.53% | 0.83% |
+| 2,048 | 17.49% | 13.72% | 9.48% | 11.79% | 7.73% | 2.35% |
+| 4,096 | 19.31% | 15.95% | 11.28% | 13.92% | 10.83% | 4.92% |
+| 6,144 | 21.52% | 17.97% | 13.04% | 18.47% | 14.91% | 10.60% |
+| 8,192 | 23.24% | 19.42% | 15.20% | 20.80% | 17.94% | 12.50% |
+| 12,288 | 25.93% | 23.03% | 18.09% | 22.91% | 19.74% | 15.16% |
+| 49,149 | 27.32% | 24.47% | 19.61% | 24.39% | 21.28% | 16.80% |
 
 Entries are guaranteed percentage reductions. The dash leaves a case
 open. A variable real product, a real addition or subtraction, and a
@@ -62,57 +67,55 @@ primitive can take an algorithm outside the family. The rank-48
 formula belongs to the candidate's menu. No optimality of a
 particular implementation of Strassen is assumed.
 
-## A lower bound that survives tiling
+## Keep the depth integral
 
-Write
+Set $a=w(c-1)$. Define
 $$
- p=\frac{160}{57},\qquad
- q=\frac{46w(c-1)}{11b},\qquad
- \gamma=\frac{bq+w(c-1)}{q^{p-2}} .
-$$
-Here $2^p<7$. For $x\ge1$ put
-$$
- \phi(x)=
- \begin{cases}
- b & x\le q,\\
- \gamma x^{p-3}-w(c-1)/x & x>q ,
- \end{cases}
- \qquad F(x)=x^3\phi(x)-wx^2 .
+D(s)=\min_{j\in\mathbb Z_{\ge0}}\{bs^3(7/8)^j+as^2(7/4)^j\},
+\qquad H(s)=D(s)-cws^2.
 $$
 
-**Claim.** Every reference bill at side $s$ is at least $F(s)$.
+**Every allowed tree costs at least $H(s)$.** The uniform-depth
+formula provides a lower bound even when the tree is nonuniform.
+Indeed the difference between successive terms in the minimum has
+the sign of $6a\,2^j-bs$. Thus the first $j$ with $bs\le6a\,2^j$
+minimizes the expression. At $s\ge16$ the minimizing depth increases
+by exactly two when $s$ quadruples, so $D(4s)=49D(s)$.
 
-The choice of $q$ minimizes $(bx+w(c-1))/x^{p-2}$ over $x>0$.
-Consequently $F(x)\ge\gamma x^p-cwx^2$ everywhere, with equality
-above $q$. The two branches meet with the same derivative. For
-$x>q$, $x^2\phi'(x)=w(c-1)-(3-p)\gamma x^{p-2}$ starts at zero
-and decreases. Thus $\phi$ is nonincreasing, while $x\phi(x)$ is
-increasing and at least $w$. It follows that $F$ is nondecreasing,
-so padding preserves the claim.
+Write $H(s)=s^3\phi(s)-ws^2$ with
+$$
+\phi(s)=\min_{j\ge0}\left[b(7/8)^j+
+             \frac a s\big((7/4)^j-1\big)\right].
+$$
+Every branch decreases weakly, and every branch multiplied by $s$
+increases. Consequently $\phi$ is nonincreasing and
+$s\phi(s)\ge\phi(1)=b\ge w$ is nondecreasing. So is $H(s)$.
 
-Direct stopping satisfies it since $\phi\le b$. For a binary split
-at $s\ge q$, the induction hypothesis gives
+Induct on the finite tree. Depth zero covers direct stopping. Padding
+is covered by monotonicity. At $s\ge2$, separating depth zero yields
 $$
- 7F(u)+3cw u^2
- \ge 7\gamma u^p-4cw u^2
- \ge \gamma(2u)^p-cw(2u)^2=F(2u)\ge F(s).
+H(s)=\min\{bs^3-ws^2,\ 7H(s/2)+3cw(s/2)^2\},
 $$
-For $s<q$ evaluate the lower bound on the children at $s/2$ by
-monotonicity, for $s\ge2$. The surplus over $F(s)$ is
-$s^2[6w(c-1)-bs]/8\ge0$. At side one the seven child bills alone
-suffice. For complex conversion, the definitions give
-$\phi_2(s)=3\phi_1(3s/2)\le3\phi_1(s)$, so
-$3F_1(s)+s^2\ge F_2(s)$.
+so any allowed split suffices by monotonicity. At one the children
+alone suffice. The two fields satisfy
+$\phi_2(s)=3\phi_1(3s/2)\le3\phi_1(s)$, giving $H_2(s)\le3H_1(s)+s^2$.
 
-For a tiled box suppress its index and first reduce the lower bound
-to $v=\max(x,y,z)\le s$. Then
+For each box put $v=\max(x,y,z)\le s$. Then
 $$
- F(v)+wxz\ge\phi(s)xyz .
+H(v)+wxz=\phi(v)v^3-w(v^2-xz)\ge\phi(v)xyz\ge\phi(s)xyz
 $$
-Indeed $v^3-xyz\ge v(v^2-xz)$ and $v\phi(v)\ge w$. This pays the
-difference between a full padded output and the useful part. Sum over
-the boxes, use $\sum_i x_i y_i z_i=s^3$, and subtract $ws^2$ exactly
-once. This proves the claim by induction on the tree.
+by $v^3-xyz\ge v(v^2-xz)$ and $v\phi(v)\ge w$.
+Sum over the boxes and subtract $ws^2$ once.
+
+## One replacement without a circuit table
+
+For the real split, stop and pad subfamily, a single 48-way step over
+optimally stopped children already saves at least **1.62%** against
+standard Strassen and **1.53%** against Winograd from order 4,096.
+Section 5 of the [paper](../manuscript/balanced-products.pdf) derives
+these numbers from $H$ and the 410-gate certificate alone. It allows
+the reference and its children to choose the stopping depth. The larger
+bounds above use the following additional circuit data.
 
 ## Explicit upper bound and extension to all larger orders
 
@@ -131,24 +134,30 @@ Let $U_w(n)$ be the cost of the following candidate.
 * From 49,149 use the [balanced order-four formula](balanced-strassen.md)
   with $m=\lceil n/4\rceil$ and bill $48U_w(m)+410w m^2$.
 
-The [integer verifier](strassen_bound.py) checks the table digest and
-tests $U_w(n)\le(1-\delta)F(n)$ at each covered finite order. It uses
-the largest listed reduction $\delta$ applicable there. All these
-orders exceed $q$. Move the quadratic term to the left and take
-57th powers of positive numbers. The right side then uses only
-$\gamma^{57}=(bq+w(c-1))^{57}/q^{46}$ and $n^{160}$.
+The [integer verifier](integer_depth.py) uses the [table builder](strassen_bound.py),
+including its digest check. For each starting order it maximizes
+$U_w(n)/H(n)$ through 49,148. Multiplication of $D(n)$ by $8^j$
+gives $7^j n^2(bn+a2^j)$, so all comparisons use integers.
 
-For the last step, $m\ge12{,}288$, so each child already has the
-strongest reduction in its column. This is why the finite interval
-continues through $4(12{,}288-1)$. Since $n\ge4m-3$ and $n\le4m$,
+Put $\lambda=205/16=410/(48-16)$ and $V(n)=U_w(n)+\lambda w n^2$.
+For the entire band $12{,}288\le m\le49{,}148$, the verifier also
+checks $V(m)\le\alpha D(m-1)$ with
 $$
- \frac{F(n)-48F(m)}{m^2}
- \ge\gamma m^{p-2}\big[(4-3/m)^p-48\big]+32cw.
+\alpha=(7419,7710,8206,7718,8036,8493)/10000
 $$
-The verifier proves $\gamma>3w$, $m^{p-2}>800$ and
-$(4-3/m)^p>48.9$ already using $m\ge4097$. Every listed $\delta$
-is at most $0.26$. Hence $(1-\delta)(F(n)-48F(m))\ge410wm^2$,
-which proves the required upper bound at $n$.
+in column order. For larger $n$ write $m=\lceil n/4\rceil$. Then
+$$
+ V(n)\le48V(m),\qquad D(n-1)\ge49D(m-1)
+$$
+because $n\le4m$ and $n-1\ge4(m-1)$. Thus for every $k\ge0$ and
+$n\ge12{,}287\cdot4^k+1$ the ratio $V(n)/D(n-1)$ is at most
+$\beta=\alpha(48/49)^k$. Indeed $m-1=\lfloor(n-1)/4\rfloor$,
+so there are at least $k$ steps before reaching the checked band.
+Since $\lambda\ge\beta c$, subtracting $\lambda w n^2$ gives
+$U_w(n)\le\beta H(n)$. The first step alone covers all rows
+through 12,288 beyond the finite check. Each further step improves
+the bound. This argument concerns arithmetic. The measured GPU
+schedules stop at large dense leaves.
 
 ## Verification
 
@@ -159,5 +168,5 @@ third handles the new comparison and the induction constants.
 ~~~sh
 python3 -B -S check_pairs.py
 python3 -B -S select_pairs.py
-python3 -B -S strassen_bound.py
+python3 -B -S integer_depth.py
 ~~~
