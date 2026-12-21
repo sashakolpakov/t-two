@@ -4,6 +4,38 @@ How many real operations suffice to multiply two arbitrary dense $n\times n$ mat
 
 ## What survives at practical orders?
 
+### Moving the input layout through the tensor
+
+A new GPU implementation groups the 2,234 products of an order-16
+LITA variant by shifts of two templates on seven labels. We proved
+that the fragment permutation can be done once at the shared input
+maps. This preserves every arithmetic operation and gave identical
+output hashes. At 8,192 the move saved **5.73%** in paired GPU time
+against the same calculation with per-batch permutations.
+
+The table compares that implementation (Early) with optimized
+register Strassen (RS) on one Apple M5. Both use the same FP32
+register microkernel at different final leaf sizes. Each size has
+18 paired rounds over three inputs. Times are separate medians.
+Savings use within-round ratios. Negative savings indicate a loss.
+
+| Order | Early GPU ms | RS GPU ms | Early ops saved | Paired GPU saved | Wins |
+|---:|---:|---:|---:|---:|---:|
+| 4,096 | 73.96 | 63.51 | 17.56% | −16.13% | 0/18 |
+| 6,144 | 194.05 | 184.11 | 17.90% | −5.07% | 2/18 |
+| 8,192 | 407.02 | 412.38 | 18.07% | 2.11% | 10/18 |
+
+Against three-level Strassen, Early saved **24.98% of arithmetic
+and 5.23% of GPU time** at 8,192. The separate balanced tensor RG
+was fastest in that session at 393.87 ms. RG and RS share both
+leaf size and register kernel. RG's paired GPU savings over RS at
+8,192 ranged from 0.92% to 5.19% across four experiments. The
+current data support a small, size-dependent advantage.
+
+[Proof, measures and reproduction](matrix-multiplication/plane-trials.md) ·
+[Paper](manuscript/balanced-products.pdf) ·
+[All paired layout comparisons](matrix-multiplication/fragment-trials/summary.csv)
+
 ### Giving both methods a final split in registers
 
 **The advantage against the fastest Strassen control is small.**

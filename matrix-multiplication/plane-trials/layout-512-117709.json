@@ -1,0 +1,468 @@
+{
+  "buffer_bytes": {
+    "a": 1048576,
+    "b": 1048576,
+    "out": 1048576,
+    "tmp0": 1339392,
+    "tmp1": 1339392,
+    "tmp2": 1339392,
+    "tmp3": 589824,
+    "tmp4": 589824
+  },
+  "build": [
+    "clang++",
+    "-std=c++17",
+    "-O2",
+    "-fobjc-arc",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "Metal",
+    "-framework",
+    "MetalPerformanceShaders",
+    "native.mm"
+  ],
+  "cohort": "layout",
+  "device": "Apple M5",
+  "driver_sha256": "84fa52018fc645a956f1e7492bc25359ae9a0c806433dc2efd5029dec174b34a",
+  "end": "2026-12-21T22:58:28.370469+00:00",
+  "errors": {
+    "contiguous": {
+      "entries": 262144,
+      "max_abs": 0.0009603500366210938,
+      "passed": true,
+      "relative_frobenius": 4.709794245724944e-06,
+      "sha256": "0447427a95b6546a61cd9d1e6e7a282bad960287294bea26fc58dffa2d4fdfad"
+    },
+    "framed": {
+      "entries": 262144,
+      "max_abs": 0.0006198883056640625,
+      "passed": true,
+      "relative_frobenius": 2.9496896040336284e-06,
+      "sha256": "e6d40acc0e8115fee830cd14b5c6ee514bda9536594c3749ffc00bf780a37bd3"
+    },
+    "incident": {
+      "entries": 262144,
+      "max_abs": 0.0011196136474609375,
+      "passed": true,
+      "relative_frobenius": 4.733811641552764e-06,
+      "sha256": "ba91de486ba16a324ba9e436e3de312b1940afcc7e0e352a67de797a1c3950b3"
+    },
+    "ss22142": {
+      "entries": 262144,
+      "max_abs": 0.0,
+      "passed": true,
+      "relative_frobenius": 0.0,
+      "sha256": "8dc07b4d70531aeb71739f3a23992b10e829c76d187d1df394d8525956cb459d"
+    }
+  },
+  "free_pct_before": 47,
+  "inputs": {
+    "a": "c47cd4bbe684004f601b94e176c1a20917ef9b3a4312c98025c605df82222d0b",
+    "b": "7db314300b9a32720e074da401d4308ba23deab73a91a6f00b13f2191986015c"
+  },
+  "integer": true,
+  "labels": [
+    "ss22142",
+    "contiguous",
+    "incident",
+    "framed"
+  ],
+  "limit": 0.0002,
+  "max_threadgroup_memory_bytes": 32768,
+  "metal_fast_math": false,
+  "mps_allow_reduced_precision": false,
+  "n": 512,
+  "numpy": "2.4.4",
+  "order": [
+    [
+      "framed",
+      "incident",
+      "contiguous",
+      "ss22142"
+    ],
+    [
+      "ss22142",
+      "contiguous",
+      "incident",
+      "framed"
+    ],
+    [
+      "incident",
+      "ss22142",
+      "framed",
+      "contiguous"
+    ],
+    [
+      "contiguous",
+      "framed",
+      "ss22142",
+      "incident"
+    ]
+  ],
+  "os": "Version 26.4.1 (Build 25E253)",
+  "pair_positions": [
+    0,
+    1,
+    4,
+    5,
+    8,
+    9,
+    12,
+    13,
+    2,
+    3,
+    6,
+    7,
+    10,
+    11,
+    14,
+    15,
+    16,
+    17,
+    20,
+    21,
+    24,
+    25,
+    28,
+    29,
+    18,
+    19,
+    22,
+    23,
+    26,
+    27,
+    30,
+    31
+  ],
+  "plan_sha256": "3a375958ceeaaec60d82ca0ea0f6a54fb512aec8d2dc7ba0f8ab506b2b9d7a50",
+  "profile": null,
+  "recommended_max_working_set_bytes": 19069665280,
+  "samples_ms": {
+    "contiguous": [
+      2.729499712586403,
+      2.7030417695641518,
+      2.729250118136406,
+      2.7045002207159996
+    ],
+    "framed": [
+      2.455249894410372,
+      2.4496251717209816,
+      2.4521667510271072,
+      2.447875216603279
+    ],
+    "incident": [
+      2.364541869610548,
+      2.3593753576278687,
+      2.3515834473073483,
+      2.367749810218811
+    ],
+    "ss22142": [
+      0.7284581661224365,
+      0.7287082262337208,
+      0.7275831885635853,
+      0.7280833087861538
+    ]
+  },
+  "seed": 117709,
+  "shaders": {
+    "contiguous.metal": "cad87bb23a9d1e127f193447852470b92bba70426c97b35b0431dd9dee9b6340",
+    "framed.metal": "723dd703eca171005899c796734614930278f130399fe095663fabcbd0bd430b",
+    "incident.metal": "c7f4586a04da6bf52386bcc805f1e1b667297420bac859d55a496ad6dfad4e21",
+    "ss22142.metal": "08c57d33f9bd43f2333bc44fd1dea507590e082ccd9f471d01cb28a02cfe6216"
+  },
+  "sources": {
+    "affine_planes.py": "deba7366431d643811f308a7e83ee3cb3292b03ba88fe53f159f824cd43f93d4",
+    "balanced_duel.py": "ad980a5eacfef67deeee8273f5cd08edf58999d548f4bfd13fa15d269ce70598",
+    "blocked_bench.py": "62c88c697d9733d6adc42048b049b095b187bafe685d5a0f9d3f121737d5ccb3",
+    "center_origin.py": "870c73869e1c64563ca73b03d49b25f109fc8713bebcee695b662dfff6f24ded",
+    "check_printed.py": "67b830ae19f8f1a2a5d8aed0e4f43a5014666f1b3c8087449bb5859195eb89f8",
+    "circuits": "4649bc07f1ee3f1484097aba127ab51bc55f597e346cf7f2683c8dabef5c3778",
+    "cycle_control.py": "37569ca1e35c0276f4f13d05b75f3abceee6b92bc873eb361d1b61c088fad6a9",
+    "cycle_eight.py": "d4b534e2129076db22e28f5c48c02b453a6b5ce4b68b6d1bb239fda9448fbc48",
+    "cycle_gpu.py": "ee32acbbdc7ea0d45b0aba821d10373eb2eec2ac813d062588b70a89562c1fd7",
+    "cycle_metal.py": "36792420d3c1a58d5a2a48bd430809c49f813fb3262c0aa8f5da83036b173d6b",
+    "cycle_native.py": "4f903cc9b4c98c03a3686e982c72d51a3a0bd47451dfcdcb9ef5232b43fd716d",
+    "cycle_patch.py": "b9b929071314cd38220b55ba9094ce102fd6d969ec20d14820bb4e4d4ec683a6",
+    "cycle_trials.py": "293bdb156ff5b5e2330d2e220b521439b321298a097d8a4d4af199b2923333df",
+    "face_metal.py": "b58b920de659947f85143e7f58ec8346f528b95b8b7d544adb64c8e7ca8c0964",
+    "lift_moments.py": "c32fe70aaf0e3736070c99985a90914750372ea26441995ef468456df1f8ae5c",
+    "native_runner.mm": "84fa52018fc645a956f1e7492bc25359ae9a0c806433dc2efd5029dec174b34a",
+    "orbit_maps.py": "d741f990e72521a88de742ee70704946e16056402d24c97e9081fc6e99e4bcff",
+    "path_shear.py": "c94957625f64c7c63efdd8b22585b87cbb586e0f85430bcdc6566d96e9bf7db5",
+    "plane_metal.py": "d6a453453216ce3939b66f9bfc262e1c0472106275b0ec53fec19fe9a880f0b5",
+    "plane_trials.py": "3dccfd023c762c98d69fca42b82884cb07e63595d8eb8a83cbdb323c602ea2e6",
+    "practical_bases.py": "3561d06c683321dde50fff999453d86dcc2a00def89428adaf75eb899091255f",
+    "preweighted_boundary.py": "0be89e5429f9ac5142e9db728a549d9de44f27b8c000dbb4d38aa20683eba76c",
+    "rank_duel.py": "bc70bb8b8d1f7f9f3531fd69c725cbb64a82da96ac92aa1ace333aa4645601a0",
+    "real_tiles.py": "994f076bdfef6c522e0983b5adb39c06e6f284a07bf57c7b1e65f6bf1b56961e",
+    "register_leaf.py": "d71b8234a2605d9f9bd1b7af0b68cb4bd884fca1a27d79ce17f83590dd3645ff",
+    "register_trials.py": "f8b6807f589475a8b0fead3cff2b9e0ad3253847f4a0b3394dbb8c6ac54ce3cb",
+    "shared_lift.py": "0ff6d3a2acaa200920b8fad31b53a87ebf5ba001f08e1c415fecaeec3ef78d9c",
+    "shear_potential.py": "88a0f07c57186029e182c29a91c5c777215b40f4c2cc88e78729af014886d306",
+    "stream_gemm.py": "d243c1bc377985de3c8dd3cdc4fe56690103ccdbd478983b2ffe53ba4e1c18fb",
+    "tile_bench.py": "e372b3c18e60bc2edff1aa0a848e26ca2906db262cdaadf27734f60b2276b7bb",
+    "tile_maps.py": "dcd0d7ec3fc528d51549a6d9e6fdfccd422ed84b95d08667068405d1cc45a65a",
+    "vendor_gemm.py": "69f0d7b991a6b90de851f4d3ce3d0855b24cc7eba34147e664c3cae56ef2917d",
+    "weighted_lita.py": "9189fbb0ea9b68b846b0d7c611f0557fa78e9fe52affef296f41fa0534d56c50",
+    "zero_section.py": "b8b4d9155488627deeee02241ba5b4ccbf59047f3e147d3fa763ce5ddde7693d"
+  },
+  "start": "2026-12-21T22:58:28.244032+00:00",
+  "stats": {
+    "contiguous": {
+      "forward": [
+        5027,
+        4726,
+        4726
+      ],
+      "inner_maps": 0,
+      "leaf": 32,
+      "linear": 16851968,
+      "map_words": 14991360,
+      "products": 73203712,
+      "tiles": 2234,
+      "total": 160971776,
+      "widths": [
+        [
+          134,
+          125,
+          108,
+          140,
+          117,
+          146,
+          108,
+          123,
+          99,
+          102,
+          88,
+          83,
+          78,
+          68,
+          55,
+          55
+        ],
+        [
+          134,
+          125,
+          108,
+          140,
+          117,
+          146,
+          108,
+          123,
+          99,
+          102,
+          88,
+          83,
+          78,
+          68,
+          55,
+          55
+        ],
+        [
+          134,
+          125,
+          108,
+          140,
+          117,
+          146,
+          108,
+          123,
+          99,
+          102,
+          88,
+          83,
+          78,
+          68,
+          55,
+          55
+        ]
+      ]
+    },
+    "framed": {
+      "forward": [
+        5027,
+        4726,
+        4726
+      ],
+      "inner_maps": 0,
+      "leaf": 32,
+      "linear": 22455296,
+      "map_words": 16732160,
+      "products": 73203712,
+      "tiles": 2234,
+      "total": 166575104,
+      "widths": [
+        [
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          55,
+          55
+        ],
+        [
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          55,
+          55
+        ],
+        [
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          55,
+          55
+        ]
+      ]
+    },
+    "incident": {
+      "forward": [
+        5027,
+        4726,
+        4726
+      ],
+      "inner_maps": 0,
+      "leaf": 32,
+      "linear": 16851968,
+      "map_words": 13586432,
+      "products": 73203712,
+      "tiles": 2234,
+      "total": 160971776,
+      "widths": [
+        [
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          55,
+          55
+        ],
+        [
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          55,
+          55
+        ],
+        [
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          55,
+          55
+        ]
+      ]
+    },
+    "ss22142": {
+      "init_add": 2458624,
+      "inner_maps": 9834496,
+      "leaf": 32,
+      "outer_maps": 6856704,
+      "products": 78675968,
+      "tiles": 2401,
+      "total": 174043136
+    }
+  },
+  "submit_ms": {
+    "contiguous": [
+      3.682667,
+      3.581209,
+      3.688041,
+      3.56725
+    ],
+    "framed": [
+      3.612834,
+      3.34025,
+      3.431417,
+      3.229958
+    ],
+    "incident": [
+      3.327417,
+      3.083125,
+      3.528083,
+      3.134959
+    ],
+    "ss22142": [
+      1.19875,
+      1.228208,
+      1.979292,
+      1.0105
+    ]
+  },
+  "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+  "threads_per_threadgroup": 256,
+  "timing": "GPU command buffer end minus start time, milliseconds",
+  "warmup_order": [
+    "contiguous",
+    "framed",
+    "incident",
+    "ss22142"
+  ],
+  "warmups": 1
+}
