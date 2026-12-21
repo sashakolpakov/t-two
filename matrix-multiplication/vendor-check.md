@@ -1,5 +1,10 @@
 # Where the GPU gain survives
 
+The [subsequent head-to-head trials](balanced-strassen.md) test a
+different, balanced 48-product formula inside the outer split. They
+give a small measured lead over standard Strassen at 8,192. The
+results below use seven-product factors throughout.
+
 All GPU tables give **median milliseconds for one full matrix product**
 on the same Apple M5. Each percentage uses the control in that row.
 A positive percentage means less elapsed time. Controls include the

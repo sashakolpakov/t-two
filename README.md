@@ -4,6 +4,37 @@ How many real operations suffice to multiply two arbitrary dense $n\times n$ mat
 
 ## What survives at practical orders?
 
+### Direct comparison with Strassen
+
+**At real order 8,192 on an Apple M5, the balanced 336-product
+kernel beat three levels of standard Strassen in 27 of 32 paired
+rounds.** The median paired GPU time saving was 2.25% and relative
+Frobenius error fell by 29%. Both kernels use seven batches of FP32
+MPS products. The Lille identity cuts the number of products per
+batch from 49 to 48. A compatible basis change halves the modeled mean-square error
+relative to the two standard digits it replaces.
+
+| Order | Paired GPU time saved | Wins | Relative error reduction |
+|---:|---:|---:|---:|
+| 4,096 | −0.63% | 15/32 | 28.9% |
+| 6,144 | 1.18% | 23/32 | 29.0% |
+| 8,192 | 2.25% | 27/32 | 29.0% |
+
+The time advantage is inconclusive at 4,096. Using a three-point
+outer digit instead cut error by about 41% at a small time penalty.
+[Full timings, exact gauge certificate and error proof](matrix-multiplication/balanced-strassen.md)
+
+**Total arithmetic across all orders** gives a larger gap using the
+full tensor and torsor circuit collection. At every integer order from
+4,096 the guaranteed reductions against the defined standard Strassen
+family are **19.14% real and 13.60% complex**. At every order from
+8,192 they are **22.62% and 20.49%**. The reference can choose
+its stopping depth and tile the boundary. The proof includes separate
+comparisons with 15- and 12-addition steps.
+[Theorem, control family and exact checks](matrix-multiplication/strassen-bound.md)
+
+### Earlier comparison with classical blocking
+
 **Native GPU comparison on Apple M5.** A three-layer seven-product
 split keeps large dense leaves on Apple's MPS engine. Median GPU
 milliseconds for full real FP32 products, including all transforms,
