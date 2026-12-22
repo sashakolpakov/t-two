@@ -1,6 +1,6 @@
 # A local obstruction to shortening the scalar formula
 
-Consider the square commutative formula in the [project README](../README.md), with $n\ge3$ over $\mathbb C$. Select two or three multiplication gates. Keep all other gates and their output coefficients fixed. **The same outputs cannot be recovered using fewer products in place of the selected gates**, even allowing arbitrary complex linear forms in all the input entries and arbitrary linear recombinations of the replacement products.
+Consider the square commutative formula in the [research archive](../RESEARCH.md), with $n\ge3$ over $\mathbb C$. Select two or three multiplication gates. Keep all other gates and their output coefficients fixed. **The same outputs cannot be recovered using fewer products in place of the selected gates**, even allowing arbitrary complex linear forms in all the input entries and arbitrary linear recombinations of the replacement products.
 
 Write $q_t$ for the quadratic polynomial computed by gate $t$, and $w_t$ for its column of coefficients across the $n^2$ output entries. The contribution of the selected set $S$ is $\sum_{t\in S}w_t q_t$. We use the dimension of the span of its output polynomials and, where necessary, the rank of a quadratic form in that span.
 

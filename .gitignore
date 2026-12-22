@@ -8,3 +8,5 @@ __pycache__/
 /manuscript/*.fls
 /manuscript/*.fdb_latexmk
 /manuscript/*.synctex.gz
+
+/docs/_build/

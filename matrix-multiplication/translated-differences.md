@@ -40,7 +40,7 @@ Each of the $m(m-1)(m-2)$ ordered triangles uses one product. One further produc
 | 4 | 64 | 61 | 48 | 46 |
 | 5 | 125 | 121 | 93 | 85 |
 
-The savings over entrywise multiplication are $n-1$. All four prior bilinear bounds match or improve on the translated circuit. Only input-dependent products are counted. The curve supplies the evaluation basis, and the identity uses just its cardinal values, so any framed, unisolvent interpolation set of size $m$ gives the same counts. [Existing bounds and their sources](../README.md)
+The savings over entrywise multiplication are $n-1$. All four prior bilinear bounds match or improve on the translated circuit. Only input-dependent products are counted. The curve supplies the evaluation basis, and the identity uses just its cardinal values, so any framed, unisolvent interpolation set of size $m$ gives the same counts. [Existing bounds and their sources](../RESEARCH.md)
 
 The checker uses the basis $e_a-e_n$ for $0\le a<n$. In this basis all difference-form coefficients belong to $\{0,\pm1\}$. Run the following from the repository root to expand every coefficient of $\operatorname{tr}(ABC)$ at the four sizes. [Circuit and exact checker](translated_differences.py)
 
