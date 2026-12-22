@@ -37,7 +37,13 @@ def printed(filename):
 
 def verify():
     rows,coeff = printed("balanced-products.tex")
-    assert printed("labels.tex")==(rows,coeff)
+    # The short article prints the order-four circuit instead of the nine-grid tables.
+    root = Path(__file__).resolve().parents[1]/"manuscript"
+    def programs(name):
+        return re.findall(r"\\begin{verbatim}\n([ABC]\n.*?)\\end{verbatim}",
+                          (root/name).read_text(),re.S)
+    blocks = programs("balanced-products.tex")
+    assert len(blocks)==3 and programs("labels.tex")==blocks
     # Enumerate all 262144 words. Ordinary symbols are encoded as 3.
     words = np.indices((4,)*9,dtype=np.int16).reshape(9,-1)
     masks = [np.sum((words==s)*(1<<np.arange(9))[:,None],axis=0) for s in range(3)]

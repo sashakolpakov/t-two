@@ -1,6 +1,6 @@
 # Reproducing the paper
 
-Start with [How many labels does a matrix product need?](manuscript/labels.pdf).
+Start with [A Tensor–Torsor Approach to Matrix Multiplication](manuscript/labels.pdf).
 In the [technical reference](manuscript/balanced-products.pdf),
 Section 7 gives the six-torsor product, Section 11 counts the surviving
 terms and Section 17 describes the one-pass GPU experiment. The paper
@@ -17,6 +17,29 @@ cd manuscript
 latexmk -pdf -halt-on-error -interaction=nonstopmode labels.tex
 latexmk -pdf -halt-on-error -interaction=nonstopmode balanced-products.tex
 ```
+
+## Check the main comparisons
+
+The short paper uses two different constructions. From the repository
+root with Python 3.14.6 and NumPy 2.4.4, run the checks below without
+a GPU. The integer verification of the larger tensors can take a while.
+
+~~~sh
+cd matrix-multiplication
+python3 -B check_printed.py
+python3 -B check_grid_paper.py
+python3 -B cycle_bound.py | cmp - cycle-bound.json
+python3 -B check_cycle_gpu.py | cmp - cycle-gpu/summary.csv
+python3 -B -S check_wide_lift.py
+python3 -B check_wide_trials.py | cmp - wide-trials/summary.csv
+python3 -B check_confirmation_trials.py | cmp - confirmation-trials/summary.csv
+~~~
+
+The first three check the arithmetic argument, including the matching
+appendix programs. The fourth checks the [8,192 comparison](matrix-multiplication/cycle-gpu.md).
+The remaining checks cover the LITA lifts, the [wide schedule](matrix-multiplication/wide-trials.md)
+and the [fresh pairs below two GiB](matrix-multiplication/confirmation-trials/summary.csv).
+The timing checks audit the records. A new measurement requires Metal.
 
 ## Nine labels on the Apple M5
 

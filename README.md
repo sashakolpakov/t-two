@@ -1,18 +1,32 @@
 # t-two
 
-[Read the 17-page paper](manuscript/labels.pdf) ·
+[Read the 19-page paper](manuscript/labels.pdf) ·
 [TeX source](manuscript/labels.tex) ·
-[51-page technical reference](manuscript/balanced-products.pdf) ·
+[53-page technical reference](manuscript/balanced-products.pdf) ·
 [Reproduce the experiments](REPRODUCING.md)
 
-**How many labels does a matrix product need?** Six can pack eight
-block products. Nine can pack 27. At order 3072, nine saved 28% of
-the classical scalar multiplications and still took **10.02 times**
-as long as six on an Apple M5. The [paired measurements](matrix-multiplication/nine-trials/summary.csv)
-and [stage timings](matrix-multiplication/nine-profile/) show where
-the time went.
+## A Tensor–Torsor Approach to Matrix Multiplication
 
-## A separate result at 10,240
+**When do arithmetic savings over Strassen survive on a GPU?**
+
+A tensor decomposition tells us which sums to multiply. Cyclic
+translations let us arrange the sums so that several products can
+use them together. The paper follows two uses of that idea.
+
+* **Arithmetic.** For every integer order from 8,192 onward, a family
+  built from six cyclic torsors and a rank-48 outer step saves at least
+  **24.17%** against the specified standard Strassen trees, even when
+  children can stop independently.
+* **GPU time.** A cyclic schedule for a different tensor, the order-20
+  LITA lift, saved **10.83%** against two-strip Strassen at order
+  10,240 on an Apple M5. Both programs use Strassen in registers.
+
+The distinction matters. At 8,192 the six-torsor program beat deep
+Strassen by 27.95% yet took 6.03 times as long as three levels with
+MPS leaves. The [measurements](matrix-multiplication/cycle-gpu.md)
+explain why we looked for a schedule with larger products.
+
+## A one-pass schedule at 10,240
 
 [Raw confirmation runs](matrix-multiplication/confirmation-trials/)
 
@@ -63,7 +77,10 @@ It saves at least **1% of arithmetic at every power of two from 262,144**
 against the discounted full six-label cycle of Section 11.4 in the technical reference. The
 guarantee rises to **14% from 16,777,216**. At 4,096 the six-label
 cycle remains cheaper among these schedules. The large-order comparison
-counts operations. The GPU runs cover orders 192 through 3072.
+counts operations. The [GPU runs](matrix-multiplication/nine-trials/summary.csv)
+cover orders 192 through 3072. At 3072 nine took 10.02 times as long
+as six. The [stage timings](matrix-multiplication/nine-profile/) put
+most of the nine-label time in the input and output sums.
 
 ## What survives at practical orders?
 
