@@ -21,54 +21,53 @@
 \setlength{\parskip}{2pt}
 \setlength{\emergencystretch}{2em}
 \title{\color{ink}Balanced products and integer recursion depths\\[3pt]
-\large Arithmetic and perturbation bounds for dense matrix multiplication}
+\large From arithmetic bounds to GPU schedules for dense matrix multiplication}
 \author{Alexander Kolpakov --- Thanksgiving 2026}
 \date{}
 \begin{document}
 \maketitle
 \vspace{-2em}
 \begin{abstract}
-We prove that a construction on six cyclic torsors uses at least
-24.17\% fewer real arithmetic operations at every order $n\ge8192$
-than any tree of standard Strassen splits, rectangular tilings,
-padding and classical stops under explicit gate charges.
-At 8192 the saving is 27.03\% with identical $8\times8$ classical
-leaves on both sides. We prove a separate orbit minimum for a balanced
-order-four formula and a propagation bound with factor $48/49$.
-A GPU experiment uses this balanced formula with much larger leaves.
-At 8192 the timed pair differs by 1.83\% in arithmetic and by a
-median 3.25\% in paired GPU time. With hardware matrix instructions
-on both sides the full cycle saves 24.87\% of represented arithmetic
-after recomputation and 19.34\% in paired GPU time against full-depth
-Strassen. For larger leaves a restriction gives classical trilinear
-aggregation. At 8192 a paired implementation saves 25.22\% of GPU
-time against direct MPS but takes 10.56\% longer than three-level
-Strassen. We prove a sharp live-point bound for three labels.
-Giving both the balanced tensor and standard Strassen a final
-split in registers yields a 1.23\% paired GPU saving at 8192
-for the balanced tensor. Its arithmetic advantage in this
-matched family is bounded above by $1/49$. A separate order-sixteen
-lift uses seven shifts to group products. Moving a common fragment
-permutation to the shared input maps saves 5.73\% in paired GPU
-time at 8192. Against register Strassen this lift saves 18.07\%
-in arithmetic and 2.11\% in paired time at 8192 and loses time
-at 4096 and 6144. With cyclic groups of nine and ten labels
-the register lift saves 3.58\% and 7.56\% of paired GPU time
-at 9216 and 10240. For classical stops of contracted length
-at least 256, a shared input basis improves our uniform
-arithmetic saving from 8.13\% to 10.36\% from order 10240,
-even with free intermediate maps for the reference. This
-saving reaches 24.27\% from order 327680. At 8192 the best
-time in an eight-way test came from rescheduling the cyclic
-maps while keeping the original register basis. It saved
-2.93\% of paired GPU time against the fastest tested standard
-Strassen variant in that comparison. Selecting both programs
-on the other two input pairs gives a smaller $1.86\%$ saving
-on held-out runs at 8192. The 9216 and 10240 results are
-unchanged by this selection check.
+When is it worth doing an addition twice? In a dense matrix product,
+storing every shared sum can leave too little room for the products
+that use it. We give a schedule that retains 127 of 487 intermediate
+blocks on each input and rebuilds the others where they are needed.
+At order 10240 it fits in 1975 MiB, including both inputs and the
+output. On one Apple M5 we chose the loop settings for both
+methods, then tested three fresh matrix pairs against two-strip
+Strassen. The new schedule won 23 of 24 rounds and saved a median
+$10.83\%$ of GPU time in paired comparisons.
+The largest relative errors were $3.53\cdot10^{-5}$ for the new
+schedule and $7.29\cdot10^{-6}$ for Strassen in single precision.
+
+We also ask how far one can go by counting arithmetic alone. For
+every integer order from 8192 onward, a construction on six cyclic
+torsors saves at least $24.17\%$ against a specified class of standard
+Strassen trees. A finite enumeration explains why six labels are useful
+when eight block products share inputs. The GPU schedule uses a
+different identity. Keeping the two constructions separate lets us
+say which gains follow from algebra and which depend on the machine.
 \end{abstract}
 
 \section{Which operations change?}
+Suppose we have room for the two matrices and their product, but
+only a little more than that for intermediate results. We can cut
+the output into strips. Computing the next strip then means going
+back to some of the same input sums. Or we can work through the
+product once and decide, sum by sum, which ones deserve the space.
+At order 10240 this choice reversed the outcome of our comparison
+with Strassen. Section~\ref{direct} gives the two schedules and the
+measurements.
+
+There is a smaller question behind this example. Suppose a new
+formula replaces 49 products by 48. How large must each product be
+before the extra additions pay for themselves? We begin with this
+case because the answer can be checked by hand. We then let the
+competing algorithm choose its stopping depths, derive the six-label
+construction in Section~\ref{sixcase}, and return to the cost of
+moving intermediate results. The distinction between a block product
+and a scalar product matters throughout.
+
 Let $\st$ denote the standard seven-product split~\cite{strassen}.
 Write $A=(a,b,c,d)$ and $B=(e,f,g,h)$ in row-major order. The products are
 \[
@@ -1220,6 +1219,136 @@ section. The restriction proves no general minimum on the number
 of torsors. The integer checker \texttt{check\_pair\_limit.py}
 expands the split-pivot construction through $t=6$ and verifies
 the finite omission and independence checks.
+
+\subsection{Why six labels for eight block products?}\label{why-six}
+
+In Section~\ref{sixcase} we assigned two digits to each of three
+indices. That explains where the number six came from. It leaves
+open whether a more economical assignment would have worked just
+as well. We can answer a precise version of this question before
+choosing any weights.
+
+Take eight indexed rows. In each row partition the same set of
+labels into three nonempty omission sets of sizes $a,b,c$, fixed
+across rows. Choose a row separately for each slot. Write $P$ for
+the number of the $8^3$ ordered choices whose three selected sets
+partition the labels. Rows may coincide. The eight diagonal choices
+always count. A choice counted by $P$ may still cancel against another
+one. Thus $P-8$ counts the mixed terms we have left to deal with.
+
+\begin{theorem}\label{partition-min}
+The following minima hold, up to permutation of the slots.
+In the last row the eight edges in each slot must be distinct and
+two vertices must meet every edge of that slot. The vertices may
+differ between slots.
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Omission sizes & Minimum $P$ & Mixed terms\\
+\midrule
+$1,1,1$ &116&108\\
+$1,1,2$ &64&56\\
+$1,1,3$ &40&32\\
+$1,2,2$ &26&18\\
+$2,2,2$ &10&2\\
+$2,2,2$ with two covering vertices &16&8\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{theorem}
+
+\begin{proof}
+Here is a finite enumeration, including the reductions needed to
+repeat it. With at most five labels one slot is a singleton. Put
+it first. Rename labels so their multiplicities $m_i$ in that slot
+decrease weakly. For each partition of 8 into that many nonnegative
+parts, choose, separately for each $i$, a multiset of $m_i$ subsets
+of size $b$ of the other labels. These are the second omissions.
+Take complements of their unions with $\{i\}$ for the third.
+Every table occurs up to row and label permutations.
+
+Let $B_j,C_k$ be the resulting multiplicities of sets in the last
+two slots. For disjoint $j,k$, put $W_{jk}=m_i$ for the unique
+remaining label $i$. Put $W_{jk}=0$ otherwise. The choice of rows
+is independent, so $P=B^TWC$. To make the count reproducible,
+start with a bound of 513. List the weakly increasing frequency
+tuples in lexicographic order, reverse each tuple to get $(m_i)$,
+and skip a tuple when $\sum_i m_i^2$ reaches the current bound.
+Indeed, choosing the same row twice in the last two slots already
+gives that many choices. Minimize over the remaining multisets.
+The four rows of the table require respectively 292, 7629, 89058
+and 1613820 evaluations. For example, a minimizer for $(1,2,2)$
+uses the following rows with the indicated multiplicities.
+\[
+\begin{array}{c|ccccc}
+\text{first}&0&1&2&3&4\\
+\text{second}&12&03&04&14&23\\
+\text{third}&34&24&13&02&01\\
+\text{multiplicity}&2&2&2&1&1
+\end{array}
+\]
+
+Now take six labels with omissions of size two. Repeating an edge
+in any slot produces two mixed choices by exchanging that slot
+between the two rows. To exclude $P<10$ we can therefore take
+eight distinct edges per slot. Form all $\binom{15}{8}=6435$
+families of eight edges. For the first family keep only the
+lexicographically least member of each orbit under the 720 label
+permutations. This leaves 24 representatives. Try every second
+family for each of them.
+
+For a disjoint pair $x,y$ of edges from the first two families,
+enter $(x,y)$ on the list for the complementary edge $z$. Choosing
+eight third edges gives a cost equal to the sum of their list
+lengths. To form the diagonal rows we must select one pair per list,
+using each first and second edge exactly once. A cost below ten
+requires seven lists of length one. For each choice of seven such
+lists discard it if either coordinate repeats. The remaining first
+and second edges must be disjoint and the list for their complement
+must have length at most two. None of the $24\cdot6435$ cases
+admits such a completion.
+
+For the upper bound use the following table. Codes are written as
+$c_0+2c_1+4c_2$ in the notation of Section~\ref{sixcase}.
+\[
+\begin{array}{c|rrrrrrrr}
+\text{row}&0&1&2&3&4&5&6&7\\
+\hline
+O_0&01&02&12&03&13&34&25&45\\
+O_1&23&14&34&15&25&05&04&01\\
+O_2&45&35&05&24&04&12&13&23\\
+\text{code}&0&1&2&5&3&4&6&7
+\end{array}
+\]
+The only mixed choices are $(2,6,1)$ and $(4,5,3)$. Their codes
+differ in each slot precisely in the bit ignored by that slot.
+The permutation $(2\ 3)(4\ 5)$ carries the three omission sets of
+each source row to those of the corresponding target row. Order
+the digits increasingly in each source row and carry this order to
+its target. Negating both input contributions of row 2 preserves
+the diagonal and reverses one mixed sign. Thus the ten-term example
+also gives a matrix product.
+
+Finally, two covering vertices meet nine edges in all. Deleting
+one leaves two types up to relabeling, according as we delete the
+edge joining the vertices or an edge to an outside vertex. Form
+the 135 distinct families by trying every pair of vertices and
+every deletion. Fix either type in the first slot and try all
+$135^2$ choices for the other two. For each choice sort the eight
+lists above by length. Visit them in that order, branching over
+every pair that uses neither a previously used first edge nor a
+previously used second edge. Keep the sum of the list lengths
+only if all eight lists can be visited. The least sum is 16,
+attained by Section~\ref{sixcase}.
+\end{proof}
+
+Why accept eight mixed terms when we can get away with two?
+A sum of leaves omitting a common label is independent of the
+coordinate at that label. Two covering vertices let us form
+two such sums and combine them only at the end. The extra mixed
+terms buy this freedom in the linear maps. The theorem concerns
+the partition test. It gives no lower bound on tensor rank.
+
 
 \section{One split in GPU registers}\label{registers}
 
@@ -2640,6 +2769,570 @@ reversal between the two 8192 experiments shows that these data
 do not identify a unique transition order. Against the broader
 reference, the cyclic choice loses at 8192 in both experiments
 and wins at both larger orders.
+
+\section{Two binary digits in one register tile}
+\label{twoinner}
+
+A single $32\times32$ output tile has sixteen $8\times8$ fragments.
+The previous program used four independent seven-product digits
+for every 16 positions of the contraction. In 32 positions it thus
+used 56 fragment products. A tensor square takes only 49. This
+raises a storage question, since a direct expansion also needs
+49 persistent accumulators. We give a realization with 28.
+
+\subsection{Seeding the second contraction}
+Number the seven products from one in the order of Section~1.
+For $p=(p_1,\ldots,p_7)$ define
+\[
+ T=p_1+p_3+p_4,\qquad
+ D(p)=(T+p_7,p_3+p_5,p_2+p_4,T+p_6).
+\]
+In the usual output order this is
+$(C_{11}+C_{12},C_{12},C_{21},C_{22}+C_{21})$.
+The decoder costs six sums, followed by two differences to restore
+the original coordinates. We apply $D$ independently on both digits
+and restore the two coordinates only after both applications.
+
+Index the sixteen fragments by a high and low quadrant, each in
+row order. Each two-bit row and column address has its most
+significant bits in the high quadrant. On both inputs take $S$
+from Section~\ref{horizontal} in the low quadrant. In the high
+quadrant take
+\[
+ H(a,b,c,d)=(a,u,v,w)=(a,a+b,c+d,a+d).
+\]
+These maps act on separate digits and commute. Each is invertible.
+To distinguish the slots we use the same letters afresh in each
+column of the following table. The entries are four-vectors indexed
+by the low quadrant.
+
+\begin{center}\small
+\begin{tabular}{lcll}
+\toprule
+Pass & High products & Left forms & Right forms\\
+\midrule
+I & $1,3,4$ & $w,a,w-a$ & $w,u-w,v-w$\\
+II & $7,5,2,6$ & $u-w,u,v,v-w$ & $v,w-a,a,u$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{theorem}\label{twopass}
+There is a two-pass evaluation with 28 persistent fragment
+accumulators per SIMD group, 49 fragment multiply-accumulates
+and 66 fragment additions per 32 contraction positions. Closing
+the result in the original coordinates takes 54 further fragment
+additions per output tile.
+\end{theorem}
+\begin{proof}
+Write $P_i$ for the vector of seven low product accumulations at
+high index $i$, summed along the whole contraction. Pass I needs
+$3\cdot7=21$ accumulators. Form $T=P_1+P_3+P_4$ componentwise
+overwriting $P_1$. Keep $P_3,P_4$ and copy $T$ once. Start the
+four pass II vectors at $(T,P_3,P_4,T)$ in the displayed order.
+Adding their products gives exactly the four high $D$ coordinates
+in each low channel. This uses linearity and the fact that the same
+low product index refers to the same decoder in all high channels.
+Apply $D$ on each of the four remaining seven-vectors. The output
+operations so far number $2\cdot7+4\cdot6=38$.
+Restoring each of the two digits takes $4\cdot2=8$ differences.
+
+Each input requires three nontrivial high forms on four low
+coordinates and three further low forms on seven high groups.
+This gives $12+21=33$ additions per side. The seven directions
+of Section~\ref{horizontal} are pairwise nonproportional. The
+49 ordered tensor products are also pairwise nonproportional,
+since proportional nonzero pure tensors are proportional factor
+by factor. Sixteen initial forms can therefore save at most
+sixteen of the 49 directions. This proves minimality of 33 for
+these input forms when the basis is supplied.
+\end{proof}
+
+This peak counts accumulation vectors only. Operands, temporary
+values and any compiler spills are extra. Pass I reads two high
+groups in the left operand and three in the right. Pass II reads
+three and four respectively. The total is twelve groups instead of
+eight. A single pass can instead use $S$ on both digits, spend the
+same 66 input additions, keep all 49 accumulators, and close with
+$7\cdot6+4\cdot6+16=82$ additions.
+
+\subsection{A comparison allowing 128-wide stops}
+
+Let $k=4t$ be the block side of an order-$b$ lift. Each operand
+is transformed in two stages, first within adjacent columns of
+fragments and then in high quadrants. In the second stage $H$
+uses the diagonal partner for the last entry. In the implementation
+the lanes hold four adjacent columns from two rows differing in
+the high bit. Thus the group contains every partner required in
+both stages. Counting even the discarded sums costs $4n^2$ for
+the two raw inputs at $n=bk$. If done in per-product packing,
+the charge becomes $4R_bk^2$. By the commutation of Section~\ref{horizontal}
+either placement gives the same real product.
+
+For the two-pass circuit the complete price at $n=bk$ is
+\[
+ (L_b+4b^2)k^2+
+ R_bt^2\left(98t+66\lceil t/8\rceil+54\right).
+\]
+It includes an addition for each multiplication. Twenty-one of the
+49 accumulations start at zero and the rest start at previous sums.
+For a single pass replace 54 by 82. The two-pass cost drops further
+if we restore the two digits at the final output after applying
+the outer linear decoder. Then replace 54 by 38 and $4b^2$ by
+$6b^2$. The implementation tested below restores in registers.
+
+\begin{center}\small
+\begin{tabular}{rrrrr}
+\toprule
+$n$ & In registers & After outer decoder & $n^2F_{128}(n)$ & In-register saving\\
+\midrule
+8192&504344281088&503892869120&491528110080&$-2.61\%$\\
+9216&683541135360&682917232640&700156493568&$2.37\%$\\
+10240&900642177024&899805937664&960768793600&$6.26\%$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here six standard levels with all intermediate maps free attain
+the tabulated lower bound at each order. At 8192 the two-pass
+bill exceeds that reference.
+
+\begin{theorem}
+At every integer order from 10240 the two-pass construction with
+register restoration saves at least $3.58\%$ against every tree
+of Lemma~\ref{largefloor} with $m=128$. Deferring restoration
+gives at least $3.67\%$. The candidate contractions also have
+length at least 128.
+\end{theorem}
+
+\begin{proof}
+Choose $r$ so $q=n/2^r\in[10240,20480)$ and apply $r$
+exterior Strassen levels. On the four successive intervals with
+endpoints
+\[
+ 10240,\quad 14312,\quad 15360,\quad 16224,\quad 20480
+\]
+choose $b=20,28,30,32$, respectively. Use the ranks and map
+prices in Theorem~\ref{horizontalscaling} and let
+$k=\max(512,4\lceil q/(4b)\rceil)$.
+We charge only useful scalar positions of partial panels, including
+each actual multiplication's addition into its accumulator.
+Put $K=\max(512,q/b+4)$ and $\lambda=7/4$. In this interval
+\[
+ F_{128}(q)=\lambda^6\min\{q/32-1,\lambda\max(255,q/64-1)\}.
+\]
+As $k$ is a multiple of four, $\lceil k/32\rceil\le k/32+7/8$.
+Charging the exterior levels at most $6(bk)^2$ after normalization
+by $7^r$ gives the following bound on the ratio to the tree price,
+\[
+ \frac{K^2\big[L_b+u b^2+R_b(425K/256+v/64)\big]}
+      {q^2F_{128}(q)} ,
+ \qquad (u,v)=(10,447)\ \text{or}\ (12,383).
+\]
+The two pairs correspond to register and deferred restoration.
+On a sloping part the numerator divided by $q^3$ decreases,
+while $F_{128}(q)/q$ increases. On the plateau the bound is
+decreasing for constant $K$ and convex for affine $K$, being a
+positive combination of $q,1,1/q,1/q^2$ in the latter case.
+The two corners of $F_{128}$ are 14312 and 16384. Include the
+corner 16256 of $K$ for $b=32$. At the resulting ten endpoints,
+counting both choices where $b$ changes, the exact upper ratios
+are at most $0.9642$ and $0.9633$, respectively. The rational
+checks, a check of all $16^3$ coefficients and a replay of the
+emitted fragment arithmetic are in \texttt{two\_pass\_digit.py}.
+\end{proof}
+
+\subsection{Improving the uniform bound by changing the outer order}
+\label{step128}
+
+The preceding result concerns the same outer ranks as in the
+256-wide comparison. At the lower stop of 128 there is another
+option. Increase the outer order and use one register digit. This
+saves more arithmetic in a uniform guarantee. It may require a
+much larger number of separate outer products.
+
+\begin{theorem}
+Against every tree of Lemma~\ref{largefloor} with $m=128$, one can
+save at least $8.79\%$ from order 7168 with the repeated register
+panel charges, or $11.09\%$ if the two input maps of the last
+digit are each evaluated once. From order 229376 the respective
+guarantees are $22.92\%$ and $24.86\%$. Every final contraction
+in the proposed circuits has length at least 128.
+\end{theorem}
+\begin{proof}
+Choose $r$ with $q=n/2^r\in[7168,14336)$. Below $r$ exterior
+standard levels take an order-$b$ lift as in the table, with
+$k=\max(256,2\lceil q/(2b)\rceil)$ and $h=k/2$. Charge $2(bk)^2$
+for the input basis. For $P=\lceil h/16\rceil$ or $P=1$ the
+normalized ratio is at most
+\[
+ \frac{(L_b+8b^2)k^2+R_b h^2(14h+6P+8)}
+      {q^2 F_{128}(q)}.
+\]
+This includes the exterior price bound $6(bk)^2$. When $P=1$
+the seven input forms are stored and reused. The price still
+charges the first addition into zero in every dot product.
+No claim about the cost of storing these forms is assumed.
+
+\begin{center}\small
+\begin{tabular}{lrrrrr}
+\toprule
+Range of $q$ & $b$ & Checks & Limiting $q$ from right & Repeated & Stored\\
+\midrule
+$[7168,7584)$&28&8&7560&13.17\%&15.26\%\\
+$[7584,8100)$&30&9&8040&9.30\%&11.50\%\\
+$[8100,14336)$&32&98&8192&8.79\%&11.09\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last columns round savings down. The numerator is constant
+between consecutive multiples of $2b$ and the denominator is
+increasing. At the left endpoint and each such multiple $x$
+in the interval use $k=\max(256,2+2\lfloor x/(2b)\rfloor)$.
+This gives the price immediately to the right and also covers
+the point itself. The exact checks in \texttt{floor\_128.py}
+therefore suffice for all real $q$ in the interval, without rounding
+the lower bound to a grid.
+
+For $r=5a+s$, $0\le s<5$, substitute $a$ exterior order-32 lifts
+for $5a$ standard levels as in Theorem~\ref{horizontalscaling}.
+The same endpoints give $bk/q\le80/79$. After extracting
+$(14186/16807)^a$ the normalized surcharge is bounded above by
+\[
+ \frac{101979}{14186-1024}
+       \left(\frac{80}{79}\right)^2 \frac{1}{F_{128}(7168)}
+   <0.0011.
+\]
+At $n\ge32\cdot7168$ we have $a\ge1$, giving the two larger
+percentages. The resulting upper ratio tends to zero.
+\end{proof}
+
+These outer orders are arithmetic alternatives. The GPU comparison
+uses the order-20 schedule with its measured data layout.
+
+\subsection{Sharing signed paths in the outer tensor}
+
+There is a separate optimization available before changing the
+inner digit. In the order-$2d$ program number each run of twelve
+ordinary directed path terms from zero. For $i=0,1,2$ put
+$j=i+1\bmod 3$. The following four indices make a path.
+\[
+ i,\quad 3+i,\quad 9+j,\quad 6+j .
+\]
+On its three consecutive edges numbered $e=0,1,2$, the two forms
+in slot $e-i\bmod3$ agree up to signs $-,+,-$, respectively.
+The path stays within one batch. We verified this by comparing
+the signed gate identifiers on each tape for $d=8,9,10$. These
+are all the proportionalities for the given programs. Indeed,
+evaluating on two fixed integer inputs gives a different rational
+ratio for each distinct unsigned wire, with all denominators
+nonzero. The equalities follow from the gate identifiers alone.
+
+Thus every slot has $p=3d(d-1)$ pairs. No output pair also shares
+an input form. Store just one copy of each input form up to sign.
+Each vertex has degree at most two, so it has a singleton slot.
+Flipping that singleton if necessary makes the product of the
+three signs positive. For any terms with the same test wire the
+only contribution needed is now
+\[
+ A_1 B_1 + A_2 B_2
+   = [\,A_1\ \ A_2\,]\begin{bmatrix}B_1\\B_2\end{bmatrix}.
+\]
+The implementation continues the seven fragment accumulations
+across both contractions, then reconstructs once. This preserves
+the real identity and can change floating-point rounding.
+
+For $d=10$ the 3990 terms use 3720 distinct wires per slot.
+For $k=512$ each whole block occupies one MiB. Two fewer input
+writes, one fewer product write and one fewer adjoint read per
+pair save $4p=1080$ MiB of explicit array accesses in a complete
+product. This excludes routing information. The 32-wide leaf
+still reads both input arrays repeatedly. Counting those reads
+as well, the explicit volume drops from 154670 to 153590 MiB,
+or just $0.70\%$. The maximum batch size stays at 144, so no
+pool reduction follows. Relative to C2, removing the paired output
+addition and one reconstruction saves $p(k^2+8(k/2)^2)$ arithmetic
+operations, giving $988524314624$ in all. The signed checks and
+routing are in \texttt{path\_coalescing.py} and \texttt{path\_metal.py}.
+
+\subsection{Screening the prepacked kernels}
+
+We first isolated the register stage on one Apple M5. A batch of
+32 pairs at side 512 and a batch of six at side 1280 each used six
+balanced rounds, with the same Gaussian FP32 inputs for each method
+at its respective side. Each variant received its own precomputed
+input layouts. The times therefore exclude all basis changes on the
+inputs, the outer maps and the final external scatter. They are
+diagnostic batch times. Each warmup and post-timing replay agreed
+byte for byte. Against an FP64 product on all entries the largest
+relative Frobenius error over the individual matrices was below
+$1.59\cdot 10^{-6}$.
+
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+Leaf & Unroll request & 512 batch ms & 1280 batch ms\\
+\midrule
+One digit &1&4.535&7.540\\
+One digit &2&4.071&7.673\\
+Square, raw forms &1&4.545&7.909\\
+Square, $S,S$ &1&4.429&7.182\\
+Two passes, $S,H$ &1&4.265&7.276\\
+Two passes, $S,H$ &2&4.135&7.790\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here and below ms columns give separate medians. At side 1280
+the single-pass square on precomputed bases wins five of the six
+pairs against the first row, but the median paired saving is
+only $0.71\%$. At side 512 it takes $4.09\%$ longer than the
+second row in paired comparisons. This motivates testing the
+square on both sides of a complete comparison, including the
+standard Strassen controls that use the larger blocks.
+
+\subsection{Pricing complete products at order 10240}
+
+Use the same FP32 register microtile on both sides. Three outer
+standard levels give 343 products at $k=1280$ and the cyclic
+schedule gives 3990 at $k=512$. The one-digit schedules retain
+the original input basis. In both square rows, form the new basis
+in packing for the standard tree and at the raw input maps for
+the cyclic schedule.
+
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+Construction & Cyclic & Standard Strassen & Arithmetic saved\\
+\midrule
+One register digit &988736651264&1318879232000&25.03\%\\
+Single-pass square &902472597504&1202059468800&24.92\%\\
+Two passes vs single-pass square &900642177024&1202059468800&25.08\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first two rows match the register algorithm. The last compares
+two choices of schedule for the square. The contraction lengths
+in both square rows are 128 for the cyclic and 320 for the
+standard construction.
+For a different comparison, six standard levels under the classical
+stop convention cost $978210534400$, so the cyclic two-pass saving
+is only $7.93\%$. Seven such levels cost $869032262400$ and are
+cheaper by arithmetic count. The percentage depends on the stated
+comparator.
+
+\section{Which sums should we keep?}\label{direct}
+
+At order 10240 the storage calculation in Section~\ref{compact}
+has a particularly simple interpretation. Each block holds $512^2$
+single-precision numbers and occupies one MiB. The two inputs and
+the output take 1200 MiB. Keeping every shared sum brings the total
+to 2602 MiB. We wanted to run below 2048 MiB. What should we give up?
+
+\subsection{Two ways to cut the output}
+
+First split every block into four horizontal strips. The left
+operand and result shrink together. The right operand stays intact.
+This preserves the order of every inner product. It also means
+that we form the right operand of a batch four times. We keep
+its initial 487 shared blocks, placing 100 of them in the last
+quarter of the output until the final strip is ready to be written.
+The right suffix has 6738 scalar gates at each position, so the
+three extra evaluations cost $3\cdot6738\cdot512^2$ operations.
+
+A second possibility is to walk around the four quadrants of each
+block, starting at the top left and moving clockwise. Across a
+horizontal move we keep the left input. Across a vertical move we
+keep the right input. Each of the two suffixes acts four times
+on half the positions, and the initial right map acts three times
+on half the positions. The extra work per position is therefore
+$7237+6738+1618/2=14784$ operations. Neither schedule changes the
+order in which contributions arrive at the result.
+
+\subsection{A single pass}
+
+The 487 intermediate blocks have very different uses. For every
+ordered pair of distinct ordinary labels, four of them depend on
+a small set of raw input blocks. This gives $4\cdot10\cdot9=360$
+blocks on each side. An individual expression in this group reads
+at most seven raw blocks. Some of the other expressions read more
+than two hundred. We keep the other 127.
+
+Here is the construction in terms of the linear programs of
+Section~\ref{wide}. In each input program mark the 360 ordinary
+off-diagonal outputs at the cut. Start at the unmarked outputs
+and follow dependencies back to the raw inputs. Evaluate the
+resulting subprogram once. Next, for each of the 29 batches, start
+at the marked outputs it uses, take the union of their ancestors
+and evaluate each gate of this union once in its original order.
+Feed those values and the required unmarked values into the original
+batch program. Traverse the batches in their original order and
+leave the transpose program unchanged.
+
+Induction on the gate order gives the same operands at every use.
+The induction also works in floating point provided the same
+operations are rounded in the same way. We checked this at the
+level of generated source by assigning the same identifier to
+identical expressions. The initial identifiers encode the raw
+addresses. Each subsequent identifier records the operator,
+constants, signs and ordered arguments. Substituting the stored
+values at their uses gave identical identifiers for all
+$2\cdot3990$ packed expressions. The product and reconstruction
+kernels were unchanged.
+
+The first 144 blocks of the output can now hold the result of any
+batch. Number the blocks from zero and store the two sets of 127
+values in $[144,271)$ and $[271,398)$. The last two blocks are
+unused until reconstruction. Each batch reads its inputs before
+writing its result. All 487 output accumulators are separate.
+After the last batch, the reconstruction can overwrite all 400
+output blocks. Two workspaces of 144 blocks each for the leaf
+operands bring the total to
+\[
+             1200+487+2\cdot144=1975\ \mathrm{MiB}.
+\]
+This is why the storage minimum in Section~\ref{compact} needed
+its hypothesis about recomputation.
+
+The two new input programs use 22165 scalar gates per position in
+place of $8809+8356$. We call the schedule with the twofold unroll
+request D2. Its bill is $988736651264+5000\cdot512^2=990047371264$.
+The table counts reads and writes in the linear maps, including
+the read in an accumulation. These counts do not measure cache
+misses or physical transfers.
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+Schedule & Extra operations & Map words & GPU saving vs RS2\\
+\midrule
+Four strips & 5298978816 & 10908336128 & $-9.74\%$\\
+Quadrants & 3875536896 & 9398255616 & $-5.07\%$\\
+Single pass & 1310720000 & 6029312000 & $9.37\%$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The three rows come from separate sessions. We paired each method
+with the Strassen calls in its own session. The comparison cannot
+tell us how many milliseconds a saved read was worth.
+
+\subsection{Playing the same inputs twice}
+
+We used one Apple M5 and resident FP32 arrays. Each command included
+packing, products and reconstruction. GPU time ran from the start
+to the end timestamp of the command buffer. The wall clock started
+at command buffer creation and stopped on completion. Compilation,
+host transfers and the accuracy check were outside both clocks.
+Fast math and reduced precision were disabled. The GPU used
+256 threads per threadgroup and the same $32\times32$ microtile
+on both sides.
+
+For each seed, generate $A$ then $B$ in successive panels of
+128 rows using NumPy's default generator and single-precision
+standard normal samples. The first three seeds were 187061,
+526979 and 893451. In each four-method experiment warm up every
+method once, then use two balanced cycles of four rounds.
+Each method occurs twice in each position and each ordered pair
+occurs twice as immediate neighbors. For a candidate time $x$
+and reference time $y$ in one round, take $1-x/y$ and report
+its median over rounds. Time columns below are separate medians.
+All three input pairs have equal weight.
+
+RS2 packs the full right operand of each outer group and processes
+the left operand and output in strips of 320 rows out of 1280.
+RG2 uses the balanced order-four digit and RSQ uses the register
+square. The first comparison kept these three controls.
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule
+Method & GPU ms & Wall ms & D2 GPU saving & D2 wins\\
+\midrule
+D2 &942.66&955.72&---&---\\
+RS2 &1027.14&1041.94&$9.37\%$&23/24\\
+RG2 &1007.72&1022.01&$7.35\%$&22/24\\
+RSQ &1076.72&1086.78&$12.21\%$&23/24\\
+\bottomrule
+\end{tabular}
+\end{center}
+Against RS2 the saving was $8.40\%$ on the wall clock and
+$24.93\%$ in arithmetic. At order 1280, on one pair drawn uniformly
+from $\{-1,0,1\}$ with seed 178101, RS2 won all eight GPU rounds.
+The extra work in the linear maps matters more at small orders.
+
+For the second comparison we doubled the Strassen strip width to
+640 rows. Denote these programs by HS2 and HS4 and the direct
+programs by D2 and D4, where the suffix gives the requested unroll
+factor. The common allocation was 1993.25 MiB. For each input pair
+choose the fastest member of each family by median GPU time on the
+other two pairs. Break ties by name. Every choice was D2 against
+HS2. The paired GPU savings on the omitted pairs were $8.57\%$,
+$7.45\%$ and $9.43\%$. Pooled over 24 rounds the saving was
+$8.81\%$ on the GPU and $7.50\%$ on the wall clock, with 23 wins
+on each clock. The training sets overlap. Memory pressure rose
+during the first trial of this session.
+
+\subsection{Would we make the same choice on fresh inputs?}
+
+By this point we had looked at the same three pairs often enough
+to know which programs tended to win. We fixed D2 and HS2, kept
+their Metal source unchanged, and drew three new pairs.
+The test used Python 3.14.6 and NumPy 2.4.4 on macOS 26.4.1.
+Each experiment used the same 1993.25 MiB pool as the preceding
+one. After one warmup per method, we ran four pairs of rounds.
+Within a pair the two methods exchanged places. Each method
+therefore ran first four times and second four times.
+
+\begin{center}\small
+\begin{tabular}{rrrrrr}
+\toprule
+Seed & D2 ms & HS2 ms & GPU saved & Wall saved & GPU wins\\
+\midrule
+20261222 &926.31&1057.04&$9.74\%$&$9.72\%$&8/8\\
+20261223 &981.32&1082.55&$10.32\%$&$10.12\%$&7/8\\
+20261224 &953.33&1092.10&$11.70\%$&$11.99\%$&8/8\\
+\midrule
+Pooled &962.51&1079.12&$10.83\%$&$10.59\%$&23/24\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The millisecond columns give GPU medians. On the wall clock the
+pooled medians were 964.67 and 1083.02 ms, again with 23 wins
+for D2. We retained all rounds. Memory pressure rose during the
+first and third trials. The machine also ran other work, including
+CPU checks. We did not control clock frequencies. The 24 rounds
+measure repeated calls on three inputs, not 24 independent draws.
+The change in absolute times between sessions is one reason to
+compare calls within a round.
+
+After timing, we replayed each method and checked that its output
+agreed byte for byte with its warmup. For every panel of 256 rows
+and 512 columns we computed the reference product in FP64 using
+the original FP32 entries. We accumulated the squared errors over
+all $104857600$ entries and divided their square root by the
+Frobenius norm of the reference. The acceptance threshold was
+$2\cdot10^{-4}$. The largest relative errors were
+$3.53\cdot10^{-5}$ for D2 and $7.29\cdot10^{-6}$ for HS2.
+Both passed, but the factor of almost five between them matters
+if accuracy is the limiting resource. The test does not bound
+the error for arbitrary input matrices.
+
+\section{What the comparisons tell us}
+
+We began by asking when to spend additions twice. At order 10240
+the useful distinction was between a sum that draws on most of
+the input and one that can be rebuilt from a few nearby blocks.
+Storing the first kind let us leave the output whole. Rebuilding
+the second cost 5000 operations per position in the input maps.
+That was less than a third of the extra work of four horizontal
+strips. The product kernel itself did not have to change.
+
+The six-torsor calculation answers a related question at an earlier
+stage. There we accepted eight mixed terms when two would have
+sufficed. In return, two partial sums sufficed
+in each slot. The common issue is where intermediate sums can be
+shared. The evidence differs. The partition count is exact in its
+stated model. The time advantage was measured on one device, at
+one large order, against the particular implementations described
+above. The small-order reversal and the larger numerical error
+give two reasons to keep the choice of algorithm open.
 
 \clearpage
 \begin{thebibliography}{9}

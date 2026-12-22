@@ -1,8 +1,97 @@
 # t-two
 
-How many real operations suffice to multiply two arbitrary dense $n\times n$ matrices? Each construction gives an upper bound. The number of variable products is recorded separately, including for complex inputs and outputs in Cartesian coordinates.
+[Read the paper](manuscript/balanced-products.pdf) ·
+[TeX source](manuscript/balanced-products.tex) ·
+[Reproduce the experiments](REPRODUCING.md) ·
+[Raw confirmation runs](matrix-multiplication/confirmation-trials/)
+
+Which sums should a matrix multiplication program store, and which
+should it compute again? We tried both strategies on an Apple M5.
+For dense 10,240 × 10,240 FP32 matrices, storing only 127 of 487
+shared blocks per input made it possible to finish the product in
+one pass with less than 2 GiB of shared buffers.
+
+**On three fresh input pairs, D2 beat tuned two-strip Strassen in
+23 of 24 rounds.** We fixed the kernels before generating those inputs.
+The median paired savings were **10.83% in GPU time and 10.59% in wall
+time**. D2 had higher error. Both methods passed the full FP64 check.
+
+| Method | GPU median | Wall median | Largest relative Frobenius error |
+|---|---:|---:|---:|
+| D2, direct cyclic LITA | 962.51 ms | 964.67 ms | 3.53 × 10⁻⁵ |
+| HS2, two-strip Strassen | 1,079.12 ms | 1,083.02 ms | 7.29 × 10⁻⁶ |
+
+The percentages use within-round ratios. The table shows separate
+medians. Memory pressure rose during two of the three trials. The
+[per-input results](matrix-multiplication/confirmation-trials/summary.csv)
+describe this device, order and implementation. At 1,280 Strassen
+won the small check.
+
+The repository also studies arithmetic counts for arbitrary orders,
+[uniform savings](#what-can-be-proved-without-an-upper-cutoff) and
+[the cost of reducing both products and additions](#when-both-counts-must-fall).
+The six-torsor construction below is a separate mathematical result.
+
+## Why six torsors?
+
+For the eight terms of a classical two-by-two block product, the
+[partition count](matrix-multiplication/omission-minimum.md) drops from
+at least 26 triples on five labels to **10 on six paired labels**.
+Eight are diagonal. The two mixed terms cancel. Requiring distinct
+omission pairs covered by two labels in each slot raises the minimum
+to **16**, attained by the cycle. The cover lets each slot use two
+partial sums. These bounds apply to the omission model before cancellation.
 
 ## What survives at practical orders?
+
+### One pass at 10,240
+
+**D2 beat standard Strassen RS2 in 23 of 24 rounds** on one Apple M5,
+saving 9.37% in paired GPU time and 8.40% in wall time. The three
+Gaussian inputs gave GPU savings of 10.67%, 9.00% and 8.61%. The full
+resident FP32 products used a shared pool of 1,975 MiB. D2 saved
+24.93% of arithmetic but had higher maximum relative Frobenius error,
+3.53 × 10⁻⁵ versus 7.29 × 10⁻⁶. RS2 won the small 1,280 check.
+
+With [two wider Strassen strips and both sides tuned](matrix-multiplication/direct-trials.md#giving-both-methods-a-choice-of-unroll-settings),
+D2 won 23 of 24 rounds, saving **8.81% GPU time and 7.50% wall time**.
+Each side chose its unroll setting on the other two input pairs. Memory
+pressure rose during the first of these three trials.
+
+D2 stores 127 of the 487 shared values on each input and reconstructs
+the other 360 from local expressions in each batch. The direct schedule
+reduces map reads and writes by 35.85% compared with quadrants. All
+7,980 packed expressions match the full-layout order-20 LITA kernel.
+
+[Design and validation](matrix-multiplication/direct-trials.md) ·
+[Source](matrix-multiplication/direct_cyclic.py) ·
+[Paired comparisons](matrix-multiplication/direct-trials/summary.csv)
+
+### Streaming the order-20 LITA product at 10,240
+
+With a 2,015.5 MiB shared buffer pool on the M5, the quadrant schedule
+Q2 saved **24.74% of arithmetic** against standard Strassen RS2 but
+took **5.07% longer** on the GPU and **6.06% longer** on the wall clock
+by median paired ratios. Q2 won 6 of 24 GPU rounds. GPU medians were
+1,140.08 ms and 1,089.42 ms respectively. The paired GPU deficit was
+5.42%, 4.73% and 4.64% on the three Gaussian inputs. VM pressure rose
+during the second and third trials.
+
+Q2 walks the four output quadrants clockwise inside each block. It
+retains the packed left input across horizontal moves and the right
+input across the vertical move. Both suffix maps run on half a block
+four times. Compared with four row strips this lowers the scheduled
+map traffic from 10,908,336,128 to 9,398,255,616 FP32 words. Both
+schedules produced byte-identical cyclic outputs on all three inputs
+and on the 1,280 integer check. The largest Q2 relative Frobenius
+error was 3.53 × 10⁻⁵ against FP64, versus 7.29 × 10⁻⁶ for RS2.
+The [row-strip trial](matrix-multiplication/strip-trials/summary.csv)
+had a 9.74% paired deficit in a separate session with eight methods.
+The two sessions do not isolate a direct speedup.
+
+[Quadrant source](matrix-multiplication/quadrant_cyclic.py) ·
+[Paired results](matrix-multiplication/quadrant-trials/summary.csv) ·
+[Record audit](matrix-multiplication/check_quadrant_trials.py)
 
 ### Selecting on other inputs
 

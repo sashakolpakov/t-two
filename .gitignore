@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+/manuscript/*.aux
+/manuscript/*.log
+/manuscript/*.out
+/manuscript/*.toc
+/manuscript/*.fls
+/manuscript/*.fdb_latexmk
+/manuscript/*.synctex.gz

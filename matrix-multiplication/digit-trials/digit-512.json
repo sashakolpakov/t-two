@@ -1,0 +1,352 @@
+{
+  "batch": 32,
+  "buffer_bytes": {
+    "a": 33554432,
+    "b": 33554432,
+    "out": 33554432,
+    "xbase": 33554432,
+    "xsa": 33554432,
+    "xss": 33554432,
+    "ybase": 33554432,
+    "ysa": 33554432,
+    "yss": 33554432
+  },
+  "device": "Apple M5",
+  "files": {
+    "a": "0fa7b10ee2b2f78d138f62ec2f04847fdded894c737c6031cef1085afa5271b1",
+    "b": "666c968135e078f3dd952808314c4eb86ac8ce112d21d85dfb6c435274a26e5f",
+    "native.mm": "45f9124e627c37329891916fb6454ab5acc8aa13a9ee5fdb9c662cf01c95e8a9",
+    "one.metal": "aa9956c500f92ba96edf58bdd9478697384bb9dcc3c2bbb9327e4c16fb7c2c73",
+    "one2.metal": "8ab0806f858112a1adda931e48dab5d4f057370b42826ab9f8bdc8f539bd9dd8",
+    "plan.json": "eb0be0fd96ddf96a8319c3baf94203bd4132999a615c37d21a7864f5e9444ac1",
+    "raw.metal": "bf49e257de6caf531d117a62371f7649b39f74077a5f0e7d99a3df69217c2b50",
+    "square.metal": "4361e3d5a997941f0f4c50689bd45f6a8b895c5f9543d83e3f95c0281ec4ad11",
+    "two.metal": "16cd437064e7e3ff411003218e97f5ac24e6847518d06843c1368926bd271e0c",
+    "two2.metal": "6e44802ab35ca52df31c6d5718a19a1c1875213f424137b0d1d5223afcc2641a",
+    "xbase": "bdd66dc07c6ca22872cd5eaf44fb80b178cdfb1bf0174af9ce1d8a75983fe8dd",
+    "xsa": "82b1171a509506e7f9b7de1450fd0de417eaf1724d428805affc471e73186c52",
+    "xss": "16440955749571f1dba6af517bc7ff2465718a5637a26c232a131e1ed8ac7e63",
+    "ybase": "59beb83b337bcde6754cbd7053928f846786d0ea73380255f4759d1694c9e6c5",
+    "ysa": "a63436469f792c7f99927c6bfebae8aa28fe8163a85a2cf6efba1225482fbeb0",
+    "yss": "bd1e6ad3960208cdc9f60f674e8b51dc0d8032072c2cc1142f2832dfcf34ea19"
+  },
+  "free_pct_before": 47,
+  "k": 512,
+  "layout": [
+    0,
+    1,
+    4,
+    5,
+    8,
+    9,
+    12,
+    13,
+    2,
+    3,
+    6,
+    7,
+    10,
+    11,
+    14,
+    15,
+    16,
+    17,
+    20,
+    21,
+    24,
+    25,
+    28,
+    29,
+    18,
+    19,
+    22,
+    23,
+    26,
+    27,
+    30,
+    31
+  ],
+  "max_relative_error": {
+    "one": 5.828539665253245e-07,
+    "one2": 5.828539665253245e-07,
+    "raw": 8.425941176683156e-07,
+    "square": 8.421671475609797e-07,
+    "two": 1.015755385553702e-06,
+    "two2": 1.015755385553702e-06
+  },
+  "max_threadgroup_memory_bytes": 32768,
+  "measured_end_unix": 1797899364.113749,
+  "measured_start_unix": 1797899363.939016,
+  "metal_fast_math": false,
+  "methods": {
+    "one": [
+      {
+        "buffers": [
+          "xbase",
+          "ybase",
+          "out"
+        ],
+        "name": "leaf",
+        "source": "one.metal",
+        "threads": 262144
+      }
+    ],
+    "one2": [
+      {
+        "buffers": [
+          "xbase",
+          "ybase",
+          "out"
+        ],
+        "name": "leaf",
+        "source": "one2.metal",
+        "threads": 262144
+      }
+    ],
+    "raw": [
+      {
+        "buffers": [
+          "xbase",
+          "ybase",
+          "out"
+        ],
+        "name": "leaf",
+        "source": "raw.metal",
+        "threads": 262144
+      }
+    ],
+    "square": [
+      {
+        "buffers": [
+          "xss",
+          "yss",
+          "out"
+        ],
+        "name": "leaf",
+        "source": "square.metal",
+        "threads": 262144
+      }
+    ],
+    "two": [
+      {
+        "buffers": [
+          "xsa",
+          "ysa",
+          "out"
+        ],
+        "name": "leaf",
+        "source": "two.metal",
+        "threads": 262144
+      }
+    ],
+    "two2": [
+      {
+        "buffers": [
+          "xsa",
+          "ysa",
+          "out"
+        ],
+        "name": "leaf",
+        "source": "two2.metal",
+        "threads": 262144
+      }
+    ]
+  },
+  "mps_allow_reduced_precision": false,
+  "numpy": "2.4.4",
+  "order": [
+    [
+      "two2",
+      "raw",
+      "one2",
+      "two",
+      "one",
+      "square"
+    ],
+    [
+      "square",
+      "one",
+      "two",
+      "one2",
+      "raw",
+      "two2"
+    ],
+    [
+      "one",
+      "one2",
+      "square",
+      "two2",
+      "two",
+      "raw"
+    ],
+    [
+      "two",
+      "square",
+      "raw",
+      "one",
+      "two2",
+      "one2"
+    ],
+    [
+      "one2",
+      "two2",
+      "one",
+      "raw",
+      "square",
+      "two"
+    ],
+    [
+      "raw",
+      "two",
+      "two2",
+      "square",
+      "one2",
+      "one"
+    ]
+  ],
+  "os": "Version 26.4.1 (Build 25E253)",
+  "pins": {
+    "blocked_bench.py": "62c88c697d9733d6adc42048b049b095b187bafe685d5a0f9d3f121737d5ccb3",
+    "cycle_native.py": "4f903cc9b4c98c03a3686e982c72d51a3a0bd47451dfcdcb9ef5232b43fd716d",
+    "cycle_trials.py": "293bdb156ff5b5e2330d2e220b521439b321298a097d8a4d4af199b2923333df",
+    "deferred_validation.py": "a68f4b3cc021098eff8d0ca9a65ff0f76534902ba98f1e7bde215945812c5d15",
+    "digit_trials.py": "f0ee7e1e38e9797bf7f678c737b1521f48487dad671e0ce0e7c8a0c58b5325a4",
+    "native_runner.mm": "84fa52018fc645a956f1e7492bc25359ae9a0c806433dc2efd5029dec174b34a",
+    "rank_duel.py": "bc70bb8b8d1f7f9f3531fd69c725cbb64a82da96ac92aa1ace333aa4645601a0",
+    "register_basis.py": "7509388f1349556cbb58cc0c1d25d7fc21e7d98f5e577c57212399becef28ac2",
+    "register_leaf.py": "d71b8234a2605d9f9bd1b7af0b68cb4bd884fca1a27d79ce17f83590dd3645ff",
+    "square_digit.py": "7de0a2ddbc46b694afaee00972587502693022343010dba16e53c04dd5998c9c",
+    "two_pass_digit.py": "8c3d7e98c490d8d7c6abed1dabfee9b582afb856665ae702a0fa9023dd60cc91",
+    "vendor_gemm.py": "69f0d7b991a6b90de851f4d3ce3d0855b24cc7eba34147e664c3cae56ef2917d"
+  },
+  "recommended_max_working_set_bytes": 19069665280,
+  "replay_nocache": {
+    "one": true,
+    "one2": true,
+    "raw": true,
+    "square": true,
+    "two": true,
+    "two2": true
+  },
+  "samples_ms": {
+    "one": [
+      5.3893751464784145,
+      5.392208229750395,
+      5.149124655872583,
+      3.920083399862051,
+      3.8623749278485775,
+      3.472666721791029
+    ],
+    "one2": [
+      5.744250025600195,
+      5.369333084672689,
+      4.292166791856289,
+      3.848874941468239,
+      3.850500099360943,
+      3.4582498483359814
+    ],
+    "raw": [
+      7.0882500149309635,
+      5.577166564762592,
+      4.6819583512842655,
+      4.408250097185373,
+      4.2011248879134655,
+      4.180625081062317
+    ],
+    "square": [
+      6.155541632324457,
+      5.441875196993351,
+      4.585249815136194,
+      4.27366653457284,
+      3.58754163607955,
+      3.443041816353798
+    ],
+    "two": [
+      5.837999749928713,
+      5.3324163891375065,
+      4.264000337570906,
+      4.266874864697456,
+      3.4333746880292892,
+      3.441999666392803
+    ],
+    "two2": [
+      6.549208424985409,
+      5.057999864220619,
+      4.2747496627271175,
+      3.99612495675683,
+      3.8314168341457844,
+      3.4402916207909584
+    ]
+  },
+  "seed": 369218,
+  "submit_ms": {
+    "one": [
+      5.600625,
+      5.60925,
+      5.383958,
+      4.170042,
+      4.13075,
+      3.701625
+    ],
+    "one2": [
+      5.971833,
+      5.608458,
+      4.522916,
+      4.073,
+      4.074916,
+      3.687875
+    ],
+    "raw": [
+      7.323375,
+      5.8415,
+      4.905041,
+      4.687125,
+      4.427875,
+      4.407375
+    ],
+    "square": [
+      6.580708,
+      5.712,
+      4.833167,
+      4.516875,
+      3.85075,
+      3.626125
+    ],
+    "two": [
+      6.296875,
+      5.578875,
+      4.490625,
+      4.496625,
+      3.675667,
+      3.680916
+    ],
+    "two2": [
+      6.920083,
+      5.301375,
+      4.483625,
+      4.2205,
+      4.07275,
+      3.623209
+    ]
+  },
+  "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+  "threads_per_threadgroup": 256,
+  "timing": "GPU command buffer end minus start time, milliseconds",
+  "warmup_hashes": {
+    "one": "449625b4dc542d2b2f863ce1ff05d01ed6ca0d4a96d3f52d52899d505dc9a4b0",
+    "one2": "449625b4dc542d2b2f863ce1ff05d01ed6ca0d4a96d3f52d52899d505dc9a4b0",
+    "raw": "2d234e916874ac1170f3527335b43d30337be22d99c46b33454fb1a8692fa9a6",
+    "square": "40f5d3ac6b87af1a468dd9113aa33260a86d2d9b747ee72311d3bb2d251b0d8a",
+    "two": "ac95885f0f5fd732a2e14fdb8fbe9eae2ebf24c1dca2edc21a5e713705154076",
+    "two2": "ac95885f0f5fd732a2e14fdb8fbe9eae2ebf24c1dca2edc21a5e713705154076"
+  },
+  "warmup_order": [
+    "one",
+    "one2",
+    "raw",
+    "square",
+    "two",
+    "two2"
+  ],
+  "warmups": 1
+}

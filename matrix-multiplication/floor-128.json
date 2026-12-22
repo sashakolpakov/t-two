@@ -1,0 +1,78 @@
+{
+  "extra_bound": "89110609920/82145397376693",
+  "floor": 128,
+  "ratio": "14186/16807",
+  "scaled_start": 229376,
+  "schedules": [
+    {
+      "min_bp": 879,
+      "regions": [
+        {
+          "b": 28,
+          "checks": 8,
+          "guarantee": "3296062241/25015118625",
+          "hi": 7584,
+          "k": 272,
+          "lo": 7168,
+          "right_of": 7560
+        },
+        {
+          "b": 30,
+          "checks": 9,
+          "guarantee": "4177823437/44890740685",
+          "hi": 8100,
+          "k": 270,
+          "lo": 7584,
+          "right_of": 8040
+        },
+        {
+          "b": 32,
+          "checks": 98,
+          "guarantee": "3601447789/40960675840",
+          "hi": 14336,
+          "k": 258,
+          "lo": 8100,
+          "right_of": 8192
+        }
+      ],
+      "register_panel": true,
+      "scaled_min_bp": 2292
+    },
+    {
+      "min_bp": 1109,
+      "regions": [
+        {
+          "b": 28,
+          "checks": 8,
+          "guarantee": "80177940917/525317491125",
+          "hi": 7584,
+          "k": 272,
+          "lo": 7168,
+          "right_of": 7560
+        },
+        {
+          "b": 30,
+          "checks": 9,
+          "guarantee": "5163198157/44890740685",
+          "hi": 8100,
+          "k": 270,
+          "lo": 7584,
+          "right_of": 8040
+        },
+        {
+          "b": 32,
+          "checks": 98,
+          "guarantee": "4545724693/40960675840",
+          "hi": 14336,
+          "k": 258,
+          "lo": 8100,
+          "right_of": 8192
+        }
+      ],
+      "register_panel": false,
+      "scaled_min_bp": 2486
+    }
+  ],
+  "start": 7168,
+  "wrapper": 32
+}
