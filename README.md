@@ -4,6 +4,40 @@ How many real operations suffice to multiply two arbitrary dense $n\times n$ mat
 
 ## What survives at practical orders?
 
+### Tuning both sides at 8,192
+
+The fastest cyclic program (C2) took **407.54 ms** on one Apple M5.
+The fastest of three standard Strassen variants (RS2) took **420.55 ms**.
+All eight implementations ran complete resident FP32 products with
+the same register tile. The cyclic programs used 256-side final
+products and the standard Strassen controls used 512.
+
+| Candidate versus RS2 | Arithmetic saved | Paired GPU saved | Paired wall saved | GPU wins |
+|---|---:|---:|---:|---:|
+| C2, rescheduled maps | 18.07% | **2.93%** | 2.76% | 20/24 |
+| CF, sums shared at input | **19.44%** | 2.66% | 1.93% | 15/24 |
+| RG2, balanced rank-48 | 1.81% | 2.37% | 2.35% | 17/24 |
+
+The times are separate medians. Savings pair calls in the same round.
+C2 saved 4.95%, 3.24% and 0.96% of GPU time over RS2 by input.
+Memory pressure rose during the first trial. All three passed the
+FP64 check, with higher relative error for the cyclic methods.
+Against RG2 the C2 gain was 1.25% in paired GPU time, with 13 wins.
+
+CF moves two sums across the outer tensor maps. Its register
+input formulas then need only three more additions per side, the
+minimum for these seven forms. The new proof guarantees **10.36%
+arithmetic savings from 10,240** against Strassen trees with
+contracted leaf length at least 256, even granting their linear
+maps for free. The guarantee reaches **24.27% from 327,680**.
+Shorter stops change this comparison. The basis improved the
+operation count but took 1.38% longer than C2 in the paired GPU test.
+
+[Methods, data and reproduction](matrix-multiplication/basis-trials.md) ·
+[Paired comparisons](matrix-multiplication/basis-trials/summary.csv) ·
+[Paper, Section 15](manuscript/balanced-products.pdf) ·
+[Proof checks](matrix-multiplication/basis-bounds.json)
+
 ### Holding the register leaf at 256
 
 On the Apple M5 the wider cyclic schedules (WR) gave the fastest
@@ -33,7 +67,7 @@ WR saved 7.57% and 7.36% of paired GPU time against RS at 9,216
 and 10,240. These are separate one-input results.
 
 We used cyclic groups of nine and ten labels to schedule a variant of
-the LITA tensor. A separate proof gives **8.13% arithmetic savings
+the LITA tensor. For these original input maps the proof gives **8.13% arithmetic savings
 at every order from 10,240** against seven-product trees whose
 classical stops have contracted length at least 256, even granting the
 controls free intermediate linear maps. Smaller leaves change that

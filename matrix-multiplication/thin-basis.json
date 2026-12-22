@@ -1,0 +1,209 @@
+[
+  {
+    "K": 410,
+    "base": 20,
+    "coordinate": {
+      "counts": {
+        "000": 0,
+        "001": 0,
+        "010": 0,
+        "011": 132,
+        "100": 0,
+        "101": 132,
+        "110": 132,
+        "111": 3594
+      },
+      "decoder": 0,
+      "dots": 481007895900,
+      "fixture": {
+        "entries": 5184,
+        "order": 72,
+        "output_sha256": "29219b0b88d36234d3eef86cbb639baa071a52b1ce41bbc8e95f2dc74531e2b5"
+      },
+      "front": 134217728,
+      "outer": 4889860900,
+      "panel_maps": 14415804180,
+      "total": 500447778708
+    },
+    "dual": {
+      "counts": {
+        "000": 0,
+        "001": 0,
+        "010": 0,
+        "011": 172,
+        "100": 0,
+        "101": 172,
+        "110": 172,
+        "111": 3474
+      },
+      "decoder": 65568,
+      "dots": 480937293900,
+      "fixture": {
+        "entries": 5184,
+        "order": 72,
+        "output_sha256": "29219b0b88d36234d3eef86cbb639baa071a52b1ce41bbc8e95f2dc74531e2b5"
+      },
+      "front": 134217728,
+      "outer": 4889860900,
+      "panel_maps": 14414393780,
+      "total": 500375831876
+    },
+    "groups": 8,
+    "k": 408,
+    "min_contraction": 204,
+    "n": 8192,
+    "outer_gates": 29089,
+    "references": {
+      "free_maps_min_contraction": 562847875072,
+      "standard_seven": 448237219840,
+      "standard_six": 502690824192,
+      "uniform_padded_front": 500685681900,
+      "uniform_plain": 509270548900,
+      "uniform_raw_front": 500685419628
+    },
+    "shifts": [
+      0,
+      3,
+      6
+    ],
+    "terms": 3990
+  },
+  {
+    "K": 420,
+    "base": 22,
+    "coordinate": {
+      "counts": {
+        "000": 0,
+        "001": 202,
+        "010": 62,
+        "011": 632,
+        "100": 202,
+        "101": 492,
+        "110": 632,
+        "111": 2914
+      },
+      "decoder": 0,
+      "dots": 664244742840,
+      "fixture": {
+        "entries": 4096,
+        "order": 64,
+        "output_sha256": "0f1b91b4a940a9ae97a432e3b0497c9eb673d3139e2192de06429612416cf159"
+      },
+      "front": 169869312,
+      "outer": 6583071600,
+      "panel_maps": 20803175224,
+      "total": 691800858976
+    },
+    "dual": {
+      "counts": {
+        "000": 19,
+        "001": 294,
+        "010": 133,
+        "011": 762,
+        "100": 294,
+        "101": 601,
+        "110": 762,
+        "111": 2271
+      },
+      "decoder": 221472,
+      "dots": 663667773454,
+      "fixture": {
+        "entries": 4096,
+        "order": 64,
+        "output_sha256": "0f1b91b4a940a9ae97a432e3b0497c9eb673d3139e2192de06429612416cf159"
+      },
+      "front": 169869312,
+      "outer": 6583071600,
+      "panel_maps": 20791129588,
+      "total": 691212065426
+    },
+    "groups": 5,
+    "k": 418,
+    "min_contraction": 209,
+    "n": 9216,
+    "outer_gates": 37319,
+    "references": {
+      "free_maps_min_contraction": 801572889600,
+      "standard_seven": 635608181952,
+      "standard_six": 714284303616,
+      "uniform_padded_front": 693494550000,
+      "uniform_plain": 706007660400,
+      "uniform_raw_front": 693493664112
+    },
+    "shifts": [
+      0,
+      3,
+      6
+    ],
+    "terms": 5136
+  },
+  {
+    "K": 394,
+    "base": 26,
+    "coordinate": {
+      "counts": {
+        "000": 0,
+        "001": 0,
+        "010": 0,
+        "011": 78,
+        "100": 0,
+        "101": 78,
+        "110": 78,
+        "111": 7810
+      },
+      "decoder": 0,
+      "dots": 860864187484,
+      "fixture": {
+        "entries": 10000,
+        "order": 100,
+        "output_sha256": "26d476feca08cc17e24fe8f406c958dc2e4966f1c2236c94ddda1b4e64fd58f2"
+      },
+      "front": 209715200,
+      "outer": 9026197220,
+      "panel_maps": 26844802304,
+      "total": 896944902208
+    },
+    "dual": {
+      "counts": {
+        "000": 0,
+        "001": 0,
+        "010": 0,
+        "011": 90,
+        "100": 0,
+        "101": 90,
+        "110": 90,
+        "111": 7774
+      },
+      "decoder": 40968,
+      "dots": 860844627748,
+      "fixture": {
+        "entries": 10000,
+        "order": 100,
+        "output_sha256": "26d476feca08cc17e24fe8f406c958dc2e4966f1c2236c94ddda1b4e64fd58f2"
+      },
+      "front": 209715200,
+      "outer": 9026197220,
+      "panel_maps": 26844395696,
+      "total": 896924976832
+    },
+    "groups": 12,
+    "k": 392,
+    "min_contraction": 196,
+    "n": 10240,
+    "outer_gates": 58145,
+    "references": {
+      "free_maps_min_contraction": 1099742515200,
+      "standard_seven": 869032262400,
+      "standard_six": 978210534400,
+      "uniform_padded_front": 897074847316,
+      "uniform_plain": 913098307236,
+      "uniform_raw_front": 897074683444
+    },
+    "shifts": [
+      0,
+      4,
+      8
+    ],
+    "terms": 8044
+  }
+]
