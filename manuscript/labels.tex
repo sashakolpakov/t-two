@@ -21,68 +21,67 @@
 \setlength{\parskip}{2pt}
 \setlength{\emergencystretch}{2em}
 \linespread{1.12}
-\title{\color{ink}A Tensor--Torsor Approach to\\Matrix Multiplication\\[5pt]
-\large When do arithmetic savings over Strassen survive on a GPU?}
+\title{\color{ink}A Tensor--Torsor Approach to\\Matrix Multiplication}
 \author{Alexander Kolpakov}
 \date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-How much of a saving on paper survives a complete matrix
-multiplication? We use cyclic translations in two ways. First,
-we arrange eight block products so that unwanted terms cancel.
-For every integer order from 8192 onward, the resulting family
-of circuits saves at least $24.17\%$ of real arithmetic against
-a class of Strassen trees that may choose their own stopping
-depths. Second, we use translations to group products of a
-different tensor decomposition into batches that fit in memory.
-At order 10240 on an Apple M5 this schedule beat two-strip
-Strassen in 23 of 24 rounds on three fresh input pairs. The
-median paired saving was $10.83\%$ of GPU time. The largest
-relative error was nearly five times as large.
+We give two constructions for dense matrix multiplication.
+The first arranges eight block products on six cyclic torsors.
+A weighted sum cancels the unwanted terms. Together with an
+order-four recursion, this gives a circuit for every integer
+order $n\ge8192$ using at least $24.17\%$ fewer real operations
+than any standard Strassen tree in our comparison class.
+The trees may choose their stopping depths independently.
+
+The second construction groups the products of a LITA tensor
+by cyclic translation. At order 10240 we keep 127 shared blocks
+per input and recompute 360. The resulting schedule fits in
+1975 MiB. On an Apple M5 it beat two-strip Strassen in 23 of
+24 rounds on three fresh FP32 input pairs. The median paired
+saving was $10.83\%$ of GPU time. The largest relative Frobenius
+errors were $3.53\cdot10^{-5}$ and $7.29\cdot10^{-6}$ respectively.
 \end{abstract}
 
-\section{Where does the saving go?}
-At order 8192 we had a program that beat Strassen by almost
-28 percent on the GPU. We could also make it lose by a factor
-of six. All we had to do was let Strassen stop earlier and hand
-larger pieces to the system library.
+\section{Sharing the sums in a matrix product}
+Strassen showed how to multiply two matrices in seven block
+products where the ordinary rule takes eight \cite{strassen}.
+The seven products cost us eighteen block additions. When several block products need the same sum, how should
+we arrange them so that we can form it just once?
 
-That reversal shaped the rest of the work. We wanted a way to
-share arithmetic without giving up the large, regular products
-that a machine does well. It helps to look at two structures
-in the same calculation.
+A tensor decomposition gives us three lists. Two tell us which
+linear combinations of the input blocks to multiply. The third
+tells us how to distribute each product over the output.
+A useful way to read the lists is to look for a group of terms
+that all use the same sum. Computing it once saves arithmetic.
+Keeping it until the last use takes space.
 
-The \emph{tensor} records which entries of the two inputs
-contribute to each output. Decomposing it tells us which sums
-to multiply and where to send each product. A \emph{torsor}
-lets us move a pattern of indices together. Picture ten seats
-around a circular table. Moving everyone three seats clockwise
-preserves every relative position. No seat needs to be the
-first. Numbering one seat zero makes the move easy to write,
-$j\mapsto j+3\pmod {10}$. Formally, a torsor for a group is
-a nonempty set on which exactly one group element takes any
-given point to any other.
+Consider ten positions around a circle. The triples $027$ and
+$257$ look different until we add five to each digit modulo ten.
+The first becomes the second, and both contain the pair $27$.
+Any sum attached to that pair can serve both triples. Later we
+will use this half-turn to organize actual matrix products.
 
-We use that freedom twice. In the arithmetic construction a
-common coordinate system lets us identify two apparently
-different unwanted terms and cancel them. In the GPU construction
-we translate a whole batch of products together. The translated
-batch has the same pattern of shared inputs. We can predict how
-much memory it will need before writing a kernel.
+The circle is an example of a \emph{torsor}. For any two points
+there is exactly one group element taking the first to the
+second. We may choose any point as zero. Once we have chosen
+it, we must translate the indices in all three lists together.
 
-These are separate constructions. The first gives a guarantee
-for arbitrary real inputs and all sufficiently large orders.
-The second gives a timing comparison for one order and device.
-The link between them is a design question. Which sums can
-several products use before we have to move the data again?
-\section{What does a practical advantage mean?}
-A reader choosing a matrix multiply has a fair objection. If a
-library already does the job well, why compare with Strassen at
-all? The two comparisons answer different questions. A library
-call tells us what a user could get with almost no effort.
-Strassen tells us how far we could get by spending the same
-engineering effort on a familiar seven-product formula.
+We first use a common set of coordinates to arrange cancellations
+in the multiplication tensor. The payoff is an arithmetic bound
+that holds at every integer order from 8192, including orders
+just beyond a convenient block size. We then turn to a different
+tensor and use translations to put products with shared operands
+in the same batch. Here the payoff is a complete product under
+a two-GiB memory budget, with blocks large enough to use an
+efficient dense kernel.
+
+\section{The choice of comparison}
+A library call gives a useful starting point for a programmer.
+Strassen gives us a second control. We can vary the depth of
+recursion, the size of a packed panel and the multiplication
+kernel at the leaves. Each choice affects the comparison.
 
 \paragraph{The shape of the product.}
 Benson and Ballard \cite{bb} generated parallel programs for a
@@ -122,12 +121,11 @@ if its extra additions happen while the operands are already
 in registers. Conversely, saving a multiplication can be a poor
 bargain if it forces a round trip through a large array.
 
-These experiments rule out an easy historical claim. Practical
-alternatives to Strassen have been demonstrated. Their results
-depend on the shape, precision, software and hardware. A percentage
-measured against cuBLAS on a V100 cannot be ranked against a
-percentage measured against a two-strip Strassen program on an M5.
-What we can do is change one choice at a time on the same machine.
+In the experiments below we report the matrix shape, the leaf
+size and the work included in each clock. In particular we
+compare the six-torsor circuit both with Strassen at a common
+leaf size and with a shallower tree using the system library.
+
 \section{How to share a product}
 Consider just the upper left corner of a two-by-two block product.
 It reads $A_{00}B_{00}+A_{01}B_{10}$. We might try to save a
@@ -161,11 +159,11 @@ the entry we want. Call $A,B,Z$ slots $0,1,2$. The index $h$
 belongs to the first two slots. How can we force the two copies
 of $h$ to agree?
 
-Start with a single binary digit. Give it a coordinate, which we
-call a label, with four possible values $0,1,2,3$. Weight the
+Start with a single binary digit. Give it a coordinate with four
+possible values $0,1,2,3$. Weight the
 values by $(1,-1,1,-1)$. Use the following columns to represent
 the two digits in the first and second slots. The third slot
-ignores this label and uses the constant column of ones.
+ignores this coordinate and uses the constant column of ones.
 \[
 \begin{array}{c|rr|rr}
  & A_0&A_1&B_0&B_1\\\hline
@@ -188,8 +186,8 @@ their weights. A single failed coordinate kills the whole term.
 
 \section{Eight products on six coordinates}\label{sixcase}
 Each matrix index now consists of a block bit and two digits.
-There are two labels for the column, two for the row and two for
-the inner index. We can change which labels serve which index
+We give the six coordinates names, or labels. Two serve the column,
+two the row and two the inner index. We can change which labels serve which index
 from one block product to the next. This freedom is what makes
 the filter useful. We choose an origin on each circle once and
 use it consistently across the three slots. The filter needs
@@ -224,8 +222,9 @@ the columns
 Each has weighted mean zero. Their weighted pairing at digits $i,j$
 is $\delta_{ij}$. In each slot transform the indicated block along
 its four active labels and sum its eight contributions over $c$.
-For negative orientation give the two input contributions sign
-$(-1)^{x_1}$ and the test sign $+1$. All positive signs are $+1$.
+When $\epsilon=-1$, multiply each input contribution by
+$(-1)^{x_1}$. Leave the test and all contributions with
+$\epsilon=+1$ unchanged.
 Multiply the three sums at each point of the sixfold product and
 sum with product weights.
 
@@ -235,14 +234,27 @@ or the total weight. Thus only triples partitioning the six labels
 by their omissions can survive. The eight equal-code triples give
 the required contractions by the pairings. Here is a finite
 verification of the other terms, also implemented in
-\texttt{cycle\_bound.py}. For each surviving triple $(c_0,c_1,c_2)$
-renumber labels by their positions in the concatenation
-$O_0(c_0),O_1(c_1),O_2(c_2)$. Record the three block choices (delete
-bit $s$ from $c_s$) and all nine ordered pairs $O_j(c_s)$ after
-renumbering. Among unequal codes there are four distinct records,
-each occurring twice with opposite product signs. Equal records
-give identical contractions because one relabeling preserves
-all digit orders, maps, weights and blocks. They cancel.
+\texttt{cycle\_bound.py}. For each surviving triple of codes $(u_0,u_1,u_2)$
+renumber the labels in the order
+$O_0(u_0),O_1(u_1),O_2(u_2)$. Record the three block choices
+(delete bit $s$ from $u_s$) and all nine ordered pairs
+$O_j(u_s)$ after renumbering. The mixed triples give four
+records, each occurring twice with opposite signs.
+
+For example, take the codes $(000,101,011)$ in slots $A,B,Z$.
+Their partners are $(100,111,010)$. In each slot only the
+ignored bit has changed. Number the labels $(g,b)$ by $2g+b$.
+The permutation
+\[
+ \begin{array}{c|rrrrrr}
+ \text{old}&0&1&2&3&4&5\\
+ \text{new}&4&5&1&0&2&3
+ \end{array}
+\]
+carries the nine ordered pairs of the first triple to those of
+the second. The same blocks meet in the same digit order with
+the same weights. The first product has sign $+1$ and the
+second has sign $-1$. Each of the four pairs cancels this way.
 
 \paragraph{From a test to an output.}
 Write the three transformations as $U,V,W$. At the scalar level
@@ -432,7 +444,7 @@ $7^j s^2(2s+(c-1)2^j)/8^j$ at its first minimizing depth
 and cross multiply. In every column the second row times $48/49$
 is below the first row. It remains to explain the factor $48/49$.
 
-\subsection{Why the saving survives rounding}
+\subsection{The bound at arbitrary orders}
 Above 32764 use the order-four, 48-product formula of
 \cite{dps,lille} in the representation printed in
 Appendix~\ref{cert}. Two Strassen levels need 49 products.
@@ -452,7 +464,7 @@ $\lambda\ge c\beta$. This proves Theorem~\ref{cycles}.
 The uniform result uses both the finite torsor construction
 and the inherited order-four formula.
 
-\section{The experiment that changed the question}
+\section{A common leaf size and an earlier stopping point}
 At order 8192 we took $t=k=16$, giving $2t^2k=8192$.
 Inside each point we used one Strassen split to reach side
 eight. Here is the exact convention for that split.
@@ -675,8 +687,8 @@ the outer maps therefore cost $34111m^2$. The whole bill is
 Rebuilding the local sums costs $5000m^2$ of this total.
 We can now ask what that extra arithmetic bought us.
 
-\section{Does the saving survive a complete call?}
-\subsection{What if we can afford the memory?}
+\section{GPU timings for complete products}
+\subsection{Keeping all the shared blocks}
 Before imposing the two-GiB limit we tried the schedule that
 keeps all 487 shared values per input. This gives us a chance
 to compare the same outer tensor with two different inner
@@ -704,9 +716,8 @@ Cyclic, register split &747.30&---&---\\
 \bottomrule
 \end{tabular}
 \end{center}
-The control matters. Nearly half the time of the library call
-disappears, yet the margin over the balanced formula is under
-five percent. At 9216 the related order-18 lift saved only
+The same program saved $48.72\%$ against the library call
+and $4.85\%$ against the balanced formula. At 9216 the related order-18 lift saved only
 $3.58\%$ against three levels with the register split and won
 14 of 24 rounds.
 
@@ -776,7 +787,7 @@ Both passed, but the factor of almost five between them matters
 if accuracy is the limiting resource. The test does not bound
 the error for arbitrary inputs.
 
-\paragraph{How much credit belongs to the tensor?}
+\paragraph{The scope of the comparison.}
 The outer formula saves work, but it does not tell us which
 values to keep. The register kernel itself uses Strassen.
 On a small ternary check at 1280 the four-strip Strassen
@@ -786,29 +797,28 @@ with classical leaves. They cost 978,210,534,400 operations,
 below D2's 990,047,371,264. The advantage we measured belongs
 to the complete schedules at the tested order.
 
-\section{What we would keep}
-At order 10240 the decisive question was how much it costs
-to recover a discarded sum.
-Each of 360 intermediate values can be rebuilt from at most
-seven original blocks. That is what made it reasonable to
-throw those values away. Keeping the other 127 let us finish
-the multiplication in one pass.
+\section{What the two constructions share}
+In the six-torsor construction, two terms with different codes
+can describe exactly the same contraction. Once we identify
+them, a choice of signs removes both. We can price the remaining
+work even at an awkward order such as 8255, where the ratio to the lower bound
+is largest in the finite check. The order-four recursion then
+extends the bound to arbitrarily large matrices.
 
-For someone implementing a new tensor decomposition, we
-would start by asking which groups of products can use the
-same sums, then check how many of those sums actually need
-to survive the group. We would give Strassen the freedom to
-stop early before drawing any conclusion about speed. That
-one change reversed our first experiment.
+In the order-20 construction the list of 3990 products is fixed.
+The freedom lies in deciding which products to compute together.
+At order 10240 each shared block costs one MiB to keep. Four
+values for each ordered pair of distinct positions give 360
+blocks on each input, all cheap to recover. Recomputing them
+lets us leave the output whole. The comparison with two-strip Strassen
+includes the repeated additions and the final reconstruction.
 
-There are two different senses in which the advantage survives.
-In the arithmetic theorem the saving survives rounding, padding
-and a separate stopping decision for each child. In the experiment
-it survives packing, reconstruction, a memory limit and a change
-of inputs. We still do not know whether it will survive a change
-of device. The first replication we would want is the same
-two-GiB comparison with a locally tuned Strassen program and a
-direct library call in the very same rounds.
+The natural next test is to repeat the two-GiB comparison on
+a second device, with a locally tuned Strassen program and a
+direct library call in the same rounds. For applications with
+a tight error budget we would also vary the input scaling.
+The observed error gap is large enough to affect the choice
+of algorithm.
 
 \paragraph{Reproduction.}
 The \href{https://github.com/sashakolpakov/t-two/blob/main/REPRODUCING.md}{experiment guide}

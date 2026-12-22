@@ -7,8 +7,6 @@
 
 ## A Tensor–Torsor Approach to Matrix Multiplication
 
-**When do arithmetic savings over Strassen survive on a GPU?**
-
 A tensor decomposition tells us which sums to multiply. Cyclic
 translations let us arrange the sums so that several products can
 use them together. The paper follows two uses of that idea.

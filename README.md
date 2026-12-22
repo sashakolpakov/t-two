@@ -1,7 +1,8 @@
 # t-two
 
-**When do arithmetic savings over Strassen survive on a GPU?** This repository
-studies dense matrix multiplication using tensor decompositions and cyclic
+**A Tensor–Torsor Approach to Matrix Multiplication**
+
+This repository studies dense matrix multiplication using tensor decompositions and cyclic
 translations. It includes proofs, executable checks, Metal kernels and raw timings.
 
 [Paper · 19 pages](manuscript/labels.pdf) · [Technical reference · 53 pages](manuscript/balanced-products.pdf) · [Documentation](https://sashakolpakov.github.io/t-two/) · [Reproduce the results](REPRODUCING.md)

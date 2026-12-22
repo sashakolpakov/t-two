@@ -1,7 +1,7 @@
 t-two
 =====
 
-When do arithmetic savings over Strassen survive on a GPU?
+A Tensor–Torsor Approach to Matrix Multiplication
 ----------------------------------------------------------
 
 `Repository <https://github.com/sashakolpakov/t-two>`__ ·
