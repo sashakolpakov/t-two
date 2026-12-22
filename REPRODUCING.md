@@ -144,3 +144,12 @@ generated. The fixed comparison uses seeds 20261222, 20261223 and
 20261224. Compilation and validation are outside the clocks. Warmup
 and replay hashes must agree and the relative Frobenius error must
 be below 0.0002. Expect times to vary even on the same machine.
+
+## CUDA comparisons in the principal paper
+
+From `matrix-multiplication/`, run `python3 -B check_cuda_trials.py`
+and `python3 -B check_cuda_scaling.py` to verify the exported sources
+and summarize the timings. These checks use the saved records and
+require no GPU. The [CUDA protocol](matrix-multiplication/cuda-trials.md)
+describes the two RTX A6000s, the stage diagnostics, the FP64 checks
+and the commands for rerunning the experiments.

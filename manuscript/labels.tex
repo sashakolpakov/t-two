@@ -42,6 +42,10 @@ per input and recompute 360. The resulting schedule fits in
 24 rounds on three fresh FP32 input pairs. The median paired
 saving was $10.83\%$ of GPU time. The largest relative Frobenius
 errors were $3.53\cdot10^{-5}$ and $7.29\cdot10^{-6}$ respectively.
+On two NVIDIA RTX A6000s the cyclic schedule lost at 10240
+and saved about $10\%$ at 20480 with cuBLAS leaves and a
+larger workspace. At 40960 on one card it saved $19.47\%$
+against two-strip Strassen and $35.05\%$ against direct cuBLAS.
 \end{abstract}
 
 \section{Sharing the sums in a matrix product}
@@ -75,7 +79,10 @@ just beyond a convenient block size. We then turn to a different
 tensor and use translations to put products with shared operands
 in the same batch. Here the payoff is a complete product under
 a two-GiB memory budget, with blocks large enough to use an
-efficient dense kernel.
+efficient dense kernel. On NVIDIA we can watch the balance
+change as the blocks grow. The linear maps cost more than the
+multiplications save at first. Doubling the order reverses the
+comparison.
 
 \section{The choice of comparison}
 A library call gives a useful starting point for a programmer.
@@ -797,6 +804,87 @@ with classical leaves. They cost 978,210,534,400 operations,
 below D2's 990,047,371,264. The advantage we measured belongs
 to the complete schedules at the tested order.
 
+\subsection{Why the order matters on NVIDIA}
+On an RTX A6000 the first result went the other way. At order
+10240 two-strip Strassen won every round on both cards. We had
+kept the two outer schedules and changed the leaves. Each CUDA
+thread now handles one scalar position in a row-major linear map.
+Both schedules call batched cuBLAS in FP32, so neither uses the
+extra Strassen step in registers. We also time a single cuBLAS
+call on the original matrices.
+
+What did we save inside the library? Strassen splits each
+of its 343 products into two strips along the rows. Counting
+scalar multiplications in the classical products gives
+\[
+  \frac{3990(n/20)^3}{686(n/16)(n/8)^2}
+  =\frac{3990\cdot 8^3}{343\cdot20^3}
+  \simeq 0.7445.
+\]
+This $25.55\%$ saving concerns the leaves of the order-20
+construction. The $24.17\%$ theorem concerns a different tensor
+and counts additions as well.
+
+CUDA events between launches explain the loss at 10240.
+D2 spent 44.5 ms in the products against 61.9 ms for HS2.
+Forming the operands and reconstructing the answer took about
+43.3 ms against 20.1 ms. We saved 17 ms and spent 23 ms to do it.
+These are sums of stage medians from seven diagnostic passes
+on zero-filled buffers after a warmup. Counting the explicit
+reads and writes in the maps gives 24.12 GB for D2 and 11.15 GB
+for HS2. Cache traffic and register spills are outside that count.
+
+Doubling the order quadruples the number of entries in those
+maps and multiplies the work in the products by eight. We kept
+the batch lists fixed and enlarged the blocks. This also enlarged
+the workspace. At 20480 a single FP32 matrix already takes
+1600 MiB, so the two-GiB question belongs to the earlier experiment.
+
+\begin{center}
+\small
+\begin{tabular}{rr rrr rr}
+\toprule
+& & \multicolumn{3}{c}{Median GPU time (ms)} &
+\multicolumn{2}{c}{D2 saving against}\\
+Order & Card & D2 & HS2 & Direct & HS2 & Direct\\
+\midrule
+10240 & 0 & 93.8 & 88.5 & 90.4 & $-5.78\%$ & $-4.38\%$\\
+10240 & 1 & 94.0 & 89.0 & 90.8 & $-5.59\%$ & $-3.98\%$\\
+20480 & 0 & 563.6 & 626.9 & 736.6 & $10.05\%$ & $23.38\%$\\
+20480 & 1 & 568.2 & 629.7 & 743.6 & $9.90\%$ & $23.62\%$\\
+30720 & 0 & 1760.5 & 2083.0 & 2560.9 & $15.41\%$ & $31.15\%$\\
+30720 & 1 & 1768.4 & 2102.1 & 2578.0 & $15.90\%$ & $31.42\%$\\
+40960 & 0 & 4014.4 & 4992.8 & 6181.0 & $19.47\%$ & $35.05\%$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Each card is an RTX A6000 on the same host. Direct means
+cuBLAS on the full matrices. We used CuPy 14.3.0 with cuBLAS
+12.9.2.10 and disabled TF32. Inputs were resident FP32 matrices
+with independent standard normal entries. For each pair we ran
+all six orders of the three methods once in a shuffled sequence
+after warmup. CUDA events enclose the entire product, including
+all maps. Savings are medians of $1-t_{\rm D2}/t_{\rm other}$
+within a round. At 10240 each card used three pairs. Each larger
+row uses one pair, with a different seed on the second card.
+
+Before timing, we checked every entry against an FP64 product
+using the same relative Frobenius criterion as on the M5.
+After timing, a further call had to reproduce the error norm.
+At 40960 we computed the reference in $4096\times8192$ tiles
+and kept it in host memory. Reference transfers and checks were
+outside the timed interval. At this order the relative errors
+were $4.91\cdot10^{-5}$ for D2, $1.03\cdot10^{-5}$ for HS2
+and $2.56\cdot10^{-6}$ for direct cuBLAS.
+
+D2 won all 30 rounds at the three larger orders against both
+controls. At 40960 the median times were about four, five and
+six seconds. These timings describe one input pair on one card.
+The two cards shared a host running other jobs, and some runs
+overlapped. The second card gave a separate check at 20480
+and 30720.
+
 \section{What the two constructions share}
 In the six-torsor construction, two terms with different codes
 can describe exactly the same contraction. Once we identify
@@ -813,19 +901,16 @@ blocks on each input, all cheap to recover. Recomputing them
 lets us leave the output whole. The comparison with two-strip Strassen
 includes the repeated additions and the final reconstruction.
 
-The natural next test is to repeat the two-GiB comparison on
-a second device, with a locally tuned Strassen program and a
-direct library call in the same rounds. For applications with
-a tight error budget we would also vary the input scaling.
-The observed error gap is large enough to affect the choice
-of algorithm.
+The CUDA runs put a price on the choice of batch. The cost of
+moving the sums matters most at the smaller order. At larger
+orders the time inside the dense kernels matters more. We chose
+those larger tests after seeing the loss at 10240. They compare
+fixed schedules at selected sizes. A different Strassen depth,
+strip count or kernel could move the crossing point.
 
 \paragraph{Reproduction.}
 The \href{https://github.com/sashakolpakov/t-two/blob/main/REPRODUCING.md}{experiment guide}
-links the circuits, numerical protocols and raw timings.
-Run \texttt{cycle\_bound.py} to verify the integer band.
-The guide also gives independent checks of the printed circuit
-and of the timing tables.
+links the circuits, timing records and verification scripts.
 
 \clearpage
 \begin{thebibliography}{99}

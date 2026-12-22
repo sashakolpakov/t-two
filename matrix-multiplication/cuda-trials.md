@@ -124,10 +124,12 @@ milliseconds. Savings use the median of paired time fractions.
 | 20,480 | 0 | 20261222 | 563.60 | 626.88 | 736.57 | 10.05% | 23.38% |
 | 20,480 | 1 | 20261223 | 568.17 | 629.67 | 743.57 | 9.90% | 23.62% |
 | 30,720 | 0 | 20261222 | 1760.49 | 2083.03 | 2560.88 | 15.41% | 31.15% |
+| 30,720 | 1 | 20261226 | 1768.37 | 2102.07 | 2578.02 | 15.90% | 31.42% |
+| 40,960 | 0 | 20261225 | 4014.36 | 4992.82 | 6180.99 | 19.47% | 35.05% |
 
-D2 won all 18 larger rounds against both controls on both clocks.
-Its largest relative Frobenius error was 4.26 × 10⁻⁵, compared with
-8.88 × 10⁻⁶ for HS2 and 2.22 × 10⁻⁶ for direct cuBLAS.
+D2 won all 30 larger rounds against both controls on both clocks.
+Its largest relative Frobenius error was 4.91 × 10⁻⁵, compared with
+1.03 × 10⁻⁵ for HS2 and 2.56 × 10⁻⁶ for direct cuBLAS.
 
 The 10,240 result motivated this size sweep. It is exploratory.
 The larger schedules use more memory and do not meet the original
@@ -153,3 +155,33 @@ python cuda_scale.py 30720
 Run `python3 -B check_cuda_scaling.py` in the original directory to
 regenerate the scaled sources, check their hashes and summarize the
 records.
+
+## Follow-up measurements
+
+We kept the same compiler options and 128-thread blocks for the
+end-to-end tests. To check that choice we screened 32, 64, 128 and
+256 threads with and without NVRTC's `--restrict` option at 10,240
+on card 1. The [screen](cuda-scaling/screen.json) runs only the maps
+on zero-filled buffers, skipping the products. Each choice gets two
+warmups and seven samples. The lowest median for each schedule came
+at 256 threads without the flag. D2 moved from 43.09 to 42.75 ms
+and HS2 from 20.01 to 19.79 ms. These small changes give little
+reason to expect a wider gap from launch size alone.
+
+We repeated 30,720 on card 1 with a fresh seed and extended the
+range to 40,960 on card 0. At 40,960 the common pool alone occupies
+about 31 GiB. The FP64 reference takes another 12.5 GiB, so the
+runner computes 4,096 × 8,192 tiles on the card and stores them on
+the host. It then checks every output in 1,024-row panels, accumulating
+squared Frobenius norms. These transfers and checks are outside
+the timed intervals. The two cards shared a host during these runs.
+
+Copy `cuda_tune.py` and `cuda_large.py` into the export directory in
+addition to the files used above. Use the same environment as before.
+
+~~~sh
+CUDA_VISIBLE_DEVICES=1 nice -n 15 python cuda_tune.py
+(cd 30720 && CUDA_VISIBLE_DEVICES=1 nice -n 15 python cuda_trials.py 20261226 n30720-20261226.json)
+python cuda_large.py
+(cd 40960 && CUDA_VISIBLE_DEVICES=0 nice -n 15 python cuda_trials.py 20261225 n40960-20261225.json)
+~~~

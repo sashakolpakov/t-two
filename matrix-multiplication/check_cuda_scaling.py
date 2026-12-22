@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 
 from cuda_schedule import export
 from cuda_scale import scale
+import cuda_large
 
 root=Path(__file__).resolve().parent
 data=root/"cuda-scaling"
@@ -40,7 +41,10 @@ def profile():
 
 
 def report(n,seed):
-    scale(n)
+    if n==cuda_large.N:
+        cuda_large.prepare()
+    else:
+        scale(n)
     record=json.loads((data/f"n{n}-{seed}.json").read_text())
     assert record["n"]==n and record["seed"]==seed and record["tf32"] is False
     assert set(record["sources"])=={"cuda_trials.py","plan.json","d2.cu","hs2.cu"}
@@ -70,5 +74,13 @@ if __name__=="__main__":
             for f in ("plan.json","d2.cu","hs2.cu","cuda_trials.py"):
                 assert Path(f).read_bytes()==(Path("10240")/f).read_bytes()
             profile()
-            for n,seed in ((20480,20261222),(20480,20261223),(30720,20261222)):
+            screen=json.loads((data/"screen.json").read_text())
+            assert len(screen)==16
+            for name in ("d2","hs2"):
+                choices=[r for r in screen if r["name"]==name]
+                assert {(tuple(r["flags"]),r["block"]) for r in choices}=={
+                    (flags,b) for flags in ((),("--restrict",)) for b in (32,64,128,256)}
+                assert all(len(r["ms"])==7 and min(r["ms"])>0 for r in choices)
+                print(name,"minimum map median",min(median(r["ms"]) for r in choices))
+            for n,seed in ((20480,20261222),(20480,20261223),(30720,20261222),(30720,20261226),(40960,20261225)):
                 report(n,seed)

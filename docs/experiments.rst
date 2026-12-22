@@ -108,3 +108,29 @@ and then changes the stopping depth. At 10240,
 The larger-pool cyclic program is a separate schedule. Its time
 cannot be combined with the confirmation times to infer a direct
 D2 comparison with MPS.
+
+CUDA and the cost of moving blocks
+----------------------------------
+
+The CUDA experiment keeps the two outer schedules. It uses row-major
+FP32 maps and batched cuBLAS in place of the Metal leaves. A third
+method calls cuBLAS directly. TF32 is disabled for all three methods.
+Each input pair contributes one round for each of the six orders.
+
+At 10240 the cyclic program saves about 17 ms in multiplication and
+spends about 23 ms extra on the maps. Scaling every block by two gives
+eight times the leaf arithmetic for four times the map entries.
+At 20480 the cyclic program saves about 10% of total time against
+two-strip Strassen on each of two RTX A6000 cards. This experiment
+allows the buffer pool to grow with the order.
+
+From the matrix-multiplication directory, regenerate the schedules
+and verify the records without running CUDA.
+
+.. code-block:: bash
+
+   python3 -B check_cuda_trials.py
+   python3 -B check_cuda_scaling.py
+
+The `CUDA protocol <https://github.com/sashakolpakov/t-two/blob/main/matrix-multiplication/cuda-trials.md>`_
+gives the timings, seeds, memory requirements and commands for new runs.

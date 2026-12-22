@@ -6,7 +6,7 @@ import sys
 
 
 def scale(n):
-    if not 10240 <= n <= 30720 or n % 2560:
+    if n != 40960 and (not 10240 <= n <= 30720 or n % 2560):
         raise ValueError(n)
     root=Path(str(n))
     root.mkdir(exist_ok=True)
