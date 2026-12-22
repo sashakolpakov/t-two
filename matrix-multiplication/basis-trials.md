@@ -51,6 +51,31 @@ Take a square of four fragments in row order and write $S(a,b,c,d)=(a,a+b,c+d,d)
 
 For $R$ blocks of side $k=2h$, the register calculation repeats the forms across $P=\lceil h/16\rceil$ panels. The original charge was $Rh^2(14h+10P+8)$. The new charge is $Rh^2(14h+6P+8)$ plus $2Rk^2$ for CB or $2n^2$ for CF. Both still pay the entire outer bill. These counts include every initial addition into zero and every shuffle sum, even the half of those sums discarded by lane selection. They assign no cost to shuffling or moving data.
 
+## Holding out an entire input pair
+
+The fastest observed variant can benefit from being selected and scored on the same inputs. For each of the three input pairs, we put all its rounds aside. For each family we selected the variant with the lowest median GPU time over the other two inputs. We then scored that pair of variants on the omitted input, using the same selection for both clocks. Pooling the held-out pairs gives the following median percentage of GPU time saved. Negative values indicate extra time.
+
+| Experiment | Order | Cyclic vs standard Strassen | Cyclic vs all other methods | Combined vs standard Strassen | Combined wins |
+|---|---:|---:|---:|---:|---:|
+| [Fragment](plane-trials.md) | 4,096 | −14.76% | −13.82% | 2.10% | 11/18 |
+| Fragment | 6,144 | −5.48% | −8.08% | 1.48% | 12/18 |
+| Fragment | 8,192 | 0.16% | −0.90% | 5.19% | 14/18 |
+| Basis | 8,192 | **1.86%** | **−0.37%** | 1.86% | 17/24 |
+| [Wide](wide-trials.md) | 9,216 | 3.58% | 1.96% | 3.58% | 14/24 |
+| Wide | 10,240 | **7.56%** | **4.85%** | 7.56% | 21/24 |
+
+Each row uses only methods timed together in that experiment. Standard Strassen includes all available ordinary seven-product variants with MPS or register leaves. The broader reference adds the balanced rank-48 tensor and direct MPS when available. The combined candidate instead adds the balanced tensor to the cyclic choices and compares against standard Strassen. For example, the combined choice selected the balanced tensor on every fragment run and a cyclic variant on every basis and wide run.
+
+At 8,192 the two sessions disagree on which method to select. In the basis experiment the choices against standard Strassen were C2/RS, CB/RS2 and C2/RS2, with 3.15%, 0.83% and 0.96% paired savings. The paired savings of the pooled selection were **1.86% on the GPU and 1.69% from submission to completion**. The broader reference selected RG2 in all three folds, wiping out that advantage. At 9,216 and 10,240 each omission selected WR and RS in the comparison with standard Strassen. The wide results use the earlier kernels and retain the earlier [memory pressure caveat](wide-trials.md).
+
+This is a retrospective check. The two training inputs overlap between folds, and method development used the same device. Three input pairs cannot establish independent replication or identify a universal crossover.
+
+[Selection code](held_input.py) · [Every fold, both clocks and source record hashes](held-input.csv)
+
+```sh
+python3 -B -S held_input.py | diff -u held-input.csv -
+```
+
 ## What persists as the matrices grow
 
 The [uniform proof](basis-bounds.json) allows the standard Strassen comparator arbitrary boxes, padding and free linear maps, with each classical contraction at least 256 positions long. Our circuits use the same minimum and pay for the input basis, repeated panels and output maps. Savings over **every** tree in that class are at least 2.03% from 8,192, 6.76% from 9,216 and **10.36% from 10,240**. For every factor of 32 beyond the initial range, the outer tensor uses 14,186 products in place of 16,807. Section 15 bounds the extra cost of combining them. The lower bound on savings reaches **24.27% from 327,680**. This is a circuit theorem. It cannot predict elapsed time or compare against a tree with unrestricted shorter leaves.

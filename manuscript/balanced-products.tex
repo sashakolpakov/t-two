@@ -62,7 +62,10 @@ saving reaches 24.27\% from order 327680. At 8192 the best
 time in an eight-way test came from rescheduling the cyclic
 maps while keeping the original register basis. It saved
 2.93\% of paired GPU time against the fastest tested standard
-Strassen variant in that comparison.
+Strassen variant in that comparison. Selecting both programs
+on the other two input pairs gives a smaller $1.86\%$ saving
+on held-out runs at 8192. The 9216 and 10240 results are
+unchanged by this selection check.
 \end{abstract}
 
 \section{Which operations change?}
@@ -2565,6 +2568,78 @@ three input pairs and single device limit extrapolation.
 The program and trial checks are in
 \texttt{check\_basis\_program.py} and
 \texttt{check\_basis\_trials.py}.
+
+\subsection{Holding out an entire input pair}
+
+Selecting the fastest programs on the same observations used to
+score them can change the comparison. We made a retrospective check
+in each experiment separately. Hold out all rounds on one Gaussian
+input pair. Within each family select the program with the smallest
+median GPU time pooled over the other two inputs. Use these choices
+on the omitted input for both clocks, rotating the omission three
+times. Pool the resulting paired fractional savings and take their
+median. Thus the choice changes only between input pairs.
+
+For the fragment experiment choose between Late, Early and Both
+on the cyclic side and between three-level Strassen and RS on the
+other. For the basis experiment use Cyclic, C2, CB and CF against
+RS, RS2 and RSB. For the wider orders use W and WR against S3, S4,
+RS and R4. Direct MPS and the balanced rank-48 formula belong to
+neither family.
+
+\begin{center}\small
+\begin{tabular}{lrrrrr}
+\toprule
+Experiment & $n$ & GPU saved & Wall saved & GPU wins & Rounds\\
+\midrule
+Fragment&4096 & $-14.76\%$ & $-14.29\%$ & 1 &18\\
+Fragment&6144 & $-5.48\%$  & $-5.30\%$  & 0 &18\\
+Fragment&8192 & $0.16\%$   & $0.13\%$   & 9 &18\\
+Basis   &8192 & $1.86\%$   & $1.69\%$   &17 &24\\
+Wide    &9216 & $3.58\%$   & $3.09\%$   &14 &24\\
+Wide    &10240& $7.56\%$   & $7.35\%$   &21 &24\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For the basis experiment the three choices in seed order were C2
+against RS, CB against RS2 and C2 against RS2. They saved
+$3.15\%,0.83\%,0.96\%$ of GPU time. The single pair C2 and RS2
+gave a larger pooled saving of $2.93\%$. At both wider orders all
+three omissions selected WR and RS. These data retain the memory
+pressure caveats of the original experiments. The training sets
+overlap and there are only three inputs per order and experiment.
+This checks sensitivity to selection among the recorded methods.
+It supplies no independent replication. The choices and timings
+can be regenerated with \texttt{held\_input.py}.
+
+In a second check, let the reference also choose the balanced
+rank-48 variant and, where present, direct MPS. In a third check
+put the balanced variant among the \emph{candidates} and use only
+standard Strassen as reference. The remaining protocol stays fixed.
+
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+Experiment & $n$ & Cyclic vs all others & Combined vs standard\\
+\midrule
+Fragment & 4096 & $-13.82\%$ & $2.10\%$\\
+Fragment & 6144 & $-8.08\%$ & $1.48\%$\\
+Fragment & 8192 & $-0.90\%$ & $5.19\%$\\
+Basis    & 8192 & $-0.37\%$ & $1.86\%$\\
+Wide     & 9216 & $1.96\%$ & $3.58\%$\\
+Wide     & 10240& $4.85\%$ & $7.56\%$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+These are paired GPU savings. The combined choice always selects
+the balanced variant for the fragment experiment, even at 8192.
+It selects a cyclic variant in every basis and wide fold. The
+reversal between the two 8192 experiments shows that these data
+do not identify a unique transition order. Against the broader
+reference, the cyclic choice loses at 8192 in both experiments
+and wins at both larger orders.
 
 \clearpage
 \begin{thebibliography}{9}

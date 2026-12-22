@@ -4,6 +4,33 @@ How many real operations suffice to multiply two arbitrary dense $n\times n$ mat
 
 ## What survives at practical orders?
 
+### Selecting on other inputs
+
+Which result survives if neither side can choose its kernel on the
+input used for scoring? We selected both methods on two input pairs
+and measured their recorded times on the third, rotating through
+all three. Each row uses only the methods tested together on the M5.
+
+| Order and experiment | Cyclic vs standard Strassen | Cyclic vs all other methods | Cyclic or balanced vs standard Strassen |
+|---|---:|---:|---:|
+| 4,096 fragment | −14.76% | −13.82% | 2.10% |
+| 6,144 fragment | −5.48% | −8.08% | 1.48% |
+| 8,192 fragment | 0.16% | −0.90% | 5.19% |
+| 8,192 basis | 1.86% | −0.37% | 1.86% |
+| 9,216 wide | 3.58% | 1.96% | 3.58% |
+| 10,240 wide | **7.56%** | **4.85%** | **7.56%** |
+
+These are median paired GPU savings. The balanced rank-48 tensor
+was the better choice in the smaller fragment experiments. At 8,192
+the choice changed between sessions. The wider cyclic schedules
+won at both larger orders. This retrospective check reuses the
+same three inputs per row, including the elevated memory pressure
+in the 10,240 experiment. The measured differences depend on the
+device, method set and order.
+
+[Selection rules and results](matrix-multiplication/basis-trials.md#holding-out-an-entire-input-pair) ·
+[All choices and both clocks](matrix-multiplication/held-input.csv)
+
 ### Tuning both sides at 8,192
 
 The fastest cyclic program (C2) took **407.54 ms** on one Apple M5.
