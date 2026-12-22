@@ -44,7 +44,10 @@ We also ask how far one can go by counting arithmetic alone. For
 every integer order from 8192 onward, a construction on six cyclic
 torsors saves at least $24.17\%$ against a specified class of standard
 Strassen trees. A finite enumeration explains why six labels are useful
-when eight block products share inputs. The GPU schedule uses a
+when eight block products share inputs. Seven labels suffice to
+remove all mixed terms. With nine labels we can instead carry 27
+products and beat a discounted six-label recurrence at every
+power of two from $2^{18}$ onward. The GPU schedule uses a
 different identity. Keeping the two constructions separate lets us
 say which gains follow from algebra and which depend on the machine.
 \end{abstract}
@@ -1349,6 +1352,250 @@ two such sums and combine them only at the end. The extra mixed
 terms buy this freedom in the linear maps. The theorem concerns
 the partition test. It gives no lower bound on tensor rank.
 
+
+\subsection{What does the seventh label buy?}\label{seventh}
+
+The ten-term example still needed two of its terms to cancel.
+Suppose we want to change the eight products independently.
+Now every mixed choice must fail the partition test. How many
+labels do we need?
+
+\begin{theorem}
+For eight rows with fixed positive omission sizes, the smallest
+number of labels giving exactly eight partitions is seven.
+If each column must also admit a two-vertex cover, the minimum
+is eight.
+\end{theorem}
+\begin{proof}
+A repeated omission in a column lets us substitute one row for
+another in a diagonal choice. Thus all eight omissions in each
+column must be distinct. A singleton column is impossible on
+fewer than eight labels. Theorem~\ref{partition-min} rules out
+the remaining case on six. The following two witnesses use seven
+and eight labels respectively. Each vertical column is one row
+of the omission table.
+\[
+\begin{array}{c|rrrrrrrr}
+ O_0&12&13&14&15&23&26&34&35\\
+ O_1&34&06&03&36&45&35&05&46\\
+ O_2&056&245&256&024&016&014&126&012\\ \hline
+ O'_0&23&24&26&27&35&45&56&57\\
+ O'_1&145&015&457&045&467&067&014&146\\
+ O'_2&067&367&013&136&012&123&237&023
+\end{array}
+\]
+Checking all $8^3$ triples in each table leaves only the diagonal.
+The primed columns have covers $25,04,03$, in order.
+
+It remains to exclude two covers on the pair columns of a
+$(2,2,3)$ table on seven labels. Normalize a first cover to $01$.
+Choose eight of the eleven incident edges and keep one family
+per orbit under the $2!\,5!$ permutations preserving this pair.
+There are six representatives. In the second column try all
+$\binom72\binom{11}8=3465$ choices of cover and family.
+
+For each pair of families form an eight by eight zero-one array.
+Mark $(x,y)$ if the edges are disjoint and their union occurs
+exactly once among all disjoint pairs. A diagonal row must use
+a marked entry. Otherwise its complementary triple would also
+complete another pair, giving a mixed partition. Conversely a
+perfect matching of marked entries supplies the required eight
+triples by complementation. None of the 20790 arrays has one.
+For a short exhaustive check start with the empty set of used
+columns. For each successive row replace every current set $S$
+by all $S\cup\{j\}$ with $j\notin S$ marked in that row. The
+collection is empty after eight rows in every case.
+\end{proof}
+
+\subsection{Using nine labels for a larger block split}\label{nine-grid}
+
+The preceding result solves a problem about eight products. It
+also suggests a reason to change the problem. With nine labels
+we can split each index into three blocks and put all 27 ordinary
+block products on the same grid. This makes each individual
+product smaller. Whether it pays depends on the cost of forming
+the sums.
+
+Use the following omission triples. Read from left to right
+across each line, three rows of the support per line.
+\[
+\begin{array}{ccc|ccc|ccc}
+027&135&468&234&167&058&368&147&025\\
+578&016&234&138&456&027&024&157&368\\
+178&025&346&567&034&128&026&578&134\\
+048&125&367&235&078&146&135&278&046\\
+018&267&345&067&458&123&034&156&278\\
+124&378&056&245&038&167&167&045&238\\
+246&035&178&357&246&018&458&236&017\\
+267&013&458&347&068&125&356&478&012\\
+014&237&568&038&146&257&145&238&067
+\end{array}
+\]
+Number these rows $c+3r+9h$ from zero. Row $(c,r,h)$ reads
+$A_{rh},B_{hc},Z_{rc}$. The three omissions specify respectively
+the column, row and inner digits, in increasing order within a
+triple. Give each label the even-$t$ weighted sections of
+Section~\ref{sixcase}. A check of the $27^3$ unions finds 27
+partitions. The same zero-mean argument therefore gives exactly
+the desired contraction, with all row signs positive. For a fixed
+slot and a fixed index the omitted slot determines the section.
+Thus all occurrences of a given block can use one transform,
+regardless of where its digits land. There are nine such transforms
+per slot.
+
+Here are the counts needed to repeat the construction. Write
+$z=t-1$. A point has either an ordinary value on a label, with
+multiplicity $z$, or one of the three exceptional values $s$.
+In slot $s$ a row is present if its omission contains all labels
+at value $s$. Keep the point if every slot has a present row.
+Let $R$ count kept points and $H_s$ count additions joining
+the transformed blocks in slot $s$.
+
+In the three slots use the covers $0347,3567,1256$, respectively.
+Assign each row to the first member of its cover that it omits.
+Within a group split off the rows omitting the most frequent
+label that occurs in some but not all remaining omissions,
+breaking ties by smaller label. Recurse on both children until
+singletons. Combine the four groups from left to right.
+At each join intersect the omissions of all descendant rows to
+obtain $O$. Count an addition when both children have a present
+row at a kept point, filling the coordinates of $O$ with ordinary
+values. Since this filling can only increase availability, it
+tests exactly whether the projected address has a completion.
+A pattern with $d$ ordinary values then contributes $z^{d-|O|}$
+to the join and $z^d$ to $R$. Enumerating the $4^9$ patterns gives
+the following coefficients in ascending powers of $z$.
+\begin{center}\footnotesize
+\begin{tabular}{crrrrrrrrrr}
+\toprule
+&0&1&2&3&4&5&6&7&8&9\\
+\midrule
+$R$ &27&1403&7988&16045&14842&7280&2013&318&27&1\\
+$H_0$ &0&607&7386&22340&27104&16027&5080&883&80&3\\
+$H_1$ &0&590&7377&23006&28573&17121&5456&943&84&3\\
+$H_2$ &0&631&7716&23689&28904&17031&5354&919&82&3\\
+\bottomrule
+\end{tabular}
+\end{center}
+The six axes of each transformed block cost $t-1$ additions per
+fibre. Thus the three forward charges are
+$F_s=H_s+9(t-1)((t+1)^6-t^6)$. Reversing the test map adds
+$R-9t^6$ by the edge count of Section~\ref{sixcase}. For order
+$n$, pad to $3t^3m$ with $m=\lceil n/(3t^3)\rceil$. If $C$ is
+the point product cost, the resulting bound is
+\[
+ R C(m)+m^2(F_0+F_1+F_2+R-9t^6).
+\]
+
+\subsection{Where nine beats six}\label{crossover}
+
+We give both constructions the option to apply standard Strassen
+before the grid and at its points. Define $C(1)=1$ and for $u>1$
+put $v=\lceil u/2\rceil$ and
+\[
+ C(u)=\min\{(2u-1)u^2,\;7C(v)+18v^2\}.
+\]
+A path may visit at most one grid. The six-label comparator uses
+the full cycle of Section~\ref{sixcase} with any integer $t\ge2$,
+one common digit length, the stated exceptional values and no
+deletions. It pads to $2t^2m$, $m=\lceil n/(2t^2)\rceil$.
+We even discount its linear maps as follows.
+
+Let $R_6$ be the point count for that cycle. For one slot there
+are
+\[
+ Q=28z^2+64z^3+46z^4+12z^5+z^6
+\]
+kept addresses with all eight rows present. This follows by the
+same pattern count, forbidding that slot's exceptional value.
+A binary addition tree on the eight leaves has seven joins.
+At its root no label is omitted in common. At any other join
+at most one label is omitted in common, since the edges are
+distinct. The $Q$ addresses therefore require $Q$ root additions
+and at least $\lceil Q/(t+2)\rceil$ additions at each other join
+under the projected counting rule. We give away the transforms
+and subtract a further allowance for shared pair sums. Our
+discounted forward charge in each slot is
+\[
+ D=Q+6\lceil Q/(t+2)\rceil-2(t-1)^2((t+1)^2-2).
+\]
+The comparison concerns this explicit charge. It does not assert
+a lower bound for unrestricted circuits sharing work across joins.
+
+\begin{theorem}\label{ninewins}
+For every power of two $n\ge2^{18}$ the nine-label construction
+saves at least $1\%$ of real operations against the discounted
+six-label recurrence below. The guarantee rises to $5\%$ at
+$2^{19}$ and $14\%$ at $2^{24}$.
+\end{theorem}
+\begin{proof}
+For $n=2^e$ let $B_e$ be the minimum of $C(n)$, the outer split
+$7B_{e-1}+18(n/2)^2$ when $e>0$, and all
+\[
+ G(n,t)=R_6 C(m)+(3D+R_6-4t^4)m^2 .
+\]
+The last term retains the test transposition adjustment. The
+adjusted cost $B_e+6n^2$ multiplies by seven under an outer split.
+For $e\ge14$ we claim
+\[
+ B_e+6\cdot4^e=7^{e-14}(1841630088640+6\cdot4^{14}).
+\]
+
+Here are finite instructions and bounds for checking the claim.
+For $e=0,\ldots,34$ evaluate the recurrence in order, trying
+$t=2,\ldots,4095$. Use
+\[
+ R_6=16+168z+372z^2+312z^3+114z^4+18z^5+z^6 .
+\]
+At $e=14$ the minimizing grid has $t=32$. Each subsequent
+minimum through $e=34$ is attained by the outer split. To check
+that the search ends, put $p=\log_2 7$, so $14/5<p<45/16$.
+Induction gives $C(m)\ge m^p$ and
+$C(m)+6m^2\ge(19/5)m^p$. For the latter, the classical case
+follows by minimizing $(2m+5)/m^{13/16}$ over positive integers.
+The derivative changes sign at $65/6$, so check 10 and 11.
+For a padded split $m\le2v$, use
+$7C(v)+18v^2+6m^2\ge(19/5)(2v)^p-6((2v)^2-m^2)$.
+The right side is at least $(19/5)m^p$ for $m\ge2$, by
+monotonicity of $(19/5)x^p-6x^2$ there.
+
+For $t\ge4096$ the ratio $(t-1)^6/(2t^2)^{45/16}$ is increasing
+and already exceeds $2.8$. This excludes those grids for $e\ge14$.
+For smaller orders their point count alone exceeds the classical
+bill. For $2\le t<4096$ verify the integer inequalities
+$(1000R_6)^{16}\ge734^{16}(2t^2)^{45}$ by substitution.
+When $e\ge35$ we have $m\ge1024$, so even the point products
+alone cost at least
+\[
+ 0.734(19/5-6/256)n^p>2.77n^p.
+\]
+The claimed adjusted cost divided by $7^e$ is less than $2.72$.
+The two bounds exclude every new grid, and the bound on $C$ excludes
+a new classical or pure Strassen minimum. This proves the claim.
+
+Finally use the following three nine-label schedules. The last
+column is the full cost before adding $6n^2$.
+\begin{center}\small
+\begin{tabular}{rrrrr}
+\toprule
+$e$ & $t$ & $m$ & $C(m)$ & Operations\\
+\midrule
+18&18&15&6525&4344211103721075\\
+19&18&30&49725&29134234163625300\\
+24&26&319&41403100&442952113927091213723\\
+\bottomrule
+\end{tabular}
+\end{center}
+Adding $6n^2$ to both sides still leaves the three stated
+percentage margins. Repeating the outer split preserves the
+adjusted ratios, and removing the common positive adjustment can
+only improve the savings.
+\end{proof}
+
+The larger grid wins here because it carries more products.
+The theorem says nothing about how much memory a device would
+need for its intermediate sums. The following GPU experiments
+use much smaller matrices.
 
 \section{One split in GPU registers}\label{registers}
 

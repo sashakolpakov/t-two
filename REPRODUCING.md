@@ -28,13 +28,17 @@ python3 -B check_printed.py
 python3 -B check_pair_limit.py
 python3 -B cycle_bound.py | cmp - cycle-bound.json
 python3 -B omission_minimum.py
+python3 -B check_beyond_six.py
+python3 -B check_grid_paper.py
+python3 -B beyond_six.py | cmp - beyond-six.csv
+python3 -B grid_crossover.py | cmp - grid-crossover.csv
 python3 -B check_direct_graph.py
 python3 -B -m unittest test_strip_cyclic
 ```
 
 The first script reads the circuit printed in Appendix A and expands
 all 4,096 trace coefficients. The next three check the omission argument,
-the arithmetic bound and the finite enumeration. The graph check compares
+the arithmetic bound and the finite enumeration. The [larger-grid checks](matrix-multiplication/beyond-six.md) validate the printed supports, projected sums and uniform crossover. The graph check compares
 7,980 packed expressions at each of the two orders. The regression test
 injects bad addresses into the strip generator.
 

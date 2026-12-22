@@ -42,6 +42,18 @@ omission pairs covered by two labels in each slot raises the minimum
 to **16**, attained by the cycle. The cover lets each slot use two
 partial sums. These bounds apply to the omission model before cancellation.
 
+### When more labels help
+
+Seven labels suffice to remove all mixed terms. Eight are necessary
+if each slot must also have a two-label cover. The [nine-label
+construction](matrix-multiplication/beyond-six.md) takes a different
+route and evaluates all 27 terms of a three-by-three block product.
+It saves at least **1% of arithmetic at every power of two from 262,144**
+against the discounted full six-label cycle of Section 11.4. The
+guarantee rises to **14% from 16,777,216**. At 4,096 the six-label
+cycle remains cheaper among these schedules. The nine-label comparison
+is an operation count, without GPU measurements.
+
 ## What survives at practical orders?
 
 ### One pass at 10,240
