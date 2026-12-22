@@ -20,6 +20,8 @@ input pairs. Savings are medians of within-round ratios. The largest relative
 Frobenius errors were 3.53 × 10⁻⁵ for the cyclic schedule and 7.29 × 10⁻⁶ for
 Strassen. [Inspect the per-input results](matrix-multiplication/confirmation-trials/summary.csv).
 
+[Gram products](gram/README.md) explores a separate question. Which symmetries can a 17-product scheme for $AA^T$ have?
+
 ## Check the arithmetic
 
 From the repository root, run these checks with Python 3.14. They use the

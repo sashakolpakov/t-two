@@ -1,0 +1,16 @@
+{"seed": 0, "steps": 3000, "rank": 17, "relative": 0.20564689289997112, "largest": 887.8344008662704, "status": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT"}
+{"seed": 1, "steps": 3000, "rank": 17, "relative": 0.20413756399893193, "largest": 849.2496192222251, "status": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT"}
+{"seed": 2, "steps": 3000, "rank": 17, "relative": 0.07367965543103244, "largest": 1378.4689389333303, "status": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT"}
+{"seed": 3, "steps": 3000, "rank": 17, "relative": 0.20425247722186313, "largest": 449.8246674439857, "status": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT"}
+{"seed": 4, "steps": 3000, "rank": 17, "relative": 0.20531394682646953, "largest": 45951.33406747699, "status": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT"}
+{"seed": 5, "steps": 3000, "rank": 17, "relative": 0.20447288929272572, "largest": 173.015830620382, "status": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT"}
+{"seed": 6, "steps": 3000, "rank": 17, "relative": 0.0512364642569598, "largest": 694.4023031171537, "status": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT"}
+{"seed": 7, "steps": 1283, "rank": 17, "relative": 0.21321240275601638, "largest": 131025719.62077022, "status": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH"}
+{"seed": 8, "steps": 759, "rank": 17, "relative": 0.20539518854935385, "largest": 7452843.886135151, "status": "ABNORMAL: "}
+{"seed": 9, "steps": 3000, "rank": 17, "relative": 0.2107077768705222, "largest": 439.76678549373105, "status": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT"}
+{"seed": 10, "steps": 3000, "rank": 17, "relative": 0.008917141719339078, "largest": 1392.915950262831, "status": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT"}
+{"seed": 11, "steps": 3000, "rank": 17, "relative": 0.20414436176127834, "largest": 1401.4609623244266, "status": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT"}
+{"seed": 12, "steps": 3000, "rank": 17, "relative": 0.2041718494362028, "largest": 803.3127431794684, "status": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT"}
+{"seed": 13, "steps": 3000, "rank": 17, "relative": 0.20464744972317264, "largest": 385.1610763419948, "status": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT"}
+{"seed": 14, "steps": 3000, "rank": 17, "relative": 0.20422814261494365, "largest": 340.99723128323114, "status": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT"}
+{"seed": 15, "steps": 3000, "rank": 17, "relative": 0.07535269595863636, "largest": 1497.266411845165, "status": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT"}
