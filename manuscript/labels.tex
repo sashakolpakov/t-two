@@ -1,0 +1,923 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor}
+\geometry{margin=1.22in,headheight=14pt}
+\definecolor{ink}{RGB}{23,61,89}
+\usepackage[colorlinks=true,allcolors=ink,pdftitle={How many labels does a matrix product need?},pdfauthor={Alexander Kolpakov}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\F}{\mathrm F}
+\newcommand{\st}{\mathsf S}
+\newcommand{\eqd}{\mathsf Q}
+\newcommand{\bal}{\mathsf B}
+\newcommand{\sg}{\mathsf G}
+\newcommand{\qg}{\mathsf{QG}}
+\newcommand{\sprod}[2]{\langle #1,#2\rangle}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{2em}
+\linespread{1.12}
+\title{\color{ink}How many labels does a matrix product need?}
+\author{Alexander Kolpakov --- Thanksgiving 2026}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We can multiply two matrices by summing many small products on
+a grid. The trick is to let several blocks share each product and
+arrange for the unwanted terms to disappear. How many coordinates
+should the grid have? Six give a particularly economical way to
+pack eight block products. Nine let us pack 27. We prove an arithmetic
+advantage for nine at large orders under an explicit pricing rule,
+then time both constructions on an Apple M5. At order 1536 the new
+kernel uses fewer scalar multiplications than the schoolbook algorithm
+yet takes ten times as long as the six-label program.
+In a separate timing pass, collecting the output took longer
+than forming all the point products.
+\end{abstract}
+
+\section{The price of sharing}
+Consider just the upper left corner of a two-by-two block product.
+It reads $A_{00}B_{00}+A_{01}B_{10}$. We might try to save a
+multiplication by forming
+\[
+ (A_{00}+A_{01})(B_{00}+B_{10}).
+\]
+Now we owe two corrections. If we compute them separately we have
+made the problem harder. The useful question is whether we can make
+them vanish while computing the other three corners.
+
+Strassen's answer uses seven carefully chosen products for the
+whole square \cite{strassen}. We will keep all eight terms in view.
+We give each term a row in a table. A row says where to put each
+block on a grid. At a grid point we add the blocks that arrive
+there, multiply the two sums, and distribute the result among
+the output blocks. A single multiplication can contribute to several
+corners. The bill comes due in all those sums.
+
+The construction belongs to the family of contraction aggregates
+studied by Solomonik and Bl\"aser \cite{aggregate}. It helps to
+separate three questions that are easy to confuse.
+\begin{enumerate}
+\item How many unwanted terms survive the first test for zero?
+We can answer this with sets of labels and no arithmetic.
+\item How many operations remain once we choose a way to share
+partial sums? Here the shape of an addition tree matters.
+\item How much time does the calculation take? Now a sum that
+we saved may have to travel through memory many times.
+\end{enumerate}
+The answers lead in different directions. Six is the first number
+of labels for which the set test can leave just two unwanted terms
+in our eight-row model. Seven lets us eliminate even those.
+Nine changes the scale of the problem by accommodating a three-way
+split of each index. The last change is the one we put to a hardware test.
+
+\section{A filter with four points}
+Let $Z$ be a matrix of arbitrary test values. To recover $AB$ it
+suffices to compute
+\[
+ \sum_{i,h,j} A_{ih} B_{hj} Z_{ij}
+\]
+as a linear form in $Z$. The coefficient of $Z_{ij}$ is precisely
+the entry we want. Call $A,B,Z$ slots $0,1,2$. The index $h$
+belongs to the first two slots. How can we force the two copies
+of $h$ to agree?
+
+Start with a single binary digit. Give it a coordinate, which we
+call a label, with four possible values $0,1,2,3$. Weight the
+values by $(1,-1,1,-1)$. Use the following columns to represent
+the two digits in the first and second slots. The third slot
+ignores this label and uses the constant column of ones.
+\[
+\begin{array}{c|rr|rr}
+ & A_0&A_1&B_0&B_1\\\hline
+0&0&0&-1&-1\\
+1&1&-1&0&0\\
+2&1&0&1&0\\
+3&0&1&0&-1
+\end{array}
+\]
+Multiply two columns entry by entry and sum with the indicated
+weights. $A_1$ and $B_1$ meet only at 3, where the two minus signs
+give one. $A_1$ and $B_0$ never meet. The other two pairings work
+the same way. Each column alone has weighted sum zero.
+
+The last property is the useful surprise. Suppose we mix rows of
+our table and two slots both ignore this coordinate. Only a lone
+column remains, so the term vanishes. If all three ignore it the
+weights themselves sum to zero. With several coordinates we multiply
+their weights. A single failed coordinate kills the whole term.
+
+\section{Eight products on six coordinates}\label{sixcase}
+Each matrix index now consists of a block bit and two digits.
+There are two labels for the column, two for the row and two for
+the inner index. We can change which labels serve which index
+from one block product to the next. This freedom is what makes
+the filter useful. A cyclic torsor here is a circle of positions
+with no preferred starting point. We choose a start once and
+use it consistently across all three slots.
+\paragraph{The core identity.}
+Fix a digit length $t\ge2$ and set $q=2t^2$. Use the pairing
+$\sum A_{ih}B_{hj}Z_{ij}$, so the third slot here is indexed in the same order as the output. Each index consists of a block bit and two ordered
+digits in $[t]$. The three block bits are $c=(j_0,i_0,h_0)$.
+Slot $s=0,1,2$ ignores bit $s$. Make six labels $(g,b)$, with
+$g$ modulo three and $b$ a bit. At each label take a cyclic torsor
+of $t+2$ points, numbered $0,\ldots,t+1$ from a chosen origin.
+Use common weights $\omega_y=(-1)^y$ for even $t$, and
+$\omega=(-(t+1),1,\ldots,1)$ for odd $t$. They sum to zero.
+
+For a block triple $c$ put $\epsilon=(-1)^{\sum c_i}$ and
+$x_s=\bigoplus_{i\ne s}c_i$. Form the ordered omission pair
+\[
+ O_s(c)=((s,x_s),(s+\epsilon,1-x_{s+\epsilon})),
+\]
+reversing the displayed order when $\epsilon=-1$. Slot $s$ omits
+its own pair, using constant one there. The four active labels
+for the two ordered digit pairs are $(O_1,O_2)$ in $A$,
+$(O_2,O_0)$ in $B$ and $(O_1,O_0)$ in $Z$.
+For a label with active slots $r<h$ list the points outside
+$\{r,h\}$ in increasing order as $v_i$. In these slots use respectively
+the columns
+\[
+ e_{v_i}-(\omega_{v_i}/\omega_h)e_h,\qquad
+ e_{v_i}/\omega_{v_i}-e_r/\omega_r .
+\]
+Each has weighted mean zero. Their weighted pairing at digits $i,j$
+is $\delta_{ij}$. In each slot transform the indicated block along
+its four active labels and sum its eight contributions over $c$.
+For negative orientation give the two input contributions sign
+$(-1)^{x_1}$ and the test sign $+1$. All positive signs are $+1$.
+Multiply the three sums at each point of the sixfold product and
+sum with product weights.
+
+To check this construction, expand over $8^3$ choices of one code
+per slot. Any label omitted at least twice gives zero by the mean
+or the total weight. Thus only triples partitioning the six labels
+by their omissions can survive. The eight equal-code triples give
+the required contractions by the pairings. Here is a finite
+verification of the other terms, also implemented in
+\texttt{cycle\_bound.py}. For each surviving triple $(c_0,c_1,c_2)$
+renumber labels by their positions in the concatenation
+$O_0(c_0),O_1(c_1),O_2(c_2)$. Record the three block choices (delete
+bit $s$ from $c_s$) and all nine ordered pairs $O_j(c_s)$ after
+renumbering. Among unequal codes there are four distinct records,
+each occurring twice with opposite product signs. Equal records
+give identical contractions because one relabeling preserves
+all digit orders, maps, weights and blocks. They cancel.
+
+\paragraph{From a test to an output.}
+Write the three transformations as $U,V,W$. At the scalar level
+the answer is
+\[
+ W^{\mathsf T}\bigl(\Omega ((UA)\odot(VB))\bigr),
+\]
+where $\Omega$ is diagonal with the product weights and $\odot$
+multiplies corresponding entries. With square blocks of side $m$,
+each such multiplication becomes an ordinary matrix product in
+the given order. The linear maps act entry by entry.
+
+We count an addition, subtraction or multiplication as one real
+operation. Copies and changes of sign are free. With even $t$
+all the nonzero coefficients above are signs. A column transform
+copies the digits into their own positions and forms one signed
+sum at the remaining active position. This costs $t-1$ additions.
+Odd $t$ can involve extra scaling, which we will give away in
+the six-label comparison.
+
+There is a quick way to price the transpose. Draw a wire for every
+use of a value, including each final output. A circuit with $E$
+wires, $I$ inputs, $J$ internal nodes and $L$ output terminals
+uses $E-J-L$ additions by summing the incoming degrees minus one.
+Reverse every wire and sum again to get $E-J-I$. We discard unused
+nodes before counting and assume every input is used. The difference
+is $L-I$. This is why the number of points reappears in the cost
+of collecting the output.
+\section{Why six labels for eight block products?}\label{why-six}
+
+In Section~\ref{sixcase} we assigned two digits to each of three
+indices. That explains where the number six came from. It leaves
+open whether a more economical assignment would have worked just
+as well. We can answer a precise version of this question before
+choosing any weights.
+
+Take eight indexed rows. In each row partition the same set of
+labels into three nonempty omission sets of sizes $a,b,c$, fixed
+across rows. Choose a row separately for each slot. Write $P$ for
+the number of the $8^3$ ordered choices whose three selected sets
+partition the labels. Rows may coincide. The eight diagonal choices
+always count. A choice counted by $P$ may still cancel against another
+one. Thus $P-8$ counts the mixed terms we have left to deal with.
+
+\begin{theorem}\label{partition-min}
+The following minima hold, up to permutation of the slots.
+In the last row the eight edges in each slot must be distinct and
+two vertices must meet every edge of that slot. The vertices may
+differ between slots.
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Omission sizes & Minimum $P$ & Mixed terms\\
+\midrule
+$1,1,1$ &116&108\\
+$1,1,2$ &64&56\\
+$1,1,3$ &40&32\\
+$1,2,2$ &26&18\\
+$2,2,2$ &10&2\\
+$2,2,2$ with two covering vertices &16&8\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{theorem}
+
+\begin{proof}
+Here is a finite enumeration, including the reductions needed to
+repeat it. With at most five labels one slot is a singleton. Put
+it first. Rename labels so their multiplicities $m_i$ in that slot
+decrease weakly. For each partition of 8 into that many nonnegative
+parts, choose, separately for each $i$, a multiset of $m_i$ subsets
+of size $b$ of the other labels. These are the second omissions.
+Take complements of their unions with $\{i\}$ for the third.
+Every table occurs up to row and label permutations.
+
+Let $B_j,C_k$ be the resulting multiplicities of sets in the last
+two slots. For disjoint $j,k$, put $W_{jk}=m_i$ for the unique
+remaining label $i$. Put $W_{jk}=0$ otherwise. The choice of rows
+is independent, so $P=B^TWC$. To make the count reproducible,
+start with a bound of 513. List the weakly increasing frequency
+tuples in lexicographic order, reverse each tuple to get $(m_i)$,
+and skip a tuple when $\sum_i m_i^2$ reaches the current bound.
+Indeed, choosing the same row twice in the last two slots already
+gives that many choices. Minimize over the remaining multisets.
+The four rows of the table require respectively 292, 7629, 89058
+and 1613820 evaluations. For example, a minimizer for $(1,2,2)$
+uses the following rows with the indicated multiplicities.
+\[
+\begin{array}{c|ccccc}
+\text{first}&0&1&2&3&4\\
+\text{second}&12&03&04&14&23\\
+\text{third}&34&24&13&02&01\\
+\text{multiplicity}&2&2&2&1&1
+\end{array}
+\]
+
+Now take six labels with omissions of size two. Repeating an edge
+in any slot produces two mixed choices by exchanging that slot
+between the two rows. To exclude $P<10$ we can therefore take
+eight distinct edges per slot. Form all $\binom{15}{8}=6435$
+families of eight edges. For the first family keep only the
+lexicographically least member of each orbit under the 720 label
+permutations. This leaves 24 representatives. Try every second
+family for each of them.
+
+For a disjoint pair $x,y$ of edges from the first two families,
+enter $(x,y)$ on the list for the complementary edge $z$. Choosing
+eight third edges gives a cost equal to the sum of their list
+lengths. To form the diagonal rows we must select one pair per list,
+using each first and second edge exactly once. A cost below ten
+requires seven lists of length one. For each choice of seven such
+lists discard it if either coordinate repeats. The remaining first
+and second edges must be disjoint and the list for their complement
+must have length at most two. None of the $24\cdot6435$ cases
+admits such a completion.
+
+For the upper bound use the following table. Codes are written as
+$c_0+2c_1+4c_2$ in the notation of Section~\ref{sixcase}.
+\[
+\begin{array}{c|rrrrrrrr}
+\text{row}&0&1&2&3&4&5&6&7\\
+\hline
+O_0&01&02&12&03&13&34&25&45\\
+O_1&23&14&34&15&25&05&04&01\\
+O_2&45&35&05&24&04&12&13&23\\
+\text{code}&0&1&2&5&3&4&6&7
+\end{array}
+\]
+The only mixed choices are $(2,6,1)$ and $(4,5,3)$. Their codes
+differ in each slot precisely in the bit ignored by that slot.
+The permutation $(2\ 3)(4\ 5)$ carries the three omission sets of
+each source row to those of the corresponding target row. Order
+the digits increasingly in each source row and carry this order to
+its target. Negating both input contributions of row 2 preserves
+the diagonal and reverses one mixed sign. Thus the ten-term example
+also gives a matrix product.
+
+Finally, two covering vertices meet nine edges in all. Deleting
+one leaves two types up to relabeling, according as we delete the
+edge joining the vertices or an edge to an outside vertex. Form
+the 135 distinct families by trying every pair of vertices and
+every deletion. Fix either type in the first slot and try all
+$135^2$ choices for the other two. For each choice sort the eight
+lists above by length. Visit them in that order, branching over
+every pair that uses neither a previously used first edge nor a
+previously used second edge. Keep the sum of the list lengths
+only if all eight lists can be visited. The least sum is 16,
+attained by Section~\ref{sixcase}.
+\end{proof}
+
+Why accept eight mixed terms when we can get away with two?
+A sum of leaves omitting a common label is independent of the
+coordinate at that label. Two covering vertices let us form
+two such sums and combine them only at the end. The extra mixed
+terms buy this freedom in the linear maps. The theorem concerns
+the partition test. It gives no lower bound on tensor rank.
+
+
+\paragraph{Reading the numbers.}
+There are three different counts in play. In the signed cycle
+we start with 512 triples of rows. The set test removes 496.
+The signs remove another eight, leaving the original eight
+contractions. The GPU never loops over 512 triples. It evaluates
+the unexpanded expression, one point at a time. Fewer surviving
+triples simplify the proof of correctness, but do not by
+themselves reduce the number of point products.
+
+\section{What does the seventh label buy?}\label{seventh}
+
+The ten-term example still needed two of its terms to cancel.
+Suppose we want to change the eight products independently.
+Now every mixed choice must fail the partition test. How many
+labels do we need?
+
+\begin{theorem}
+For eight rows with fixed positive omission sizes, the smallest
+number of labels giving exactly eight partitions is seven.
+If each column must also admit a two-vertex cover, the minimum
+is eight.
+\end{theorem}
+\begin{proof}
+A repeated omission in a column lets us substitute one row for
+another in a diagonal choice. Thus all eight omissions in each
+column must be distinct. A singleton column is impossible on
+fewer than eight labels. Theorem~\ref{partition-min} rules out
+the remaining case on six. The following two witnesses use seven
+and eight labels respectively. Each vertical column is one row
+of the omission table.
+\[
+\begin{array}{c|rrrrrrrr}
+ O_0&12&13&14&15&23&26&34&35\\
+ O_1&34&06&03&36&45&35&05&46\\
+ O_2&056&245&256&024&016&014&126&012\\ \hline
+ O'_0&23&24&26&27&35&45&56&57\\
+ O'_1&145&015&457&045&467&067&014&146\\
+ O'_2&067&367&013&136&012&123&237&023
+\end{array}
+\]
+Checking all $8^3$ triples in each table leaves only the diagonal.
+The primed columns have covers $25,04,03$, in order.
+
+It remains to exclude two covers on the pair columns of a
+$(2,2,3)$ table on seven labels. Normalize a first cover to $01$.
+Choose eight of the eleven incident edges and keep one family
+per orbit under the $2!\,5!$ permutations preserving this pair.
+There are six representatives. In the second column try all
+$\binom72\binom{11}8=3465$ choices of cover and family.
+
+For each pair of families form an eight by eight zero-one array.
+Mark $(x,y)$ if the edges are disjoint and their union occurs
+exactly once among all disjoint pairs. A diagonal row must use
+a marked entry. Otherwise its complementary triple would also
+complete another pair, giving a mixed partition. Conversely a
+perfect matching of marked entries supplies the required eight
+triples by complementation. None of the 20790 arrays has one.
+For a short exhaustive check start with the empty set of used
+columns. For each successive row replace every current set $S$
+by all $S\cup\{j\}$ with $j\notin S$ marked in that row. The
+collection is empty after eight rows in every case.
+\end{proof}
+
+\section{Using nine labels for a larger block split}\label{nine-grid}
+
+The preceding result solves a problem about eight products. It
+also suggests a reason to change the problem. With nine labels
+we can split each index into three blocks and put all 27 ordinary
+block products on the same grid. This makes each individual
+product smaller. Whether it pays depends on the cost of forming
+the sums.
+
+Use the following omission triples. Read from left to right
+across each line, three rows of the support per line.
+\[
+\begin{array}{ccc|ccc|ccc}
+027&135&468&234&167&058&368&147&025\\
+578&016&234&138&456&027&024&157&368\\
+178&025&346&567&034&128&026&578&134\\
+048&125&367&235&078&146&135&278&046\\
+018&267&345&067&458&123&034&156&278\\
+124&378&056&245&038&167&167&045&238\\
+246&035&178&357&246&018&458&236&017\\
+267&013&458&347&068&125&356&478&012\\
+014&237&568&038&146&257&145&238&067
+\end{array}
+\]
+Number these rows $c+3r+9h$ from zero. Row $(c,r,h)$ reads
+$A_{rh},B_{hc},Z_{rc}$. The three omissions specify respectively
+the column, row and inner digits, in increasing order within a
+triple. Give each label the even-$t$ weighted sections of
+Section~\ref{sixcase}. A check of the $27^3$ unions finds 27
+partitions. The same zero-mean argument therefore gives exactly
+the desired contraction, with all row signs positive. For a fixed
+slot and a fixed index the omitted slot determines the section.
+Thus all occurrences of a given block can use one transform,
+regardless of where its digits land. There are nine such transforms
+per slot.
+
+Here are the counts needed to repeat the construction. Write
+$z=t-1$. A point has either an ordinary value on a label, with
+multiplicity $z$, or one of the three exceptional values $s$.
+In slot $s$ a row is present if its omission contains all labels
+at value $s$. Keep the point if every slot has a present row.
+Let $R$ count kept points and $H_s$ count additions joining
+the transformed blocks in slot $s$.
+
+For example, suppose coordinates 0 and 2 both have value 0
+and every other coordinate is ordinary. The first slot needs
+a row whose first triple contains both 0 and 2. The triple
+027 does the job. Every row is available to each of the other
+two slots. This one pattern accounts for $z^7$ points.
+In contrast, four coordinates at value 0 would force the first
+slot to omit four labels. Such a point can be discarded immediately.
+
+In the three slots use the covers $0347,3567,1256$, respectively.
+Assign each row to the first member of its cover that it omits.
+Within a group split off the rows omitting the most frequent
+label that occurs in some but not all remaining omissions,
+breaking ties by smaller label. Recurse on both children until
+singletons. Combine the four groups from left to right.
+At each join intersect the omissions of all descendant rows to
+obtain $O$. Count an addition when both children have a present
+row at a kept point, filling the coordinates of $O$ with ordinary
+values. Since this filling can only increase availability, it
+tests exactly whether the projected address has a completion.
+A pattern with $d$ ordinary values then contributes $z^{d-|O|}$
+to the join and $z^d$ to $R$. Enumerating the $4^9$ patterns gives
+the following coefficients in ascending powers of $z$.
+\begin{center}\footnotesize
+\begin{tabular}{crrrrrrrrrr}
+\toprule
+&0&1&2&3&4&5&6&7&8&9\\
+\midrule
+$R$ &27&1403&7988&16045&14842&7280&2013&318&27&1\\
+$H_0$ &0&607&7386&22340&27104&16027&5080&883&80&3\\
+$H_1$ &0&590&7377&23006&28573&17121&5456&943&84&3\\
+$H_2$ &0&631&7716&23689&28904&17031&5354&919&82&3\\
+\bottomrule
+\end{tabular}
+\end{center}
+Two quick checks help read the table. The constant term 27
+counts points with no ordinary coordinates. Each such point
+assigns every label to one of the three omissions and hence
+selects one of our 27 partitions. At the opposite end, the
+coefficient of $z^9$ in $R$ is one because the all-ordinary
+pattern is unique. Each $H_s$ ends in three because combining
+four cover sums takes three final additions.
+
+The six axes of each transformed block cost $t-1$ additions per
+fibre. Thus the three forward charges are
+$F_s=H_s+9(t-1)((t+1)^6-t^6)$. Reversing the test map adds
+$R-9t^6$ by the edge count of Section~\ref{sixcase}. For order
+$n$, pad to $3t^3m$ with $m=\lceil n/(3t^3)\rceil$. If $C$ is
+the point product cost, the resulting bound is
+\[
+ R C(m)+m^2(F_0+F_1+F_2+R-9t^6).
+\]
+
+\section{Where nine beats six}\label{crossover}
+
+We give both constructions the option to apply standard Strassen
+before the grid and at its points. Define $C(1)=1$ and for $u>1$
+put $v=\lceil u/2\rceil$ and
+\[
+ C(u)=\min\{(2u-1)u^2,\;7C(v)+18v^2\}.
+\]
+A path may visit at most one grid. The six-label comparator uses
+the full cycle of Section~\ref{sixcase} with any integer $t\ge2$,
+one common digit length, the stated exceptional values and no
+deletions. It pads to $2t^2m$, $m=\lceil n/(2t^2)\rceil$.
+We even discount its linear maps as follows.
+
+Let $R_6$ be the point count for that cycle. For one slot there
+are
+\[
+ Q=28z^2+64z^3+46z^4+12z^5+z^6
+\]
+kept addresses with all eight rows present. This follows by the
+same pattern count, forbidding that slot's exceptional value.
+A binary addition tree on the eight leaves has seven joins.
+At its root no label is omitted in common. At any other join
+at most one label is omitted in common, since the edges are
+distinct. The $Q$ addresses therefore require $Q$ root additions
+and at least $\lceil Q/(t+2)\rceil$ additions at each other join
+under the projected counting rule. We give away the transforms
+and subtract a further allowance for shared pair sums. Our
+discounted forward charge in each slot is
+\[
+ D=Q+6\lceil Q/(t+2)\rceil-2(t-1)^2((t+1)^2-2).
+\]
+The comparison concerns this explicit charge. It does not assert
+a lower bound for unrestricted circuits sharing work across joins.
+
+\begin{theorem}\label{ninewins}
+For every power of two $n\ge2^{18}$ the nine-label construction
+saves at least $1\%$ of real operations against the discounted
+six-label recurrence below. The guarantee rises to $5\%$ at
+$2^{19}$ and $14\%$ at $2^{24}$.
+\end{theorem}
+\begin{proof}
+For $n=2^e$ let $B_e$ be the minimum of $C(n)$, the outer split
+$7B_{e-1}+18(n/2)^2$ when $e>0$, and all
+\[
+ G(n,t)=R_6 C(m)+(3D+R_6-4t^4)m^2 .
+\]
+The last term retains the test transposition adjustment. The
+adjusted cost $B_e+6n^2$ multiplies by seven under an outer split.
+For $e\ge14$ we claim
+\[
+ B_e+6\cdot4^e=7^{e-14}(1841630088640+6\cdot4^{14}).
+\]
+
+Here are finite instructions and bounds for checking the claim.
+For $e=0,\ldots,34$ evaluate the recurrence in order, trying
+$t=2,\ldots,4095$. Use
+\[
+ R_6=16+168z+372z^2+312z^3+114z^4+18z^5+z^6 .
+\]
+At $e=14$ the minimizing grid has $t=32$. Each subsequent
+minimum through $e=34$ is attained by the outer split. To check
+that the search ends, put $p=\log_2 7$, so $14/5<p<45/16$.
+Induction gives $C(m)\ge m^p$ and
+$C(m)+6m^2\ge(19/5)m^p$. For the latter, the classical case
+follows by minimizing $(2m+5)/m^{13/16}$ over positive integers.
+The derivative changes sign at $65/6$, so check 10 and 11.
+For a padded split $m\le2v$, use
+$7C(v)+18v^2+6m^2\ge(19/5)(2v)^p-6((2v)^2-m^2)$.
+The right side is at least $(19/5)m^p$ for $m\ge2$, by
+monotonicity of $(19/5)x^p-6x^2$ there.
+
+For $t\ge4096$ the ratio $(t-1)^6/(2t^2)^{45/16}$ is increasing
+and already exceeds $2.8$. This excludes those grids for $e\ge14$.
+For smaller orders their point count alone exceeds the classical
+bill. For $2\le t<4096$ verify the integer inequalities
+$(1000R_6)^{16}\ge734^{16}(2t^2)^{45}$ by substitution.
+When $e\ge35$ we have $m\ge1024$, so even the point products
+alone cost at least
+\[
+ 0.734(19/5-6/256)n^p>2.77n^p.
+\]
+The claimed adjusted cost divided by $7^e$ is less than $2.72$.
+The two bounds exclude every new grid, and the bound on $C$ excludes
+a new classical or pure Strassen minimum. This proves the claim.
+
+Finally use the following three nine-label schedules. The last
+column is the full cost before adding $6n^2$.
+\begin{center}\small
+\begin{tabular}{rrrrr}
+\toprule
+$e$ & $t$ & $m$ & $C(m)$ & Operations\\
+\midrule
+18&18&15&6525&4344211103721075\\
+19&18&30&49725&29134234163625300\\
+24&26&319&41403100&442952113927091213723\\
+\bottomrule
+\end{tabular}
+\end{center}
+Adding $6n^2$ to both sides still leaves the three stated
+percentage margins. Repeating the outer split preserves the
+adjusted ratios, and removing the common positive adjustment can
+only improve the savings.
+\end{proof}
+
+\section{What fits on a laptop?}
+The first order in Theorem~\ref{ninewins} is 262144. A single
+square matrix of that order in single precision occupies 256 GiB.
+The test machine has 24 GiB of unified memory. Even if
+the algorithm needed no workspace, I could not run the experiment
+suggested by the theorem with resident matrices.
+
+There is a smaller experiment worth doing. We can keep the same
+27 rows, shorten the digits, and see what it costs to move data
+through the grid. This tests the implementation of the identity.
+The comparison in the theorem uses much longer digits and a
+different schedule of additions. Extrapolating a time for that
+calculation from this experiment would be misleading.
+
+\subsection{Counting the products we actually issue}
+Take $n=3t^3m$ with $t=2,4$ and $m=8,16$. A hardware instruction
+on a group of 32 lanes multiplies two $8\times8$ tiles. Count that
+as 512 scalar multiplications. For a tile of side 16 we split once
+using Strassen's formulas. To fix the convention, write the two
+tiles in row order as $(a,b,c,d)$ and $(e,f,g,h)$. Form
+\[
+\begin{aligned}
+ p_1&=(a+d)(e+h), & p_2&=(c+d)e,\\
+ p_3&=a(f-h), & p_4&=d(g-e),\\
+ p_5&=(a+b)h, & p_6&=(c-a)(e+f),\\
+ p_7&=(b-d)(g+h).
+\end{aligned}
+\]
+The four tiles in the answer are
+\[
+ \begin{pmatrix}
+ p_1+p_4-p_5+p_7 & p_3+p_5\\
+ p_2+p_4 & p_1-p_2+p_3+p_6
+ \end{pmatrix}.
+\]
+This takes ten block additions before the products and eight
+afterwards, explaining the 18 in the recurrence. Here all seven
+products stay within the same group.
+
+\begin{center}
+\small
+\begin{tabular}{rrrrrr}
+\toprule
+$n$ & $t$ & $m$ & Live points & Scalar multiplies & Fraction of $n^3$\\
+\midrule
+192 &2&8&49,944&25,571,328&3.613\\
+384 &2&16&49,944&178,999,296&3.161\\
+1536&4&8&5,840,358&2,990,263,296&0.825\\
+3072&4&16&5,840,358&20,931,843,072&0.722\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first two cases are useful checks on the machinery. At these
+sizes even the multiplication count is against us. In the last
+two cases the count looks encouraging. For instance, at 1536 we
+avoid about 634 million scalar multiplications. How much extra
+work can we afford for that saving?
+
+\subsection{Following one row}
+Take the first row $027,135,468$. It contributes $A_{00}B_{00}$
+to the corner tested by $Z_{00}$. At the input, $A_{00}$ varies
+along axes $1,3,5,4,6,8$. Its value is independent of $0,2,7$.
+In particular we can sum it with other terms that ignore 0 and
+store one copy of that sum for all values of 0. This is the
+purpose of the cover $0347$. The first member that belongs to
+$027$ is 0, so that is where this row goes.
+
+On the other side, the first member of $3567$ that belongs to
+$135$ is 3. The product kernel reads a sum independent of 0 on
+the left and a sum independent of 3 on the right, along with
+the three other groups on each side. On the way out, $468$
+meets $1256$ first at 6. We can sum the signed products over
+6 once for all rows assigned to this group. Our particular
+row still needs sums over 4 and 8. Once collected, those values
+go into the transformed block for $Z_{00}$.
+
+Notice the asymmetry. Before the product we want to reuse a
+value at several addresses. After the product we want to collect
+several values at one address. Assigning each output address to
+a thread that reads its own summands lets us do the latter
+without simultaneous writes to the same destination.
+
+\subsection{What gets stored}
+A direct implementation would allocate a tile at every point.
+For $t=4$ there are $6^9=10{,}077{,}696$ points. At side 16 the
+product array alone would take more than 9 GiB. Instead we
+hold coordinate 8 fixed for a pass over the other coordinates.
+At order 3072 we also fix coordinate 0. Each of the resulting
+36 slices holds just $6^7$ tiles. The product buffer then takes
+about 273 MiB. The price is that some sums have to be rebuilt.
+
+Here is the sequence of operations in a call.
+\begin{enumerate}
+\item Pack both inputs into pairs of consecutive scalars in the
+device's tile layout. We measure the lane permutation with a probe.
+Extend each of the six digit axes of a block from $t$ values to
+$t+1$ by forming the extra signed sum. The missing coordinate
+value in that slot always gives zero and needs no storage.
+\item For each slice, form four arrays of partial sums per input.
+Drop the shared coordinate of each group when it is free. If
+the coordinate is fixed, store the full slice for that group.
+\item Launch one group of 32 lanes per dense point. For each
+slot begin with a mask of 27 ones. For every coordinate at its
+exceptional value for that slot, intersect with the mask of
+rows omitting that coordinate. If any slot ends with an empty
+mask, write a zero tile. Otherwise combine the four sums on
+each side, multiply, and apply the sign given by the parity
+of the sum of the coordinates.
+\item Reuse input scratch space to reduce the signed tiles along
+each of the four output cover coordinates in turn. Finish each
+row's reductions and accumulate its contribution. After the last
+slice, reverse the six digit maps and unpack the answer.
+\end{enumerate}
+The mask test skips the multiplication at a dead point. We still
+launch the group and store its result. The surrounding arrays
+are dense too. In particular, the projected join counts $H_s$
+describe a more selective way of computing sums than the one
+timed here.
+
+\begin{center}\small
+\begin{tabular}{rrrrr}
+\toprule
+Order & Slices & Nine-label dispatches & Shared MiB & Six-label order\\
+\midrule
+192&4&165&53.23&256\\
+384&4&165&212.91&512\\
+1536&6&245&1086.81&1600\\
+3072&36&1262&1385.67&3200\\
+\bottomrule
+\end{tabular}
+\end{center}
+Shared memory here means the buffers allocated for the whole
+comparison, including the matrices and a pool reused across
+methods. It excludes private storage inside the system libraries.
+The jump in dispatches at 3072 is a consequence of the second
+fixed coordinate. Doubling the tile side changes more than the
+work done inside a tile.
+
+\section{Timing a whole product}
+We ran four methods on an Apple M5. The six-label program uses
+the signed cycle in Section~\ref{sixcase} with the smallest even
+digit length that fits at the same tile side. That gives 4 for
+the first two sizes and 10 for the last two. Its padding and
+cropping are timed. It has its own implementation of the binary
+split. The other two programs use Metal Performance Shaders
+(MPS), one directly and one at the leaves of three levels of
+Strassen. Metal fast math and the option to allow reduced
+precision in MPS were both off.
+
+\paragraph{Inputs.}
+For a small exact check we drew entries uniformly from
+$\{-1,0,1\}$ at order 192 with seed 712309. For each larger
+order we used three pairs of independent standard normal matrices,
+with seeds 712309, 812357 and 912413. Start a fresh NumPy 2.4.4
+\texttt{default\_rng} per order and seed. Draw all of $A$ and then
+all of $B$ in successive panels of at most 128 rows. Use
+\texttt{integers(-1,2)} followed by conversion to FP32 for the
+small check and generate the normals directly as FP32.
+
+\paragraph{Clocks.}
+The matrices are already on the device. Compile the shaders and
+warm up each method once. Run eight rounds on each pair, using
+each method once per round. Each method occupies each position
+twice. The two sets of four rounds also balance the ordered
+neighbours within rounds. We count from the first GPU start to
+the last GPU end of a call, including gaps. A second clock starts
+with creation of the command buffer and stops on completion.
+The clocks exclude compilation, input generation and validation.
+Both include the transforms, temporary sums and final writes.
+
+\paragraph{Checks.}
+Replay each method outside the timing loop and compare its
+output hash with the warmup. Compute $D=AB$ in double precision
+in panels of at most 256 rows by 512 columns, retaining the
+whole inner dimension. Test every entry for finite error and
+require
+\[
+ \frac{\|\widehat D-D\|_{\mathrm F}}{\|D\|_{\mathrm F}}<2\cdot10^{-4},
+ \qquad \|X\|_{\mathrm F}^2=\sum_{ij}|X_{ij}|^2 .
+\]
+All four small integer products agreed exactly with the reference.
+The replay checks reproducibility of an untimed call. We did
+not save every timed output.
+
+\subsection{Nine loses every round}
+Here are the medians in milliseconds over 24 calls per cell.
+The last column takes the ratio within each round and then
+the median. That need not equal the quotient of the displayed
+medians. S3 denotes the three-level Strassen program.
+\begin{center}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+GPU & Nine & Six & S3 & MPS & Nine/Six\\
+\midrule
+384 &23.165&1.223&0.135&0.044&18.66\\
+1536&326.24&34.09&6.40&4.27&10.52\\
+3072&1676.39&166.05&39.96&38.81&10.02\\
+\midrule
+Wall & Nine & Six & S3 & MPS &\\
+\midrule
+384 &24.00&1.69&0.69&0.38&\\
+1536&334.37&38.48&8.23&6.35&\\
+3072&1683.10&172.05&43.68&42.07&\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Every other method finished ahead of nine on the GPU in every
+one of the 72 rounds. The system reported elevated memory pressure
+during part of the first 3072 run. We kept that run. Dropping
+the entire first pair leaves a median ratio of 9.97 over the
+remaining 16 rounds. Repeated timings on the same pair share
+inputs and machine conditions. There are only three independent
+input draws at each order.
+
+The larger calculation also lost more precision. Here are the
+largest relative Frobenius errors across the three input pairs,
+in units of $10^{-6}$.
+\begin{center}
+\small
+\begin{tabular}{rrrrr}
+\toprule
+$n$ & Nine & Six & S3 & MPS\\
+\midrule
+384&11.72&3.36&1.07&0.35\\
+1536&27.32&7.37&2.02&0.70\\
+3072&45.39&12.59&2.83&0.99\\
+\bottomrule
+\end{tabular}
+\end{center}
+All entries in the table are below the cutoff of 200 in these
+units. The gap matters even when both answers pass. We add many
+signed contributions whose exact cancellations need not survive
+rounding. These tests give no worst-case error bound.
+
+\section{Where the time went}
+For the first pair at each of the two larger orders we ran
+one more warmup and one instrumented call. We put command
+buffer boundaries between consecutive groups of operations and
+summed the GPU intervals for each group. The output hashes
+matched the original warmups. The extra boundaries change
+scheduling, and the group sums leave out the gaps. Read each
+column as a breakdown of its own run.
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Stage, milliseconds &1536&3072\\
+\midrule
+Packing, digit maps and clearing &6.33&23.83\\
+Input sums &41.46&712.16\\
+Point kernel &51.19&316.81\\
+Output sums &139.29&742.06\\
+\bottomrule
+\end{tabular}
+\end{center}
+At 1536 collecting the output took almost three times as long
+as the whole point kernel. That kernel includes address
+calculations, validity tests, the last input additions, signs
+and stores along with the multiplications. Even giving away
+the entire kernel would leave about 187 milliseconds of work
+at the measured stage times. Six finished a whole product in
+about 34 milliseconds in the main comparison.
+
+At 3072 the two sets of sums together account for 81\% of the
+recorded stage time. The input sums have nearly caught up with
+the output sums. One reason to look closely at the slicing choice
+is the first group of the left input. Its members all ignore
+coordinate 0. We fixed 0 to make the buffers fit, so we rebuild
+a sum six times that could in principle be kept across those
+slices. Retaining it would cost space. The timings tell us where
+to try that trade. They do not isolate its effect.
+
+\paragraph{A concrete scale for the traffic.}
+At 3072 we write one tile of 1024 bytes at every dense point
+over the course of the slices. That is 9.61 GiB of logical
+writes for the product array. Each of the four output projections
+then reads the array once, another 38.44 GiB of logical reads.
+The finished matrix is just 36 MiB. These counts follow from
+the array accesses. Cache reuse and the device memory system
+determine how many bytes actually reach main memory.
+
+A natural next experiment would combine the product and the
+first output reduction. For example, a group could visit all
+six values of coordinate 6 and accumulate the first projection
+as it goes. But the other three projections need different
+groupings of the same products. Discarding the individual tiles
+too early would force us to compute them again. A useful version
+of that experiment must account for all four projections.
+
+\section{How many labels?}
+For eight block products, six is the first size at which the
+partition test leaves as few as two mixed terms. With the
+two-group storage rule the minimum rises to eight mixed terms
+and the signed cycle cancels all eight. If eliminating mixed
+terms outright is the aim, use seven labels, or eight with
+the storage rule.
+
+For a three-way split, nine labels give an arithmetic advantage
+over the specified six-label recurrence at large powers of two.
+At the sizes we could run, I would use direct MPS among these
+four programs. At 3072 the nine-label program already saves
+about 28\% of the scalar multiplications relative to the classical
+count. Its output reductions alone took three quarters of a
+second. I would start by changing how we collect those sums.
+
+\paragraph{Reproduction.}
+The \href{https://github.com/sashakolpakov/t-two/blob/main/REPRODUCING.md}{experiment guide}
+links the source and the saved timings. In the repository's
+\texttt{matrix-multiplication} directory, run
+\texttt{check\_nine\_trials.py} with Python and NumPy to rebuild
+the plans and print the timing table. The longer treatment
+\cite{long} gives the broader arithmetic comparisons and experiments
+with other matrix multiplication algorithms.
+
+\begin{thebibliography}{9}
+\bibitem{strassen}
+V. Strassen, \href{https://doi.org/10.1007/BF02165411}{Gaussian
+elimination is not optimal}, \emph{Numerische Mathematik}
+13 (1969), 354--356.
+\bibitem{aggregate}
+E. Solomonik and M. Bl\"aser,
+\href{https://arxiv.org/abs/2610.26563}{Simultaneous Matrix
+Multiplication by Tensor Contraction Aggregation}, 2026,
+Sections 5.4--5.6.
+\bibitem{long}
+A. Kolpakov,
+\href{https://github.com/sashakolpakov/t-two/blob/6bc4551/manuscript/balanced-products.pdf}{Balanced products and integer recursion depths},
+technical reference, 2026, Sections 7 and 11.
+\end{thebibliography}
+\end{document}

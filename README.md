@@ -1,8 +1,19 @@
 # t-two
 
-[Read the paper](manuscript/balanced-products.pdf) ·
-[TeX source](manuscript/balanced-products.tex) ·
-[Reproduce the experiments](REPRODUCING.md) ·
+[Read the 17-page paper](manuscript/labels.pdf) ·
+[TeX source](manuscript/labels.tex) ·
+[51-page technical reference](manuscript/balanced-products.pdf) ·
+[Reproduce the experiments](REPRODUCING.md)
+
+**How many labels does a matrix product need?** Six can pack eight
+block products. Nine can pack 27. At order 3072, nine saved 28% of
+the classical scalar multiplications and still took **10.02 times**
+as long as six on an Apple M5. The [paired measurements](matrix-multiplication/nine-trials/summary.csv)
+and [stage timings](matrix-multiplication/nine-profile/) show where
+the time went.
+
+## A separate result at 10,240
+
 [Raw confirmation runs](matrix-multiplication/confirmation-trials/)
 
 Which sums should a matrix multiplication program store, and which
@@ -49,10 +60,10 @@ if each slot must also have a two-label cover. The [nine-label
 construction](matrix-multiplication/beyond-six.md) takes a different
 route and evaluates all 27 terms of a three-by-three block product.
 It saves at least **1% of arithmetic at every power of two from 262,144**
-against the discounted full six-label cycle of Section 11.4. The
+against the discounted full six-label cycle of Section 11.4 in the technical reference. The
 guarantee rises to **14% from 16,777,216**. At 4,096 the six-label
-cycle remains cheaper among these schedules. The nine-label comparison
-is an operation count, without GPU measurements.
+cycle remains cheaper among these schedules. The large-order comparison
+counts operations. The GPU runs cover orders 192 through 3072.
 
 ## What survives at practical orders?
 

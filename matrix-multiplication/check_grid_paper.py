@@ -14,8 +14,8 @@ def arrays(text):
     return re.findall(r"\\begin\{array\}\{[^}]+\}(.*?)\\end\{array\}",text,re.S)
 
 
-def printed():
-    paper = (Path(__file__).resolve().parents[1]/"manuscript"/"balanced-products.tex").read_text()
+def printed(filename):
+    paper = (Path(__file__).resolve().parents[1]/"manuscript"/filename).read_text()
     seven,nine = paper.split(r"\label{seventh}")[1].split(r"\label{nine-grid}")
     masks = lambda data: tuple(sum(1<<int(j) for j in word) for word in data)
     cols = [masks(re.findall(r"(?<=&)\d+",line)) for line in arrays(seven)[0].splitlines() if "&" in line]
@@ -36,7 +36,8 @@ def printed():
 
 
 def verify():
-    rows,coeff = printed()
+    rows,coeff = printed("balanced-products.tex")
+    assert printed("labels.tex")==(rows,coeff)
     # Enumerate all 262144 words. Ordinary symbols are encoded as 3.
     words = np.indices((4,)*9,dtype=np.int16).reshape(9,-1)
     masks = [np.sum((words==s)*(1<<np.arange(9))[:,None],axis=0) for s in range(3)]

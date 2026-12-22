@@ -1,6 +1,7 @@
 # Reproducing the paper
 
-The shortest route through the evidence starts with the [paper](manuscript/balanced-products.pdf).
+Start with [How many labels does a matrix product need?](manuscript/labels.pdf).
+In the [technical reference](manuscript/balanced-products.pdf),
 Section 7 gives the six-torsor product, Section 11 counts the surviving
 terms and Section 17 describes the one-pass GPU experiment. The paper
 and the saved measurements can be checked without a GPU.
@@ -13,8 +14,41 @@ circuit certificate. From the root of the checkout, run
 
 ```sh
 cd manuscript
+latexmk -pdf -halt-on-error -interaction=nonstopmode labels.tex
 latexmk -pdf -halt-on-error -interaction=nonstopmode balanced-products.tex
 ```
+
+## Nine labels on the Apple M5
+
+From the repository root with Python 3.14.6 and NumPy 2.4.4, check
+the [saved runs](matrix-multiplication/nine-trials/) and
+[separate profiles](matrix-multiplication/nine-profile/) without Metal.
+
+~~~sh
+cd matrix-multiplication
+python3 -B check_nine_trials.py | cmp - nine-trials/summary.csv
+~~~
+
+The checker regenerates inputs, plans and shaders, checks the recorded
+validation and timing data and recomputes the CSV. It cannot repeat the
+floating-point checks without regenerating the GPU outputs. Ratios use
+the median of within-round GPU time quotients. The profile groups
+come from separate calls on seed 712309.
+
+For new measurements use a disposable checkout on the M5 with the
+macOS development tools installed. From its matrix-multiplication
+directory move the saved data aside first. Existing receipts are reused.
+
+~~~sh
+mv nine-trials saved-nine-trials
+mv nine-profile saved-nine-profile
+python3 -B nine_trials.py
+python3 -B nine_profile.py
+python3 -B check_nine_trials.py
+~~~
+
+The first run at 3072 recorded elevated memory pressure. The short
+paper reports the result both with and without that pair.
 
 ## Check the mathematics
 

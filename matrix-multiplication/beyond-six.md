@@ -83,8 +83,8 @@ Three explicit schedules then prove savings of at least 1%, 5% and
 respectively, against this recurrence. The theorem covers the
 specified full cycle. It leaves out cuts of the grid, nested grids,
 different tensor decompositions and arbitrary sharing across sums.
-These large orders are arithmetic examples. We have no GPU timing
-for the nine-label method.
+These large orders are arithmetic examples. The [GPU trials](nine-trials/summary.csv)
+cover smaller orders. Six was faster in every paired round.
 
 ## How the checker works
 
