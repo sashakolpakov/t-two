@@ -20,7 +20,7 @@ input pairs. Savings are medians of within-round ratios. The largest relative
 Frobenius errors were 3.53 × 10⁻⁵ for the cyclic schedule and 7.29 × 10⁻⁶ for
 Strassen. [Inspect the per-input results](matrix-multiplication/confirmation-trials/summary.csv).
 
-On two [NVIDIA RTX A6000s](matrix-multiplication/cuda-trials.md), the CUDA port with cuBLAS leaves took 5.6–5.8% longer than two-strip Strassen.
+On two [NVIDIA RTX A6000s](matrix-multiplication/cuda-trials.md), the CUDA port with cuBLAS leaves took 5.6–5.8% longer than two-strip Strassen at 10,240. With more memory it saved **9.90–10.05% at 20,480**. At 30,720 on one card it saved **15.41% against two-strip Strassen and 31.15% against direct cuBLAS**.
 
 The [Gram products note](gram/README.md) explores a separate question. Which symmetries can a 17-product scheme for $AA^T$ have?
 
