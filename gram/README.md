@@ -57,6 +57,42 @@ alone permuting the individual product tensors. Such an action preserves
 the output line. Merely fixing the total tensor imposes no restriction,
 since every orthogonal change of columns does that.
 
+## Why recombining the published products cannot give 17
+
+Consider the compact algorithm of [Yang and Jang, Appendix A.1](https://arxiv.org/abs/2612.24224v2).
+Let $w_t=u_t\wedge v_t$ be the input wedge of general product $t$,
+and let $U$ be their real span. **Every nonzero simple wedge in $U$
+is proportional to one of these 18 wedges.** Even changing all output
+coefficients and allowing arbitrarily many Gram products, we cannot
+stay in $U$ and use fewer general products.
+
+The proof uses a finite rank certificate. The 153 four-forms
+$w_s\wedge w_t$ for $s<t$ are linearly independent. For a simple wedge
+$w=\sum_t x_t w_t$ we have
+
+$$
+0=w\wedge w=2\sum_{s<t} x_s x_t\, w_s\wedge w_t.
+$$
+
+So at most one coefficient is nonzero. The original 18 wedges are
+independent, and expressing the six required skew matrices in this
+basis uses every one of them. Hence all 18 directions are necessary.
+In fact **at least two products of any Gram-17 solution must leave
+this span**. A single outside term with nonzero output could not
+cancel after projecting the input factor to the quotient by $U$.
+The argument survives every invertible change of input coordinates
+applied to the whole identity.
+
+To verify, run `python3 gram/check_compact.py`. Each row of
+[compact.txt](compact.txt) records the two linear forms of one
+published product, both doubled, in row-major order. The checker
+recovers the outputs and tests the skew identity over the integers,
+including the factor of four. It verifies full row ranks of the
+18 by 256 and 153 by 1820 coordinate arrays modulo 101. A nonzero
+minor modulo 101 is also nonzero over the reals. All 18 recovered
+outputs have rank two. The next argument explains why a Gram-17
+solution must also change that feature.
+
 ## Four small lower bounds
 
 Let $g(k)$ be the least cost of the displayed skew identity. The
