@@ -4,7 +4,7 @@ This repository studies how tensor decompositions and cyclic translations
 can reduce the work of matrix multiplication. It includes proofs, executable
 checks, Metal and CUDA programs, and paired GPU measurements.
 
-[From continuous potentials to matrix multiplication · 94 pages](manuscript/harmonic.pdf) ·
+[From continuous potentials to matrix multiplication · 87 pages](manuscript/harmonic.pdf) ·
 [TeX source](manuscript/harmonic.tex) ·
 [Short paper · 20 pages](manuscript/labels.pdf) ·
 [Technical reference · 53 pages](manuscript/balanced-products.pdf) ·
@@ -19,8 +19,8 @@ checks, Metal and CUDA programs, and paired GPU measurements.
 
 On the RTX A6000, the selected weighted grid saved **60.64% of GPU time**
 at dense order 16,384 and **57.32%** at 20,480 after
-[fusing the first projection](manuscript/harmonic.pdf#page=84).
-On the [16-group sparse cycle](manuscript/harmonic.pdf#page=83)
+[fusing the first projection](manuscript/harmonic.pdf#page=79).
+On the [16-group sparse cycle](manuscript/harmonic.pdf#page=78)
 it saved **32.69%**.
 Each comparison uses the Strassen depth that minimizes the counted
 arithmetic. Both programs share intermediate results. The cycle has

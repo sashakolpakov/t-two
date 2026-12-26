@@ -1,6 +1,6 @@
 # Charging measured traffic on the RTX A6000
 
-[Paper, pp. 80–83](../../../../../manuscript/harmonic.pdf#page=80) · [Interactive comparison](../../../orders/all-orders.html) · [Measurements](observations.csv) · [Calibration](scores.csv) · [Predictions](predictions.csv) · [M5 counter probe](../m5/traffic/README.md)
+[Paper, §§20.17–20.20](../../../../../manuscript/harmonic.pdf#page=75) · [Interactive comparison](../../../orders/all-orders.html) · [Measurements](observations.csv) · [Calibration](scores.csv) · [Predictions](predictions.csv) · [M5 counter probe](../m5/traffic/README.md)
 
 [Cache tiling](#cache-tiling-on-the-same-cycle) raised the [shared projection](#shared-projection-on-the-cycle) saving against fused depth eight from **8.76% to 32.69%**. The original calibration below uses only the earlier schedules. Both follow-up tests keep the fit fixed.
 

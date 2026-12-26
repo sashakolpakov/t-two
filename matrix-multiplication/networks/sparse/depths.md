@@ -73,7 +73,7 @@ For example, at $L=4096$ the third level saves an additional 834,620,358,656 ope
 
 ## When both methods share the maps
 
-[Theorem 26](../../../manuscript/harmonic.pdf#page=73) gives an arithmetic guarantee for **every pair of supports** of nonzero full square blocks of side $L=2^k$, $k\ge 11$. The weighted circuit saves **at least 23.24%** against every common depth of the shared signed formula above, including direct paths. Each scheme can reuse any transformed block wherever it participates. Both use classical leaves. Neither a memory limit nor a device throughput model enters this comparison.
+[Theorem 26](../../../manuscript/harmonic.pdf#page=69) gives an arithmetic guarantee for **every pair of supports** of nonzero full square blocks of side $L=2^k$, $k\ge 11$. The weighted circuit saves **at least 23.24%** against every common depth of the shared signed formula above, including direct paths. Each scheme can reuse any transformed block wherever it participates. Both use classical leaves. Neither a memory limit nor a device throughput model enters this comparison.
 
 ### Why the dense bound needs a different argument
 

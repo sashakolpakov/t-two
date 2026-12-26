@@ -2,7 +2,7 @@
 
 Copy [t-two-repro.pyz](../t-two-repro.pyz) to a writable directory. This single file contains the CUDA and Metal programs, inputs described by seeds, archived measurements, counters and checks. Use Python 3.11 or newer with assertions enabled. Run each example from the directory containing the file. Each output path must be new.
 
-## Reproduce the dense comparison on page 84
+## Reproduce the dense comparison in Section 20.21
 
 The [prefix experiments](../bridge/grid/leaf10/README.md) compare the
 selected dense grid against fused depth-eleven Strassen. They reuse the
@@ -29,9 +29,9 @@ archived versions in `tables/selected/`. Both schedules must reproduce
 the archived output hashes on each seed. A change in the random number
 stream or floating-point implementation can fail this check.
 
-## Reproduce the sparse comparison on page 83
+## Reproduce the sparse comparison in Section 20.20
 
-The [paper](../../../manuscript/harmonic.pdf#page=83) tests a 16-group cycle of order 32,768 with 2,048-wide blocks. The weighted grid uses 25.97% fewer operations than fused shared Strassen at its arithmetic-minimizing depth of eight. Cache tiling saved **32.69% of GPU time** in eight paired wins (356.62 versus 529.73 ms). Direct paths won their own comparison against the grid (50.99 versus 357.95 ms).
+The [paper](../../../manuscript/harmonic.pdf#page=78) tests a 16-group cycle of order 32,768 with 2,048-wide blocks. The weighted grid uses 25.97% fewer operations than fused shared Strassen at its arithmetic-minimizing depth of eight. Cache tiling saved **32.69% of GPU time** in eight paired wins (356.62 versus 529.73 ms). Direct paths won their own comparison against the grid (50.99 versus 357.95 ms).
 
 ```sh
 python3 -B -S t-two-repro.pyz verify --output tables
@@ -39,9 +39,9 @@ python3 -B t-two-repro.pyz cuda --suite tiled --output fresh
 python3 -B t-two-repro.pyz cuda --suite tiled --ssh user@host --remote-dir t-two --output remote
 ```
 
-The first command works offline. Compare `tables/selected/tiled-pairs.csv` with page 83, `tiled-stages.csv` with the stage times and `tiled-transfer.csv` with the hardware measurements. The other commands are alternatives for new measurements. Each requires a CUDA host with NumPy, CuPy, a 48 GiB GPU and at least 70,848 bytes of dynamic shared memory per block. Use `--gpu` to change the default card 0. The SSH example uses an existing writable directory on the host.
+The first command works offline. Compare `tables/selected/tiled-pairs.csv` with §20.20, `tiled-stages.csv` with the stage times and `tiled-transfer.csv` with the hardware measurements. The other commands are alternatives for new measurements. Each requires a CUDA host with NumPy, CuPy, a 48 GiB GPU and at least 70,848 bytes of dynamic shared memory per block. Use `--gpu` to change the default card 0. The SSH example uses an existing writable directory on the host.
 
-The embedded [weighted-grid runner](../bridge/selected-grids.pyz) fixes the two seeds and order. The tiled suite saves `tiled-events.json` and the checked CSVs in the output's `tables/` directory. Use `--suite projection` for page 82. It writes `cycle-events.json`. The timing includes input transforms, products and recovery on resident FP32 arrays. Setup and checks are excluded. The first seed was also used to tune the schedule.
+The embedded [weighted-grid runner](../bridge/selected-grids.pyz) fixes the two seeds and order. The tiled suite saves `tiled-events.json` and the checked CSVs in the output's `tables/` directory. Use `--suite projection` for §20.19. It writes `cycle-events.json`. The timing includes input transforms, products and recovery on resident FP32 arrays. Setup and checks are excluded. The first seed was also used to tune the schedule.
 
 For the optional hardware replay, use the copy exported by the first command on the same GPU as the timing run. The profiling session needs permission to read GPU counters, CUPTI 12.9, CUDA headers and g++ with C++17. See the [counter protocol](../bridge/grid/traffic/README.md#reproduce-the-shared-projection) for environment variables. The second command below works offline with the two JSON files.
 

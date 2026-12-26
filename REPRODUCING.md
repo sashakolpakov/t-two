@@ -1,6 +1,6 @@
 # Reproducing the papers
 
-Start with the [94-page paper on continuous potentials and matrix multiplication](manuscript/harmonic.pdf)
+Start with the [87-page paper on continuous potentials and matrix multiplication](manuscript/harmonic.pdf)
 for the recovered block circuits, M5 and CUDA timings, and accuracy experiments.
 The [short paper](manuscript/labels.pdf) presents the arithmetic bound and
 the original dense timings. In the [technical reference](manuscript/balanced-products.pdf),
@@ -19,7 +19,7 @@ terms and Section 17 describes the one-pass GPU experiment.
 
 ## Reproduce the dense prefix experiments
 
-For [page 84](manuscript/harmonic.pdf#page=84), start in
+For [§20.21](manuscript/harmonic.pdf#page=79), start in
 `matrix-multiplication/networks/` with Python 3.11 or later.
 The [combined archive](matrix-multiplication/networks/t-two-repro.pyz)
 checks the full dense schedules offline with the standard library.
@@ -59,7 +59,7 @@ python3 -B -S t-two-repro.pyz verify --output tables
 
 The offline check needs no GPU. It verifies the original experiments
 and 36 selected-grid comparisons, then writes the following evidence
-for [§20.20, page 83](manuscript/harmonic.pdf#page=83).
+for [§20.20](manuscript/harmonic.pdf#page=78).
 
 | File in `tables/selected/` | What it checks |
 |---|---|
@@ -79,7 +79,7 @@ python3 -B t-two-repro.pyz cuda --suite tiled --output fresh
 python3 -B t-two-repro.pyz cuda --suite tiled --ssh user@host --remote-dir t-two --output from-gpu
 ~~~
 
-For page 82 use `--suite projection`. For the tiled timing run, inspect
+For §20.19 use `--suite projection`. For the tiled timing run, inspect
 `fresh/tables/tiled-pairs.csv`. The three controls are fused shared
 Strassen at depth eight, the previous grid and direct paths. Each pair
 times the entire resident product. Direct paths won all eight of their
@@ -111,9 +111,9 @@ python3 t-two-repro.pyz cuda --ssh user@host --remote-dir t-two --output remote-
 ~~~
 
 Compare `tables/package.csv` with the [additional 56 paired rounds](matrix-multiplication/networks/repro/runs/package.csv)
-on pages 64 and 67. Check `tables/counts.csv` against page 65, `sweep.csv` against page 66,
-`warmups.csv` and `stages.csv` against page 67, and `summary.csv` against
-page 68. See the [hardware check log](matrix-multiplication/networks/repro/runs/README.md)
+in Sections 20.1 and 20.4. Check `tables/counts.csv` against §20.2, `sweep.csv` against §20.3,
+`warmups.csv` and `stages.csv` against §20.4, and `summary.csv` against
+§20.5. See the [hardware check log](matrix-multiplication/networks/repro/runs/README.md)
 for the additional masked and diagnostic runs. The two-method repeat
 and the three-method sweep have different
 orders of execution and separate estimates. `weighted-bound.json` concerns
@@ -131,9 +131,9 @@ tools for Metal. On SSH only the package and results move between hosts.
 Open the [offline report](matrix-multiplication/networks/orders/all-orders.html)
 to filter the measurements by order, device and product. The
 [reconstruction guide](matrix-multiplication/networks/orders/README.md)
-explains the counts on page 69 and the certificate on page 72.
-Pages 73 and 74 give the shared weighted bound and a test for masks
-of degree at most two. Pages 75–84 identify the selected circuits, compare the schedules,
+explains the counts in §20.6 and the certificate in §20.9.
+Sections 20.10 and 20.11 give the shared weighted bound and a test for masks
+of degree at most two. Sections 20.12–20.21 identify the selected circuits, compare the schedules,
 count logical data accesses, calibrate against hardware counters and
 test two additional cycle schedules. The per-width alternatives remain arithmetic estimates.
 
@@ -259,7 +259,7 @@ python3 -B -S selected-grids.pyz --check tiled --events events/tiled-events.json
 The last command verifies the returned pair of files offline, including
 matching full-output digests for the grid and both profiled controls.
 Omit `--counters` for a timing-only check. Use `--check projection` with
-the corresponding `cycle-events.json` and `cycle-counters.json` for page 82.
+the corresponding `cycle-events.json` and `cycle-counters.json` for §20.19.
 
 The package requests no privilege changes. Timing alone can work on
 hosts that restrict access to counters.

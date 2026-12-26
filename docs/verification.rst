@@ -19,7 +19,7 @@ offline with the standard library. Give every run a fresh output directory.
 The verifier checks the weighted certificate, plans and original D2
 and block comparisons. It also checks the 36 selected-grid comparisons
 and the traffic calibration. Open ``tables/selected/tiled-pairs.csv``
-for the three :ref:`cycle controls <tiled-cycle>` on page 83 of the
+for the three :ref:`cycle controls <tiled-cycle>` in Section 20.20 of the
 :download:`paper <../manuscript/harmonic.pdf>`. The stage measurements
 and model tests are in ``tiled-stages.csv`` and ``tiled-transfer.csv``
 in the same folder. The :download:`raw timings <../matrix-multiplication/networks/bridge/grid/traffic/tiled-events.json>`
@@ -53,7 +53,7 @@ Sparse cycle at order 32,768
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 These commands run the tiled cycle locally and over SSH. Use
-``--suite projection`` for the preceding schedule on page 82.
+``--suite projection`` for the preceding schedule in Section 20.19.
 Both use order 32,768, two fixed seeds, and four balanced rounds
 per seed and control. The CUDA host needs NumPy, CuPy, cuBLAS and
 a 48 GiB GPU with at least 70,848 bytes of dynamic shared memory

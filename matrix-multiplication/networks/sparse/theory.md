@@ -159,7 +159,7 @@ $$
 
 Indeed we can accumulate the $R$ products for each destination before applying the output map, since that map is linear. Products and their accumulation cost $RTu^2(2u-1)+R(T-D)u^2$. The three remaining charges are incurred per distinct participating input block or reachable output block. This formula makes no restriction on the support beyond the block structure. A different memory budget can force recomputation.
 
-For $L$ divisible by 80, take the two fixed outer formulas of Proposition 25 in the [manuscript](../../../manuscript/harmonic.pdf#page=65). The [counter](check_sparse.py) reads all four archived CUDA plans and separates the costs of the two input maps. The split HS2 strips together give one full product per gate, with the right input prepared once.
+For $L$ divisible by 80, take the two fixed outer formulas of Proposition 25 in the [manuscript](../../../manuscript/harmonic.pdf#page=63). The [counter](check_sparse.py) reads all four archived CUDA plans and separates the costs of the two input maps. The split HS2 strips together give one full product per gate, with the right input prepared once.
 
 | Formula | $s$ | $R$ | $\alpha$ | $\beta$ | $\gamma$ |
 |---|---:|---:|---:|---:|---:|

@@ -1,6 +1,6 @@
 # Which measurements execute the selected construction?
 
-[Paper, pp. 75–84](../../../manuscript/harmonic.pdf#page=75) · [Selected CUDA runs](grid/README.md) · [Full timing report](../orders/all-orders.html)
+[Paper, §§20.12–20.21](../../../manuscript/harmonic.pdf#page=71) · [Selected CUDA runs](grid/README.md) · [Full timing report](../orders/all-orders.html)
 
 A carrier here specifies which blocks, linear forms and products are used, with the coefficients, recursion and leaf sizes fixed by the selection rule. The rule is applied before timing. A schedule may compute a repeated form once, pack it differently, pass it between lanes or use a buffer again after its last read. A change to the grid, the outer formula or the stopping depth needs its own arithmetic and timing comparison. Clearing a percentage threshold alone does not identify the construction.
 

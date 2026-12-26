@@ -1,6 +1,6 @@
 # Reproduce the paper's weighted carriers
 
-[Selection audit](../README.md) · [Paper, pp. 75–84](../../../../manuscript/harmonic.pdf#page=75) · [CUDA at width 2,048](summary.csv) · [M5 at width 2,048](m5/summary.csv) · [Dense CUDA at 10,240](selected-10240.csv)
+[Selection audit](../README.md) · [Paper, §§20.12–20.21](../../../../manuscript/harmonic.pdf#page=71) · [CUDA at width 2,048](summary.csv) · [M5 at width 2,048](m5/summary.csv) · [Dense CUDA at 10,240](selected-10240.csv)
 
 [Compare the new schedules through order 20,480](sweep.md) · [20 initial CUDA sweep pairs](sweep.csv) · [Two M5 pairs](m5/shuffle.md) · [Three shared projection pairs](traffic/cycle-pairs.csv) · [Three cache tiling pairs](traffic/tiled-pairs.csv) · [Logical data references](access.csv) · [Measured DRAM and L2 traffic](traffic/README.md)
 
@@ -38,7 +38,7 @@ All rows represent eight paired rounds. Positive percentages favor the weighted 
 | A6000 cycle 32,768 | Direct paths | 52.08 | 1,515.36 | −2,803.91% | 0/8 |
 | M5 dense 2,048 | Direct MPS | 6.15 | 162.94 | −2,564.36% | 0/8 |
 
-At 10,240 the selected grid also saved 24.81% of wall time. Its largest relative Frobenius error was 5.43 × 10⁻⁶, rounded up, against 7.72 × 10⁻⁵ for ten signed levels. The host plan took 173.0 seconds and reached about 15 GiB of process memory during preparation. The result applies to repeated calls with the plan already built. The [earlier A6000 study](../../../../manuscript/harmonic.pdf#page=66) measured 88.55 ms for three-level HS2 on card 0. The arithmetic-minimizing tree is a much slower implementation at this order.
+At 10,240 the selected grid also saved 24.81% of wall time. Its largest relative Frobenius error was 5.43 × 10⁻⁶, rounded up, against 7.72 × 10⁻⁵ for ten signed levels. The host plan took 173.0 seconds and reached about 15 GiB of process memory during preparation. The result applies to repeated calls with the plan already built. The [earlier A6000 study](../../../../manuscript/harmonic.pdf#page=63) measured 88.55 ms for three-level HS2 on card 0. The arithmetic-minimizing tree is a much slower implementation at this order.
 
 ## The three cache tiling comparisons
 

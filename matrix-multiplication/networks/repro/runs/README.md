@@ -1,6 +1,6 @@
 # Hardware checks of the standalone runner
 
-The [dense summary](package.csv) gives the additional sessions marked “Package check” on pages 64 and 67 of the [paper](../../../../manuscript/harmonic.pdf). All timings compare whole resident FP32 products against HS2. Positive savings favor D2. The same input bytes and execution orders were used in each session on a given platform.
+The [dense summary](package.csv) gives the additional sessions marked “Package check” in Sections 20.1 and 20.4 of the [paper](../../../../manuscript/harmonic.pdf). All timings compare whole resident FP32 products against HS2. Positive savings favor D2. The same input bytes and execution orders were used in each session on a given platform.
 
 | Device and route | Order | D2 GPU ms | HS2 GPU ms | GPU time saved | Wins |
 |---|---:|---:|---:|---:|---:|
@@ -14,7 +14,7 @@ The [package](../../t-two-repro.pyz) includes the raw JSON for these 56 rounds. 
 
 The [combined package](../../t-two-repro.pyz) ran `cuda --suite tiled`
 on RTX A6000 card 1 over SSH. The GPU, two inputs, operation counts
-and execution orders match the [page 83 experiment](../../../../manuscript/harmonic.pdf#page=83).
+and execution orders match the [experiment in §20.20](../../../../manuscript/harmonic.pdf#page=78).
 The repeat reused seeds 20261222 and 20261223. It tests the exported
 program on the same data. It adds no new support or input sample.
 

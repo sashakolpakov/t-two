@@ -549,7 +549,7 @@ one plan construction.
 Which timings follow the selection rule?
 -----------------------------------------
 
-The :download:`paper, pages 75–84 <../manuscript/harmonic.pdf>` identifies
+The :download:`paper, Sections 20.12–20.21 <../manuscript/harmonic.pdf>` identifies
 the carrier by the selected blocks, signed forms, coefficients, point
 products and recursion. Reuse and batching preserve these choices.
 The older D2, HS2 and signed measurements serve as controls. The three

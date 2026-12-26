@@ -1,6 +1,6 @@
 # GPU comparisons by order
 
-[Interactive offline report](all-orders.html) · [Timings](timings.csv) · [Operation counts for the cycle](cycle-costs.csv) · [Sparse comparisons, pp. 69–74](../../../manuscript/harmonic.pdf#page=69) · [Selected grids, pp. 75–84](../../../manuscript/harmonic.pdf#page=75)
+[Interactive offline report](all-orders.html) · [Timings](timings.csv) · [Operation counts for the cycle](cycle-costs.csv) · [Sparse comparisons, §§20.6–20.11](../../../manuscript/harmonic.pdf#page=66) · [Selected grids, §§20.12–20.21](../../../manuscript/harmonic.pdf#page=71)
 
 The report covers 761 comparisons at 38 matrix orders from 192 through 98,304. The 30 comparisons in **Carrier sweep** combine the [initial 22](../bridge/grid/sweep.md), two dense [prefix tile trials](../bridge/grid/leaf10/prefix.csv) and three pairs each for [shared projection](../bridge/grid/traffic/cycle-events.json) and [cache tiling](../bridge/grid/traffic/tiled-events.json) on the sparse cycle. Select **All records** to search by device, order, product, session, method or source. The download button exports the selected rows. Some comparisons share rounds or inputs, which limits the number of independent replications. The [separate SSH package check](../repro/runs/README.md#tiled-cycle-over-ssh) repeats the same tiled inputs and is excluded from these totals.
 

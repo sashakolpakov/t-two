@@ -1,6 +1,6 @@
 # t-two research archive
 
-[From continuous potentials to matrix multiplication · 94 pages](manuscript/harmonic.pdf) ·
+[From continuous potentials to matrix multiplication · 87 pages](manuscript/harmonic.pdf) ·
 [Companion TeX](manuscript/harmonic.tex) ·
 [Tensor–torsor paper](manuscript/labels.pdf) ·
 [Short paper TeX](manuscript/labels.tex) ·
@@ -36,7 +36,7 @@ explain why we looked for a schedule with larger products.
 
 ## Arithmetic in the CUDA programs
 
-[Proposition 25](manuscript/harmonic.pdf#page=65) counts both timed
+[Proposition 25](manuscript/harmonic.pdf#page=63) counts both timed
 outer schedules with classical dot products. For m = n/20 and h = n/8,
 D2 costs (7980m + 30121)m² and HS2 costs (686h + 1331)h².
 The [source counter](matrix-multiplication/networks/repro/counts.py)
@@ -131,7 +131,7 @@ The register-join grid lost all eight against fused depth eight. On this cycle,
 the [data access count](matrix-multiplication/networks/bridge/grid/access.csv) gives 648.02 GiB versus
 325.64 GiB of FP32 array references. The break-even price of about 0.3344
 operations per logical byte follows from
-the linear sensitivity test on [page 78](manuscript/harmonic.pdf#page=78).
+the linear sensitivity test in [§20.15](manuscript/harmonic.pdf#page=73).
 These references depend on the schedule.
 
 The [counter study](matrix-multiplication/networks/bridge/grid/traffic/README.md)

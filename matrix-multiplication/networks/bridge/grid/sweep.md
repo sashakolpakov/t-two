@@ -1,6 +1,6 @@
 # What changes when both programs share data?
 
-[Paper, pp. 77–84](../../../../manuscript/harmonic.pdf#page=77) · [Offline comparison by order](../../orders/all-orders.html) · [CUDA trials](sweep.csv) · [M5 trials](m5/shuffle.csv) · [Original schedules](README.md) · [Run locally or over SSH](../../../../REPRODUCING.md#verify-and-run-the-selected-carriers)
+[Paper, §§20.14–20.21](../../../../manuscript/harmonic.pdf#page=72) · [Offline comparison by order](../../orders/all-orders.html) · [CUDA trials](sweep.csv) · [M5 trials](m5/shuffle.csv) · [Original schedules](README.md) · [Run locally or over SSH](../../../../REPRODUCING.md#verify-and-run-the-selected-carriers)
 
 The selected grid saves 25.97% of operations on the 16-group cycle. With register joins alone it lost every round against fused depth eight. [Keeping the first projection on chip](traffic/README.md#shared-projection-on-the-cycle) and removing intermediate copies gave an **8.76% time saving** in eight wins. [Tiling the same cycle](traffic/README.md#cache-tiling-on-the-same-cycle) raised the saving to **32.69%** with the same signed control and weighted circuit. Direct paths remain much faster.
 
@@ -36,7 +36,7 @@ Each time column below is a separate median in milliseconds. The saving uses eig
 | 16,384 | 8 | 11 / 8 | 29.33% | 8,226.04 | 3,763.60 | +54.25% | 4,716.74 | 3,764.14 | +20.20% |
 | 20,480 | 10 | 11 / 10 | 28.36% | 14,683.76 | 7,046.96 | +52.01% | 7,659.16 | 7,047.59 | +7.99% |
 
-In the original measurement at 10,240 the grid saved 24.79% against ten signed levels. Repeating the comparison with the new memory layout gave 21.69% against the same control. Fusing the last signed split changed the grid's saving to −50.84% at the same depth and 28.35% arithmetic advantage. The direct library and shallow three-level HS2 are different controls. The 88.55 ms for HS2 in the [earlier study](../../../../manuscript/harmonic.pdf#page=66) illustrates why minimizing the arithmetic price alone is a poor way to pick a fast time reference.
+In the original measurement at 10,240 the grid saved 24.79% against ten signed levels. Repeating the comparison with the new memory layout gave 21.69% against the same control. Fusing the last signed split changed the grid's saving to −50.84% at the same depth and 28.35% arithmetic advantage. The direct library and shallow three-level HS2 are different controls. The 88.55 ms for HS2 in the [earlier study](../../../../manuscript/harmonic.pdf#page=63) illustrates why minimizing the arithmetic price alone is a poor way to pick a fast time reference.
 
 Against the original code the first measured win within the 32-grid series came at 10,240. Against the fused code it came at 16,384. There the signed depth increases and the weighted leaf fills all 64 accumulator positions. At 20,480 the fused comparison still favored the grid by 7.99%. Every sign held in all eight rounds on both clocks. The data show a reversal between sampled orders. They do not establish a monotone threshold or superiority against the fastest available multiplication.
 

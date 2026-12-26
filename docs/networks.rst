@@ -1,7 +1,7 @@
 From continuous potentials to matrix multiplication
 ===================================================
 
-:download:`Read the 94-page companion paper <../manuscript/harmonic.pdf>`
+:download:`Read the 87-page companion paper <../manuscript/harmonic.pdf>`
 · :download:`Inspect the 26 two-method comparisons offline <../matrix-multiplication/networks/paired-products.html>`
 · :ref:`Reproduce the GPU comparisons <single-file>`
 · :download:`Explore the weights <../matrix-multiplication/networks/explore.html>`
@@ -161,7 +161,7 @@ When the sparse control also shares work
 For any support of full square blocks of power-of-two side at least
 2,048, a weighted grid saves **at least 23.24% of arithmetic** against
 every common depth of the standard seven-product formula when both
-programs share the input and output maps. Theorem 26 on page 73
+programs share the input and output maps. Theorem 26 in Section 20.10
 uses the ratio of distinct participating blocks (including outputs)
 to supported paths to choose one of two grids. The size condition
 applies to individual blocks.

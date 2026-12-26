@@ -37,25 +37,22 @@
 \maketitle
 
 \begin{abstract}
-Give me the coefficients of a bilinear operation, with the names of all the
-matrix entries erased. Is a matrix product hiding inside it? How large
-is it? Which entries can meet? And what should I multiply to evaluate it?
+Given a bilinear operation in unknown coordinates, can we recognize
+a matrix product, recover its sizes and masks, and choose a circuit?
 
-We start with the mean voltage on three spokes. Moving a perturbation
-from one side of a pairing to the other leads to three quadratic
-potentials. Their zeros determine all uniform rectangular matrix
-factors. For independent entry masks they also recover a weighted
-index graph, with a precise ambiguity where no observation connects
-two pieces. We work out what changes when a tridiagonal matrix
-multiplies a dense or an upper triangular one.
+Starting with the voltage on three spokes, we derive three
+quadratic potentials whose zeros determine all uniform rectangular
+matrix factors. For independent entry masks they also recover a
+weighted index graph up to a precise ambiguity at disconnected
+links. We apply the recovery to tridiagonal times dense and
+tridiagonal times upper triangular products.
 
-To choose products we need another idea. We allow a distribution of
-measurements and ask where it concentrates. One distance potential
-forces a regular simplex, giving seven products at order two and
-twenty-five at order three. For unrestricted measurements we prove a
-selection theorem for shortest exact formulas, invert a spatial scan
-and show what a logarithmic limit can lose. We give a thirteen-product
-construction for a structured order-three example.
+A distance potential selects a regular simplex and gives seven
+products at order two and twenty-five at order three. We construct
+a thirteen-product formula for a structured order-three example.
+For unrestricted measurements we prove a selection theorem for
+shortest exact formulas, invert a spatial scan and show what a
+logarithmic limit can lose.
 
 At order 10,240 on Apple M5 and NVIDIA RTX A6000 GPUs, with
 a block tridiagonal left matrix, we saved about 58\%, 76\% and
@@ -95,30 +92,39 @@ seven multiplications. These are different uses of the word \emph{size}.
 \endgroup
 \bigskip
 \noindent\textbf{Routes through the paper.}
-For the example above, read the opening observation, the dictionary
-in Section~\ref{inv:dictionary}, then Sections~\ref{str:inverse}
-and~\ref{cir:tile}. For the passage from a distribution to an
-algorithm, start at Section~\ref{inv:mass}. The general variational
-argument begins in Section~\ref{scan:selection}. Sections~\ref{sec:inverse}--\ref{sec:indep}
-work through the six-coordinate application. For the GPU tests of
-the recovered circuits start on page~\pageref{gpu:pairs}.
-For the selected grids see page~\pageref{gpu:selected}. Compare
-the D2 counts and timings on pages~\pageref{gpu:counts}
-and~\pageref{gpu:stages}.
-Section~\ref{sec:mean} studies accuracy.
+For the example above follow Sections~\ref{inv:dictionary},
+\ref{str:inverse} and~\ref{cir:tile}. Section~\ref{inv:mass} starts
+the passage from a distribution to gates. The unrestricted problem
+begins in Section~\ref{scan:selection} and the six-coordinate
+construction in Sections~\ref{sec:inverse}--\ref{sec:indep}.
+
+\medskip
+\noindent\textbf{Experimental guide.}
+\begin{center}\small
+\begin{tabular}{@{}lr@{}}
+Recovered block circuits and mask-aware comparisons & \pageref{gpu:pairs}\\
+D2 and two-strip Strassen, counts and crossover & \pageref{gpu:counts}\\
+Shared maps on sparse supports & \pageref{gpu:sparse}\\
+Which implementation realizes the selected carrier? & \pageref{gpu:selected}\\
+Device traffic and the cost model & \pageref{gpu:dram}\\
+On-chip projections on the sparse cycle & \pageref{gpu:projection}\\
+Dense CUDA results with grouped prefixes & \pageref{gpu:prefix}\\
+Accuracy and changes of basis & \pageref{sec:mean}\\
+\end{tabular}
+\end{center}
 
 \chaptermarking{I \quad What is given to the inverse problem?}
 \section{A mean, a product and a missing vertex}
 
-Connect three terminals to a common point by unit resistors. Hold the
-terminals at potentials $x_1,x_2,x_3$. Each spoke carries a current equal to the voltage drop across it. The net current at the center is zero, so its voltage is their mean.
-If we write $f$ for those four potentials, with the center first, then
+Join three terminals at voltages $f_1,f_2,f_3$ to a center at $f_0$
+by unit resistors. Each spoke carries its voltage drop in current.
+A voltage is \emph{harmonic} when the net current at each interior
+point is zero. Here the center takes the mean,
 \[
- -3 f_0+f_1+f_2+f_3=0.
+ -3 f_0+f_1+f_2+f_3=0,
 \]
-This is exactly the constraint we imposed on a digit in a construction
-for multiplying matrices \cite{tt}. We had chosen the weights to make
-unwanted terms vanish. The star gives a second reason to care about them.
+the same constraint that cancels unwanted terms on one digit
+in our multiplication circuit~\cite{tt}.
 
 \begin{center}
 \begin{tikzpicture}[scale=.93,thick,ink]
@@ -139,48 +145,35 @@ unwanted terms vanish. The star gives a second reason to care about them.
 {\small The same terminal currents. Every edge on the right has conductance $1/3$.}
 \end{center}
 
-At terminal one the star draws $x_1-(x_1+x_2+x_3)/3$.
-On the triangle it draws $(x_1-x_2)/3+(x_1-x_3)/3$, the same
-number. The center has disappeared from the measurements. We call
-a voltage harmonic if the net current at each interior point is zero.
-For two harmonic voltages $f,g$ the energy pairing, obtained by
-replacing the square of each voltage drop by a product of drops, is
+The star and triangle have identical terminal currents. For example,
+$x_1-(x_1+x_2+x_3)/3=(x_1-x_2)/3+(x_1-x_3)/3$ for terminal
+data $x$. Boundary measurements alone cannot detect the center.
+
+Keeping the center, however, turns the energy pairing of two
+harmonic voltages into a sum of pointwise products,
 \[
  \sum_{j=1}^3(f_j-f_0)(g_j-g_0)
  =\sum_{j=1}^3 f_jg_j-3f_0g_0 .
 \]
-
-This time keep the center in the calculation. Three products of
-differences have turned into four pointwise products with weights
-$-3,1,1,1$. Why would we want to pay for the fourth one? A point
-can be shared by several sums, and the same zero-mean constraint
-can kill many unwanted products at once. We will use that fact in
-six coordinates in Section~\ref{sec:cycle}.
-
-There is a warning in the drawing too. Perfect voltage and current
-measurements at every terminal cannot even tell us whether there
-was a center. Before we try to invert a multiplication, we should
-say what is observed and which features survive the observation.
+Why pay for a fourth product? Several sums can share a point, and
+the same mean constraint can cancel many terms at once. We exploit
+both facts in six coordinates in Section~\ref{sec:cycle}.
 
 \section{From the continuum to a finite network}\label{sec:resp}
 
-The model comes from the conductivity problem \cite{calderon}.
-On a smooth bounded region $\Omega$ with smooth positive conductivity
-$\gamma$, the current density is proportional to the voltage gradient.
-Use the convention that the boundary response is the outward normal
-derivative times $\gamma$. Prescribe a boundary voltage $f$ and extend it to a solution $u_f$ of
-$\nabla\cdot(\gamma\nabla u_f)=0$. The boundary current operator satisfies
+For a smooth positive conductivity $\gamma$ on a smooth bounded
+region $\Omega$, extend boundary voltage $f$ to a solution $u_f$
+of $\nabla\cdot(\gamma\nabla u_f)=0$. The boundary response
+$\Lambda_\gamma f=\gamma\partial_\nu u_f$ uses the outward normal.
+Integration by parts gives~\cite{calderon}
 \[
  \langle \Lambda_\gamma f,g\rangle
  =\int_\Omega \gamma\,\nabla u_f\cdot\nabla u_g .
 \]
-For smooth data this is integration by parts. Differentiation in the
-direction $\eta$ replaces $\gamma$ in the integral by $\eta$. The two
-terms from differentiating the solutions vanish because these variations
-have zero boundary values and the solutions are harmonic. This is a
-useful design principle. It tells us which products of solutions the
-boundary sees. We will need no theory of partial differential equations. The next
-calculation gives the finite version directly.
+Differentiating in direction $\eta$ replaces $\gamma$ by $\eta$
+in the integral. The two solution variations have zero boundary
+data, so their terms vanish by harmonicity. The finite analogue
+exhibits the same products directly.
 
 Let $B$ be the terminals of a finite undirected network, $I$ its interior
 and $L$ its Laplacian. An edge $uv$ of conductance $c$ contributes
@@ -214,8 +207,7 @@ bipartite example below the two summands occupy transposed blocks.
 
 \subsection{An arbitrary product read from a passive network}
 
-Here is a direct way to see how much information this derivative can
-carry. Take real $A$ of size $r\times k$ and $B'$ of size $k\times s$.
+Take real $A$ of size $r\times k$ and $B'$ of size $k\times s$.
 Use two terminals for every row and every column, and one interior
 vertex for every inner index $h$. Choose $d$ strictly larger than
 the absolute value of every entry. Join the two row terminals $i^\pm$
@@ -255,28 +247,20 @@ by ordinary elimination still asks for the original multiplication.
 
 \section{What information is in a product?}\label{inv:dictionary}
 
-The paired terminals in Proposition~\ref{prop:passive} were labeled.
-Suppose a measuring instrument mixes their contrasts by an invertible
-linear map and loses the labels. Even the word \emph{row} now asks for
-an explanation. We need a way of talking about multiplication which
-survives that experiment.
-
-\paragraph{Three places for data.}
-Feed $A,B$ into our machine. To read the whole answer with one scalar,
-let $C$ be a freely chosen test matrix of the transposed shape. Then
+Mix the terminal contrasts of Proposition~\ref{prop:passive}
+by invertible linear maps and erase the labels. To ask what
+survives, encode the output by a freely chosen test matrix $C$
+of transposed shape. Then
 \[
  T(A,B,C)=\tr(ABC)=\sum_{i,h,j} A_{ih}B_{hj}C_{ji}.
 \]
-The trace is the sum of the diagonal entries. Putting a single one at
-$(j,i)$ in $C$ reads $(AB)_{ij}$. Varying all three inputs among the
-matrix units gives a three-dimensional array of coefficients, called
-the tensor. More generally we work with any real function linear in
-each of three slots. The first two slots specify a bilinear map whose
-values are linear functionals on the third. We can freely use either
-description. An array of zeros in an input means that the corresponding
-coordinates were withheld. A zero in the test mask means we did not
-ask for that output. Equalities between entries are a different kind
-of restriction.
+The trace sums the diagonal. Taking $C=E_{ji}$, the matrix unit
+with a one at $(j,i)$ and zeros elsewhere, reads $(AB)_{ij}$. Testing all three slots on matrix units gives
+the coefficient array, or \emph{tensor}. In general a real
+trilinear form describes a bilinear map into the dual of the
+third slot. An input mask withholds coordinates and a test mask
+selects the requested outputs. Tying two entries together imposes
+a different constraint.
 
 \paragraph{What is one multiplication?}
 Take a linear form $a$ on the first input, $b$ on the second and $c$
@@ -308,83 +292,47 @@ $-u$. Formula~\eqref{inv:gates} says exactly
       \int u\,d\mu(u)=T,\qquad
       \mu=\sum_\ell w_\ell\delta_{u_\ell},
 \]
-where $\delta_u$ is unit mass at $u$. Now remove the prescribed
-number of points. Allow any finite positive measure on unit simple
-tensors with this first moment. Integration here just averages each
-coefficient with its weight. A continuous distribution is a feasible
-starting point. Getting back a finite list is part of the problem.
+where $\delta_u$ is unit mass at $u$. Allowing any finite positive
+measure on unit simple tensors with this first moment leaves the
+number of products open. We seek conditions that recover a finite list.
 
-The distinction between a coordinate change and a change of metric
-matters. For a one-dimensional form $a(x)=x$, writing $x=100x'$
-changes the coefficient to $100$. Measuring $x'$ in the old physical
-units transports the norm too. Declaring $x'$ to be a fresh unit
-coordinate changes the price. The transfer equations below work in
-either convention. The minimization of weights requires a declared
-metric. We use ordinary entrywise metrics in the matrix coordinates
-in which we price gates.
+Weights require a metric. Replacing $x$ by $100x'$ in the form
+$a(x)=x$ changes its coefficient to $100$. Transporting the metric
+preserves the norm, whereas declaring $x'$ a unit coordinate changes
+the price. We price gates in the entrywise matrix metrics.
 
 \paragraph{Three graphs.}
-The star describes a physical extension of voltage. One can remove
-its center without changing what the boundary sees. The \emph{index
-graph} of a masked product records entries, with a triangle for each
-term $A_{ih}B_{hj}C_{ji}$. Finally the \emph{measurement graph} of a
-particular formula, when it exists, records its linear forms as
-differences of freely variable potentials. A single measurement can
-feed several gates. To specify a circuit we must also say which
-measurements the gates pair. We shall meet a fast formula with no
-such free-potential graph at all.
-
-\paragraph{Why look at a quadratic potential?}
-In a square block we can insert any matrix $P$ between the inputs.
-The scalar tests of $(AP)B$ and $A(PB)$ agree. Forget which basis
-made the inputs matrices and allow a different unknown linear map
-on each slot. Sum the squares of the discrepancies over basis tests.
-This nonnegative function vanishes precisely when we can move one
-map to the other slot. Its zeros are found by linear equations.
-The important observation is that such moves can be composed. Their
-multiplication table will tell us how big the hidden matrix was.
+The star is a physical network. The \emph{index graph} records
+a triangle for each term $A_{ih}B_{hj}C_{ji}$. A \emph{measurement
+graph}, when it exists, represents a circuit's linear forms as
+differences of free potentials. One measurement may feed several
+gates, so the graph alone does not specify the pairings.
 
 \section{Which index graph does the product determine?}\label{str:inverse}
 
-Take a tridiagonal four-by-four matrix $A$, multiply by a dense
-matrix $B$, and read the answer using a third matrix $C$ through
-$\tr(ABC)$. Let $E_{21}$ denote the matrix unit with a one in row
-two and column one. The operation $A\mapsto E_{21}A$ copies the
-first row into the second row of a fresh zero matrix. Its output is
-still tridiagonal. The two positions copied are allowed in row two.
-Moreover
+The identity $(AP)B=A(PB)$ lets us move an operator between
+two slots. A mask can admit a row copy while forbidding its reverse.
+For a tridiagonal four-by-four $A$ and dense $B$, $E_{21}A$
+copies row one into row two of a zero matrix, still tridiagonal, and
 \[
                  \tr((E_{21}A)BC)=\tr(AB(CE_{21})).
 \]
-We could perform the change entirely on the output test $C$ and
-observe the same number. Try the reverse move $E_{12}A$.
-An allowed entry $A_{23}$ would appear in position $(1,3)$, outside
-the left input space. The diagonal selectors $E_{11}$
-and $E_{22}$ both act in either incident slot. The copy and the
-selectors satisfy the same transfer test, but the copy is one-way.
-We will use traces to distinguish the two kinds of solutions.
-
-Suppose now that someone changes coordinates independently on all
-three spaces, and gives us the coefficients of the resulting
-trilinear form. Which sizes still have a meaning? The scalar graph
-says which row, contracted and column indices can meet in a product.
-A uniform dense block says that the same smaller matrix multiplication
-occurs in every coefficient of a residual operation. We will recover
-both from the transfer test. A choice of which gates an implementation
-uses requires additional information.
+The reverse copy $E_{12}A$ would put $A_{23}$ in the forbidden
+position $(1,3)$. Both diagonal selectors $E_{11},E_{22}$ also
+pass the transfer test. We will use traces to separate one-way
+copies from the reversible structure, even after independent
+changes of basis in the three slots.
 
 \subsection{Moving an operator between two slots}\label{str:transfer}
 
-Let $T(x,y,z)$ be a real trilinear form on finite-dimensional spaces
-$U_0,U_1,U_2$. For a bilinear operation, $z$ belongs to the dual of
-the specified output space. First quotient $U_0$ by the vectors $x$
-with $T(x,y,z)=0$ for every $y,z$, and do the same in the other
-slots. These kernels are found by ordinary elimination on the three
-coefficient arrays, putting the tested slot on one side of a matrix
-and both other slots on the other. Record their dimensions. In the
-quotient, each slot injects into the bilinear forms on the other two.
-This property is called conciseness. We work with the nonzero concise
-form. A zero form has no active entries.
+Let $T$ act on finite-dimensional real spaces $U_0,U_1,U_2$.
+Quotient each slot by its kernel, for example the $x$ with
+$T(x,y,z)=0$ for all $y,z$. For each slot, use its index for the columns
+and the other two for the rows. Find the kernel by elimination
+and record its dimension.
+Each quotient injects into the bilinear forms on the other slots.
+We call this property \emph{conciseness} and work with the nonzero
+concise form. A zero form has no active entries.
 
 Use cyclic subscripts modulo three. Index type $v$ is shared by slots
 $v-1$ and $v$. For matrix multiplication these types are the row $i$,
@@ -394,14 +342,10 @@ $P\in\operatorname{End}(U_v)$ and $Q\in\operatorname{End}(U_{v-1})$ set
  D_v(P,Q)=\norm{T\circ_v P-T\circ_{v-1}Q}^2,
  \qquad E_v=\{(P,Q):D_v(P,Q)=0\}.
 \end{equation}
-Here $\circ_v$ means insertion in slot $v$. One can use any positive
-definite inner products to write the norm. Vanishing means equality of
-every coefficient and is independent of this choice. If the given
-data are a distribution of products with first moment $T$, that
-moment supplies every coefficient used in~\eqref{str:potential}.
-In particular these equations can be solved before any measurement
-directions have been chosen. The $E_v$ are adjoint algebras of a
-tensor in the sense of~\cite{First}.
+Here $\circ_v$ denotes insertion in slot $v$. In any positive
+definite metrics the zeros solve the same linear equations,
+one per coefficient of $T$. Thus a distribution's first moment
+suffices to compute these adjoint algebras~\cite{First}.
 
 Transferring first one map and then another reverses their order
 on the receiving slot. Thus $E_v$ is an associative algebra with unit
@@ -430,22 +374,18 @@ $M_{a,b,c}\otimes S$ for some trilinear form $S$. In this tensor
 product the corresponding slots are grouped together. It is an
 identity for all inputs in the new coordinates.
 
-A reminder about matrix units will be useful. The matrix $e_{ij}$
-has a single one, and $e_{ij}e_{k\ell}=\delta_{jk}e_{i\ell}$.
-The diagonal units project onto coordinates and $e_{ij}$ identifies
-the $j$th coordinate with the $i$th. A system of such units in
-another algebra means elements with these same multiplication rules
-and diagonal sum equal to the identity. A division algebra is one
-in which each nonzero element has a two-sided inverse. We call a
-module a space on which an algebra acts by linear maps respecting
-multiplication and the identity.
+Matrix units satisfy $e_{ij}e_{k\ell}=\delta_{jk}e_{i\ell}$
+and $\sum_i e_{ii}=1$. The diagonal units project onto coordinates
+and $e_{ij}$ identifies the $j$th coordinate with the $i$th.
+A module is a space on which the algebra acts by linear maps
+respecting products and the identity. In a division algebra every nonzero
+element has a two-sided inverse.
 
-Two standard algebra results specify which part of a transfer algebra
-to examine. In a finite-dimensional algebra $E$ its radical
-$\operatorname{rad}E$ is the largest nilpotent ideal. Some product
-length kills every string of elements of this ideal. Individual
-nilpotent elements can also occur in full matrix algebras, so it is
-important here to take the ideal. Artin--Wedderburn gives
+For a finite-dimensional algebra $E$, its radical
+$\operatorname{rad}E$ is the largest nilpotent ideal. A fixed
+product length kills all strings of its elements. The ideal
+condition matters since full matrix algebras also contain
+nilpotent elements. Artin--Wedderburn gives
 \[
           E_v/\operatorname{rad}E_v\simeq
                   \prod_{s\in V_v} M_{d_s}(D_s)
@@ -915,10 +855,7 @@ would also require tolerances and conditioning estimates.
 
 \subsection{Returning the answer in the supplied coordinates}\label{str:lift}
 
-For independent masks we can continue past the weighted graph
-to the changes of coordinates themselves. Here is an exact
-construction.
-
+To recover actual coordinates for an independent mask, proceed as follows.
 Keep both members of every transfer pair. For each type solve for
 elements $e^s_{ij}$ of its transfer space with
 \[
@@ -927,9 +864,8 @@ elements $e^s_{ij}$ of its transfer space with
  \sum_{s,i}e^s_{ii}=1,\qquad
  \sum_i e^s_{ii}-H_s(Z)\in\ker G .
 \]
-For different $s,t$ the product is simply zero. These are finite
-quadratic and linear constraints on the coordinates in the computed
-basis. A complement gives a solution. For algebraic input the
+These are finite quadratic and linear constraints on the
+coordinates in the computed basis. A complement gives a solution. For algebraic input the
 existence and sample-point algorithms for real polynomial systems
 give a finite method~\cite{Coste}, though potentially a very slow
 one. In a known frame ordinary coordinate selectors suffice.
@@ -961,12 +897,9 @@ named block coordinates.
 \chaptermarking{II \quad How a distribution becomes a circuit}
 \section{The first concentration experiment}\label{inv:mass}
 
-Go back to the disguised example on the first page. We can now put
-the matrices in a frame in which the fourteen outer paths are visible.
-How much can we learn by letting a measure choose its own products?
-We first try the simplest price, the total mass $H=\int d\mu$.
-It tells us exactly where we can look for small dense subproducts.
-It also explains why a second price will be needed.
+In the recovered frame of the opening example we see fourteen
+outer paths. Minimizing the total mass $H=\int d\mu$ tells us
+which of them can belong to a common dense subproduct.
 
 \begin{theorem}[Minimum mass for independent masks]\label{inv:calibration}
 Use the Frobenius metrics in the masked coordinates of~\eqref{str:paths}.
@@ -1001,8 +934,7 @@ one, and their signs multiply to one. Absorb these signs to obtain
 \eqref{inv:aligned}. Its three rectangular supports give exactly the
 stated condition on the box.
 
-There is a useful way of seeing what is left of the moment equation.
-Rearrange its entries by the rule
+Rearrange the moment equation by
 \[
  E_{ih}\otimes E_{kj}\otimes E_{\ell m}
        \longmapsto e_{(i,k,\ell)}e_{(m,h,j)}^\T .
@@ -1209,9 +1141,8 @@ The distance potential singled out a particular Euclidean geometry.
 
 \section{Recovering the graph and the cost of measurements}\label{inv:channels}
 
-Suppose the machine tells us which combinations of entries of $B$
-it reads. Gather all terms using the same linear form, absorbing
-nonzero scales into the other factors. The computation has the form
+Group the products by the measured form $b_e(B)$, absorbing
+nonzero scales into the other factors. This gives
 \[
                  R_B(A)=AB=\sum_e b_e(B)F_e(A).
 \]
@@ -1497,19 +1428,15 @@ Moreover, excess at most $\delta$ permits at most $10\delta$ of
 absolute coefficient sum off the selected support.
 \end{proof}
 
-The dictionary was informed by a known solution. The recovery
-says exactly what continuous minimization can infer after being
-given those directions. Deriving the twenty directions from the
-unrestricted order-three minimization is a further problem.
+The known solution supplied the twenty directions. The certificate
+recovers the pairings conditional on that choice.
 
 \section{Choosing which blocks to multiply}\label{cir:tile}
 
-We can finally answer the question that sent us back to the
-beginning. Why choose a two-by-two multiplication when three-by-three
-is available? We need the recovered graph, a library of algorithms
-and a price. For now a multiplication of two entries costs one. An
-entry may itself be a square matrix of a fixed side. We will later
-measure the time to do the whole job.
+Given the recovered graph and a library of formulas, when should
+we use a two-by-two block instead of a three-by-three block? For now
+each product costs one, whether its inputs are scalars or square
+matrices of a fixed side.
 
 \subsection{An exact rule for a given library}
 
@@ -1839,14 +1766,6 @@ a dot is just a crossing.}
 \end{minipage}
 
 
-\paragraph{Where the seven products go at larger orders.}
-The same local graph occurs many times. Here is the placement
-used on the devices in Section~\ref{gpu:pairs}. Each cell of a
-right matrix is one dense block. Color a cell when $B_{hj}$ is
-available. Outline two rows and two columns whenever we use one
-copy of the seven gates. The corresponding left block always uses
-the same two indices for its rows and its columns.
-
 \begin{center}
 \begin{tikzpicture}[x=.355cm,y=-.355cm]
 \foreach \shift/\mask/\titletext/\cost in
@@ -1871,7 +1790,10 @@ the same two indices for its rows and its columns.
 \end{scope}}
 \end{tikzpicture}
 
-{\small Block products before and after the substitutions at outer order ten.}
+{\small Placements in Section~\ref{gpu:pairs} at outer order ten.
+Shading marks available blocks $B_{hj}$. Each outline uses seven
+gates, with the two row indices also indexing both axes of the
+left block. Counts below give block products before and after substitution.}
 \end{center}
 
 In the middle panel the first two rows have nine columns in
@@ -1882,22 +1804,15 @@ boundary and must be evaluated separately.
 
 \chaptermarking{III \quad What if we impose no list of measurements?}
 
-The simplex chooses a distribution on the \emph{index space}.
-The dictionary chooses real coefficients on an informed finite
-list. We now remove both restrictions. We let the support move in
-the full space of products from Section~\ref{inv:dictionary}.
+Allow the support to move over all products of
+Section~\ref{inv:dictionary}. Three observations give different
+information. The first moment $T$ determines structural sizes.
+The mass in a moving ball determines the individual products.
+Integrating a power of those readings gives just one number,
+whose ability to select products depends on the scale.
 
-Think of making three different observations of the same deposit of
-mass. Its center of mass times its total weight is $T$. A scanner
-can also report the weight inside a ball as we move its center.
-Finally we might keep just one number, the integral of a power of
-those readings. From the first observation we recovered structural
-sizes. From the whole field we shall recover individual products.
-With only the last number we have to design the experiment carefully.
-
-A short guide to the analysis may help. Weak convergence on a
-compact set means convergence of integrals against every continuous
-function. Positive measures with a common mass bound on a compact
+Weak convergence on a compact set means convergence of
+integrals against every continuous function. Positive measures with a common mass bound on a compact
 set have weakly convergent subsequences. One can see the compactness
 by taking limits on a countable dense set of continuous test
 functions, then extending the bounded positive functional by
@@ -1919,11 +1834,14 @@ of cheaper approximations.
 
 \section{Choosing products with a continuous functional}\label{scan:selection}
 
-Let $T\ne0$ belong to $V=V_1\otimes V_2\otimes V_3$, where the factors are real Euclidean spaces. Write $D=\dim V$ and let $X\subset V$ be the compact set of unit simple tensors $u=a\otimes b\otimes c$. The orientations $u$ and $-u$ are distinct. Seek a finite positive measure $\mu$ subject to
+Let $0\ne T\in V=V_1\otimes V_2\otimes V_3$ with real Euclidean
+factors and $D=\dim V$. On the compact set $X$ of oriented unit
+simple tensors, seek a finite positive measure $\mu$ with
 \begin{equation}\label{scan:moment}
                  \int_X u\,d\mu(u)=T,\qquad H=\mu(X).
 \end{equation}
-An atom of mass $w$ prescribes the product of two linear forms $a,b$, with output vector $wc$. The mass of a term is the product of the norms of its three unnormalized forms. The number of terms, weights and directions are all unknown.
+As in Section~\ref{inv:dictionary}, mass $w$ at
+$a\otimes b\otimes c$ gives a gate with output coefficient $wc$.
 
 A ball centered at $x\in V$ sees the mass $\mu(B_s(x))$ within distance $s$. Define
 \[
@@ -2265,32 +2183,20 @@ order-three theorem has already run out. Extending the orange curve
 by the same power law would eventually exceed the price of a fixed
 23-product circuit, which is available at every resolution.
 
-This is the practical difference between the two inverse experiments.
-For a fixed radius the spatial moments see even the displacement
-between two overlapping deposits. Replacing the field by its
-integrated power deliberately discards that information. The price
-can identify a pattern of cancellations without telling us which
-linear forms to put into a multiplication kernel. The multiscale
-selection theorem avoids paying for unbounded cancellations by
-charging the total mass as well.
+The integrated power can reveal a cancellation pattern while losing
+the displacements that identify the linear forms. The multiscale
+functional also charges for the mass of the cancelling terms.
 
 \chaptermarking{IV \quad Building an algorithm from local pairings}
 
-At the beginning we kept the current at the boundary of a star and
-discarded its center. We can now ask a more practical question.
-Which part of a circuit would we like to prescribe before solving
-for the rest? In Section~\ref{cir:lp} it was a list of measurements.
-Here it is a wiring rule. We want every large contraction to come
-from a sum of products at matching grid points. This forces a local
-inverse on every digit. It leaves freedom to choose the weights,
-and that freedom affects numerical error even when the graph, the
-gate count and the exact output are fixed.
+Prescribe a wiring rule. Every large contraction must sum products
+at matching grid points. This forces a local inverse on each digit
+but leaves weights free to change the numerical error at fixed
+graph, gate count and exact output.
 
-Return to the notation of Section~\ref{sec:resp}. In this part $H$
-again denotes harmonic extension, $P$ its interior rows, and
-$\Lambda$ the map from boundary voltages to currents. We shall later
-use letters $P,D$ for a pair of encoding maps. Each symbol is local
-to the construction in which it is defined.
+As in Section~\ref{sec:resp}, $H$ denotes harmonic extension, $P$
+its interior rows and $\Lambda$ the boundary response. Later $P,D$
+will denote a pair of encoding maps.
 
 \section{Which responses admit pointwise multiplication?}\label{sec:inverse}
 
@@ -2656,9 +2562,9 @@ absolute weights, so they also cover alternating signs at $m=1$.
 
 \subsection{An independent noise calculation}
 
-Use the entrywise Euclidean metric fixed in Section~\ref{inv:dictionary}.
-For a real bilinear scheme write $U_p,V_p,W_p$ for its three coefficient
-arrays, with the point weight included in the last one. Define
+Write the squared weights of Section~\ref{cir:trade} in terms of
+the three coefficient arrays $U_p,V_p,W_p$, including the point
+weight in $W_p$. For order $q$ set
 \begin{equation}\label{eq:phi}
  \Phi=\sum_p\norm{U_p}^2\norm{V_p}^2\norm{W_p}^2,\qquad
                  \rho=\sqrt{\Phi/q^3}.
@@ -2835,11 +2741,9 @@ make opposite recommendations for the same circuit.
 
 \section{Comparison with binary recursion}\label{sec:compare}
 
-The useful comparison is with an accurate rank-seven scheme as well as
-with the familiar signs of Strassen \cite{strassen}. We use the lower
-bound $\Phi\ge200/9$ for real rank-seven realizations of the $2\times2$
-tensor proved in \cite{xie}. A classical rank-eight step has $\Phi=8$,
-and the original Strassen step has $\Phi=32$.
+At order two the classical step has $\Phi=8$, the Strassen
+signs~\cite{strassen} give $32$ and the sharp real rank-seven
+lower bound is $200/9$~\cite{xie} (Section~\ref{cir:trade}).
 
 \begin{corollary}\label{cor:binary}
 At each of the four orders in the table there is a real scheme with
@@ -3113,12 +3017,9 @@ $H(8,192)=379,244,081,472$. The triples $(N,D,m)$ are
 $(280,100,25)$, $(154,64,10)$ and $(80,44,5)$ respectively.
 \end{proof}
 
-These bounds concern independent trees for the paths. A program
-that combines paths into larger rectangular calls or shares forms
-across paths can fall outside this class. The following finite
-calculation instead uses the weighted grids just derived, at the
-actual orders of the device studies. It illustrates how the
-charge for the maps affects the result.
+The comparison assumes independent trees. Rectangular calls
+combining paths and forms shared across paths can fall outside
+this class. The table prices the weighted grids including their maps.
 
 \begin{center}\small
 \begin{tabular}{@{}lrrrr@{}}
@@ -3158,19 +3059,17 @@ map charges, are respectively
 \]
 For example at order 20,480 the tridiagonal by general product
 costs $255\cdot5,915,133,392+530\cdot2,048^2$ against a path
-lower bound of $2,163,118,456,320$. The timing tests keep
-much larger leaves and measure the entire computation. A lower
-arithmetic bill alone gives no time guarantee.
+lower bound of $2,163,118,456,320$. Section~\ref{gpu:identity} identifies which of these substitutions
+the timed programs actually use.
 
 \section{What if the eight products are independent?}\label{sec:indep}
 
-The cycle cancels four pairs of mixed contractions by using the same blocks more than once. Suppose instead that
-every row has its own inputs and its own test matrix, all of order $t^2$. Mixed terms now
-have distinct block variables. On a surviving partition the digit
-tensor is a product of six pairings up to a permutation of axes. To
-annihilate it one pairing must be zero. Theorem~\ref{th:mixed} says how
-much extra room this needs. Here is an example in which widening a
-single label suffices.
+The cycle reuses blocks to cancel four pairs of mixed contractions.
+Give every row independent inputs and a test matrix of order $t^2$.
+A surviving partition now has distinct block variables and its digit
+tensor factors into six pairings up to permutation. One pairing must
+vanish. To meet the extra space requirement of Theorem~\ref{th:mixed}
+we can widen a single label.
 
 At label 5 take two banks of $t$ digit points and two pivots, with
 weights $(+1)^t,(-1)^t,+1,-1$, where exponents denote repetitions.
@@ -3262,21 +3161,18 @@ matrix multiplication whenever possible.
 \chaptermarking{V \quad Which products would we run?}
 \section{Two-method tests of the recovered products}\label{gpu:pairs}
 
-Suppose we have recovered the blocks and know where the zeros are.
-Which multiplication should we run? We start at the order of the
-two-method experiment in~\cite{tt}. The two factors can be
-general ($G$), block tridiagonal ($T$) or block upper triangular
-($U$). In the masked problems the ten blocks on each side have
-width $k=n/10$. Every diagonal block is full.
+Starting at the order tested in~\cite{tt}, we compare general ($G$),
+block tridiagonal ($T$) and block upper triangular ($U$) factors.
+Write $n=qk$ for $q$ blocks per side of width $k$. Here each mask
+has $q=10$ and full diagonal blocks.
 
 \paragraph{Against the same Strassen schedule.}
-HS2 takes two horizontal strips through three levels of Strassen.
-It sees exactly the same dense arrays as its opponent, zeros
-included. For $G G$ our candidates are the earlier cyclic
-order-20 schedule D2 on both devices and its fused change of means
-on CUDA (Section~\ref{sec:mean}). For $T G,T U,T T$ we take
-the signed packing of Section~\ref{cir:tile}. We give each
-candidate its own experiment with HS2 as the only other method.
+We test each candidate separately against HS2. The two methods
+receive identical dense arrays, zeros included. HS2 applies three
+Strassen levels to each of two horizontal strips.
+For $GG$ we test the cyclic order-20 schedule D2 on both devices
+and its fused change of means on CUDA (Section~\ref{sec:mean}).
+For $TG,TU,TT$ we use the signed packing of Section~\ref{cir:tile}.
 
 \begin{center}\small
 \begin{tabular}{@{}lrlrrrrr@{}}
@@ -3304,34 +3200,30 @@ A6000 & 20,480 & $GG$ D2 & 567.86 & 629.71 & $9.83\%$ & $9.83\%$ & 16/16\\
 \end{tabular}
 \end{center}
 
-For candidate $X$ and control $Y$ we pair the times within round
-$r$ on one input and report
+For candidate $X$ and control $Y$ we pair times on the same input
+within round $r$ and report
 \[
   S(X,Y)=100\,\operatorname{median}_{r}\big(1-t_{X,r}/t_{Y,r}\big)
   \quad\text{in percent}.
 \]
-The milliseconds are separate medians. Each method goes
-first four times in eight rounds on each input. Within each pair
-of consecutive rounds we reverse the order. Seeds 20261222 and
-20261223 give two Gaussian inputs per case. The M5 dense replay
-includes the third original seed 20261224. On CUDA card 0 ran
-the dense pairs and card 1 ran the masked pairs.
+Time columns give separate medians. A negative saving means the
+candidate took longer. After one warm-up per method each input gets
+four consecutive pairs of rounds, reversing the order in each pair.
+Seeds 20261222 and 20261223 supply two Gaussian input pairs per case.
+The M5 dense replay adds the third original seed 20261224.
+CUDA card 0 ran dense pairs and card 1 masked pairs.
 
 \paragraph{What did we gain?}
-A whole dense product at outer order ten has 1,000 block paths.
-The three masks leave 280, 154 and 80. The signed circuits
-further reduce these to 255, 144 and 75 products. The dramatic
-savings over HS2 combine these two effects. To measure the second
-one we must give the control the same information.
+Of 1,000 dense block paths, $TG,TU,TT$ leave 280, 154 and 80.
+Signed packing reduces these to 255, 144 and 75 products.
+The savings over HS2 include both effects.
 
-\clearpage
 \subsection{If both sides know the mask}
 
-Keep each input, the signed circuit, its memory allowance and
-the round orders. In a new two-method test replace HS2 by the
-list of all admissible paths. Now each competitor skips every
-forbidden product. Each writes a full dense answer. Does replacing
-eight paths by seven gates still help after paying for the maps?
+To isolate the gain from replacing eight paths by seven gates,
+we replace HS2 by all admissible paths in fresh pairs. We keep the
+inputs, signed circuit, memory allowance and round orders. Both
+methods skip forbidden products and write the full dense answer.
 
 \begin{center}\small
 \begin{tabular}{@{}lrlrrrrr@{}}
@@ -3355,48 +3247,41 @@ A6000 & 20,480 & $TG$ & 254.63 & 270.07 & $5.82\%$ & $5.82\%$ & 16, 16\\
 \end{tabular}
 \end{center}
 
-At 10,240 both seeds gave a positive median GPU saving for every
-mask and device. The lead varied more on Metal.
-For $T U$ each M5 input gave five wins in eight rounds, with
-median savings of 1.61\% and 3.46\%. On CUDA the corresponding
-counts were eight and eight, with savings of 2.72\% and 2.91\%.
-At 20,480 on CUDA the signed circuit won all 48 rounds on both
-clocks across the three masks, saving 5.82\%, 4.04\% and 3.89\%
-of GPU time. The corresponding product reductions were 8.93\%,
-6.49\% and 6.25\%.
+At 10,240 each seed favored packing in median GPU time for every
+mask and device. The lead varied more on Metal. For $TU$ the M5
+gave five wins in eight rounds per seed, saving 1.61\% and 3.46\%.
+CUDA gave eight wins each and savings of 2.72\% and 2.91\%.
+At 20,480, product counts fell by 8.93\%, 6.49\% and 6.25\% for
+$TG,TU,TT$. Packing won all 48 CUDA rounds on both clocks.
 
 \paragraph{The execution plan.}
-Process the output rows in five consecutive pairs. For rows
-$i,i+1$ we can also take the inner indices $i,i+1$. Pair off the
-columns available to both inner indices, in increasing order.
-In $T G$ this gives five substitutions per row pair. In $T U$
-the five counts are $4,3,2,1,0$, and in $T T$ each count is one.
-Keep every path outside the chosen cubes. This realizes the
-counts in Corollary~\ref{cor:masked}.
+For each of five consecutive output row pairs $i,i+1$, take inner
+indices $i,i+1$ and pair their common columns in increasing order.
+This gives five substitutions per row pair for $TG$ and one
+for $TT$. For $TU$ the successive counts are $4,3,2,1,0$.
+Keeping every path outside these cubes realizes the counts of
+Corollary~\ref{cor:masked}.
 
-For each row pair we form two batches of at most 60 blocks, call
-batched MPS or cuBLAS once and unpack the results, writing zeros
-where necessary. No output passes from one batch to another.
-The three batch arrays need at most $3\cdot60\cdot4k^2$ bytes,
-720 MiB at order 10,240. Together with the two inputs and the
-answer these fit the earlier shared allowance of 1,993.25 MiB.
-At twice the order we allow four times as much. The FP64
-reference and library allocations are separate.
+For each pair form two batches of at most 60 blocks, issue one
+batched Metal Performance Shaders (MPS) or cuBLAS call and unpack,
+writing zeros as needed. Each output belongs to one batch.
+The three batch arrays take at most $3\cdot60\cdot4k^2$ bytes,
+720 MiB at order 10,240. With inputs and answer they fit the
+original 1,993.25 MiB allowance, quadrupled at twice the order.
+FP64 references and library allocations are separate.
 
-The bound in Section~\ref{sec:through} uses small recursive leaves
-inside each block. Here we send whole blocks to the library.
-Neither test optimizes over all banded matrix kernels.
+These calls use whole blocks. Section~\ref{gpu:identity} separates
+this choice from the inner grid bound. Other banded kernels remain
+possible.
 
-\clearpage
 \subsection{Which dense formulas survive the two-method test?}
 
-The full mask offers no paths to omit. The tetrahedral
-law gives 25 products of side $n/3$. The restricted dictionary
-gives the 23-product BILR formula. At $n=3,072$ we tested each
-separately against one Strassen level (S1), seven products of
-side 1,536. All three programs use the same machinery to pack
-inputs, multiply a batch and reconstruct the answer. We used
-seeds 29511 and 29513 with four reversals per input as above.
+At $n=3,072$ with no zeros to skip, we separately paired the
+25-product tetrahedral law and the 23-product BILR dictionary
+formula, both with blocks of side $n/3$, against one Strassen
+level (S1), seven products of side 1,536. All three share the
+packing, batched multiplication and recovery code. Seeds 29511
+and 29513 each gave four reversed pairs.
 
 \begin{center}\small
 \begin{tabular}{@{}llrrrrr@{}}
@@ -3413,45 +3298,41 @@ A6000 & Tetrahedron &5.216&3.057&$-71.54\%$&$-71.05\%$&0/16\\
 \end{tabular}
 \end{center}
 
-The two counts of scalar multiplications are $25n^3/27$ and
-$23n^3/27$, compared with $7n^3/8$ for S1. The first already
-loses on this count. The second saves only $5/189$ of the S1
-multiplications. Even that saving disappeared in elapsed time.
-At this size we would use neither order-three formula.
+The tetrahedron needs $25n^3/27$ scalar multiplications, more than
+S1's $7n^3/8$. BILR needs $23n^3/27$, saving only $5/189$ of
+S1's count. S1 won both comparisons on median time.
 
 \paragraph{Clocks and checks for the paired experiments.}
-The inputs were resident FP32 matrices in recovered coordinates.
-Both clocks include all operand maps, products and output maps.
-The GPU clock uses command-buffer timestamps on the ten-core
-Apple M5 and CUDA events on the NVIDIA RTX A6000 with TF32 off.
-Wall time runs from submission through synchronization. We
-exclude compilation, allocation, transfers, the FP64 checks and
-the one-time recovery of coordinates. Disguised inputs require the
-additional maps of Section~\ref{str:lift}.
+Here and in Section~\ref{gpu:structured} we time resident FP32
+arrays in recovered coordinates. The ten-core Apple M5 uses serial
+command-buffer timestamps, the NVIDIA RTX A6000 default-stream
+events with TF32 disabled. Wall time runs from submission through
+synchronization. Both clocks include all operand maps, products and
+recovery. They exclude compilation, allocation, transfers, FP64
+checks and the one-time maps for disguised inputs
+(Section~\ref{str:lift}).
 
-We checked every entry, including structural zeros, against an FP64
-product $C_{64}$, with relative error
-$\norm{\widehat C-C_{64}}/\norm{C_{64}}$. The first checked
-product overwrote a NaN-filled answer. A replay after timing
-must reproduce the output digest on Metal or both error statistics
-on CUDA. The order-three and fused tests used a limit of
-$3\cdot10^{-5}$, the other large pairs $2\cdot10^{-4}$.
-Across all masked pairs the maximum relative errors were
-$1.44\cdot10^{-6}$ for the signed circuit and $1.20\cdot10^{-5}$
-for HS2. The path control had the smallest errors, at most
-$8.12\cdot10^{-7}$. The dense order-three tests stayed below
-$1.58\cdot10^{-6}$.
-Rounds repeat fixed inputs. Win counts measure consistency on
-these inputs and machines.
+The first checked call overwrites a NaN-filled answer. Compare
+every entry, including structural zeros, with the FP64 product $C_{64}$.
+We record maximum absolute error and relative Frobenius error
+$\norm{\widehat C-C_{64}}/\norm{C_{64}}$.
+In the two-method tests a post-timing replay must reproduce the
+output digest on Metal or both errors on CUDA. Relative error
+limits were $3\cdot10^{-5}$ for order three and the fused comparison,
+$2\cdot10^{-4}$ otherwise. Masked maxima were $1.44\cdot10^{-6}$
+for signed packing, $1.20\cdot10^{-5}$ for HS2 and
+$8.12\cdot10^{-7}$ for paths. Dense order-three errors stayed
+below $1.58\cdot10^{-6}$. Wins measure consistency on repeated
+inputs and specific machines.
 
-\clearpage
 \section{What the four-way comparisons explain}\label{gpu:structured}
 
-Return to the fourteen paths of the opening example. Replace each
-entry by a dense $1,024\times1,024$ block. The matrices now have
-order 3,072. Both the path list and the thirteen-gate list omit
-every forbidden product. The only difference is how they evaluate
-the eight paths inside one cube. Does the extra algebra pay?
+In the opening example ($q=3$, left mask $T$, right mask $U$),
+replace each entry by a dense $1,024\times1,024$ block, giving
+order 3,072. The thirteen gates and fourteen paths skip the same
+zeros and differ only inside one eight-path cube.
+The dense controls are S1 and a single direct library call.
+Pair times within each four-program round for the last two columns.
 
 \begin{center}\small
 \begin{tabular}{@{}lrrrrrr@{}}
@@ -3466,19 +3347,17 @@ RTX A6000 &1.893 &1.945 &3.062 &2.421 &$3.41\%$ &$22.61\%$\\
 \end{tabular}
 \end{center}
 
-The thirteen gates beat all three controls in 12 of 16 rounds
-on the M5 and all 16 on the A6000. The larger savings against
-a single dense library call include the benefit of the mask.
-Only the comparison with fourteen paths isolates the gain from
-the substitution. The last two columns use paired observations.
-We use the same statistic $S$ as in Section~\ref{gpu:pairs},
-now pairing within a round that contains all four programs.
+The thirteen gates beat all three controls in 12 of 16 M5 rounds
+and all 16 A6000 rounds. The saving against a single dense library
+call includes the mask. Only the path comparison isolates the
+substitution.
 
 \subsection{Does it repeat on new inputs?}
 
-After the width sweep we kept this shape and changed the two input
-seeds to three unused seeds, 29601--29603. Each gave eight further
-rounds. These observations do not enter the table above.
+After the width sweep we repeated this shape separately on three
+independent new inputs per device, seeds 29601--29603, eight
+rounds each. These trials do not enter the preceding table.
+
 \begin{center}\small
 \begin{tabular}{@{}llrrrrrr@{}}
 \toprule
@@ -3495,25 +3374,20 @@ A6000 & GPU &3.39&3.51&3.40&$3.46\%$&22/24&$22.45\%$\\
 \end{tabular}
 \end{center}
 
-The M5 shows why pairing matters. Its two separate GPU medians
-were 14.431 ms for thirteen gates and 14.395 ms for fourteen paths.
-Yet the median of the within-round differences favored thirteen
-by 0.277 ms. Absolute times drifted enough to reverse the ordering
-of the separate medians. On the A6000 they were 1.895 and 1.937 ms.
-Across the fresh trials each device favored the signed circuit over
-both dense controls in every GPU round. There are three independent
-input draws per device here, each timed repeatedly.
+On M5, drift reversed the ordering of the separate GPU medians,
+14.431 ms for thirteen gates and 14.395 ms for fourteen paths.
+The median paired difference favored thirteen by 0.277 ms.
+The A6000 medians were 1.895 and 1.937 ms. On both devices the
+signed circuit beat both dense controls in every fresh GPU round.
 
-\clearpage
 \subsection{Where is the substitution worth using?}\label{gpu:masks}
 
-Keep the left mask tridiagonal. Let G denote a general right
-matrix, U an upper triangular one and T a tridiagonal one.
-All masks apply to whole blocks, with dense diagonal blocks.
-The table compares the packing of Section~\ref{cir:packing} with
-one multiplication per admissible path. Each cell is the paired
-GPU saving in percent over sixteen rounds. The two devices share
-the same circuit definitions and control designs.
+Keep the left factor block tridiagonal with full diagonal blocks.
+For each outer order $q$ and right factor $G,U$ the table gives
+the paired GPU percentage saved by packing
+(Section~\ref{cir:packing}) over one product per admissible path.
+Both devices use the same circuits and controls, sixteen rounds
+per cell.
 
 \begin{center}\small
 \begin{tabular}{@{}lrr rrrr@{}}
@@ -3533,18 +3407,18 @@ A6000 & 3 G &20/21& $-2.27$&$+0.88$&$-4.31$&$-1.57$\\
 \end{tabular}
 \end{center}
 
-The M5 favored packing in all eight comparisons at the two larger
-widths. The A6000 favored the path batch in all four at 512. One
-can beat a dense call even while losing to paths. For instance the
-4 U circuit at 512 saved 26.30\% against direct cuBLAS while taking
-3.10\% longer than the path batch. A count of omitted zeros cannot
-decide whether the replacement itself is worthwhile.
+Packing won all eight M5 comparisons at the two larger widths.
+Paths won all four A6000 comparisons at 512. The 4 U circuit
+at width 512 saved 26.30\% against direct cuBLAS yet took 3.10\%
+longer than paths. Counting omitted zeros cannot decide the
+value of the substitution.
 
 \paragraph{Larger leaves and a second band.}
-At $k=1,024$ we added two T cases. The next table gives median GPU
-milliseconds. The last two columns compare the packed circuit to
-the direct library on the GPU clock and to the paths on the wall
-clock. The dense Strassen control here takes \emph{one} level.
+At $k=1,024$ we added two cases with tridiagonal right factors
+($T$). Times are median GPU milliseconds. The dense Strassen
+control uses \emph{one} level.
+The last columns give paired savings on the indicated clocks.
+
 \begin{center}\small
 \begin{tabular}{@{}llrrrrrr@{}}
 \toprule
@@ -3564,32 +3438,31 @@ A6000&3 G &2.889&2.839&3.084&2.501&$-15.22\%$&$-1.56\%$\\
 \bottomrule
 \end{tabular}
 \end{center}
-For 4 T the substitution takes 26 products to 24. GPU savings
-against paths were 3.49\% on M5 and 0.60\% on A6000. For 6 T the
-bill falls from 44 to 41, giving 2.91\% and 0.84\%, respectively.
-The latter GPU wins occurred in 15 and 10 of the 16 rounds.
-Most of the large gain over a dense call comes from the two masks.
 
-\clearpage
+For 4 T, replacing 26 products by 24 saved 3.49\% of GPU time
+against paths on M5 and 0.60\% on A6000. For 6 T the count fell
+from 44 to 41, saving 2.91\% and 0.84\%. In this last case
+packing won 15 of 16 GPU rounds on M5 and 10 of 16 on A6000.
+Most of the gain over direct multiplication comes from the masks.
+
 \subsection{Changing the geometry at fixed product count}\label{gpu:triangle}
 
-The two thirteen-product circuits of
-Proposition~\ref{cir:frontier} differ only on the selected
-two-by-two patch. To implement the regular triangle take
+The thirteen-product circuits of Proposition~\ref{cir:frontier}
+differ only on the chosen two-by-two patch. For the regular
+triangle take
 \[
  v_1=(2,0)^\T,\quad v_2=(-1,\sqrt3)^\T,\quad
  v_3=(-1,-\sqrt3)^\T,\qquad x_i=v_i/\sqrt2.
 \]
-Use the trace gate and the six ordered cycles in
-\eqref{inv:simplexgates}. The form on edge $ij$ has matrix
-$v_i(v_j-v_i)^\T/6$. Transpose the third coefficient matrix when
-writing the output. This gives an exact check in
-$\mathbb Q(\sqrt3)$ before rounding coefficients to FP32.
-In the kernels keep the signs in the block addresses and multiply
-each read by its stored magnitude. The other six products are
-unchanged. Replace the dense Strassen control with this circuit
-and repeat the 3 U experiment at $k=1,024$ on the original two
-input pairs. The following times are from this separate run.
+Use the trace gate and six ordered cycles in
+\eqref{inv:simplexgates}. Edge $ij$ has matrix $v_i(v_j-v_i)^\T/6$.
+Transpose the third coefficient matrix for output. We check this
+formula in $\mathbb Q(\sqrt3)$ before rounding to FP32. Kernels
+encode signs in block addresses and multiply each read by its
+stored magnitude. The other six products stay fixed. In a separate
+3 U trial at $k=1,024$ on both original input pairs, the triangle
+replaces the dense Strassen control.
+
 \begin{center}\small
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
@@ -3601,23 +3474,23 @@ A6000&1.875&1.943&1.935&2.439&$4.80\%$&$4.74\%$\\
 \bottomrule
 \end{tabular}
 \end{center}
-The noise model predicts an RMS ratio of
-$\sqrt{(254/9)/38}\simeq0.862$. The measured relative Frobenius
-errors on the two pairs fell from $(9.463,9.476)$ to
-$(8.179,8.182)$ in units of $10^{-7}$ on both devices to the
-precision shown. The reductions were 13.57\% and 13.65\%.
-The path batch stayed below $5.74\cdot10^{-7}$ and was competitive
-in time. For a strict accuracy requirement it is an important
-alternative. The triangle demonstrates the effect of choosing
-the seven measurements while holding the gate count fixed.
+
+The noise model predicts an RMS ratio of $\sqrt{(254/9)/38}\simeq0.862$.
+On both devices the relative Frobenius errors fell from
+$(9.463,9.476)$ to $(8.179,8.182)$ in units of $10^{-7}$ at the
+precision shown. Changing the seven measurements at fixed gate
+count thus cut errors by 13.57\% and 13.65\%.
+Paths stayed below $5.74\cdot10^{-7}$ at competitive times,
+making them useful under strict accuracy limits.
 
 \subsection{General times general at outer order three}
 
-Remove both masks. We now have 27 paths. The 25-product tetrahedron
-uses a factor of one half in each peripheral form in all three slots.
-The 23-product dictionary circuit uses signed integers. Both pay
-for packing and reconstruction. The table gives the GPU result
-at $k=1,024$, with maximum relative errors over the two inputs.
+With all 27 paths present, the 25-product tetrahedron halves
+each peripheral form in all three slots. The 23-product dictionary
+uses signed integers. Times include packing and recovery.
+We give GPU milliseconds at $k=1,024$ and maximum relative
+errors over both inputs.
+
 \begin{center}\small
 \begin{tabular}{@{}llrrrr@{}}
 \toprule
@@ -3630,87 +3503,69 @@ A6000 & ms &5.268 &3.593 &3.104 &2.516\\
 \bottomrule
 \end{tabular}
 \end{center}
-The dictionary reduced GPU time versus the tetrahedron but increased
-error. Direct multiplication beat both in paired median GPU time at
-every tested width on each device. One Strassen level spends
-$7(3/2)^3=23.625$ units of cubic work at this scale. A reduction
-from 23.625 to 23 leaves only 2.65\% for differences in throughput
-and transforms. For these dense products we would use the direct call.
 
-\clearpage
+The dictionary was faster than the tetrahedron but less accurate.
+S1 spends $7(3/2)^3=23.625$ units of cubic work at this scale.
+Going from 23.625 to 23 leaves only 2.65\% for transforms and
+throughput differences. We would use direct multiplication.
+It beat both formulas in paired median GPU time at every tested
+width on both devices.
+
 \subsection{What entered the block timings?}\label{gpu:protocol}
 
 \paragraph{Data and controls.}
-We used an Apple M5 with ten GPU cores and an NVIDIA RTX A6000.
-For each outer order $q$ and block side $k$, draw two row-major
-$qk$-by-$qk$ matrices with NumPy 2.4.4, using
-\code{default_rng} with FP32 standard normal samples, then zero
-the forbidden blocks. Seeds 29511 and 29513 supply the main sweep,
-the two-band extension and the triangle test. Widths 64, 128, 512
-and 1,024 give 32 masked and eight general cases per device in the
-main sweep, counting inputs separately. We used the same seeds
-across hosts. In the first $2\cdot4096^2$ samples of the two
-streams, respectively 35 and 53 entries differed by one FP32 step.
-The input digests are checked separately. Comparisons always pair
-methods on exactly the same bytes within a device.
+For each $q,k$ we drew two row-major $qk$-by-$qk$ FP32 standard
+normal matrices with NumPy 2.4.4 \code{default_rng}, then zeroed
+forbidden blocks. Seeds 29511 and 29513 supplied the main sweep,
+two-band extension and triangle test. Widths 64, 128, 512 and
+1,024 gave 32 masked and eight general cases per device in the
+main sweep, counting inputs separately. Despite identical seeds,
+35 and 53 of the first $2\cdot4096^2$ samples of the respective
+streams differed by one FP32 step across hosts. We check input
+digests separately and pair identical bytes within devices.
 
-The path control lists each allowed triple once. Packed and path
-circuits both form two contiguous input batches, issue one batched
-product and assemble the dense answer, including zeros at unreachable
-destinations. Each signed entry addresses a block by its offset
-plus one, so offset zero can carry either sign. Each output entry
-sums all contributions in gate order. The dense Strassen control
-uses the same machinery with seven products of side $qk/2$.
-Direct multiplication calls Metal Performance Shaders (MPS) or
-cuBLAS once on the whole input. Only the methods that need the
-maps pay for them. Batch storage for $r$ products of side $k$ is
-$12rk^2$ bytes. The allocation is shared at the largest required
-size. A library specialized to bands or an implementation avoiding
-explicit packing could change the comparison.
+The path list contains each admissible triple once. Packed and
+path programs form two contiguous batches, issue one batched
+product and reconstruct every dense output entry in gate order,
+writing zeros at unreachable positions. A signed address stores
+the block offset plus one so the first block can carry either sign.
+S1 uses the same machinery for seven products of side $qk/2$.
+Direct multiplication calls MPS or cuBLAS once on the whole input.
+Each method pays only for its own maps. For $r$ products of
+side $k$ the three FP32 batches need $12rk^2$ bytes. We allocate once for the largest batch. Specialized band
+kernels or implicit packing could change the comparison.
 
 \paragraph{Clocks.}
-For each method the inputs are already resident in their named
-coordinates. The measured work includes every input map, product
-and output map. It excludes compilation, allocation, transfers,
-reference calculation and the one-time recovery of a coordinate
-system from a tensor. On Metal a serial command buffer supplies GPU
-timestamps. On CUDA two events bracket the calls on the default
-stream, with TF32 disabled. The wall clocks cover submission through
-completion. Both hosts could have other work running. No ratio of
-times across hosts is used to infer a hardware advantage.
-
-After two warm-ups per method we ran two groups of four rounds.
-Randomly permute the four labels, take $(0,1,3,2)$ and its three
-shifts of labels modulo four, then shuffle those rows. Each method
-occupies each position once and each ordered pair of neighbors
-occurs once per group. The main sweep alone gives 640 rounds
-and 2,560 timed products across both devices.
+With the clocks and exclusions of Section~\ref{gpu:pairs}, each
+method gets two warm-ups followed by two groups of four rounds.
+In each group we randomly assign the four program labels, form
+$(0,1,3,2)$ and its three label shifts modulo four, then shuffle
+the rows. Each method occupies each position once and each
+ordered pair of neighbors occurs once per group. The main sweep totals 640 rounds and 2,560 timed
+products across devices. Either host could have other work running.
+We draw no hardware comparison from cross-host time ratios.
 
 \paragraph{Checks.}
-We expand the signed gates exactly, including the zero coefficients.
-The hardware tests fill the checked output with NaNs and compare
-the full result with an FP64 product, including the structural
-zeros. We record maximum absolute error and require
-$\norm{\widehat C-C_{64}}/\norm{C_{64}}\le3\cdot10^{-5}$.
-Metal checks the first warm-up output against a CPU reference.
-CUDA checks before and after timing against a panelled GPU reference
-and requires both error statistics to reproduce. These small
-samples describe specific implementations on synthetic inputs.
+We expand all signed coefficients exactly, including zeros.
+Relative Frobenius error on the full answer must stay within
+$3\cdot10^{-5}$.
+Metal checks the first warm-up against a CPU reference.
+CUDA checks before and after timing against a panelled GPU
+reference, requiring both error statistics to repeat.
+These small samples describe specific programs on synthetic inputs.
 
-\clearpage
+
 \section{Large general products on the two devices}\label{gpu:crossover}
 
-D2 evaluates the cyclic order-20 formula of~\cite{tt,lita} in
-3,990 products of side $n/20$. HS2 uses two strips, each with
-343 products of shape $(n/16,n/8,n/8)$ in row, inner, column
-order. We keep both schedules fixed here.
+D2 uses the cyclic order-20 formula of~\cite{tt,lita} with 3,990
+products of side $n/20$. HS2 uses two strips of 343 products each,
+of shape $(n/16,n/8,n/8)$ in row, inner, column order.
 
 \subsection{Repeating the two-method experiment on M5}
 
-At order 10,240, both methods split their final tiles once more
-in registers. We reran the original FP32 programs with the same
-Gaussian inputs (seeds 20261222--20261224), buffer sizes, shaders,
-driver and eight rounds per input in the original orders.
+At 10,240 both FP32 programs split the final tiles once more in
+registers. We kept the Gaussian inputs (seeds 20261222--20261224),
+buffers, shaders, driver and eight round orders per input fixed.
 
 \begin{center}\small
 \begin{tabular}{@{}lrrrrr@{}}
@@ -3724,15 +3579,14 @@ Package check &768.42&823.74&8.62\%&8.67\%&24/24\\
 \bottomrule
 \end{tabular}
 \end{center}
-Both replays and a local run of the standalone package matched
-all six original warm-up output digests.
-The savings by input were 10.23\%, 11.60\% and 6.80\% in the
-first replay and $-3.17\%$, 6.69\% and 6.38\% in the second.
-The session medians favor D2, with considerable variation.
+All four session medians favored D2. The replays and local package
+check matched all six original warm-up digests.
+GPU savings by seed were 10.23\%, 11.60\% and 6.80\% in the first
+replay and $-3.17\%$, 6.69\%, 6.38\% in the second.
 
 \paragraph{What happens with a third method?}
-In a separate run we added a single direct MPS call.
-For each input we shuffled all six orders of the three methods.
+We added one direct MPS call in a separate run, shuffling all
+six orders per input.
 
 \begin{center}\small
 \begin{tabular}{@{}lrrrrrr@{}}
@@ -3750,62 +3604,59 @@ All rounds&700.74&777.62&1198.90&$0.64\%$&$40.15\%$&9/18\\
 \end{tabular}
 \end{center}
 
-Both fast methods beat MPS in every round on both clocks.
-D2 saved 479 ms of GPU time against MPS. Wall savings were
-40.08\% against MPS and 0.62\% against HS2. Seed and run order
-are confounded. We cannot attribute the smaller lead over HS2
-to the third program or to the input values.
+Both fast methods beat MPS every round on both clocks. D2 saved
+479 ms of GPU time against MPS. Wall savings were 40.08\% against
+MPS and 0.62\% against HS2. Seed and run order are confounded, precluding
+attribution of the smaller HS2 margin to MPS or the inputs.
 
 \paragraph{Accuracy and memory.}
 Peak relative errors were $3.53\cdot10^{-5}$ (D2),
 $7.29\cdot10^{-6}$ (HS2) and $1.81\cdot10^{-6}$ (MPS).
-D2 alone needs 1,975 MiB. The shared allowance of 1,993.25 MiB
-includes inputs and answer. Both fast methods passed the checks
-of Section~\ref{gpu:pairs} with their original output digests.
+Both fast methods passed the checks of Section~\ref{gpu:pairs}
+with their original digests. D2 alone needs 1,975 MiB. The shared
+1,993.25 MiB allowance includes inputs and output.
 
-\clearpage
 \subsection{How much arithmetic do the timed programs save?}\label{gpu:counts}
 
-On CUDA we keep the two outer schedules but use batched cuBLAS
-in place of the Metal register split. Charge one real operation
-for an addition, subtraction or multiplication and two for a fused
-multiply-add. Signs, copies and addressing are free. Price a dot
-product of length $k$ at $2k-1$. This counts the algorithm, leaving
-instruction selection, memory traffic and launch times to the experiment.
+CUDA retains the outer schedules and replaces the Metal register
+split with batched cuBLAS.
+Charge one real operation per addition, subtraction or multiplication,
+two per fused multiply-add and $2k-1$ per length-$k$ dot product.
+Signs, copies and addressing are free.
 
 \begin{proposition}\label{prop:cudaops}
-Put $m=n/20$ and $h=n/8$, with $m$ integral and $h$ even.
-Including all linear maps, the CUDA schedules with classical leaves cost
+For integral $m=n/20$ and even $h=n/8$, the CUDA costs including
+all maps and classical leaves are
 \[
  C_D=(7980m+30121)m^2,\qquad C_H=(686h+1331)h^2 .
 \]
-D2 uses fewer operations at every compatible $n\ge160$. The fraction
-saved increases to $2191/8575$, or about $25.55\%$.
+D2 saves operations at every compatible $n\ge160$. The fraction
+saved increases to $2191/8575$, about $25.55\%$.
 \end{proposition}
 \begin{proof}
-Count each binary operation in a map once per active thread at every
-launch, including updates of an existing sum. For D2, in units of $m^2$,
-the two initial transforms cost $1482+1528$, operand formation
-$9827+9328$, the adjoints $10241$ and final assembly $1705$.
-These $34111$ operations comprise $32634$ additions and $1477$
-nonunit scalings. Each of $3990$ products adds $m^2(2m-1)$.
+Count binary map operations per active thread across launches,
+including updates. In units of $m^2$, D2 spends $1482+1528$ on
+initial transforms, $9827+9328$ forming operands, $10241$ on
+adjoints and $1705$ on assembly. These $34111$ operations comprise
+$32634$ additions and $1477$ nonunit scalings. Each of $3990$
+products costs $m^2(2m-1)$.
 
-For HS2, two half-height strips give $343h^2$ dot products of length
-$h$. The two strips together pack each left operand and scatter each
-answer once in full-block units. They share the right operands.
-The three Strassen levels cost $18(4^2+4\cdot7+7^2)=1674$ per
-position, $930$ for packing and $744$ for assembly. Hence
+HS2's two half-height strips give $343h^2$ length-$h$ dots.
+Together they pack each left operand and scatter each answer once
+in full-block units, sharing right operands. Three Strassen levels
+cost $18(4^2+4\cdot7+7^2)=1674$ per position, $930$ for packing
+and $744$ for assembly. Thus
 \[
  C_D=[3990(2m-1)+34111]m^2,\qquad
  C_H=[343(2h-1)+1674]h^2 .
 \]
-Subtracting and dividing by the HS2 cost gives
+Subtraction gives
 \[
  C_H-C_D=\frac{n^2(2191n-348836)}{6400},\qquad
  \frac{C_H-C_D}{C_H}=\frac{2191n-348836}{8575n+133100}.
 \]
-The numerator on the right is positive from 160. The fraction
-increases to the ratio of the leading coefficients.
+The numerator on the right is positive from 160 and the fraction increases
+to the ratio of leading coefficients.
 \end{proof}
 
 \begin{center}\small
@@ -3820,22 +3671,15 @@ Order & D2 operations & HS2 operations & Ops saved & GPU time saved\\
 \bottomrule
 \end{tabular}
 \end{center}
-The last column uses card 0 of the three-method experiment below.
-At 10,240, ten Strassen levels with leaves of side ten instead
-cost $H(10,240)=705,558,976,900$. D2 costs $52.92\%$ more than
-that tree. The weighted grid in Section~\ref{sec:through} costs
-$28.35\%$ less. The timed HS2 stops at three levels.
+GPU savings use card 0 of the three-way sweep. At 10,240, ten
+Strassen levels with leaves of side ten cost $H(10,240)=705,558,976,900$.
+D2 costs $52.92\%$ more and the weighted grid of Section~\ref{sec:through}
+$28.35\%$ less than this tree. HS2 stops at three levels.
 
-\clearpage
 \subsection{The CUDA crossover}
 
-At order 40,960 the original cyclic schedule returned a dense FP32
-product in \textbf{4.014 seconds} on one NVIDIA RTX A6000.
-Two-strip Strassen took 4.993 seconds and a single cuBLAS call took
-6.181 seconds. We timed the whole operation on resident inputs,
-including the maps that form the operands and assemble the answer.
-The measured saving belongs to the unmodified order-20 LITA
-schedule of~\cite{tt,lita}, called D2 in the programs.
+Time the unmodified LITA schedule~\cite{tt,lita}, HS2 and direct
+cuBLAS on resident FP32 inputs, including all maps.
 
 \begin{center}
 \begin{tikzpicture}[x=1.44cm,y=.72cm]
@@ -3851,12 +3695,9 @@ schedule of~\cite{tt,lita}, called D2 in the programs.
 {\small Median GPU seconds at order 40,960. One input pair, six timed rounds.}
 \end{center}
 
-How much time did we actually get back? Subtract the two elapsed
-times \emph{in each round}, then take the median. We saved
-$0.972$ seconds against Strassen and $2.167$ seconds against direct
-cuBLAS. Even the smallest of the six savings against Strassen was
-$0.935$ seconds. The wall clock, including submission and
-synchronization, gave the same median savings to three decimals.
+Median within-round GPU savings were $0.972$ seconds against HS2
+(minimum $0.935$) and $2.167$ against direct cuBLAS. Wall savings
+including submission and synchronization agreed to three decimals.
 
 \begin{center}\small
 \begin{tabular}{@{}rr rrr rr@{}}
@@ -3879,33 +3720,29 @@ Order & Card & D2 & HS2 & cuBLAS & HS2 & cuBLAS\\
 \bottomrule
 \end{tabular}
 \end{center}
-For each control we report the median of $1-t_{\rm D2}/t_{\rm control}$
-over matched rounds. A negative number is a loss. Each 10,240 row
-has three input pairs and eighteen rounds. Each larger row has one
-pair and six rounds. Each product ran on one card.
+Each card ran eighteen rounds on three pairs at 10,240 and
+six rounds on one pair at each larger order shown.
 
 \paragraph{How early does D2 win?}
 HS2 won all 36 rounds at 10,240. D2 beat both controls in all
-30 larger rounds. In separate pairs on card 1 with the two seeds
-and protocol below, D2 lost $5.53\%$ at 11,520 (0/16) and saved
+30 larger rounds. Separate D2--HS2 trials on card 1 under the
+two-seed protocol below gave $-5.53\%$ at 11,520 (0/16),
 $11.64\%$ at 12,800 (16/16), $8.22\%$ at 15,360 and $11.48\%$
-at 17,920. We added 11,520 after seeing the win at 12,800.
-These samples give no unique threshold. At 12,800 D2 took
-164.74 ms against 185.94 ms. Maximum relative Frobenius errors
-were $2.76\cdot10^{-5}$ and $5.74\cdot10^{-6}$ respectively.
-At 10,240 on card 0, grouping adjacent D2 operand maps into three
-batches still lost $3.25\%$ and used 4,320 MiB extra.
+at 17,920. We added 11,520 after observing the 12,800 win.
+These samples establish no unique threshold.
 
-\clearpage
+At 12,800 D2 and HS2 took 164.74 and 185.94 ms with peak relative
+Frobenius errors $2.76\cdot10^{-5}$ and $5.74\cdot10^{-6}$ respectively.
+At 10,240 on card 0, grouping adjacent D2 operand maps into three
+batches still lost $3.25\%$ and required 4,320 MiB extra.
+
 \subsection{Where the CUDA time goes}\label{gpu:stages}
 
-To isolate the change of sign, we removed the direct library call.
-We ran D2 and HS2 on card 0 with seeds 20261222 and 20261223,
-eight paired rounds per seed. The repeat kept the inputs and the
-order within each round. We then ran a third session at 10,240,
-adding five synchronized, untimed products per method and input
-after the usual checked warm-up. We also ran the standalone
-package over SSH at both sizes with one warm-up per method.
+We paired D2 with HS2 alone on card 0 for eight rounds per seed
+(20261222 and 20261223), then repeated the inputs and run orders.
+At 10,240 a third session added five synchronized untimed products
+per method and input after the checked warm-up. The standalone
+package ran over SSH at both sizes with one warm-up per method.
 
 \begin{center}\small
 \begin{tabular}{@{}r l rr rrr@{}}
@@ -3923,16 +3760,15 @@ Order & Session & D2 (ms) & HS2 (ms) & GPU saved & Wall saved & GPU wins\\
 \bottomrule
 \end{tabular}
 \end{center}
-Removing the first two rounds per seed still gave $-5.91\%$ in the
-extended session. Splitting by who ran first gave $-5.91\%$ with
-D2 first and $-5.94\%$ with HS2 first. The loss survived both checks.
+Extended-session savings were $-5.91\%$ after dropping the first
+two rounds per seed, $-5.91\%$ with D2 first and $-5.94\%$ with
+HS2 first.
 
 \paragraph{Products versus maps.}
-We timed the individual launches separately on the same Gaussian
-inputs, using CUDA events at each boundary. For each round we summed
-the durations by function and subtracted HS2 from D2. Here a
-\emph{positive} difference costs D2 time. Each column reports its
-own median over 16 pairs, so the columns need not add exactly.
+On the same Gaussian inputs, separate CUDA events timed each
+launch. We summed durations by function per round and subtracted
+HS2 from D2. Positive differences cost D2 time. Column medians
+over 16 pairs need not add exactly.
 
 \begin{center}\small
 \begin{tabular}{@{}rrrrrr@{}}
@@ -3958,21 +3794,16 @@ Order & Prepare & Recover & Both maps & Products & Total (ms)\\
 {\small Extra map time and time saved in the products, in milliseconds.}
 \end{center}
 
-The maps move and combine entries on every call. Doubling the
-order quadruples their arithmetic and multiplies the leading
-product work by eight. The extra map time grew by a factor of
-$3.85$ while the product saving grew by $8.49$. The total changed
-sign in every pair. The whole-call measurements above avoid the
-extra profiling events and bracket the same crossover.
+Doubling the order quadruples map arithmetic and multiplies
+leading product work by eight. Extra map time grew $3.85$-fold,
+product savings $8.49$-fold. The total changed sign in every pair,
+confirming the crossover measured without profiling events.
 
-\clearpage
 \subsection{Replication, precision and memory}\label{gpu:replication}
 
-We repeated all twelve comparisons with dense HS2 in
-Section~\ref{gpu:pairs}. These are percentages of GPU time saved,
-with the same statistic and input bytes as in the first session.
-The dense row includes the repeats just discussed. For the other
-rows the left factor is block tridiagonal on a ten-by-ten grid.
+All twelve repeats against dense HS2 use the input bytes of
+Section~\ref{gpu:pairs}. The first row collects the dense repeats
+above. The rest use the ten-by-ten block masks of that section.
 
 \begin{center}\small
 \begin{tabular}{@{}lrrr@{}}
@@ -3986,37 +3817,33 @@ Tridiagonal $\times$ tridiagonal & $88.15\%$ & $86.85\%$ & $87.90\%$\\
 \bottomrule
 \end{tabular}
 \end{center}
-The signed circuits won all 144 masked rounds against dense HS2.
-The path controls of Section~\ref{gpu:pairs} isolate the smaller
-advantage once both methods exploit the zeros. On the A6000 the
-dense and masked repeats used cards 0 and 1, sometimes concurrently.
+Signed circuits beat dense HS2 in all 144 masked rounds.
+Section~\ref{gpu:pairs} measures the smaller gain over paths
+that also exploit zeros. A6000 cards 0 and 1 ran the dense and
+masked repeats respectively, sometimes concurrently.
 
 \paragraph{What it costs.}
-At 40,960 the common buffer pool takes about 31 GiB. The FP64
-reference alone takes another 12.5 GiB. We computed it in
-$4\,096\times8\,192$ tiles on the GPU, kept it on the host and
-checked the full output in 1,024-row panels. Relative Frobenius
-errors were $4.91\cdot10^{-5}$ for D2, $1.03\cdot10^{-5}$ for HS2
-and $2.56\cdot10^{-6}$ for cuBLAS. The original two-GiB memory
-target concerned smaller matrices. The larger runs test fixed
-schedules, leaving open the best Strassen depth and strip count.
+At 40,960 the common pool occupies about 31 GiB. We kept the
+12.5 GiB FP64 reference on the host, computing $4\,096\times8\,192$
+tiles on the GPU and checking every output in 1,024-row panels.
+Relative Frobenius errors were $4.91\cdot10^{-5}$ (D2),
+$1.03\cdot10^{-5}$ (HS2) and $2.56\cdot10^{-6}$ (cuBLAS).
+The two-GiB target applied to smaller orders. The best Strassen
+depth and strip count remain open.
 
 \paragraph{Inputs and timing.}
-For the three-way sweep we shuffled all six orders on each
-resident FP32 input. Both clocks include the maps and recovery.
-Generation, transfers, compilation, warm-up and FP64 checks fall
-outside timing. The sweep checks every entry and requires the
-relative Frobenius error to recur below $2\cdot10^{-4}$. The pairs
-also check the maximum absolute error.
-Both cards used seeds 20261222--20261224
-at 10,240. For the five larger rows, in order, the seeds were
-20261222, 20261223, 20261222, 20261226 and 20261225. Some runs
-on the two cards shared host resources.
+The three-way sweep shuffled all six orders per resident FP32
+input. Use the clocks of Section~\ref{gpu:pairs}, excluding
+generation and warm-up as well. The relative
+Frobenius error must recur below $2\cdot10^{-4}$. Paired runs
+also check maximum absolute error. Both cards used seeds
+20261222--20261224 at 10,240. The five larger rows used 20261222,
+20261223, 20261222, 20261226 and 20261225 in order. Some runs
+shared host resources.
 
 \paragraph{Repeating the crossover.}
-With seed 20261227 the same three programs on one A6000 gave
-the following results. D2 lost all six rounds on both clocks
-at 10,240 and won all six at each larger order shown.
+With seed 20261227 on one A6000, D2 lost all six rounds on both
+clocks at 10,240 and won all six at each larger order shown.
 
 \begin{center}\small
 \begin{tabular}{@{}rrrrrr@{}}
@@ -4029,78 +3856,68 @@ Order & D2 (ms) & HS2 (ms) & cuBLAS (ms) & vs.\ HS2 & vs.\ cuBLAS\\
 \bottomrule
 \end{tabular}
 \end{center}
-\clearpage
 
 \subsection{General products inside two sparse factors}\label{gpu:sparse}
 
-Let each allowed block be a full square of side $L$. A path $(i,h,j)$
-requires both $A_{ih}$ and $B_{hj}$. Write $T>0$ for the number of
-paths and $a,b,D$ for the numbers of distinct left, right and output
-blocks on them. Put $X=a+b+D$. Direct multiplication skips every
-missing path. It costs $C_0=(2TL-D)L^2$ by the convention of
-Proposition~\ref{prop:cudaops}.
+A path $(i,h,j)$ requires full $L\times L$ blocks $A_{ih},B_{hj}$.
+Let $T>0$ count paths and $a,b,D$ count their distinct left, right
+and output blocks. Put $X=a+b+D$. Evaluating only these paths costs
+$C_0=(2TL-D)L^2$ by Proposition~\ref{prop:cudaops}.
 
 \paragraph{Share the maps.}
-Take a bilinear formula of order $s$ dividing $L$, with $R$ products
-of side $u=L/s$. Let $\alpha,\beta,\gamma$ count operations per
-leaf position in the two input maps and the output map. Form the
-operands once per participating input block. For each gate, sum
-the products over $h$ \emph{before} applying the linear output map
-at $(i,j)$. The $RT$ products cost $RT(2u-1)u^2$ and the sums
-cost $R(T-D)u^2$. Including the three maps gives
+Use a bilinear formula of order $s\mid L$ with $R$ products of side
+$u=L/s$ and input and output map costs $\alpha,\beta,\gamma$
+per leaf position. Transform each input block once. At $(i,j)$
+sum each gate over $h$ \emph{before} linear recovery. Products
+cost $RT(2u-1)u^2$ and sums $R(T-D)u^2$. Adding the maps gives
 \[
  C=2RTu^3+\big[\alpha a+\beta b+(\gamma-R)D\big]u^2 .
 \]
-Thus repeated use of a block increases the product work without
-repeating its map.
 
 \paragraph{Depth of the signed formula.}
-For $j$ levels we have $s=2^j$, $R=7^j$. Each node uses five
-additions on each input and eight on recovery. Level $i+1$ has
-$7^i$ nodes with $4^{j-1-i}$ leaf positions per quadrant. Hence
-$(\alpha,\beta,\gamma)=(5,5,8)(7^j-4^j)/3$. Substitution gives
+At depth $j$, $s=2^j$ and $R=7^j$. Each node uses five additions
+per input and eight on recovery. Level $i+1$ has $7^i$ nodes
+with $4^{j-1-i}$ leaf positions per quadrant, giving
+$(\alpha,\beta,\gamma)=(5,5,8)(7^j-4^j)/3$. Thus
 \[
  \frac{C_j}{L^2}=2TL(7/8)^j-D+\frac{5X}{3}\big[(7/4)^j-1\big].
 \]
-Subtracting consecutive costs, another compatible split saves
-arithmetic exactly when $L/2^j>5X/T$. One level removes $1/8$
-of the multiplications and two remove $15/64$. The three arrays
-of final operands and products take $4XL^2(7/4)^j$ bytes in FP32.
+Consecutive costs show that another compatible split saves
+arithmetic exactly when $L/2^j>5X/T$. One and two levels remove
+$1/8$ and $15/64$ of multiplications. The final operand and product
+arrays occupy $4XL^2(7/4)^j$ bytes in FP32.
 
 \paragraph{Does the dense D2 comparison survive?}
-For $80\mid L$, use the counts of Proposition~\ref{prop:cudaops}.
-The map triples are $(11309,10856,11946)$ for D2 and $(465,465,744)$
-for HS2, counting both strips together. The difference is
+For $80\mid L$, Proposition~\ref{prop:cudaops} gives map triples
+$(11309,10856,11946)$ for D2 and $(465,465,744)$ for HS2 across
+both strips. Hence
 \[
  C_H-C_D=\frac{L^2}{6400}
  \big[2191TL-134444a-127196b-87196D\big].
 \]
-Since $a,b,D\le T$, this is positive for \emph{every} such support
-from $L=160$ onward. At $L=2560$ on the cycle below D2 saves
-$24.57\%$ against HS2 and $49.29\%$ against direct. These are
-operation counts. The next tests use one and two signed levels.
+Since $a,b,D\le T$, D2 saves arithmetic on \emph{every} such
+support from $L=160$. At $L=2560$ on the cycle below the saving
+is $24.57\%$ against HS2 and $49.29\%$ against direct.
 
 \paragraph{Widths that leave a remainder.}
-On the $q$-group cycle below, direct costs $q(8L-3)L^2$. Take the
-leading square of side $F=20\lfloor L/20\rfloor$ in each stored
-block, with $L\ge20$. Apply D2 there. Add the remaining inner
-terms to those outputs and form the other entries directly. These
-two steps cost $8qF^2(L-F)$ and $q(8L-3)(L^2-F^2)$, respectively.
-Thus the entire saving is the saving on the leading squares,
-$q(1604F-69398)(F/20)^2$ operations. At $L=2048$ this removes
-$48.50\%$ of direct sparse arithmetic, compared with $12.45\%$
-for one signed level. The D2 leaves have side 102 and the signed
-leaves have side 1,024. We have no GPU timing for sparse D2.
+Direct cycle cost is $q(8L-3)L^2$ for $q$ groups. For $L\ge20$,
+apply D2 to each leading square of side $F=20\lfloor L/20\rfloor$.
+Adding the remaining inner terms costs $8qF^2(L-F)$ and computing
+the other entries directly costs $q(8L-3)(L^2-F^2)$. The saving
+on the leading squares, $q(1604F-69398)(F/20)^2$ operations, thus
+carries over intact. At $L=2048$ D2 saves $48.50\%$ of direct
+arithmetic with leaves of side 102. One signed level saves $12.45\%$
+with leaves of side 1,024. We have no GPU timing for sparse D2.
 
-\clearpage
 \subsection{What did the extra level buy?}\label{gpu:sparsetime}
 
-In each factor let row $i$ have blocks $i,i+1$ modulo 16. Permute
-the row, inner and column labels independently, preserving the shared
-inner labels. Thus $n=16L$, each input is $87.5\%$ sparse and
-$(a,b,T,D)=(32,32,64,48)$. Both programs store only the active
-blocks and use batched FP32 cuBLAS on an RTX A6000 with TF32 off.
-The two-level code fuses each map across depths. It stores 49 products per destination.
+In each factor row $i$ contains blocks $i,i+1$ modulo 16.
+Permute row, inner and column labels independently, sharing the
+inner permutation. Then $n=16L$, both inputs are $87.5\%$ sparse
+and $(a,b,T,D)=(32,32,64,48)$. Both signed depths use compact
+active blocks and batched FP32 cuBLAS on an RTX A6000 with TF32
+off. Two levels fuse each map across depths and store 49 products
+per destination.
 
 \begin{center}\small
 \begin{tabular}{@{}rr rr rr r@{}}
@@ -4127,56 +3944,53 @@ $n$ & $L$ & One level & Two levels & One level & Two levels & wins\\
 \end{tabular}
 \end{center}
 
-Each percentage uses direct sparse paths as control. Each timing
-compares one circuit with direct in its own 16 matched rounds,
-eight per Gaussian input pair (seeds 20261222 and 20261223).
-The one-level result at 4,096 comes from an earlier session on
-identical inputs. We reversed order within pairs of rounds and
-took the median fraction saved. Both maps and the products enter
-the clocks. Setup, allocation, transfers, warm-up and full FP64
-checks before and after timing are separate.
+Each depth used its own 16 matched rounds against direct sparse
+paths, eight per Gaussian pair (seeds 20261222 and 20261223).
+The one-level result at 4,096 used identical inputs in an earlier
+session. We reversed method order in successive pairs of rounds and took
+the median fraction saved.
+Clocks cover maps and products. Setup, allocation, transfers,
+warm-up and full FP64 checks before and after timing are separate.
 
 \paragraph{A narrow win can disappear.}
-At $L=2560$ two levels won by $0.94\%$. At $2688$ they lost every
-round. At $4096$ the medians were 382.18 ms against 433.81 ms.
-Extra storage rose from 12.25 to 21.44 GiB between depths. Maximum
-relative Frobenius error rose from $1.62$ to $2.30$ in units of
-$10^{-6}$, against $1.15$ for direct. At $L=2048$ a one-level
-profile on the first input measured 8.99 ms in maps against
-6.45 ms saved in products. At $4096$ these figures were 35.84
-and 55.55 ms. Both inputs had the same density across widths.
+Two levels went from a $0.94\%$ win at $L=2560$ to losing every
+round at $2688$. At $4096$ medians were 382.18 ms against 433.81 ms.
+Going from one level to two raised extra storage from 12.25 to
+21.44 GiB and maximum relative Frobenius error from $1.62$ to
+$2.30$ in units of $10^{-6}$, versus $1.15$ for direct.
+On the first input one level spent 8.99 ms on maps to save
+6.45 ms in products at $L=2048$, and 35.84 to save 55.55 ms at
+$4096$, at fixed density.
 
 \paragraph{Irregular inputs.}
-At order 8,192 we drew six distinct uniform columns per row of each
-factor (seeds 81411 and 81413). Section~\ref{gpu:rank} proves that
-each support requires 294,912 products in the exact bilinear model,
-as many as direct evaluation.
-Grouping paths by destination saved $23.40\%$ and $24.69\%$ of
-wall time over 32 fresh CuPy compressed sparse row products. Both
-lost at 12 calls. Six paired series per length include one plan build
-and synchronized value updates but exclude compilation and validation.
+At order 8,192 we drew six distinct uniform columns per input
+row (seeds 81411 and 81413). Each support requires all 294,912
+direct products in the exact bilinear model
+(Section~\ref{gpu:rank}). Grouping paths by destination saved
+$23.40\%$ and $24.69\%$ of wall time over 32 fresh CuPy compressed
+sparse row products. Both lost at 12 calls. Six paired series per
+length include one plan build and synchronized value updates,
+excluding compilation and validation.
 
-\clearpage
 \subsection{Changing execution at fixed order}\label{gpu:locality}
 
 \paragraph{Dense inputs.}
-D2 makes 2,574 tile references per input in the operand maps, but
-only 517 distinct tiles occur. We assigned consecutive CUDA thread
-blocks to the same 64 positions in different maps. A separate timing
-of the left map fell from 12.72 to 10.51 ms. We packed all 3,990
-pairs of operands. Two streams alternated groups of 84 products,
-with 42 in the last group. A third stream waited for the products
-of each adjoint and applied the 29 adjoints in their original order.
-The final map waited for this stream. The three packed arrays added
-2.92 GiB at 5,120 and 11.69 GiB at 10,240 to the original pools.
+D2's 2,574 operand-map references per input touch only 517 tiles.
+Assigning consecutive CUDA thread blocks to the same 64 positions
+in different maps cut a separate left-map timing from 12.72 to
+10.51 ms. We packed all 3,990 operand pairs. Two streams alternated
+groups of 84 products, ending with 42. A third applied the 29
+adjoints in order as their products became ready. The final map
+waited for that stream. Three packed arrays added 2.92 GiB at
+5,120 and 11.69 GiB at 10,240.
 
-We selected a cuBLASLt FP32 kernel on the 10,240 product shapes
-(algorithm 20, tile 24, stages 26, no library scratch). HS2 Lt
-uses the same choice. The original D2 and HS2 use CuPy's default.
-At 5,120 we halved all block sides. Each row compares the new D2
-with just one control on the same Gaussian inputs, with the two seeds,
-clocks and checks of Section~\ref{gpu:stages}. Card 0 ran the smaller
-order and card 1 the larger. GPU times are in milliseconds.
+New D2 and HS2 Lt share a cuBLASLt FP32 kernel selected on the
+10,240 shapes (algorithm 20, tile 24, stages 26, no library scratch).
+The original programs use CuPy's default. We halved block sides at
+5,120. Each row pairs new D2 with one control on
+the same Gaussian inputs with the seeds, clocks and checks of
+Section~\ref{gpu:stages}. Card 0 ran the smaller order, card 1 the
+larger. Times are GPU milliseconds.
 
 \begin{center}\small
 \begin{tabular}{@{}rlrrrrr@{}}
@@ -4194,67 +4008,64 @@ Order & Reference & Ref.\ ms & D2 ms & GPU saved & Wall saved & GPU wins\\
 \end{tabular}
 \end{center}
 
-The new schedule reproduced the original D2 outputs exactly on
-these trials. It beat original D2 in every round. The faster HS2
-variant won at 5,120 and split the rounds at 10,240.
+The new schedule reproduced D2 outputs exactly and beat original
+D2 every round. The faster HS2 variant won at 5,120 and split
+the rounds at 10,240.
 
 \paragraph{Sparse inputs.}
-On the same permuted cycle as in Section~\ref{gpu:sparsetime}, put
-the two input diagonals in cyclic order while forming the seven
-operands. Transpose the left tiles in shared memory. Six strided
-batches cover $16,16,15,1,15,1$ paths, splitting at wraparound.
-Recovery writes the original output order. At $L=2048$, one level
-saved $10.61\%$ against the original direct path batches and
-$4.74\%$ against six direct batches with the same library setting
-and all layout changes timed (46.93 against 49.27 ms, 16/16 wins).
-Extra storage was 3,136 against 1,792 MiB. Given its preferred
-layout for free, direct won by taking 43.24 against 47.13 ms.
-At $L=1024$ the original direct method won all 16 rounds.
+On the cycle of Section~\ref{gpu:sparsetime}, we ordered the input
+diagonals cyclically while forming the seven operands and transposed
+left tiles in shared memory. Six strided batches of
+$16,16,15,1,15,1$ paths split at wraparound. Recovery restores
+output order. At $L=2048$ one level saved $10.61\%$ over original
+direct batches and $4.74\%$ over six direct batches with identical
+library settings and all layout changes timed (46.93 versus
+49.27 ms, 16/16 wins). Extra storage was 3,136 versus 1,792 MiB.
+With its preferred layout free, direct won 43.24 to 47.13 ms.
+Original direct won all 16 rounds at $L=1024$.
 
-\clearpage
 \subsection{When are all sparse paths necessary?}\label{gpu:rank}
 
-Fix two scalar supports over a field. Give every allowed entry an
-independent variable and request all $D$ reachable outputs. Of the
-$T$ paths, let $s$ be the number ending at outputs with a single
-path. Call the other outputs collisions. Write $E_h$ for the set
-of collisions reached through inner index $h$, $c_h=|E_h|$ and
-$U=\{h:c_h\ge3\}$. The exact bilinear rank satisfies
+Fix two scalar supports over a field, with independent variables
+at all allowed entries. Request all $D$ reachable outputs. Among
+$T$ paths let $s$ end at single-path outputs. Call the other
+outputs collisions. Let $E_h$ be the collisions reached through
+inner index $h$, $c_h=|E_h|$ and $U=\{h:c_h\ge3\}$. The exact
+bilinear rank satisfies
 \[
  s+\sum_{h\notin U}c_h+\left|\bigcup_{h\in U} E_h\right|
  \ \le\ R\ \le\ T=s+\sum_h c_h.
 \]
-In particular $R=T$ if the sets $E_h$ for $h\in U$ are disjoint.
+Thus $R=T$ if the $E_h$ for $h\in U$ are disjoint.
 
 \begin{proof}
-In the coefficient tensor, pair the coordinates for $A_{ih}$ and
-$B_{kj}$. The entry is zero for $h\ne k$ and the output basis
-vector $e_{ij}$ otherwise. These blocks are indexed by $h$.
-The output factors of a rank decomposition span all $D$ coordinates
-because different outputs have disjoint, nonempty monomial sets.
-Choose $s$ terms whose factors project to a basis on the singleton
-outputs. Project onto the collision coordinates along those factors.
-This kills the chosen terms and fixes every collision vector.
+The coefficient tensor pairs $A_{ih}$ and $B_{kj}$ to zero for
+$h\ne k$ and to the output basis vector $e_{ij}$ otherwise.
+The output factors of any rank decomposition span all $D$
+coordinates since the monomial sets are disjoint and nonempty.
+Choose $s$ terms projecting to a basis on singleton outputs.
+Project onto collision coordinates along these factors, killing
+those terms and fixing every collision vector.
 
-Take a block with $c_h=1$ or $2$. Its output flattening has rank
-at least $c_h$ by the retained basis vectors. One input flattening
-also has rank at least $c_h$. Indeed the block is nonzero, and if
-both input ranks were one then its output rank would be one.
-Choose $c_h$ surviving terms whose factors on that input project
-independently onto this block. The span of all projected
-factors contains the local flattening image. Project along the chosen
-factors onto a complement containing every other input block.
-Discard block $h$ on the opposite input. This removes all changes
-to block $h$, leaves the other blocks intact and kills at least
-$c_h$ terms. Repeat, discarding empty blocks for free.
+An inner block with $c_h=1$ or $2$ retains $c_h$ independent
+output vectors. Some input flattening has rank at least $c_h$,
+since the block is nonzero and two rank-one input flattenings
+would force output rank one. The span of the surviving factors
+on that input restricted to block $h$ contains the flattening
+image. Choose $c_h$ such factors with independent restrictions.
+Their span meets the other blocks trivially, so
+project along them onto a complement containing those blocks.
+Discarding block $h$ on the opposite input removes all changes
+while preserving the other blocks. This eliminates at least $c_h$
+terms. Repeat and discard empty blocks freely.
 
 The remaining output rank is at least the number of distinct
-collision vectors still present. Direct paths give the upper bound.
+surviving collision vectors. Direct paths give the upper bound.
 \end{proof}
 
 \noindent
-For the two masks of Section~\ref{gpu:sparsetime} no $c_h$ exceeds
-three. The last column counts distinct surviving outputs.
+For the masks of Section~\ref{gpu:sparsetime}, all $c_h\le3$.
+The last column counts distinct surviving outputs.
 \begin{center}\small
 \begin{tabular}{@{}rrrrrr@{}}
 \toprule
@@ -4265,20 +4076,17 @@ Seed & $s$ & $c_h=1$ & $c_h=2$ & $c_h=3$ & $\left|\bigcup_{h\in U}E_h\right|$\\
 \bottomrule
 \end{tabular}
 \end{center}
-Both ranks are 294,912. On the cycle with $q\ge3$, offsets zero
-and two give $2q$ singletons and every $c_h=2$. Thus $R=4q$.
-Substitution of scalar multiples of the identity gives the same
-bound for scalar combinations of whole blocks followed by ordinary
-block products. Splitting the blocks escapes this restriction.
+Both ranks are 294,912. On the $q\ge3$ cycle, offsets zero and
+two give $2q$ singletons and every $c_h=2$, so $R=4q$.
+Substituting scalar multiples of the identity extends this bound
+to scalar combinations of whole blocks followed by ordinary
+block products. Splitting blocks escapes the restriction.
 
-\clearpage
 \subsection{A weighted bound when both sides share maps}\label{gpu:shared}
 
-We can use the weighted grid of Section~\ref{sec:uniform} on the
-nonzero blocks. The competitor now shares all its maps too.
-Keep $a,b,T,D,X$ from Section~\ref{gpu:sparse}. The number
-$x=X/T$ lies in $(0,3]$ and measures how many distinct blocks
-must be transformed per path, counting the output as well.
+With the notation of Section~\ref{gpu:sparse}, $x=X/T\in(0,3]$
+counts distinct blocks transformed per path, including outputs.
+Apply the weighted grid of Section~\ref{sec:uniform} to active blocks.
 
 \begin{theorem}\label{thm:shared}
 For every pair of block supports with $T>0$ and full square blocks
@@ -4288,24 +4096,22 @@ $j=0,\ldots,k$ of the shared signed formula in Section~\ref{gpu:sparse}.
 Both sides use classical leaves and may retain all shared forms.
 \end{theorem}
 \begin{proof}
-Write $P_L=C_L+(D+5X/3)L^2$ for the shifted cost. Placing
-one signed level above seven copies of a circuit of side $L/2$
-adds $(5X+3D)(L/2)^2$ operations, so $P_L=7P_{L/2}$.
-Every minimizing signed depth splits while the current side
-exceeds $5x\le15$. Thus both sides can use the same prefix down
-to side $S=2048$. A ratio bound below one on the shifted prices
-there persists after the prefix and after subtracting the shift.
+Set $P_L=C_L+(D+5X/3)L^2$. One signed level over seven copies
+at side $L/2$ costs an extra $(5X+3D)(L/2)^2$, so $P_L=7P_{L/2}$.
+Every minimizing signed depth splits above $5x\le15$. Both
+sides can therefore use a common prefix down to $S=2048$.
+A shifted cost ratio below one persists through that prefix and
+can only improve on subtracting the common shift.
 
-At $S$ use an uncut grid of order $Q=2t^2$ with $u=S/Q$.
-Fix $m=3$ for $t=16$ and $m=5$ for $t=32$ as in
-Corollary~\ref{cor:binary}. At $x=1$ use $t=32$.
-Let $R$ count gates and $M$ be the largest of the three map prices
-after removing $R-Q^2$ from the output map. These prices are
-the common unscaled input price plus the three extra charges
-in Section~\ref{sec:compare}. They include the nonunit scales.
-The point signs are independent of the path, so summation still
-precedes recovery. Section~\ref{gpu:sparse} gives the normalized
-weighted bound and signed prices, respectively,
+At $S$ take an uncut grid $Q=2t^2$, $u=S/Q$ with $m=3$ for
+$t=16$ and $m=5$ for $t=32$ (Corollary~\ref{cor:binary}).
+Choose $t=32$ at $x=1$. With $R$ gates let
+$M=\max\{\alpha,\beta,\gamma-R+Q^2\}$. Each price adds the corresponding
+charge of Section~\ref{sec:compare} to the common unscaled input
+price, counting nonunit scales. Point signs
+are path-independent, permitting summation before recovery.
+Section~\ref{gpu:sparse} gives the normalized weighted bound
+and signed prices respectively,
 \[
  \frac{P_S}{TS^2}\le W(x)=\frac{2uR+Mx}{Q^2}+\frac{5x}{3},
  \qquad B_j(x)=2S(7/8)^j+\frac{5x}{3}(7/4)^j.
@@ -4320,31 +4126,28 @@ $[1,3]$ &16&4&31,969,861&38,193,927&0.754682&0.767489\\
 \bottomrule
 \end{tabular}
 \end{center}
-The ratios are $W/\min_{0\le j\le11}B_j$ at the two endpoints,
-rounded up. At $x=0,1,3$ the minimizing depths are $11,9,8$.
-For each $j$ the difference $W-0.7676 B_j$ is affine and negative
-at both endpoints of its interval. This proves the claim.
+The last columns round up $W/\min_{0\le j\le11}B_j$ at the
+endpoints. At $x=0,1,3$ the minimizing depths are $11,9,8$.
+For each $j$, $W-0.7676 B_j$ is affine and negative at both
+ends of each indicated interval.
 \end{proof}
 
-The side condition concerns the stored blocks. A large ambient
-order alone does not imply it. The bound allows arbitrarily large
-temporary arrays and compares only the specified signed schedules.
+The condition is on block size regardless of ambient order. The
+bound allows unlimited storage and covers only these signed schedules.
 
-\clearpage
 \subsection{Which savings come from the support?}\label{gpu:isolate}
 
 \paragraph{Fix the inner circuit.}
-An independent execution pays for all three maps on every path
-and adds $(T-D)L^2$ operations to assemble the answers. Subtract
-the shared bill in Section~\ref{gpu:sparse}, with $L=su$. Sharing
-alone saves
+Independent paths pay for three maps each and $(T-D)L^2$
+operations to assemble outputs. Subtracting the shared cost of
+Section~\ref{gpu:sparse} with $L=su$ gives the saving from sharing,
 \[
  u^2\big[(T-a)\alpha+(T-b)\beta+(T-D)(\gamma-R+s^2)\big].
 \]
-On the 16-group cycle with $L=2048$, the following figures include
-every map. The sharing percentage uses the independent cost.
-The last compares shared cost with the cheapest shared signed depth,
-eight levels at 445,687,890,944 operations.
+For the 16-group cycle at $L=2048$, all figures include maps.
+Sharing savings use independent cost as denominator. The last
+column compares shared cost with the cheapest shared signed tree,
+depth eight at 445,687,890,944 operations.
 \begin{center}\small
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
@@ -4356,69 +4159,60 @@ Weighted &378,635,645,952&329,936,104,704&12.862\%&$25.97\%$\\
 \bottomrule
 \end{tabular}
 \end{center}
-D2 with direct strips saves $48.50\%$ against direct paths, yet
-uses $27.03\%$ more arithmetic than depth eight. The weighted
-choice $(t,u)=(16,4)$ saves $69.99\%$ against direct paths.
-Holding its three transformed arrays simultaneously would require
-$4XRu^2$ bytes in FP32, or 213.42 GiB. Section~\ref{gpu:identity}
-isolates sharing for the signed formula. Section~\ref{gpu:selected}
-executes the weighted choice using smaller buffers.
+D2 with direct strips saves $48.50\%$ over direct paths yet costs
+$27.03\%$ more than depth eight. The $(t,u)=(16,4)$ grid saves
+$69.99\%$ over direct paths. Its three transformed arrays together
+would occupy $4XRu^2$ FP32 bytes, or 213.42 GiB.
+Section~\ref{gpu:identity} isolates sharing in the signed formula.
+Section~\ref{gpu:selected} executes the grid with smaller buffers.
 
 \paragraph{Fix the degrees.}
 For independent scalar entries and all outputs, suppose every row
-and column of both inputs has at most two allowed positions.
-Then $R=T$ exactly when there is no complete two-by-two-by-two
-box. Indeed each inner index covers at most a two-by-two rectangle.
-If three cells are collisions, two in one row must use the same
-other inner index, since that row has degree at most two. The same
-holds in a column. The three cells are connected by these steps,
-so a single partner covers all four cells. This gives a box.
-Without a box, Section~\ref{gpu:rank} applies with $U$ empty.
-With a box, seven products replace eight.
+and column of both inputs has degree at most two. Then $R=T$
+exactly when there is no complete two-by-two-by-two box.
+Each inner index covers at most a two-by-two rectangle. Two
+collisions in one row must share the other inner index by the
+degree bound, and likewise in one column. Three collisions are
+connected by these steps, so one partner covers all four cells.
+Without a box $U$ is empty in Section~\ref{gpu:rank}. With one,
+seven products replace eight.
 
-For $q\ge6$ represent each row of $A$ and each column of $B$ by
-an edge joining its two inner labels. Take the same $q$-cycle
-for both lists, giving rank $4q$. Now use two copies of edge
-$\{0,1\}$ in each list and cycles on $2,\ldots,q-1$, interchanging
-the first two labels on the second cycle. Both examples have
-$2q$ singleton and $q$ double outputs, since the smaller cycles
-share $q-4$ edges. In the second example the eliminations of
-Section~\ref{gpu:rank} charge $4q-8$ terms and leave the complete
-order-two tensor unchanged. Its real rank is seven~\cite{Border},
-so the new rank is $4q-1$. Equal densities and collision counts
-can conceal a different answer.
+For $q\ge6$ encode each row of $A$ and column of $B$ by an edge
+joining its inner labels. Identical $q$-cycles have rank $4q$.
+Now take two copies of $\{0,1\}$ in each list and cycles on
+$2,\ldots,q-1$, swapping the first two labels in the second cycle.
+Both examples have $2q$ singleton and $q$ double outputs since
+the smaller cycles share $q-4$ edges. In the second example
+the eliminations of Section~\ref{gpu:rank} charge $4q-8$ terms and
+leave the complete order-two tensor unchanged. Its real rank
+is seven~\cite{Border}, giving rank $4q-1$ with unchanged density
+and collision counts.
 
-\clearpage
+
 \subsection{Which construction did the device execute?}\label{gpu:identity}
 
-The selection rule is part of the experiment. By a \emph{carrier}
-here we mean the selected blocks, linear forms and point products,
-including their coefficients and the prescribed recursion. We can
-store a repeated form once, change the order of independent gates
-and partition the work into smaller batches. We must still account
-for each prescribed product and apply its output coefficients.
-An arithmetic inequality alone cannot identify a carrier.
+The \emph{carrier} specifies the selected blocks, linear forms,
+coefficients, point products and recursion. We may reuse forms,
+reorder independent gates and change batch sizes, provided we
+account for every prescribed product and its output coefficients.
+An arithmetic bound alone cannot identify the carrier.
 
 \paragraph{The ten-block experiments.}
-We regenerated both devices' plans for all 36 masked runs of
+We regenerated both devices' plans for all 36 masked runs in
 Section~\ref{gpu:pairs}. For $TG,TU,TT$ the disjoint cubes attain
-the optima $25,10,5$ of Section~\ref{cir:tile} in the library of
-signed cubes and single paths. The kernels perform $255,144,75$
-whole-block products. At $k=1024$ the resulting savings against
-whole-block paths are $8.865\%,6.447\%,6.206\%$ of arithmetic.
-The larger figures in Section~\ref{sec:through} require a weighted
-grid inside each product. The measurements establish the effect
-of the outer choice only.
+the optima $25,10,5$ of Section~\ref{cir:tile} among signed cubes
+and single paths. The kernels use $255,144,75$ whole-block products,
+saving $8.865\%,6.447\%,6.206\%$ of path arithmetic at $k=1024$.
+These runs test only the outer choice. The larger savings in
+Section~\ref{sec:through} require a weighted grid inside each product.
 
-\paragraph{How much can sharing change a fixed formula?}
-Take a single signed split as a control. On the cycle, perform
-all $64\cdot7$ products in the same order. Either prepare and
-recover each path separately, or share both input maps, accumulate
-by gate and recover once for each destination. Both methods use
-the same library and input layout. The latter needs $112$ banks
-of seven tiles in place of $192$. A dense square of side $4L$
-and a cycle of order $16L$ each require $64L^3$ direct scalar
-multiplications and $56L^3$ with this split.
+\paragraph{Sharing one signed split.}
+Keep the library, input layout and order of all $64\cdot7$ cycle
+products fixed. Preparing and recovering each path separately takes
+192 banks of seven tiles. Sharing both input maps, accumulating by
+gate and recovering once per destination takes 112. A dense square
+of side $4L$ and a cycle of order $16L$ each use $64L^3$ direct
+scalar multiplications or $56L^3$ with this split.
 
 \begin{center}\small
 \begin{tabular}{@{}rrrrrrr@{}}
@@ -4437,42 +4231,50 @@ $L$&M5&A6000&M5&A6000&M5&A6000\\
 {\small GPU time saved by one shared signed level, 16 paired rounds per cell.}
 \end{center}
 
-At $L=2048$ sharing saves only $0.044\%$ of arithmetic. Its time
-saving includes changes in storage and accumulation. CUDA uses
-pointer batches here. Section~\ref{gpu:locality} also rearranged the
-blocks. Each comparison uses two Gaussian pairs, seeds 20261222
-and 20261223, and eight rounds per pair with reversed adjacent
-orders. Inputs agree byte for byte within a pair on one device.
-The same seeds on the two hosts produced some different bytes.
-These controls give no estimate of the time saved by sharing
-the weighted maps.
+\paragraph{Paired measurements.}
+We use Gaussian input pairs from seeds 20261222 and 20261223.
+Both methods receive identical bytes within a pair, though some
+bytes differ across hosts. Adjacent rounds reverse the order.
+Use the paired statistic $S$ of Section~\ref{gpu:pairs} and
+separate median GPU milliseconds unless specified.
 
-\clearpage
+The signed controls above use eight rounds per seed. CUDA uses
+pointer batches here, whereas Section~\ref{gpu:locality} rearranged
+blocks. At $L=2048$ sharing saves only $0.044\%$ of arithmetic.
+The timings include changes in storage and accumulation and give
+no estimate for sharing weighted maps.
+
 \subsection{Timing the selected weighted grids}\label{gpu:selected}
 
+\paragraph{Protocol for the weighted comparisons.}
+We retime the full grid against each control on the RTX A6000
+unless marked M5. Each seed gives four rounds after two warm-ups.
+Time all maps and products on resident FP32 arrays (TF32 off),
+excluding setup, profiling and validation. Full FP64 checks and
+matching replay hashes are required. Relative grid errors in this
+first series stayed below $5.43\cdot10^{-6}$.
+
 \paragraph{One block and a sparse support.}
-At $L=2048$ we have $x=3$ for one dense block and $x=7/4$
-for the cycle. Theorem~\ref{thm:shared} selects $(t,m,u)=(16,3,4)$
-in both cases. We generate the signed maps of
-Section~\ref{sec:compare}, including every nonunit scale. The
-three operation counts per leaf position are
-$(37\,839\,563,38\,193\,927,69\,873\,320)$. Each path uses
-$31\,969\,861$ point products. Divide the points by their first
-two digits. Both omissions in the test slot lie among the last
-two digits. Each of its projected sums therefore lies in a single
-piece. We can consume that piece, retaining the projected sums,
-and reuse its space without repeating a product or a map.
+At $L=2048$, $x=3$ for one dense block and $x=7/4$ for the cycle.
+Theorem~\ref{thm:shared} selects $(t,m,u)=(16,3,4)$ for both.
+Including nonunit scales, the signed maps of
+Section~\ref{sec:compare} cost
+$(37\,839\,563,38\,193\,927,69\,873\,320)$ operations per leaf
+position. Partition the $31\,969\,861$ point products per path
+by their first two digits. Both test omissions lie among the last
+two digits, so each projected sum belongs to one piece. Retaining
+these sums lets us reuse the piece's storage without repeating
+products or maps.
 
 \paragraph{The dense finite selection.}
-At $10,240$ Section~\ref{sec:uniform} selects $(32,5,5)$ with
-no outer split, padding or border. We form both operands in
-registers and pass entries between lanes of a CUDA warp. One
-warp evaluates one of the $1\,517\,767\,301$ retained points.
-Both test projections consume the product before its buffer is
-reused. This gives exactly the $505\,508\,808\,975$ operations
-of Section~\ref{sec:through}. A split above seven grids with
-$(16,3,10)$ would also clear $24.73\%$ here but changes the
-selection. We exclude that run and the order-20 D2 timings.
+At 10,240 Section~\ref{sec:uniform} selects $(32,5,5)$ without
+outer split, padding or border. One warp per retained point forms
+both operands in registers, exchanging entries between lanes.
+Both test projections consume each product before buffer reuse.
+The $1\,517\,767\,301$ points give exactly the $505\,508\,808\,975$
+operations of Section~\ref{sec:through}. A split above seven
+$(16,3,10)$ grids also clears $24.73\%$ but changes the carrier.
+We exclude that run and the order-20 D2 timings.
 
 \begin{center}\small
 \begin{tabular}{@{}lrrrrrr@{}}
@@ -4488,51 +4290,41 @@ Dense 10,240 & depth 10 & $28.35\%$ & 2,092.11 & 1,573.46 & $24.79\%$ & 8/8\\
 \end{tabular}
 \end{center}
 
-These RTX A6000 controls minimize signed arithmetic. Depth ten
-attains $H(10,240)$. The grid saves $24.81\%$ on the wall clock
-there. Three levels took only $88.55$ ms in the separate HS2
-study. At $L=2048$, direct evaluation took $0.91$ and $52.08$ ms
-against $38.09$ and $1,515.36$ ms. On M5 the same dense grid
-took $162.94$ ms against $6.15$ ms for direct MPS.
+The signed controls minimize arithmetic. Depth ten attains
+$H(10,240)$, against which the grid saved $24.81\%$ on the wall
+clock. Three levels took only $88.55$ ms in the separate HS2 study.
+At $L=2048$, dense and cycle direct evaluations took $0.91$ and
+$52.08$ ms against $38.09$ and $1,515.36$ ms. On M5 the dense
+grid took $162.94$ ms against $6.15$ ms for direct MPS.
 
-The cycle uses $28.71$ GiB of weighted workspace. Writing and
-reading the two joined inputs and summed products still costs at
-least $8XRu^2$ bytes, or $426.84$ GiB of logical accesses per call.
-Caches affect physical traffic. The dense $10,240$ plan uses
-$33.30$ GiB and took $173$ seconds to generate on the host.
+The cycle grid needs $28.71$ GiB of workspace. Writing and reading
+the joined inputs and summed products costs at least $8XRu^2$
+bytes, or $426.84$ GiB of logical accesses per call. The dense
+10,240 plan uses $33.30$ GiB and took $173$ seconds to generate
+on the host.
 
-We time all numerical work on resident FP32 arrays, TF32 off,
-after two warm-ups, excluding setup. Each seed above gives four
-rounds in reversed pairs. We check full outputs against FP64 and
-require matching replay hashes. Relative grid errors were below
-$5.43\cdot10^{-6}$ throughout.
-
-\clearpage
 \subsection{Sharing the same carrier on two supports}\label{gpu:reuse}
 
-Where is the time lost at $L=2048$? Compare one dense block and
-a permuted cycle on the same RTX A6000, using $(t,m,u)=(16,3,4)$
-and eight signed levels throughout. Keep the inputs, maps, scales,
-products and order of the two contributions to each double output.
-We allow both methods to keep intermediate values on chip.
+At $L=2048$ let both the selected grid and the depth-eight tree
+keep intermediates on chip. On one block and the permuted cycle
+we fix the inputs, maps, scales, products and order of contributions
+to each double output.
 
 \paragraph{Join and multiply.}
-Sixteen lanes form the two operands and exchange their entries
-for a $4\times4$ product. On the cycle, each inner index gives a
-rectangle with two left and two right blocks. Form its four
-operands once and use each twice. Carry one unfinished diagonal
-to the next rectangle and retain the first term to close the cycle.
-Only the summed products go to the test projections. This removes
-a write and a read of both joined input arrays, saving
-$8(a+b)Ru^2=243.91$ GiB of logical accesses on the cycle.
+Sixteen lanes assemble and exchange entries for a $4\times4$
+product. Each inner index on the cycle gives a rectangle of two
+left and two right blocks. Form its four operands once and use
+each twice. Carry one unfinished diagonal to the next rectangle,
+retaining the first term to close the cycle. Only summed products
+reach the test projections. Avoiding a write and a read of both
+joined input arrays saves $8(a+b)Ru^2=243.91$ GiB on the cycle.
 
-\paragraph{Give the signed control the same opportunity.}
-Fuse the last split, seven products and recovery in a thread block.
-Share the input forms, keeping seven sums for each unfinished
-diagonal. The prefix length and leaf size stay fixed. Grouping of
-the other passes can change. We retime the grid for each control
-using the protocol of Section~\ref{gpu:selected}. All six pairs
-reproduced the corresponding original input and output hashes.
+\paragraph{Fused signed control.}
+A thread block performs the final split, seven products and recovery.
+Share input forms and keep seven sums per unfinished diagonal.
+Earlier passes may regroup at fixed prefix length and leaf size.
+All six pairs below reproduced the original input and output
+hashes under the protocol of Section~\ref{gpu:selected}.
 
 \begin{center}\small
 \begin{tabular}{@{}llrrrr@{}}
@@ -4549,60 +4341,53 @@ Cycle & Shared signed &1043.26&1008.48&$3.34\%$&8/8\\
 \end{tabular}
 \end{center}
 
-The signed control changes the sign of the time saving on
-\emph{both} supports. Arithmetic savings stay at $23.41\%$ and
-$25.97\%$. On M5, pairing the two implementations of this same
-dense grid gave $156.96$ versus $97.44$ ms, saving $39.00\%$
-in eight wins with identical outputs. In another eight rounds
-the fused grid took $95.06$ ms against $4.82$ ms for direct MPS.
+Fusing the control reverses the timing advantage on both supports
+at unchanged arithmetic savings of $23.41\%$ and $25.97\%$.
+On M5, fusing the dense grid reduced $156.96$ to $97.44$ ms,
+saving $39.00\%$ in eight wins with identical outputs. In eight
+separate rounds it took $95.06$ ms against $4.82$ ms for direct MPS.
 
 \paragraph{Does a longer cycle help?}
-For $q\ge3$ groups, $(a,b,T,D)=q(2,2,4,3)$. At fixed $L$,
-$x=7/4$ and Section~\ref{gpu:sparse} gives
+For $q\ge3$, $(a,b,T,D)=q(2,2,4,3)$ and $x=7/4$.
+Section~\ref{gpu:sparse} gives
 \[
  \frac{C_W}{qu^2}=8Ru+2\alpha+2\beta+3(\gamma-R),\qquad
  \frac{C_j}{qL^2}=8L(7/8)^j-3+\tfrac{35}{3}\big[(7/4)^j-1\big].
 \]
-The ratios, including the case $j=0$, are independent of $q$.
-Increasing the ambient order $qL$ alone gives no arithmetic
-reason to expect a crossover.
+At fixed $L$ the ratios, including $j=0$, are independent of $q$.
+Increasing $qL$ alone supplies no arithmetic reason for a crossover.
 
-\clearpage
 \subsection{What the arithmetic price omits}\label{gpu:traffic}
 
-Count an FP32 data array read or write in the kernel source
-as four bytes, including repeated references. Omit coefficients,
-indices, registers and shared memory. Call the resulting volume
-$V$. Caching, compiler reuse, spills and transaction sizes can all
-change physical traffic. This calculation concerns the two
-implementations of Section~\ref{gpu:reuse}.
+Let $V$ charge four bytes per FP32 data read or write in the
+kernels of Section~\ref{gpu:reuse}, counting repeated references
+but omitting coefficients, indices, registers and shared memory.
+Caching, compiler reuse, spills and transaction sizes affect
+physical traffic.
 
 \paragraph{Weighted grid.}
-Each slot has $E=60\,519\,016$ incidences at the join or its
-transpose. The two input maps read $E$ entries per block and
-leaf position at the join. The product kernel writes $R$ entries
-per output. The first projection reads $E$ and writes
-$H=3\,420\,706$. For each of the other sparse maps add its number
-of nonzeros and its number of rows. Including the layout read
-and write, the three totals are
+Per block and leaf position each input join reads
+$E=60\,519\,016$ entries. Per output, the product kernel writes
+$R$ entries and the first projection reads $E$ and writes
+$H=3\,420\,706$. For the remaining sparse maps count nonzeros
+plus rows. Including layout reads and writes their totals are
 \[
  (v_A,v_B,v_C)=(23\,036\,908,23\,264\,128,19\,029\,906).
 \]
 Thus $V_W=4u^2[a v_A+b v_B+D v_C+XE+D(R+H)]$.
-The intervening product array alone costs at least $8DRu^2$ bytes
-for a write and one read, or $182.93$ GiB on the cycle.
+The product array alone costs at least $8DRu^2$ bytes for one
+write and one read, or $182.93$ GiB on the cycle.
 
 \paragraph{Signed tree.}
-Per position of a child, a streamed split visits all seven gates,
-making $12+7$ accesses per input block and $12+8+12$ per
-output block. The eight are reads of partial answers. For a pass
-expanding one or two complete levels the corresponding pairs are
-$(11,16)$ and $(65,100)$, per position of the smallest square
-in the pass. Multiply by the number of parents and the area of
-that square. The final fused split visits each parent entry once.
-Before it we use one streamed split and three double passes on
-one block, or two streamed splits followed by passes of depths
-$1,2,2$ on the cycle.
+Per child position the seven gates of a streamed split require
+$12+7$ accesses per input block and $12+8+12$ per output block,
+including eight reads of partial answers. Passes expanding one or
+two complete levels cost $(11,16)$ and $(65,100)$ respectively
+per position of the smallest square. Multiply by its area and
+the parent count. The fused final split visits each parent entry
+once. Before it, one block uses one streamed split and three double
+passes. The cycle uses two streamed splits then passes of depths
+$1,2,2$.
 
 \begin{center}\small
 \begin{tabular}{@{}lrrrrr@{}}
@@ -4617,51 +4402,40 @@ Cycle&648.02&325.64&0.474&1.275&0.334\\
 \end{tabular}
 \end{center}
 
-In the sensitivity test $C+\lambda V$, this grid schedule loses for
-$\lambda>\lambda_*=(C_8-C_W)/(V_W-V_8)$ in operations per
-logical byte. This exposes a cost of the schedule without
-altering the inverse problem. Section~\ref{gpu:calibration}
-compares this threshold with fitted prices.
+Under $C+\lambda V$ the grid loses for
+$\lambda>\lambda_*=(C_8-C_W)/(V_W-V_8)$ operations per logical byte.
+This prices the schedule without changing the inverse problem.
+Section~\ref{gpu:calibration} estimates the price from timings.
 
 \paragraph{Where the time goes.}
-In a separate replay, CUDA events bracketed groups of calls.
-On the cycle the grid spent $121.68$ ms on the input maps,
-$563.23$ on joins, products and path sums, $208.51$ on their
-first projection and $115.72$ on the remaining recovery.
-In all eight rounds the joins and products alone took longer
-than the entire fused signed program (median $530.02$ ms).
-This locates the bottleneck even before the cost of projecting
-the products. The separate medians need not add.
+CUDA events around groups of calls in a separate cycle replay
+gave $121.68$ ms for input maps, $563.23$ for joins, products
+and path sums, $208.51$ for their first projection and $115.72$
+for remaining recovery. These medians need not add. Even before
+projection the product stage alone exceeded the entire fused signed
+program (median $530.02$ ms) in all eight rounds.
 
-\clearpage
 \subsection{Increasing the order on the same grid}\label{gpu:orders}
 
-The two dense rows of Section~\ref{gpu:selected} change both
-the carrier and the kernel. To isolate order, use the finite
-selection of Section~\ref{sec:uniform} at six orders from 8,192.
-It selects one whole grid with $(t,m)=(32,5)$ each time, with
-$u=n/2048$. We include the shared choice at 2,048 separately.
-In each row $j$ is a signed depth attaining the reference price
-and $u$ is the grid leaf side. The signed leaf has side $n/2^j$.
+The dense rows of Section~\ref{gpu:selected} change both carrier
+and kernel. To isolate order, use Section~\ref{sec:uniform} at
+six orders from 8,192, each with one uncut $(t,m)=(32,5)$ grid
+and $u=n/2048$. We include the shared choice at 2,048 separately.
+Signed depth $j$ attains the reference price with leaf side $n/2^j$.
 
-\paragraph{Keep only one band.}
-Fix the first digit. One left projection omits it and survives
-all bands. Every other projection belongs to one band. Split each
-row of the first transposed output map into consecutive segments.
-Assign the first term once and resume its sum at each boundary.
-This uses the original number of additions and applies each
-scale once. A warp exchanges the operand entries for each live
-point. At side six, for example, 36 of its 64 accumulator slots
-are useful. Arithmetic counts price live entries. They do not
-count unused lanes, instructions or memory references.
+\paragraph{One band at a time.}
+Fix the first digit. The left projection omitting it survives
+all bands. Each other projection belongs to one band. Segment
+each row of the first transposed output map consecutively,
+assigning the first term once and resuming at boundaries.
+This preserves the addition count and applies each scale once.
+A warp exchanges operand entries per live point. At side six
+only 36 of its 64 accumulator slots contribute. Arithmetic prices
+omit idle lanes, instructions and memory references.
 
-\paragraph{Two controls for each order.}
-Keep the same grid program in both experiments. Time it against
-the original signed implementation (A), then against the fused
-last split (B) of Section~\ref{gpu:reuse}. Both implement the
-same arithmetic tree. The columns give separate medians in GPU
-milliseconds, followed by the median paired percentage saved by
-the grid. Each comparison has eight rounds.
+\paragraph{Two controls per order.}
+Pair the same grid separately with the original signed tree (A)
+and its fused final split (B) from Section~\ref{gpu:reuse}.
 
 \begin{center}\small
 \setlength{\tabcolsep}{3pt}
@@ -4683,51 +4457,44 @@ $n$&$u$&$j$&Ops saved&A&Grid&Saved&B&Grid&Saved\\
 \end{tabular}
 \end{center}
 
-Each sign held in all eight rounds and on both clocks. Against A
-the first measured win is at 10,240. Against B it is at 16,384,
-where $j$ increases and the grid fills all 64 accumulator slots.
-At 20,480 the margin narrows. Section~\ref{gpu:prefix}
-isolates this cost and repeats both large orders. The tests
-give no monotone law. Neither control minimizes elapsed time over
-all depths.
+Each sign held in all eight rounds on both clocks. The first
+measured wins were at 10,240 against A and 16,384 against B,
+where $j$ increases and all 64 accumulator slots contribute.
+The narrower margin at 20,480 motivates Section~\ref{gpu:prefix}.
+These tests imply no monotone trend. Neither control minimizes
+elapsed time across depths.
 
-At 10,240 the bands cut weighted workspace from $33.30$ to
-$14.97$ GiB. At 20,480 it took $37.84$ GiB. We exclude the
-$209$ seconds to build the shared tables. On the two seeds
-the largest relative errors were below $5.63\cdot10^{-6}$ for
-the grid and $1.55\cdot10^{-4}$ for the trees. Grid hashes
-repeated across controls. They differed from those of the
-earlier layouts at 2,048 and 10,240.
+At 10,240 banding cut weighted workspace from $33.30$ to
+$14.97$ GiB. At 20,480 it used $37.84$ GiB. Building the shared
+tables took $209$ seconds outside timing. Relative errors stayed
+below $5.63\cdot10^{-6}$ for the grid and $1.55\cdot10^{-4}$
+for the trees. Grid hashes repeated across controls but differed
+from earlier layouts at 2,048 and 10,240.
 
-\clearpage
 \subsection{Measuring the traffic of the selected circuits}\label{gpu:dram}
 
-Which bytes reach device memory? On the two RTX A6000s we use the
-CUPTI range profiler to measure one complete resident product per
-range. In a single pass we collect
-\code{dram__bytes_read.sum}, \code{dram__bytes_write.sum}
-and \code{lts__t_bytes.sum}. Write $D_{\rm mem}$ for the sum
-of the DRAM counters and $B_2$ for the L2 counter. They observe
-different boundaries. We never add L2 bytes to DRAM bytes.
+On both RTX A6000s we profile one complete resident product per
+CUPTI range. A single pass records \code{dram__bytes_read.sum}
+and \code{dram__bytes_write.sum}, whose sum is $D_{\rm mem}$,
+and \code{lts__t_bytes.sum}, denoted $B_2$. L2 and DRAM measure
+different boundaries and must be reported separately.
 
-\paragraph{Check the instruments.}
-A kernel read and doubled each FP32 entry into another array
-of the same size. We used 32, 256 and 512 MiB per array, three
-trials per size and card. The median L2 count at each setting
-was within $0.35\%$ of two array lengths. The DRAM sum was
-$1.108$ to $1.111$ times the two lengths. We retain the reported
-bytes without a correction factor. On M5, Metal exposed only
-timestamps. A byte field in the device statistics failed to track
-known compute transfers. We give no M5 traffic estimate.
+\paragraph{Instrument checks.}
+A kernel doubled each FP32 entry into an equally sized array.
+We ran three trials per card and size at 32, 256 and 512 MiB per
+array. Median L2 counts agreed with two array lengths within
+$0.35\%$. DRAM totals were $1.108$ to $1.111$ times those
+lengths. We apply no correction. Metal exposed only
+timestamps on M5. A device statistics byte field failed to track
+known compute transfers, precluding a traffic estimate.
 
-\paragraph{Separate the clocks.}
-Replay the same launch lists and both seeds. After a warm-up,
-time a call with CUDA events and the counters off. Collect counters
-on separate calls, twice per seed on the original and fused block
-schedules and once per seed in the band study. Both paths must
-reproduce the archived input and full output digests. We take
-medians for each counter. The times below come from the eight
-ordinary paired rounds. All volumes are in GiB.
+\paragraph{Counter protocol.}
+Replay the same launch lists for both seeds. After warm-up, time one call
+with CUDA events and counters off. Profile separate calls twice
+per seed for original and fused block schedules, once for bands.
+Both replays must match archived input and full output digests.
+The table gives median counters in GiB and GPU times from the
+eight ordinary paired rounds.
 
 \begin{center}\small
 \setlength{\tabcolsep}{4pt}
@@ -4748,41 +4515,34 @@ Cycle & Grid &1745.62&652.61&300.15&952.75&995.77&1512.53\\
 \end{tabular}
 \end{center}
 
-For the fused cycle the grid pays $1.891$ times the DRAM bytes
-and $1.903$ times the time. Of the extra $298.04$ GiB,
-$296.90$ GiB are reads. The break-even price in
-Section~\ref{gpu:traffic} changes from $0.334$ per logical byte to
-$0.362$ operations per measured DRAM byte. This is the price
-at which the two scores coincide. Estimating the price from
-timings is a separate problem.
+On the fused cycle the grid takes $1.903$ times as long and moves
+$1.891$ times the DRAM bytes. Reads account for $296.90$ of the
+extra $298.04$ GiB. The break-even price in
+Section~\ref{gpu:traffic} shifts from $0.334$ operations per
+logical byte to $0.362$ per measured DRAM byte.
 
-\clearpage
 \subsection{Can measured traffic predict the winner?}\label{gpu:calibration}
 
-For each program let $C$ count useful arithmetic and $T$ be
-its median GPU time. Fit
+For useful arithmetic $C$ and median GPU time $T$, fit
 \[
  \widehat T=a C+b D_{\rm mem},\qquad
  \min_{a,b\ge0}\sum_i(\widehat T_i/T_i-1)^2 .
 \]
-Each program gets the same weight in relative error. For $a>0$
-the equivalent charge is $C+(b/a)D_{\rm mem}$. We also fit the
-logical volume $V$ and L2 traffic $B_2$ in place of DRAM traffic,
-and test all three terms together using $C,D_{\rm mem},B_2$.
+This weights relative errors equally. For $a>0$ the equivalent
+price is $C+(b/a)D_{\rm mem}$. We also replace DRAM traffic
+with $V$ or $B_2$, or fit $C,D_{\rm mem},B_2$ together.
 
-Use the eight rows on the preceding page, the banded grid at
-2,048 and all three programs at the six larger dense orders.
-The two repeated 2,048 signed controls and two direct library
-runs are checks outside the fit. Leave out one matrix order at a
-time, including all its implementations. Fit on the remaining
-orders and predict the omitted times. This tests transfer to a
-new order \emph{given} its counters. Only $C$ and $V$ are
-available from the program before execution.
+Use the eight rows of Section~\ref{gpu:dram}, the banded grid
+at 2,048 and all three programs at the six larger dense orders.
+Reserve the two repeated 2,048 signed controls and two direct
+library runs for checks. Omit one matrix order with all its
+implementations, fit on the rest and predict the omitted times
+\emph{given} their counters. Only $C,V$ are available before
+execution.
 
 The table gives full-fit coefficients in picoseconds per operation
-or byte, root mean squared relative error on the omitted orders,
-and correct signs in the 20 paired comparisons. The comparisons
-share data and controls.
+or byte, root mean squared relative error on omitted orders and
+correct signs in 20 paired comparisons sharing data and controls.
 
 \begin{center}\small
 \setlength{\tabcolsep}{5pt}
@@ -4800,71 +4560,64 @@ Both counters &0&---&1.163&0.354&$7.16\%$&18/20\\
 \end{center}
 
 The logical fit gives $\lambda=0.388$ operations per byte.
-With measured DRAM bytes the arithmetic coefficient reaches zero
-in every fold. There is no finite fitted $b/a$ here. For these
-schedules, $1.506$ ps per DRAM byte suffices. This describes
-their execution regime. Arithmetic still has a cost. With the
-cycle omitted the model predicts an $89.07\%$ slowdown for the
-grid with register joins, against $90.33\%$ observed.
+With DRAM, $a=0$ in every fold, so no finite $b/a$ exists.
+Here $1.506$ ps per DRAM byte suffices to describe the timings
+without implying that arithmetic is free. Omitting the cycle
+predicts an $89.07\%$ slowdown for the register-join grid against
+$90.33\%$ observed.
 
 \paragraph{Before profiling.}
-Fit $D_{\rm mem}\simeq kV$ within each of the five implementations
-by the same relative criterion on the training orders. Substituting
-$kV$ for the unseen volume gives $11.90\%$ timing error and 18
-correct signs. The cycle slowdown estimate is only $43.21\%$.
-Each of its two grid schedules has just one training example,
-a single dense block.
+Fit $D_{\rm mem}\simeq kV$ separately for each of five implementations
+on training orders by the same relative criterion. Substituting $kV$
+gives $11.90\%$ timing error and 18 correct signs. The predicted
+cycle slowdown falls to $43.21\%$. Each cycle grid schedule has
+just one training example, a single dense block.
 
 The DRAM fit misses the banded grid against the original signed
 tree at 2,048 and 8,192. At 2,048 the grid uses fewer operations
-and transfers $13.00$ versus $14.88$ GiB
-through DRAM. Yet it takes $30.27$ versus $23.54$ ms.
-No nonnegative price on these two resources can rank this pair
-correctly. Its L2 traffic is higher, $17.21$ versus $12.45$ GiB.
+and less DRAM traffic ($13.00$ versus $14.88$ GiB), yet takes
+$30.27$ versus $23.54$ ms. No nonnegative price on those two
+resources can rank the pair correctly. L2 traffic is higher for
+the grid, $17.21$ versus $12.45$ GiB.
 
 \clearpage
 \subsection{Keeping the first projection on chip}\label{gpu:projection}
 
-Can the same weighted circuit beat the fused signed tree on
-the cycle? Fix $q=16$, $L=2048$, $(t,m,u)=(16,3,4)$ and
-all 64 paths. Section~\ref{gpu:traffic} identified an array
-which cost more to read than to write. We can remove both costs.
+On the $q=16$, $L=2048$ cycle, keep $(t,m,u)=(16,3,4)$ and
+all 64 paths. We can eliminate both accesses to the product array
+of Section~\ref{gpu:traffic}, whose reads cost more than its writes.
 
 \paragraph{Where the two sums meet.}
-Fix the first four digits. The last two run over an $18\times18$
-square. Every term of either first test projection lies in
-one row or column of this square. Assign each of the $101\,885$
-nonempty squares to one CUDA thread block. Its 36 groups of
-16 lanes each visit nine sites, skipping the pruned ones.
-For each rectangle of the cycle, the groups keep the unfinished
-diagonal in registers as in Section~\ref{gpu:reuse}. Three
-padded planes hold the two singleton outputs and the completed
-diagonal, using $3\cdot18\cdot19\cdot16\cdot4=65\,664$ shared
-bytes. After a barrier, each group sums one row or column in
-the original signed order. Close the first diagonal last.
-Each point product is formed once per path and each projected
-tile has a single writer.
+For fixed first four digits each initial test projection lies
+in one row or column of the remaining $18\times18$ square.
+Assign each of the $101\,885$ nonempty squares to one CUDA
+thread block. Its 36 groups of 16 lanes each visit nine sites,
+skipping pruned points. For each cycle rectangle retain the
+unfinished diagonal in registers as in Section~\ref{gpu:reuse}.
+Three padded planes hold the two singletons and completed diagonal
+in $3\cdot18\cdot19\cdot16\cdot4=65\,664$ shared bytes. After
+a barrier each group sums one row or column in the original signed
+order. Close the first diagonal last. Each path forms each point
+product once, with one writer per projected tile.
 
-\paragraph{What changes in the price.}
-The output avoids $DRu^2$ global stores and $DEu^2$ reads.
-Also carry a source address and sign through every intermediate
-input row that merely copies or negates one tile. There are
-$h_A=2\,955\,488$ and $h_B=2\,756\,584$ such rows per block.
-All additions and nonunit scales remain. Hence
+\paragraph{Logical cost.}
+This eliminates $DRu^2$ global stores and $DEu^2$ reads.
+Propagate addresses and signs through intermediate input rows
+that merely copy or negate a tile, $h_A=2\,955\,488$ and
+$h_B=2\,756\,584$ per block. All additions and nonunit scales remain.
 \[
  V'_W=V_W-4u^2[D(R+E)+2(ah_A+bh_B)]
       =388\,282\,044\,416\ {\rm bytes}.
 \]
-This reduces logical volume from $648.02$ to $361.62$ GiB
-at the same $329\,936\,104\,704$ operations.
+Logical volume falls from $648.02$ to $361.62$ GiB with the same
+$329\,936\,104\,704$ operations.
 
-\paragraph{Matched products on the RTX A6000.}
-Retime the complete grid for each control, with the two seeds,
-four reversed-order rounds per seed and FP64 checks of
-Section~\ref{gpu:selected}. All $48\cdot2048^2$ FP32 entries
-agree bit for bit with the earlier grid for each seed.
-The candidate was tuned on the first seed. Both seeds are
-included below. Times in ms exclude planning and profiling.
+\paragraph{Matched comparisons.}
+For this schedule and those of Sections~\ref{gpu:tiling}
+and~\ref{gpu:prefix}, we tuned on the first seed and retained
+both under the protocol of Section~\ref{gpu:selected}. Here
+all $48\cdot2048^2$ FP32 entries match the earlier grid bit for
+bit on each seed.
 
 \begin{center}\small
 \begin{tabular}{@{}lrrrr@{}}
@@ -4879,56 +4632,46 @@ Direct paths &52.93&483.28&$-814.47\%$&0/8\\
 \end{center}
 
 \paragraph{Test of the price.}
-On separate calls repeat the counter protocol of
-Section~\ref{gpu:calibration}. Relative to the signed tree, the grid reads
-$89.57$ GiB more but writes $125.08$ GiB less. DRAM totals
-are $299.10$ versus $334.61$ GiB. The earlier grid now measures
-$632.46$ GiB. With order 32,768 omitted, the fitted
-$1.51274$ ps per DRAM byte predicts $485.82$ and $543.50$ ms
-for the new grid and signed tree, given their counters. This
-predicts a $10.61\%$ saving. Measured savings range from
-$8.30\%$ to $9.31\%$. Direct paths still win on this support.
+On separate calls under Section~\ref{gpu:dram}, the grid reads
+$89.57$ GiB more than the fused tree and writes $125.08$ GiB
+less. DRAM totals are $299.10$ and $334.61$ GiB respectively,
+with $632.46$ GiB for the earlier grid. Omitting order 32,768
+from the fit of Section~\ref{gpu:calibration} gives $1.51274$ ps
+per DRAM byte. Given the counters this predicts $485.82$ and
+$543.50$ ms, a $10.61\%$ saving against $8.30\%$ to $9.31\%$
+measured. Direct paths remain faster.
 
 \clearpage
 \subsection{Reusing inputs across CUDA thread blocks}\label{gpu:tiling}
 
-At order $32\,768$ the same grid can save more time against
-depth eight. The key is a coincidence of addresses. Write the
-four fixed digits of Section~\ref{gpu:projection} as $(a_0,a_1,b_0,b_1)$.
-Each of the two left projections omits one $a_i$, and each of the
-two right projections omits one $b_i$. Fix a suffix and partition
-each prefix axis into six triples. Inside one Cartesian product of
-triples, an operand address with one digit omitted has at most
-$3^3$ distinct values across $3^4$ prefixes. The other two
-prefixes along its omitted axis may therefore use the same tile.
-Pruning can reduce the multiplicity. Actual cache hits depend on
-execution order.
+On the order-$32\,768$ cycle, write the four fixed digits of
+Section~\ref{gpu:projection} as $(a_0,a_1,b_0,b_1)$. Each left
+projection omits one $a_i$ and each right projection one $b_i$.
+Partition each axis into six triples. For a fixed suffix each projected address takes
+at most $3^3$ values over $3^4$ prefixes in a product of triples.
+The other two prefixes along the omitted axis can reuse a tile.
+Pruning can limit reuse and execution order affects
+cache hits.
 
 \paragraph{Schedule.}
-Launch each of the $6^4$ groups of 81 thread blocks separately.
-Skip the $3\,091$ empty prefixes. In each active block, cache the
-324 tuples of four input addresses in a further $5\,184$ shared
-bytes. Group input rows by their surviving digit. For recovery,
-a test address has two unordered digit pairs from its prefix.
-For each row, intersect these sets over its terms and
-group rows by a common pair. The intersection is nonempty in all
-$857\,206$ rows here. Sixteen lanes sum each row in its original
-order. Of the intermediate tiles in the last four passes, store
-only the $51\,128$ with sixteen consumers. Evaluate each of the
-$833\,536$ private tiles at its sole use and write the answer in
-its final layout. This removes
-$8\cdot48\cdot4^2(833\,536+512^2)$ bytes of global references.
-The operation count stays fixed. The logical volume falls only
-$1.73\%$, from $361.62$ to $355.35$ GiB.
+Launch each of the $6^4$ groups of 81 thread blocks separately,
+skipping $3\,091$ empty prefixes. Each active block caches 324
+tuples of four input addresses in $5\,184$ additional shared bytes.
+Group input rows by surviving digit. For recovery each test address
+has two unordered prefix digit pairs. Intersect these sets over
+each row's terms and group rows by a common pair. All $857\,206$
+intersections are nonempty. Sixteen lanes sum each row in order.
+
+In the final four passes store only the $51\,128$ intermediate
+tiles with sixteen consumers. Compute each of the $833\,536$
+private tiles at its sole use and write the final layout directly.
+This removes $8\cdot48\cdot4^2(833\,536+512^2)$ bytes of global
+references at fixed arithmetic cost.
 
 \paragraph{Matched trials.}
-Use the same RTX A6000 and protocol as in
-Section~\ref{gpu:projection}. We tuned on the first of the two seeds.
-Both full outputs match the preceding grid bit for bit.
-Each row uses eight paired rounds with profiling off. The timings
-exclude plan construction. Against the fused tree the savings
-ranged from $32.55\%$ to $32.85\%$ by GPU events. The median
-wall time saving was $32.79\%$.
+On the same card both full outputs matched the preceding grid
+bit for bit. Against the fused tree GPU savings ranged from
+$32.55\%$ to $32.85\%$ and median wall savings were $32.79\%$.
 
 \begin{center}\small
 \begin{tabular}{@{}lrrrr@{}}
@@ -4942,68 +4685,63 @@ Direct paths &50.99&357.95&$-604.74\%$&0/8\\
 \end{tabular}
 \end{center}
 
-Four diagnostic calls per grid give separate medians for input,
-products with projection and recovery. These fell from
-$(68.89,299.32,115.73)$ to $(58.11,233.48,64.93)$ ms.
-Although logical volume fell only $1.73\%$, measured DRAM traffic
-fell $37.41\%$, from $297.94$ to $186.47$ GiB. L2 traffic fell from
-$364.33$ to $349.07$ GiB. The signed tree transferred $334.62$
-and $286.15$ GiB respectively. With this order held out, the DRAM
-fit predicts $302.88$ ms for the tiled grid, $15.07\%$ too low.
-Including L2 gives $367.38$ ms, $3.02\%$ high, and predicts a
-$30.41\%$ saving against the tree. This comparison tests the fit
-on one support. Direct paths won all eight rounds on that support.
+Four diagnostic calls per grid gave median times for input,
+products with projection and recovery of $(68.89,299.32,115.73)$
+ms before tiling and $(58.11,233.48,64.93)$ ms afterwards.
+Logical volume fell only $1.73\%$, from $361.62$ to $355.35$ GiB.
+DRAM traffic fell $37.41\%$, from $297.94$ to $186.47$ GiB,
+and L2 traffic from $364.33$ to $349.07$ GiB. The tree moved
+$334.62$ and $286.15$ GiB respectively. Holding out this order,
+the DRAM fit predicts $302.88$ ms for the tiled grid, $15.07\%$
+low. Including L2 gives $367.38$ ms, $3.02\%$ high, and predicts
+a $30.41\%$ saving against the tree. This tests one support,
+where direct paths won all eight rounds.
 
 \paragraph{Package check.}
-Repeating the three pairs over SSH on the same GPU and inputs
-gave $356.29$ ms against $529.73$ ms for the tree, a $32.75\%$
-saving in eight wins. Every output digest matched. We kept these
-rounds separate from the table and the fit.
+An SSH repeat of all three pairs on the same GPU and inputs gave
+$356.29$ ms against $529.73$ ms for the tree, saving $32.75\%$
+in eight wins. All output digests matched. These rounds enter
+neither table nor fit.
 
 \clearpage
 \subsection{Keeping dense leaf products on chip}\label{gpu:prefix}
 
-In Section~\ref{gpu:orders}, increasing the order from 16,384 to
-20,480 reduced the arithmetic advantage by less than one percentage
-point but the GPU time saving fell from $20.20\%$ to $7.99\%$.
-Both comparisons used eleven signed levels. What changed?
+From 16,384 to 20,480 the arithmetic advantage over fused depth
+eleven in Section~\ref{gpu:orders} fell by less than one percentage
+point, yet GPU savings fell from $20.20\%$ to $7.99\%$.
 
 \paragraph{Locate the cost.}
-Repeat the original launches with events between kernels, twice on
-the first seed. The point products alone grew from 2499.63 to 5028.96 ms.
-All other stages together grew by a factor of $1.60$, close to the
-$1.62$ factor for the signed control. Each warp had filled 64 of 64 accumulator positions at $u=8$.
-At $u=10$ it filled 100 of 128, in five-column strips. The original
-program wrote every product to a global array and read it back for
-each incident test. The measured DRAM volume of the entire grid
-grew from 2.60 to 4.49 TB, while that of the tree grew from
-3.17 to 5.21 TB. Here one TB denotes $10^{12}$ bytes.
+On the first seed, two replays with events between kernels gave
+2499.63 and 5028.96 ms for the point products at the two orders. Other stages together
+grew by a factor of $1.60$, close to the tree's $1.62$. Warps
+filled 64 of 64 accumulator positions at $u=8$ and 100 of 128 in
+five-column strips at $u=10$. The original kernel wrote each
+product globally and reread it per incident test. Whole-grid DRAM
+traffic rose from 2.60 to 4.49 TB and tree traffic from 3.17 to
+5.21 TB, with one TB equal to $10^{12}$ bytes.
 
 \paragraph{Preserve the circuit.}
-Retain the selected $t=32$, $m=5$ grid, all routed maps and the
-first-digit bands. Fix a four-digit prefix. Its two remaining
-digits $(a,b)$ range over a $34$ by $34$ square. Warp $w$, for
-$0\le w<17$, owns columns $w$ and $w+17$. Load adjacent pairs of
-entries. Form each live product once, with a rounded first multiply
-and the subsequent fused multiply-adds in the original order.
-Sign the result once. Accumulate columns in registers as $a$
-increases. Keep a strip of $h$ rows in shared memory and reduce
-each required row in increasing $b$. The strip uses
-$4h\cdot34u^2$ bytes, with $(u,h)=(8,4)$ or $(10,6)$.
+Keep the $(t,m)=(32,5)$ grid, routed maps and first-digit bands.
+For a fixed four-digit prefix the remaining digits $(a,b)$ span
+a $34\times34$ square. Warp $w$, $0\le w<17$, owns columns $w$
+and $w+17$. Load adjacent entry pairs. Form each live product once
+with the rounded first multiply and subsequent fused multiply-adds
+in order. Sign it once. Accumulate columns in registers in increasing
+$a$. Reduce each required row in increasing $b$ using a shared
+strip of $h$ rows occupying $4h\cdot34u^2$ bytes, with
+$(u,h)=(8,4)$ or $(10,6)$.
 
-Each projection therefore visits precisely its original list of
-signed terms, including the first assignment. The product store
-and its incident reads disappear. With $R=1\,517\,767\,301$
-live points and $E=2\,948\,384\,968$ incidences, the saving in
-logical FP32 references is $4u^2(R+E)$ bytes, or $36.92\%$ of
-the full program. The physical traffic also depends on cache hits.
+Each projection retains its ordered signed terms and initial
+assignment. Eliminating $R=1\,517\,767\,301$ product stores and
+$E=2\,948\,384\,968$ incident reads per leaf position saves
+$4u^2(R+E)$ bytes, $36.92\%$ of logical FP32 traffic. Physical
+traffic depends on cache hits.
 
-Finally group the three free prefix digits in each band into cubes
-of side eight, truncating at the boundary. Each of three input
-addresses omits one of these digits. At a fixed suffix each such
-address takes at most $8^2$ values in a cube of $8^3$ prefixes.
-Move the two output address lists with each prefix. This permutes
-independent blocks and leaves the order of every sum intact.
+Group each band's three free prefix digits into cubes of side
+eight, truncating at boundaries. Each of three input addresses
+omits one digit, hence takes at most $8^2$ values per suffix
+over $8^3$ prefixes. Moving both output address lists with their
+prefix permutes independent blocks and preserves every sum.
 
 \begin{center}\small
 \setlength{\tabcolsep}{4pt}
@@ -5020,32 +4758,23 @@ $n$&Original&Fused&Grouped&Tree ms&Grid ms&Saved&Wins\\
 \end{tabular}
 \end{center}
 
-The last four columns use separate, uninstrumented paired trials
-on both seeds, with the same fused signed control as before.
-Setup is excluded. The first seed also served for tuning.
-All output hashes matched the earlier runs. The grouped kernel
-removed the global product buffer traffic at both orders. Its
-timings give no comparison with a library call or a shallower tree. Use
-\code{cuda --suite prefix} with the package described below.
+The first three timing columns give medians of two instrumented
+calls per schedule on the first seed. The last four pair the grouped
+grid with the same fused tree on both seeds without instrumentation. Both methods
+matched the earlier output hashes. These timings give no comparison
+with a library call or shallower tree. For the combined package
+use \code{cuda --suite prefix}.
 
-\clearpage
+
 \section{A grid with lower error and slow leaves}\label{gpu:grid}
 
-At order 4,096, changing the weights of the six-coordinate grid
-nearly halved its error on centered inputs. The faster of the two
-grid timings still exceeded 120 ms against 5.47 ms for cuBLAS.
-This circuit tests the coefficient calculation of
-Section~\ref{sec:weights} independently of the LITA results. We can change $w$
-while keeping the addresses of every input, output and point product
-fixed. We implemented the formula of Section~\ref{sec:cycle} on an
-NVIDIA RTX A6000 with ordinary FP32 cuBLAS leaves. For each slot
-there are four one-dimensional passes over the digit axes. A gather
-adds the active rows with their signs, a batched call forms the
-products and a weighted reduction followed by the transposed digit
-maps writes the output. This implementation materializes the point
-arrays. It uses direct weighting so that we can compare the filters
-in the same program. Section~\ref{gpu:selected} times the routed partial sums
-charged in Section~\ref{sec:compare}.
+To test Section~\ref{sec:weights}, vary $w$ with every address in
+the six-coordinate grid of Section~\ref{sec:cycle} fixed. On an
+RTX A6000, four one-dimensional passes per slot and a signed gather
+feed batched FP32 cuBLAS leaves. A weighted reduction and transposed
+digit maps recover the output. Here we materialize the point arrays
+and weight them directly. Section~\ref{gpu:selected} times the routed
+partial sums priced in Section~\ref{sec:compare}.
 
 \paragraph{The four choices.}
 Positive denotes the passive star with weights $(-(t+1),1,\ldots,1)$.
@@ -5077,8 +4806,8 @@ The other rows each use one pair.}
 
 At $t=8$ the model predicts a ratio $32.94/58.91=0.559$ between
 Root and the reference. The observed ratio was $0.513$. At $t=4$
-neither calculation gives a meaningful advantage. Timing gives a
-much sterner answer.
+neither calculation gives a meaningful advantage. The choice
+of weights has little effect on time.
 \begin{center}
 \begin{tabular}{rrr|rrrr}
 \toprule
@@ -5094,32 +4823,25 @@ $t$&$k$&$n$&Reference&Root&S1&cuBLAS\\\midrule
 input maps and reconstruction.}
 \end{center}
 
-For the last row, just one of the three point arrays holds
-$820\,325\cdot32^2$ floats, over three GiB. There are only 64
-floating point operations per output of each leaf if one counts
-each multiply-add twice. The data movement is expensive enough
-that even a substantial reduction in arithmetic leaves this
-implementation far behind the larger products.
+At $t=8$ each of three point arrays holds $820\,325\cdot32^2$
+floats, over three GiB. Each leaf performs only 64 operations per
+output counting a multiply-add twice. Moving those arrays costs
+more than the arithmetic saving.
 
-The inputs matter too. At $t=8$, adding one to both Gaussian matrices
-changed the errors in the last row to $0.76$ for the reference and
-$1.01$ for Root, in the same units. The ordering reversed. In a second
-test we multiplied the first half of the columns of $A$ by 16 and
-the others by $1/16$, and applied reciprocal factors to the rows
-of $B$. The exact product stays fixed. The errors rose to
-$1.65\cdot10^{-3}$ and $7.89\cdot10^{-4}$ respectively. This is
-what we pay when large unrelated terms meet before the correct
-column meets its row.
+Adding one to both Gaussian matrices at $t=8$ reversed the error
+ordering, giving $0.76$ for the reference and $1.01$ for Root in
+the same units. Scaling the two halves of the columns of $A$ by
+$16$ and $1/16$ and the rows of $B$ reciprocally preserved the
+exact product but raised the errors to $1.65\cdot10^{-3}$ and
+$7.89\cdot10^{-4}$, respectively. Large unrelated terms meet
+before the corresponding column and row are paired.
 
 \section{What extra accuracy costs on the fast schedule}\label{sec:mean}
 
-Keep the fast D2 schedule of Section~\ref{gpu:crossover} as the
-control. Can a harmonic extension reduce its error, and how much
-of its timing advantage do we give up? We use new inputs and
-measure the original D2 alongside both transformed versions.
-The order-20 rational LITA tensor uses 3,990 products of side $n/20$.
-Its block indices come in two groups of ten. We can work directly
-on the two center potentials of these groups.
+Can harmonic extension reduce the error of D2
+(Section~\ref{gpu:crossover}) while retaining its speed advantage?
+The two groups of ten indices in the order-20 tensor give us
+two center potentials to adjust.
 
 For ten equal spokes write $J=\one\one^\T$ and $\Pi=J/10$.
 Harmonic extension to the center and copying the center voltage back
@@ -5202,10 +4924,8 @@ shared memory. A barrier suffices before the second pass, and the
 inverse can overwrite the answer in place. The two transformed
 inputs still need two extra $n\times n$ buffers.
 
-We retime all three controls from Section~\ref{gpu:crossover}
-in the same rounds as the split and fused maps. Thus a change in
-time can be attributed to the choice of implementation within
-this experiment.
+Each round times the three controls of Section~\ref{gpu:crossover}
+and both transforms on the same new inputs.
 \begin{center}
 \begin{tabular}{rrrrrr}
 \toprule
@@ -5236,15 +4956,11 @@ $n$&cuBLAS&HS2&D2&Fused&Fused / D2\\\midrule
 their ratio. Split and fused returned identical error norms.}
 \end{center}
 
-At 20,480 the fused change costs 3.66\% against D2 and saves 6.69\%
-against HS2 and 21.09\% against direct cuBLAS. At 30,720 the
-corresponding numbers are 2.92\% extra, 13.58\% saved and 29.33\%
-saved. These are medians of paired time ratios. At 10,240 the same
-method takes 8.60\% longer than HS2. The source of the speed advantage
-at the larger sizes is the existing D2 schedule. What the mean
-transformation buys is a reduction in its error at modest additional
-cost. HS2 and cuBLAS still have considerably smaller errors on these
-inputs.
+At 20,480 the fused change costs 3.66\% over D2 and saves 6.69\%
+against HS2 and 21.09\% against cuBLAS (medians of paired ratios).
+At 30,720 the saving over cuBLAS reaches 29.33\%. The transform
+removes about one third of D2's error. Both HS2 and cuBLAS remain
+more accurate.
 
 \paragraph{Does one input account for the win?}
 At each seed take the median over its five paired rounds.
@@ -5262,28 +4978,21 @@ Order & Seed & vs.\ HS2 & Wins vs.\ HS2 & vs.\ D2 & Error / D2\\
 \bottomrule
 \end{tabular}
 \end{center}
-The fifteen individual savings against HS2 at 20,480 range from
-$6.15\%$ to $7.77\%$. Against unmodified D2 the fused method lost
-all fifteen, with overheads from $3.00\%$ to $4.13\%$. We pooled
-all fifteen within-round ratios for the earlier headline figures.
-A repeated call on the same matrices tests timing variability. Only
-three different pairs test input variability at this order.
+At 20,480 all fifteen paired rounds contributed to the pooled
+medians. Fused saved $6.15\%$ to $7.77\%$ against HS2 and lost
+$3.00\%$ to $4.13\%$ against D2. Only three pairs test input
+variability.
 
 \paragraph{An accuracy requirement can change the winner.}
-Consider an illustrative ceiling of $3\cdot10^{-5}$ on relative
-error. This is a retrospective decision rule, chosen after seeing
-these data. At 20,480 the fused errors on the three inputs lay
-between $2.3238\cdot10^{-5}$ and $2.3270\cdot10^{-5}$, while
-the smallest error of D2 exceeded $3.482\cdot10^{-5}$. Any
-ceiling between $2.327\cdot10^{-5}$ and $3.482\cdot10^{-5}$
-therefore gives the same choice. Among the four eligible methods
-the fused change finished first on both clocks in all fifteen
-rounds. With the stated ceiling it also finished first in all
-five rounds at 30,720 on one input. At 10,240 the direct call
-and HS2 remain faster. A user who can tolerate the unmodified
-error at the two larger orders can instead keep D2 and save the
-extra time and two input buffers. Transferring the rule to another
-input law requires evidence about that law.
+Set a relative error ceiling of $3\cdot10^{-5}$, chosen
+retrospectively. At 20,480 the fused errors ranged from
+$2.3238\cdot10^{-5}$ to $2.3270\cdot10^{-5}$ and the smallest
+D2 error exceeded $3.482\cdot10^{-5}$. Throughout the interval
+of ceilings between $2.327\cdot10^{-5}$ and $3.482\cdot10^{-5}$,
+fused led the four eligible methods on both clocks in all fifteen
+rounds. At the stated ceiling it also led in all five rounds on
+one input at 30,720. At 10,240 cuBLAS and HS2 remain faster.
+Accepting D2's error at the larger orders saves time and two buffers.
 
 \paragraph{Checking the choice on two other inputs.}
 Return to the two-method trials of Section~\ref{gpu:pairs}
@@ -5300,18 +5009,14 @@ experiment measures the cost over D2 directly.
 
 \section{When the input distribution changes}\label{sec:stress}
 
-The error model predicts the preceding ratios rather closely. It also
-fails a simple test. At 10,240, adding one to every Gaussian entry
-increased the relative error of D2 from $2.48\cdot10^{-5}$ to
-$3.37\cdot10^{-5}$ on separate draws. Applying the mean change to
-the shifted input made it worse, at $3.87\cdot10^{-5}$. The mean
-has become part of the signal.
+At 10,240, D2's relative error was $2.48\cdot10^{-5}$ on centered
+Gaussian entries and $3.37\cdot10^{-5}$ on a separate draw shifted
+by one. The mean change raised the latter to $3.87\cdot10^{-5}$.
+The mean is now part of the signal.
 
-We tried two inexpensive remedies. Both preserve the product in
-exact arithmetic. First use the two halves of the inner dimension
-as separate groups. For each group $h$ let $a_h$ be the Frobenius
-norm of its columns of $A$ and $b_h$ that of its rows of $B$.
-The energy
+Two remedies preserve the exact product. First split the inner
+dimension in half. For each half $h$ let $a_h,b_h$ be the Frobenius
+norms of the corresponding columns of $A$ and rows of $B$. The energy
 \[
                  a_h^2 d_h^2 + b_h^2 d_h^{-2}
 \]
@@ -5322,10 +5027,9 @@ by $d_h$ and divide the rows by it. This is a block version of inside
 scaling \cite{ballard}. Norms are accumulated in double precision
 on the device. The two reductions and the scaling are timed.
 
-Next let $R,S,T$ be independent diagonal matrices of random signs.
-Use $(RAS)(SBT)$ and restore the result by multiplying on the left
-by $R$ and on the right by $T$. The following calculation explains
-why the middle sign matrix has to be treated with care.
+Second, for independent diagonal sign matrices $R,S,T$, compute
+$(RAS)(SBT)$ and undo $R,T$ on the output. The shared signs in
+$S$ introduce a correlation.
 
 \begin{proposition}
 For fixed inputs and any pair of real coefficient arrays $U,V$ let
@@ -5345,29 +5049,24 @@ the four signs. The bound follows by Cauchy--Schwarz and
 $\norm M\le\tr M$ for a positive semidefinite matrix.
 \end{proof}
 
-With independent point noise as before, summing after multiplication
-by $v\norm{W_p}^2$ bounds the expected squared error for these fixed
-inputs. The bound does not address underflow, overflow or errors in
-the surrounding transforms. In particular it cannot guarantee that
-one sign draw improves a given computation.
+With independent point noise, weight each bound by
+$v\norm{W_p}^2$ and sum to bound expected squared error for fixed
+inputs. This excludes underflow, overflow and transform errors.
+A single sign draw may still increase error.
 
 \paragraph{Matched controls.}
-On the order-10,240 opposed-scale input, the error in units of
-$10^{-6}$ fell from 2086.5 to 16.56 on balancing the fused method.
-We also gave the same two norm reductions and scalings to the original
-methods. D2 went from 4050.2 to 24.75 and HS2 from 569.7 to 5.14.
-Direct cuBLAS gave 1.81. Most of the improvement on this test belongs
-to the familiar idea of scaling the inner dimension. The harmonic
-change still buys about one third on top of scaling for D2.
+On the opposed-scale pair at 10,240, the same two norm reductions
+and scalings cut errors (units of $10^{-6}$) from 2086.5 to 16.56
+for fused, 4050.2 to 24.75 for D2 and 569.7 to 5.14 for HS2.
+Direct cuBLAS gave 1.81. Inner scaling accounts for most of the
+gain. The mean change removes another third of balanced D2's error.
 
 \paragraph{Nonzero means.}
-Across three shifted pairs at order 10,240, the median error in the
-same units was 38.70 for the balanced mean change. Including random
-signs brought it down to 1.17, at 101.29 ms against 90.74 ms for
-cuBLAS. We then gave the same signs to the other fast algorithms.
-In this last comparison we omitted the norm reductions for every
-method. The signs use the same three vectors in each row of the
-table. Each order has one input pair and six timed rounds.
+On three shifted pairs at 10,240, signs lowered the median error
+of the balanced mean change from 38.70 to 1.17 at 101.29 ms
+against 90.74 ms for cuBLAS. The next comparison omits balancing.
+The fast methods share three sign vectors per order, with one input
+pair and six timed rounds.
 \begin{center}
 \begin{tabular}{lrrrr}
 \toprule
@@ -5380,53 +5079,37 @@ D2 with signs and mean change&1.164&99.21&1.605&588.51\\
 \bottomrule
 \end{tabular}
 \end{center}
-At 20,480 the additional mean change reduces the error of signed D2
-by 37.4\% for 0.78\% more time in the paired comparison. It takes
-8.88\% less time than signed HS2, which is more accurate. The
-implementation of the combined map folds the signs into its loads
-and stores. These are synthetic inputs. The benefit of randomization
-on a large mean should not be assumed on centered data. On the
-additional centered pair at 20,480, including the norm reductions,
-the signed and unsigned changes gave 23.21 and 23.23 respectively.
-
+At 20,480 the mean change reduced signed D2's error by 37.4\%
+for 0.78\% more time in paired trials. With signs folded into
+loads and stores, it took 8.88\% less time than the more accurate
+signed HS2. The benefit depends on the input law. On a further
+centered pair at 20,480 with norm reductions, signed and unsigned
+changes gave 23.21 and 23.23.
 
 \section{Protocol for the grid and accuracy experiments}\label{sec:protocol}
 
-The studies in Sections~\ref{gpu:grid}--\ref{sec:stress} have
-their own 38 CUDA records, separate from the block tests and
-the comparisons in Section~\ref{gpu:crossover}.
-They cover 28 distinct input pairs and 1,250 timed matrix products
-in 220 rounds, excluding warm-ups and validation.
-We used the two RTX A6000s of one shared Ubuntu machine. Each process
-used one GPU. Different cards could be active at the same time.
-Plan construction, compilation, input generation and the reference
-product were outside both clocks. Inputs and outputs were resident
-row-major FP32 arrays. TF32 was disabled. Every call started from
-the original matrices, included all data-dependent changes of basis
-and produced an ordinary output. The sign vectors in the last test
-were drawn once per input pair before timing and reused. We report
-descriptive measurements on this system. The trials do not estimate
-the fastest possible implementation of any of these algorithms.
+Sections~\ref{gpu:grid}--\ref{sec:stress} use a separate set of
+38 CUDA records covering 28 input pairs and 1,250 timed products in
+220 rounds, excluding warm-ups and validation. Each process used one
+of two RTX A6000s on a shared Ubuntu host. The cards could run
+concurrently, with one timed method per GPU. Each call took the
+original resident row-major FP32 matrices through all data-dependent
+maps to an ordinary output with TF32 disabled. Both clocks excluded
+compilation, plan construction, input generation and the reference.
+We drew signs once per input pair before timing.
 
 The driver generated 128-row panels using NumPy's default generator
 and standard normal single-precision samples. The integer checks
 use independent entries uniform in $\{-1,0,1\}$. A full FP64
 cuBLAS reference was formed in panels of at most 1,024 rows on
-the GPU. The error is $\norm{\widehat C-C_{64}}/\norm{C_{64}}$.
-We filled the destination with NaNs before a checked call, ran
-a further warm-up, and repeated the full error check after timing.
-The two error norms and maximum entry errors had to reproduce
-exactly. A nonfinite result fails the run. Large finite errors on
-stress tests remain in the record.
+the GPU. After the checked call on a NaN-filled destination we ran
+one more warm-up. A post-timing check had to reproduce both errors
+of Section~\ref{gpu:pairs} exactly. Nonfinite results fail the run.
+We retain large finite stress errors.
 
-Each group of rounds is made from all rotations of a random order
-of the methods, shuffled again. Each method occupies every position
-once per group. CUDA events bracket each call on the default stream.
-The wall clock includes submission and the final synchronization.
-A time saving is the median of $1-t_{\rm method}/t_{\rm control}$
-over matched rounds. Tables of times give separate medians.
-A GPU ran one timed method at a time. Repeated times on
-a single pair are not independent samples of input variability.
+Shuffle all rotations of a random method order for each group of
+rounds. Each method occupies each position once. The default-stream events, synchronized wall clock and paired
+savings follow Section~\ref{gpu:pairs}.
 
 \begin{center}
 \begin{tabular}{llrr}
@@ -5444,116 +5127,58 @@ Sign controls &94706, 96443&0&6\\
 \bottomrule
 \end{tabular}
 \end{center}
-At order 20,480 the two-pass and fused comparisons reuse the same three
-inputs. We keep their timings separate. At order 30,720 the CuPy
-pool including the reference and all competitors reached 38.85 GiB.
-The original D2 and HS2 schedules share buffers. The basis change
-adds $8n^2$ bytes for two FP32 inputs. The six-label tests use an
-18 GiB pool limit and the large tests use 9, 24 and 41 GiB limits
-in order of increasing size. A free-memory test reserves at least
-3 GiB beyond the pool limit at entry. The GPU jobs were launched at
-low CPU priority with a 1.5 GiB host memory limit per process,
-no swap allowance and single-threaded host BLAS.
+At 20,480 the two-pass and fused trials share three inputs but
+have separate timings. D2 and HS2 share buffers. The basis change
+adds $8n^2$ bytes for two FP32 inputs. CuPy pool limits were 18 GiB
+for six labels and 9, 24 and 41 GiB for increasing large orders,
+with at least 3 GiB free beyond each limit at entry. At 30,720
+the pool peaked at 38.85 GiB including reference and competitors.
+Each process used low CPU priority, a 1.5 GiB host memory limit,
+no swap and single-threaded host BLAS.
 
-The source and individual records are in
-\code{matrix-multiplication/networks/}. The environment was Python
-3.12, NumPy 2.4.4, CuPy 14.3.0 and cuBLAS 12.9.2. The driver was
-580.196.07. The script \code{verify.py} regenerates the mathematical
-tables, recreates the exported CUDA plans and checks source digests,
-input agreement, memory limits, round balance and the reported
-comparisons without a GPU. The raw records contain both clocks,
-seeds and input digests. The balancing controls include the time to compute the scale factors and transform the inputs.
+We used Python 3.12, NumPy 2.4.4, CuPy 14.3.0, cuBLAS 12.9.2 and
+driver 580.196.07. The records include both clocks, seeds and input
+digests. Offline, \code{verify.py} regenerates the mathematical tables and CUDA
+plans and checks source digests, input agreement, memory limits,
+round balance and comparisons.
 
 \section{What we can recover}\label{inv:summary}
 
-Suppose the stranger from the first page comes back with the
-coefficient spaces of dimensions $28,24,32$. What can we now give them?
-\begin{enumerate}
-\item From the coefficient array alone, solve the three transfer
-equations. Separate their reversible matrix blocks by traces. With
-the independent-entry promise we get three classes of size two in
-each layer. The edge traces give their incidences. Fourteen outer
-paths and two choices in each inner block index explain the 112
-scalar paths. If the stranger never told us that an output had
-been discarded, we cannot restore a coordinate that has left no
-trace in the operation.
-\item In the recovered matrix coordinates the minimum-mass moment
-problem identifies the complete boxes where a product can live.
-The dense patch in rows and inner indices $1,2$ and columns $2,3$
-is among them. With a price for the seven-gate substitution the
-decision becomes a finite packing. It gives a thirteen-product
-outer circuit. This is an explicit upper bound on bilinear rank
-and an optimum for the stated packing policy.
-\item Given a list of measurements we can test whether free potentials
-explain it. Given a full spatial field of a finite positive solution
-we can recover products and weights, even if the balls overlap.
-If the only observation is an asymptotic scalar price, the two
-large packets in Section~\ref{scan:amoeba} show how severely the
-data can collapse. A logarithmic mass profile can retain the rank
-threshold and lose every individual direction.
-\item At order 10,240, give a dense Strassen program and the
-signed circuit the same tridiagonal left matrix. With a dense,
-upper triangular or tridiagonal right matrix, respectively,
-the signed circuit saved about 58\%, 76\% or 87\% on both
-GPUs. Most of this came from the mask. When the control also
-skipped the forbidden paths the savings were 5.94\%, 2.30\%
-and 7.12\% on M5 and 3.27\%, 2.86\% and 1.05\% on A6000
-(Section~\ref{gpu:pairs}).
-\item On new inputs with
-blocks of side 1,024, the signed thirteen-gate circuit saved 1.99\%
-of GPU time against the fourteen paths on M5 and 3.46\% on A6000.
-The triangle lowers the squared weight from 38 to $254/9$ at
-the same product count. In the separate geometry test this
-reduced error by about 13.6\% at a time cost. With both inputs
-tridiagonal, three substitutions at outer order six also paid
-on both devices.
-\item With both inputs general, choose the direct library over
-the two outer order-three circuits at the widths tested here.
-For the two fixed CUDA schedules, D2 saves over 25\% of
-arithmetic at all four sizes. At 10,240 the extra maps cost more
-time than the products save. At 20,480 the product saving exceeds
-that cost and at 40,960 D2 saves 19.47\% of GPU time against HS2
-(Section~\ref{gpu:crossover}). The separate weighted guarantee
-of 24.73\% holds from 8,192 against the specified Strassen trees.
-Against the fused arithmetic minimizer on CUDA, the selected
-grid lost at 14,336 (Section~\ref{gpu:orders}). Fusing the
-dense projections saved $60.64\%$ at 16,384 and $57.32\%$ at
-20,480 against the same depth-eleven control
-(Section~\ref{gpu:prefix}). If a centered
-product of order 20,480 must meet the illustrative $3\cdot10^{-5}$ ceiling, the change
-of means makes that schedule competitive even when the original
-D2 errors are too large. The offset and scaling tests show why
-this recommendation depends on the data.
-\item If both factors have dense blocks on sparse supports,
-charge the maps once per participating block
-(Section~\ref{gpu:sparse}). Time the admissible depths at the
-actual block width. Theorem~\ref{thm:shared} guarantees a
-$23.24\%$ arithmetic saving for the weighted circuit at power-of-two
-block sides from 2,048. On the cycle, projecting products
-on chip saved $8.76\%$ against the fused signed tree.
-Tiling the same grid raised this saving to $32.69\%$.
-Direct paths won easily (Section~\ref{gpu:tiling}).
-On the two irregular scalar supports every product is necessary
-(Section~\ref{gpu:rank}). Reusing the support still saved time.
-\end{enumerate}
+For the opening example of dimensions $28,24,32$, the transfer
+equations and traces recover three classes of size two per layer
+and their incidences under the independent-entry promise
+(Section~\ref{str:examples}). Fourteen paths account for
+$14\cdot2^3=112$ scalar paths. Unobserved coordinates remain invisible.
 
-There is a concrete gap at dense order three. The index law yields
-25 products. With an informed list the linear program recovers
-23. The general selection theorem specifies what a global optimum
-must do, but neither the graph nor the two-packet asymptotics produce
-a shortest unrestricted formula. The missing step is to locate
-those directions without prescribing a measurement family. Even a
-solution of that problem would leave a second numerical question.
-How accurately could we estimate the transfer algebras and the scan
-moments from noisy observations near a change in rank?
+Minimum mass locates the patch on rows and inner indices $1,2$
+and columns $2,3$. Seven gates there and six remaining paths give
+thirteen products, optimal for the packing of Section~\ref{cir:tile}
+and an upper bound on outer bilinear rank. Section~\ref{gpu:pairs}
+isolates the saving over paths with the same mask.
 
-\clearpage
+Even at fixed arithmetic, reusing projections changed the timings.
+The tiled grid beat the fused tree on the sparse cycle, where direct
+paths were faster still. Dense grouped projection beat the fused
+depth-eleven tree at 16,384 and 20,480 (Sections~\ref{gpu:tiling}
+and~\ref{gpu:prefix}). The arithmetic guarantees of
+Theorems~\ref{thm:weightedstop} and~\ref{thm:shared} leave timing
+and accuracy to separate tests.
+
+At dense order three the simplex gives 25 products and the informed
+dictionary of Section~\ref{cir:lp} recovers 23. How can we locate a
+shortest formula without prescribing directions? The full ball field
+identifies overlapping atoms, yet the logarithmic profile can keep the
+rank threshold and lose every direction (Sections~\ref{scan:inverse}
+and~\ref{scan:amoeba}). How stable are the transfer algebras and
+scan moments under noise near a change in rank?
+
 \subsection*{Reproducing the checks}
 \begingroup\raggedright\small
 In \code{matrix-multiplication/networks/} use Python 3.11 or later
 and fresh output paths. The first command checks the archive offline.
 The others time resident products.\par\smallskip
 \code{python3 -B -S t-two-repro.pyz verify --output tables}\\
+\code{python3 t-two-repro.pyz cuda --suite prefix --output dense}\\
 \code{python3 t-two-repro.pyz cuda --suite tiled --output fresh}\\
 \code{python3 t-two-repro.pyz cuda --suite projection --output previous}\\
 \code{python3 t-two-repro.pyz metal --output m5}\\
@@ -5568,10 +5193,12 @@ and either CuPy on CUDA or macOS developer tools on Metal.
 The last two commands time D2 and HS2. Add \code{--suite masks}
 for the three block masks.
 \par\smallskip
-For a separate CUPTI profile on the same card run this as one command
-with \code{--card} if needed.\par
+\begin{minipage}{\linewidth}
+For a separate CUPTI profile on the same card, run this as one command.
+Use \code{--card} if needed.\par
 \code{python3 bridge/selected-grids.pyz --run tiled-traffic}\\
 \hspace*{1em}\code{--events fresh/tiled-events.json --output counters}
+\end{minipage}
 \par\smallskip
 For Section~\ref{gpu:prefix} use \code{--run prefix}. Other choices
 include \code{dense}, \code{single},
@@ -5582,30 +5209,25 @@ include \code{dense}, \code{single},
 \begingroup\small
 \begin{itemize}
 \setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
-\item Run \code{python3 -B check_structure.py} with SymPy to test
-the recoveries after basis changes. The separate programs
-\code{structured_cubes.py} and \code{measurement_inverse.py}
-check every signed output coefficient for both masks through
-order nine and all 48 shuffled and rescaled measurement lists.
-\item \code{order_three_cubature.py} checks the tetrahedral
-contractions and restricted ranks. The command
-\code{python3 -B order_three_dictionary.py --discover} with SciPy
-solves the linear program as well as checking the integer
-certificate. The exact check alone needs no optimizer.
-\code{scan_inverse.py} tests the projected moments and collision
-test on 27 atoms.
-\item In the parent directory use NumPy with
-\code{check_cuda_schedule.py}, \code{check_cuda_trials.py} and
-\code{check_cuda_scaling.py} for the maps, source hashes and
-original sweep. In \code{networks/}, \code{verify.py} checks the
-algebra and 38 CUDA records in \code{results/}.
-\item Run \code{pair_report.py} for all 424 original paired rounds,
-\code{check_masked_pairs.py} for the masked controls,
-\code{repeat-hs2/check_repeat.py} for the 200 repeated rounds
-and \code{check_cuda_replay.py} for the three-way replay.
-\code{hexagon_bounds.py} prices the paths in
-Section~\ref{sec:through} and \code{weighted_bound.py} verifies
-the finite certificate of Theorem~\ref{thm:weightedstop}.
+\item Test basis changes with \code{python3 -B check_structure.py}
+(SymPy), signed coefficients for both masks through order nine with
+\code{structured_cubes.py} and 48 shuffled, rescaled lists with
+\code{measurement_inverse.py}.
+\item \code{order_three_cubature.py} checks tetrahedral contractions and
+restricted ranks. \code{python3 -B order_three_dictionary.py --discover}
+checks the integer certificate and solves the LP with SciPy. Omit
+\code{--discover} for the exact check alone. \code{scan_inverse.py}
+checks projected moments and collisions on 27 atoms.
+\item In the parent directory run \code{check_cuda_schedule.py},
+\code{check_cuda_trials.py} and \code{check_cuda_scaling.py} with NumPy
+for maps, source hashes and the sweep. In \code{networks/}, use
+\code{verify.py} for the 38 records in \code{results/} (Section~\ref{sec:protocol}).
+\item Use \code{pair_report.py} (424 paired rounds),
+\code{check_masked_pairs.py} (masked controls),
+\code{repeat-hs2/check_repeat.py} (200 repeats) and
+\code{check_cuda_replay.py} (three-way replay). For Section~\ref{sec:through}
+and Theorem~\ref{thm:weightedstop} run \code{hexagon_bounds.py}
+and \code{weighted_bound.py} respectively.
 \item Run \code{mask_tradeoffs.py} for the exact packing and
 coefficient costs, and \code{triangle.py} for the identity over
 $\mathbb Q(\sqrt3)$. Run \code{check_blocks.py}, \code{confirm_thirteen.py},

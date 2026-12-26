@@ -1,6 +1,6 @@
 # Fusing dense point products with their first projection
 
-[Paper, page 84](../../../../../manuscript/harmonic.pdf#page=84) ·
+[Paper, §20.21](../../../../../manuscript/harmonic.pdf#page=79) ·
 [Paired results](prefix.csv) · [Stage times](prefix-stages.csv) ·
 [16,384 record](prefix-16384.json) · [20,480 record](prefix-20480.json) ·
 [All orders](../../../orders/all-orders.html)

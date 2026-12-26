@@ -14,7 +14,7 @@ preserves all output bytes and the original map and leaf choices.
 
 [Paired times](bridge/grid/leaf10/prefix.csv) ·
 [Separate stage timings](bridge/grid/leaf10/prefix-stages.csv) ·
-[Reproduce the dense comparisons](repro/README.md#reproduce-the-dense-comparison-on-page-84)
+[Reproduce the dense comparisons](repro/README.md#reproduce-the-dense-comparison-in-section-2021)
 
 ## The selected weighted grid on two sparse inputs
 

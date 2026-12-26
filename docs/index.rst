@@ -118,7 +118,7 @@ At 20,480 the A6000 saved 4.04% against this same path control.
 Download the papers
 -------------------
 
-* :download:`From continuous potentials to matrix multiplication (94 pages) <../manuscript/harmonic.pdf>`
+* :download:`From continuous potentials to matrix multiplication (87 pages) <../manuscript/harmonic.pdf>`
   develops the graph recovery method and compares the resulting circuits
   with library calls and other block algorithms.
 * :download:`A Tensor–Torsor Approach to Matrix Multiplication <../manuscript/labels.pdf>`
