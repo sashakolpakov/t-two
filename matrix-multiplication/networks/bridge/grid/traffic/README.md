@@ -2,6 +2,10 @@
 
 [Paper, §§20.17–20.20](../../../../../manuscript/harmonic.pdf#page=75) · [Interactive comparison](../../../orders/all-orders.html) · [Measurements](observations.csv) · [Calibration](scores.csv) · [Predictions](predictions.csv) · [M5 counter probe](../m5/traffic/README.md)
 
+The [fresh-seed check](../leaf10/confirmation.md) uses the same tiled
+kernel on three new input pairs and permutations of this cycle. It
+keeps all 24 paired rounds separate from the calibration fit.
+
 [Cache tiling](#cache-tiling-on-the-same-cycle) raised the [shared projection](#shared-projection-on-the-cycle) saving against fused depth eight from **8.76% to 32.69%**. The original calibration below uses only the earlier schedules. Both follow-up tests keep the fit fixed.
 
 ## Is the cycle limited by arithmetic or data movement?

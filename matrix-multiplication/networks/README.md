@@ -4,6 +4,15 @@
 
 [Measurements by order](orders/all-orders.html) · [Timing CSV](orders/timings.csv) · [Block-sparse costs](orders/cycle-costs.csv) · [Count derivation and coverage](orders/README.md)
 
+## Confirmation against both controls
+
+[Three fresh seeds per order](bridge/grid/leaf10/confirmation.md) test the
+grouped dense and tiled sparse grids against fused Strassen, then against
+direct multiplication in a separate pair, alternating the order of the
+two comparisons. The [complete record](bridge/grid/leaf10/confirm-rounds.csv)
+includes 72 matched rounds. Run [the confirmation suite](repro/README.md#confirm-both-baselines-on-fresh-inputs)
+locally or via SSH.
+
 ## The two largest dense products
 
 [Keeping the leaf products on chip](bridge/grid/leaf10/README.md)

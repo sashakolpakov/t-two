@@ -25,6 +25,9 @@ def files():
     # Fail before replacing the archive if a required prefix record is absent.
     paths.update(GRID/'leaf10'/name for name in ('check.py','prefix.csv','prefix-stages.csv',
                  'prefix-16384.json','prefix-20480.json'))
+    paths.update(GRID/'leaf10'/name for name in (
+        'confirm.py','confirm_cycle.py','confirmation.py','confirm.csv','confirm-seeds.csv',
+        'confirm-rounds.csv','confirm-16384.json','confirm-20480.json','confirm-32768.json'))
     yield '__main__.py',HERE/'entry.py'
     for p in sorted(paths):
         yield p.relative_to(BASE).as_posix(),p

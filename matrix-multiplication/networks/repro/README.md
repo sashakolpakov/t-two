@@ -2,6 +2,27 @@
 
 Copy [t-two-repro.pyz](../t-two-repro.pyz) to a writable directory. This single file contains the CUDA and Metal programs, inputs described by seeds, archived measurements, counters and checks. Use Python 3.11 or newer with assertions enabled. Run each example from the directory containing the file. Each output path must be new.
 
+## Confirm both baselines on fresh inputs
+
+Use `cuda --suite confirm` to compare the grid **separately** with fused Strassen and with direct multiplication. Orders 16384 and 20480 use the original grouped dense kernels. Order 32768 uses the tiled cycle with 2048-wide blocks. The three seeds 64001, 64002 and 64003 were held out from tuning. Each control gets four reversed-order balanced rounds per seed. The sparse inputs also change the row, inner and column permutations while keeping the same support family.
+
+~~~sh
+python3 -B -S t-two-repro.pyz verify --output archived
+python3 -B -S t-two-repro.pyz cuda --suite confirm --dry-run
+python3 -B t-two-repro.pyz cuda --suite confirm --orders 16384 --gpu 0 --output test-dense
+python3 -B t-two-repro.pyz cuda --suite confirm --orders 20480 --gpu 1 --ssh user@host --remote-dir t-two --output test-large
+python3 -B t-two-repro.pyz cuda --suite confirm --orders 32768 --gpu 0 --output test-cycle
+python3 -B -S archived/selected-grids.pyz --check confirm --orders 32768 --results test-cycle
+~~~
+
+Run `python3 -B t-two-repro.pyz inputs` to check all 18 input hashes with NumPy on the CPU. Add `--ssh user@host --remote-dir t-two` to check the intended GPU host. Allow space in host memory for one 1,600 MiB array. For seed 64001 we observed a one-step FP32 difference between M5 macOS and x86-64 Linux at index 1,717,586 despite matching NumPy 2.4.4 versions. Live confirmation checks the first 8 MiB before planning and all hashes before accepting a replay. The offline `verify` command and Metal experiments run independently of this check.
+
+The live results have the same format as `archived/selected/confirm*.csv` and `confirm-*.json`. Omit `--orders` for all three on one GPU. Match the order list when rechecking a subset. Inputs and output digests must match exactly. Changes of device, cuBLAS or random generator can prevent bitwise replay even when the FP64 tolerance is met. Timings can vary. Each live invocation needs a fresh output directory. For SSH, one invocation per order lets completed results survive a failure at another order.
+
+The dense tests need a 48 GiB GPU, at least 64 GiB of available host RAM and 7 GiB of free space for the map bank. The largest dense kernel requests 81,600 bytes of dynamic shared memory per block. The cycle needs 70,848 bytes per block. Its grid workspace includes both sets of retained tables (29.51 GiB total). Input, output, validation and library storage are additional.
+
+[Protocol and results](../bridge/grid/leaf10/confirmation.md) · [By input](../bridge/grid/leaf10/confirm-seeds.csv) · [By round](../bridge/grid/leaf10/confirm-rounds.csv)
+
 ## Reproduce the dense comparison in Section 20.21
 
 The [prefix experiments](../bridge/grid/leaf10/README.md) compare the
@@ -60,7 +81,9 @@ This uses only the standard library. Omit `--output tables` for a console check.
 
 | Output | What to compare |
 |---|---|
-| `selected/` | Checked tables for 36 selected-grid comparisons, the two dense stage studies and records, calibration tables and raw event and counter files for the two cycle follow-ups |
+| `selected-ssh/` | Original tiled-cycle SSH repeat checked against the first run, with separate times and stage diagnostics |
+| `selected/confirm.csv`, `confirm-seeds.csv`, `confirm-rounds.csv` | Pooled results, seed breakdown and all 72 fresh-input rounds |
+| `selected/` | Checked tables for 42 selected-grid comparisons, the two dense stage studies and records, calibration tables and raw event and counter files for the two cycle follow-ups |
 | `selected-grids.pyz` | Standalone copy of the embedded runner for new trials, counter replay or checking separate records |
 | `counts.csv` | Map coefficients per position, additions, subtractions, nonunit scales, classical dot products and total savings against HS2 |
 | `weighted-bound.json` | Separate finite certificate for the 24.73% weighted-grid theorem |
@@ -123,5 +146,6 @@ python3 -B -S bridge/bundle.py --write
 python3 -B -S bridge/test_package.py
 python3 -B repro/build.py --force
 python3 -B repro/build.py --check
+python3 -B -S repro/test_release.py
 shasum -a 256 -c t-two-repro.pyz.sha256
 ```

@@ -643,6 +643,8 @@ GPU,,,25.26064602,,Dense,A6000,15360,GG,D2,HS2,"Crossover, card 1",8.21554575,16
 GPU,1,16384,29.33041481,,Carrier sweep,A6000,16384,GG,First-digit bands · weighted t=32,Fused signed 11,§16 · m=5 · leaf 8,20.19650451,8,8,3764.13635254,4716.74414062,bridge/grid/pairedfusion-16384.json
 GPU,1,16384,29.33041481,,Carrier sweep,A6000,16384,GG,First-digit bands · weighted t=32,Original signed 11,§16 · m=5 · leaf 8,54.25389497,8,8,3763.60083008,8226.03759766,bridge/grid/higher-16384.json
 GPU,1,16384,29.33041481,,Carrier sweep,A6000,16384,GG,Prefix tiles · weighted t=32,Fused signed 11,§16 · m=5 · leaf 8,60.63680039,8,8,1856.56567383,4716.13891602,bridge/grid/leaf10/prefix-16384.json
+GPU,1,16384,29.33041481,,Fresh seeds,A6000,16384,GG,Prefix tiles · weighted t=32 (§16),Fused Strassen 11,Fresh seeds,60.88092961,12,12,1844.58239746,4716.26123047,bridge/grid/leaf10/confirm-16384.json
+GPU,1,16384,78.66117979,,Fresh seeds,A6000,16384,GG,Prefix tiles · weighted t=32 (§16),cuBLAS,Fresh seeds,-412.19189604,12,0,1843.1907959,360.11776733,bridge/grid/leaf10/confirm-16384.json
 GPU,16,1024,12.397729,,Block sparse,A6000,16384,SS,Cyclic 1 NN,Direct paths,Layout study,-12.3111,16,0,7.4399,6.7133,sparse/compact/cyclic.json
 GPU,16,1024,12.397729,,Block sparse,A6000,16384,SS,Cyclic 1 TN,Direct paths,Layout study,-12.216,16,0,7.5412,6.7441,sparse/compact/cyclic.json
 GPU,16,1024,12.397729,,Block sparse,A6000,16384,SS,Cyclic 1 TN,Direct six NN,Layout study,4.6866,16,16,7.2806,7.637,sparse/compact/controls-small.json
@@ -680,6 +682,8 @@ GPU,1,20480,28.35568451,,Carrier sweep,A6000,20480,GG,First-digit bands · weigh
 GPU,1,20480,28.35568451,,Carrier sweep,A6000,20480,GG,First-digit bands · weighted t=32,Original signed 11,§16 · m=5 · leaf 10,52.01205054,8,8,7046.95947266,14683.76269531,bridge/grid/higher-20480.json
 GPU,,,,,Dense,A6000,20480,GG,Fused D2,HS2,Two-method,6.623962,16,16,588.050415,631.474152,paired-products.csv
 GPU,1,20480,28.35568451,,Carrier sweep,A6000,20480,GG,Prefix tiles · weighted t=32,Fused signed 11,§16 · m=5 · leaf 10,57.31504749,8,8,3268.06628418,7657.03369141,bridge/grid/leaf10/prefix-20480.json
+GPU,1,20480,28.35568451,,Fresh seeds,A6000,20480,GG,Prefix tiles · weighted t=32 (§16),Fused Strassen 11,Fresh seeds,57.26669861,12,12,3272.81408691,7659.33105469,bridge/grid/leaf10/confirm-20480.json
+GPU,1,20480,79.39513437,,Fresh seeds,A6000,20480,GG,Prefix tiles · weighted t=32 (§16),cuBLAS,Fresh seeds,-330.28450548,12,0,3268.38171387,759.46340942,bridge/grid/leaf10/confirm-20480.json
 GPU,,,8.89664975,,Masks,A6000,20480,TG,Signed circuit,Admissible paths,Two-method,5.818367,16,16,254.629379,270.073868,paired-products.csv
 GPU,,,61.95467288,,Masks,A6000,20480,TG,Signed circuit,HS2,Repeat,59.653968,16,16,254.717445,630.724091,repeat-hs2/summary.csv
 GPU,,,61.95467288,,Masks,A6000,20480,TG,Signed circuit,HS2,Two-method,59.577826,16,16,255.044609,632.858124,paired-products.csv
@@ -700,6 +704,8 @@ GPU,,,,,Dense,A6000,30720,GG,D2,cuBLAS,"Three-way original, card 1",31.42141108,
 GPU,16,2048,69.98699054,,Carrier sweep,A6000,32768,SS,Cache-tiled · weighted t=16,Direct paths,§20.10 · m=3 · leaf 4 · cache tiling,-604.73920816,8,0,357.94892883,50.99367905,bridge/grid/traffic/tiled-events.json
 GPU,16,2048,25.97149005,,Carrier sweep,A6000,32768,SS,Cache-tiled · weighted t=16,Fused signed 8,§20.10 · m=3 · leaf 4 · cache tiling,32.68737647,8,8,356.61619568,529.72647095,bridge/grid/traffic/tiled-events.json
 GPU,16,2048,0.0,,Carrier sweep,A6000,32768,SS,Cache-tiled · weighted t=16,Shared projection · weighted t=16,§20.10 · m=3 · leaf 4 · cache tiling,25.99723718,8,8,357.43283081,482.772995,bridge/grid/traffic/tiled-events.json
+GPU,16,2048,69.98699054,,Fresh seeds,A6000,32768,SS,Cache-tiled · weighted t=16 (§20.10),Direct paths,Fresh seeds,-618.96803483,12,0,357.08261108,49.58310318,bridge/grid/leaf10/confirm-32768.json
+GPU,16,2048,25.97149005,,Fresh seeds,A6000,32768,SS,Cache-tiled · weighted t=16 (§20.10),Fused Strassen 8,Fresh seeds,32.88431976,12,12,355.5763092,529.71783447,bridge/grid/leaf10/confirm-32768.json
 GPU,16,2048,12.448874,,Block sparse,A6000,32768,SS,Cyclic 1 NN,Direct paths,Layout study,9.4416,16,16,48.0123,53.1261,sparse/compact/cyclic.json
 GPU,16,2048,12.448874,,Block sparse,A6000,32768,SS,Cyclic 1 TN,Direct paths,Layout study,10.6091,16,16,47.4373,52.801,sparse/compact/cyclic.json
 GPU,16,2048,12.448874,,Block sparse,A6000,32768,SS,Cyclic 1 TN,Direct preordered NN,Free layout test,-5.6246,16,0,47.0902,44.523,sparse/compact/controls.json

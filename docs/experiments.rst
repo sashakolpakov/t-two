@@ -587,10 +587,12 @@ The :download:`CUDA schedule comparisons <../matrix-multiplication/networks/brid
 give each side a chance to reuse intermediate results on chip. The
 weighted join forms both operands in registers. On the cycle it keeps
 the unfinished diagonal sums until the adjacent path arrives. At
-width 2,048 the grid now saves 3.66% of GPU time on one block and
-3.34% on the cycle against the original eight-level code. Fusing
-the final signed split too changes these savings to −71.94% and
-−90.33%. Direct evaluation wins by a wide margin on both supports.
+width 2,048 the grid saves 3.66% of GPU time on one block and
+3.34% on the cycle against the original eight-level code. The fused
+signed implementation keeps the final split on chip and can regroup
+the preceding passes. In separate pairs against that implementation,
+the savings were −71.94% and −90.33%. Direct evaluation wins by a
+wide margin on both supports.
 The :download:`source counts <../matrix-multiplication/networks/bridge/grid/access.csv>` track
 FP32 data array references separately from arithmetic. On the cycle
 the grid references 1.99 times as many bytes as the fused tree.
@@ -628,11 +630,12 @@ addresses occur for that input and suffix within a batch.
 The implementation also groups input and output rows with common
 sources and keeps private recovery values in registers.
 All outputs matched the previous grid bit for bit on both seeds.
-The first seed also served for tuning.
+Each control ran in its own comparison, with four balanced rounds
+on seed 20261222, used for tuning, and four on seed 20261223.
 
 .. tiled-results::
 
-Each row has eight paired rounds. The two times are medians of
+The two times in each row are separate medians of
 resident FP32 products, including the input maps and output recovery.
 The saving is the median of the eight within-round percentages.
 The range shows the smallest and largest of those percentages.
@@ -649,10 +652,10 @@ Dense orders and the M5 trial
 
 At each of six dense orders from 8,192 through 20,480 the selector
 chooses a single grid of digit length 32 and weight 5. Streaming by
-the first digit keeps the same weighted circuit in both pairs. At
-10,240 it saved 21.69% against the original ten-level implementation
-and took 50.84% longer against the fused implementation. No change to
-the tree or to the 28.35% arithmetic saving accounts for this reversal.
+the first digit keeps the same weighted circuit in both pairs. In this
+sweep the grid at 10,240 saved 21.69% against the original ten-level
+implementation and took 50.84% longer against the fused implementation.
+The arithmetic tree and the 28.35% operation saving stayed fixed.
 At 16,384 the grid used 29.33% fewer operations and beat both
 implementations of the eleven-level signed tree. It saved 54.25%
 against the original and 20.20% against the fused version, winning
@@ -702,27 +705,92 @@ for 36.92% of logical FP32 traffic.
      - 2641.86
      - 2330.43
 
-These :download:`stage medians <../matrix-multiplication/networks/bridge/grid/leaf10/prefix-stages.csv>`
-use two separate instrumented calls per schedule on the tuning seed.
-In the :download:`full paired timings <../matrix-multiplication/networks/bridge/grid/leaf10/prefix.csv>`
-the grid saved **60.64% at 16,384** and **57.32% at 20,480** against
-the same fused depth-eleven Strassen implementation. Both methods
-matched the original output hashes on each seed. These results
-cover the two largest orders in the sweep and leave the earlier
-small-order measurements unchanged. Use :ref:`the package <single-file>`
-with ``cuda --suite prefix`` to repeat the experiment.
+The :download:`stage medians <../matrix-multiplication/networks/bridge/grid/leaf10/prefix-stages.csv>`
+use two instrumented calls per schedule on the tuning input. The
+first change combines fusion, vector loads and a new arrangement of
+CUDA threads. Only the last two columns hold the kernel fixed and
+vary the prefix order. The :ref:`hardware counters <traffic-calibration>`
+cover the earlier dense implementation.
+
+The :download:`whole-product pairs <../matrix-multiplication/networks/bridge/grid/leaf10/prefix.csv>`
+compare the grouped grid with fused depth-eleven Strassen on resident
+FP32 inputs. Timing includes both input maps and output recovery.
+Plan construction, stage diagnostics and FP64 checks ran separately.
+Each order used four balanced rounds on the tuning seed 20261222 and
+four on 20261223. The grid won all eight rounds at each order.
+Median paired GPU savings were **60.64% at 16,384** and **57.32% at
+20,480**. On the second seed alone it saved 60.52% and 57.29%.
+
+Each method reproduced its own output hashes from the original sweep.
+At 20,480 the largest relative Frobenius errors across the two inputs
+were :math:`5.62\times10^{-6}` for the grid and :math:`1.54\times10^{-4}`
+for Strassen. These pairs compare the grid with the arithmetic-minimizing
+tree. They contain no direct cuBLAS timings. The earlier sweep used a
+different grid implementation at the smaller orders. Use :ref:`the
+package <single-file>` with ``cuda --suite prefix`` to repeat the pairs.
+
+.. _fresh-grid:
+
+Confirmation on three fresh inputs
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+After fixing the grids and the fused controls, we changed the input
+seeds and exchanged the two cards between the dense orders. Card 0
+also ran the 16-group sparse cycle. Each row compares two methods on
+identical FP32 arrays. The dense direct call is cuBLAS. Direct paths
+multiply only admissible block pairs on the sparse cycle. Each control
+gets its own paired grid times.
+
+.. confirmation-results::
+
+Each error column gives the maximum relative Frobenius error against
+a full FP64 reference over the inputs shown. Times are separate medians.
+The operation column counts scalar products, additions, subtractions
+and scales in each circuit. Time saved uses within-round ratios, so
+dividing the time columns can give a slightly different answer. Negative values mean
+the grid was slower. Switch to wall time to include host submission
+and synchronization. Neither clock includes setup or validation.
+
+The inputs use seeds 64001, 64002 and 64003. At 32,768 these also
+change three index permutations while preserving the same cycle
+geometry. Each seed supplies two pairs of rounds in reversed order.
+The first and third seeds start with the Strassen comparison, and
+the middle seed starts with the direct comparison. Repeated rounds
+measure timing variation on a fixed input. The same three seeds
+generate overlapping streams across orders. Treat each order
+separately. Three inputs per order limit what we can infer about
+other matrices and hardware.
+
+* Download the :download:`six summaries <../matrix-multiplication/networks/bridge/grid/leaf10/confirm.csv>`,
+  :download:`results by input <../matrix-multiplication/networks/bridge/grid/leaf10/confirm-seeds.csv>` and
+  :download:`72 individual rounds <../matrix-multiplication/networks/bridge/grid/leaf10/confirm-rounds.csv>`.
+* Inspect the records for :download:`16,384 <../matrix-multiplication/networks/bridge/grid/leaf10/confirm-16384.json>`,
+  :download:`20,480 <../matrix-multiplication/networks/bridge/grid/leaf10/confirm-20480.json>` and
+  :download:`32,768 <../matrix-multiplication/networks/bridge/grid/leaf10/confirm-32768.json>`.
+* Read the `setup times, memory and execution-order checks <https://github.com/sashakolpakov/t-two/blob/main/matrix-multiplication/networks/bridge/grid/leaf10/confirmation.md>`__.
+* :ref:`Verify or repeat the trials <single-file>` with the standalone package.
+
+For exact CUDA replay run ``python3 -B t-two-repro.pyz inputs`` on
+the intended host. This CPU test regenerates all 18 input hashes.
+At seed 64001, the two NumPy 2.4.4 installations on arm64 macOS and
+x86-64 Linux first differed by one FP32 step at index 1,717,586.
+Offline verification needs no NumPy. The Metal results have their
+own input and output checks.
 
 Running the selected grids
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The :download:`portable selected-grid package <../matrix-multiplication/networks/bridge/selected-grids.pyz>`
-contains all 36 selected-grid comparisons. Use ``python3 -B -S selected-grids.pyz``
+contains all 42 selected-grid comparisons. Use ``python3 -B -S selected-grids.pyz``
 to audit them offline. For a live CUDA trial the same file accepts
 ``--run dense --output new-dense`` on a local or remote host with CuPy.
 Use ``--run m5 --output new-m5`` on a Mac with NumPy and developer tools.
-For the new pairs use ``--run m5-shuffle``, ``--run joins``,
-``--run joins-cycle``, ``--run projection``, ``--run tiled`` or ``--run sweep --orders 10240 20480``
-with a fresh output directory. The full sweep uses seven orders.
+Use ``--run confirm --output new-comparisons`` for the paired confirmation or
+``--run prefix --orders 16384 20480 --output new-prefix`` for the
+grouped dense kernels. Other comparisons accept ``--run m5-shuffle``,
+``--run joins``, ``--run joins-cycle``, ``--run projection``, ``--run tiled``
+or ``--run sweep --orders 10240 20480`` with a fresh output directory.
+The full sweep uses seven orders.
 
 Run these offline checks from ``matrix-multiplication/networks/`` in
 the checkout. The last command times the selected dense grid on CUDA
@@ -736,6 +804,7 @@ with CuPy and NumPy. Use a fresh directory for each run.
    python3 -B -S bridge/grid/m5/audit_w16.py
    python3 -B -S bridge/grid/m5/audit_shuffle.py
    python3 -B -S bridge/grid/sweep.py
+   python3 -B -S bridge/grid/leaf10/check.py
    python3 -B -S bridge/grid/access.py
    python3 -B -S bridge/grid/stages.py
    python3 -B bridge/grid/replay.py --run dense --output new-dense

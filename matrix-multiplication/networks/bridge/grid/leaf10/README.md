@@ -5,6 +5,10 @@
 [16,384 record](prefix-16384.json) · [20,480 record](prefix-20480.json) ·
 [All orders](../../../orders/all-orders.html)
 
+The [fresh-input confirmation](confirmation.md) keeps these programs fixed
+and adds a direct cuBLAS pair on each of three new seeds. It reports
+both controls separately from the tuning-session results below.
+
 ## Where the time went
 
 In the [original sweep](../sweep.md) the arithmetic savings over the

@@ -2,7 +2,7 @@ From continuous potentials to matrix multiplication
 ===================================================
 
 :download:`Read the 87-page companion paper <../manuscript/harmonic.pdf>`
-· :download:`Inspect the 26 two-method comparisons offline <../matrix-multiplication/networks/paired-products.html>`
+· :download:`Inspect the original 26 two-method comparisons offline <../matrix-multiplication/networks/paired-products.html>`
 · :ref:`Reproduce the GPU comparisons <single-file>`
 · :download:`Explore the weights <../matrix-multiplication/networks/explore.html>`
 
@@ -145,9 +145,12 @@ selected cubes. Testing the combined bound requires the weighted inner grids.
 At dense order 10,240 the :ref:`selected grid <selected-grids>`
 reproduced the finite selector's bill of 505,508,808,975 operations
 and saved 24.79% of GPU time against the original ten-level signed
-implementation on the A6000. The :ref:`paired schedule tests <carrier-sweep>`
-give both sides an opportunity to fuse the leaf kernels. The fused
-signed control won all eight rounds at this order.
+implementation on the A6000. In the :ref:`subsequent sweep <carrier-sweep>`
+the grid streamed its work by the first digit. At this order it saved
+21.69% against the original signed implementation and lost all eight
+rounds against the fused signed implementation. Both signed programs
+use the same arithmetic tree.
+
 For an unmasked order of 40,960 one can apply the
 :doc:`rank-48 outer step <reference/circuit>` to 48 weighted products
 of side 10,240. The count includes 410 additions of blocks of that
@@ -175,6 +178,7 @@ Sharing reduces the count to 329,936,104,704, a 12.86% saving.
 Storing all three FP32 arrays at once would take 213.42 GiB.
 The :download:`offline report <../matrix-multiplication/networks/orders/all-orders.html>`
 lets you change the arithmetic comparison. For execution time, see
+:ref:`the confirmation on new inputs <fresh-grid>`,
 :ref:`the three cycle controls <tiled-cycle>`. The :ref:`selected CUDA runs
 <selected-grids>` execute the weighted grid at this width. Streaming
 keeps its workspace to 28.71 GiB. Widths above 2,048 in the uncut-grid
@@ -204,11 +208,14 @@ to 355.35 GiB and moves this threshold to 3.630. The arithmetic count
 remains unchanged. The latest DRAM comparison favors the grid at every
 nonnegative price, with 186.47 GiB against 334.62 GiB for the tree.
 
-The dense grid uses the same principle at orders 16,384 and 20,480.
-The :ref:`dense stage comparison <dense-prefix>` separates fusion
-from the further gain due to grouping nearby inputs. The calculated
-36.92% drop concerns logical FP32 references. The paired measurements
-show 60.64% and 57.32% saved against fused depth eleven.
+At dense orders 16,384 and 20,480, keeping each product on chip through
+its first projection removes 36.92% of logical FP32 traffic. This is
+a count of array references. The :ref:`dense stage measurements
+<dense-prefix>` combine fusion, vector loads and a change in how CUDA
+threads divide the work. Reordering the same fused kernel's prefixes
+then isolates the effect of grouping nearby inputs. In separate
+whole-product pairs the grouped grid saved 60.64% and 57.32% of GPU
+time against fused depth-eleven Strassen.
 
 .. _block-results:
 

@@ -7,6 +7,20 @@
 [53-page technical reference](manuscript/balanced-products.pdf) ·
 [Reproduce the experiments](REPRODUCING.md)
 
+## Independent checks of the grouped and tiled schedules
+
+The [new trials](matrix-multiplication/networks/bridge/grid/leaf10/confirmation.md)
+keep the two dense grid selections, sparse support family and fused tree
+depths fixed. After tuning we changed both the seeds and the card per order.
+At 16,384, 20,480 and 32,768, respectively, the grid saved 60.88%,
+57.27% and 32.88% against the deep fused trees. In separate
+rounds on identical inputs it took 5.12×, 4.30× and
+7.19× the direct time. The direct comparisons include direct
+cuBLAS at two dense orders and a path-based sparse program. These
+data are outside the original sweep, the hardware fit and the paper's
+tables. The arithmetic reference is selected by operation count. The
+tests do not optimize the Strassen stopping depth for time.
+
 ## A Tensor–Torsor Approach to Matrix Multiplication
 
 [Hexagon 2612.05811v3](https://hexagonmath.org/2612.05811v3) is the

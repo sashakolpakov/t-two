@@ -11,6 +11,9 @@ from zipfile import ZipFile
 
 
 PREFIX_ORDERS = (16384, 20480)
+CONFIRM_ORDERS = (*PREFIX_ORDERS, 32768)
+SUITES = {'prefix': ('leaf10/check.py', PREFIX_ORDERS),
+          'confirm': ('leaf10/confirmation.py', CONFIRM_ORDERS)}
 CYCLES = {'projection': ('cycle', 'traffic/project_cycle.py', 'traffic/check_cycle.py'),
           'tiled': ('tiled', 'traffic/tiled_cycle.py', 'traffic/tiled_check.py')}
 
@@ -28,25 +31,34 @@ def export(grid,output):
             shutil.copyfile(path,output/path.name)
     for name in ('prefix.csv', 'prefix-stages.csv', *(f'prefix-{n}.json' for n in PREFIX_ORDERS)):
         shutil.copyfile(grid/'leaf10'/name,output/name)
+    for name in ('confirm.csv', 'confirm-seeds.csv', 'confirm-rounds.csv',
+                 *(f'confirm-{n}.json' for n in CONFIRM_ORDERS)):
+        shutil.copyfile(grid/'leaf10'/name, output/name)
     print('Exported checked tables and records to',output)
 
 
 def main():
     p=argparse.ArgumentParser(description=__doc__,allow_abbrev=False)
     action=p.add_mutually_exclusive_group()
-    action.add_argument('--check',choices=CYCLES,help='verify a separate timing run offline')
+    action.add_argument('--inputs',action='store_true',help='regenerate confirmation inputs with NumPy on CPU')
+    action.add_argument('--check',choices=(*CYCLES,*SUITES),help='verify a separate timing run offline')
+    p.add_argument('--results', type=Path, help='existing directory for --check prefix or --check confirm')
     action.add_argument('--run',choices=['single','cycle','dense','m5','sweep','joins','joins-cycle','m5-shuffle','stages','traffic','m5-probe',
-                                    'projection','projection-traffic','tiled','tiled-traffic','prefix'])
+                                    'projection','projection-traffic','tiled','tiled-traffic',*SUITES])
     sweep_orders=(2048,8192,10240,12288,14336,16384,20480)
     p.add_argument('--orders',type=int,nargs='+',choices=(*sweep_orders,32768),
-                   help='subset of sweep, traffic or prefix orders (prefix uses 16384 and 20480)')
+                   help='subset of sweep, traffic, prefix or confirmation orders')
     p.add_argument('--output',type=Path,help='new directory for verified tables or a live run')
     p.add_argument('--card',type=int,default=0,help='CUDA device index')
     p.add_argument('--events',type=Path,help='timing JSON for --check or a live cycle counter replay')
     p.add_argument('--counters',type=Path,help='optional counter JSON for --check')
     args=p.parse_args()
     profile=args.run in ('projection-traffic','tiled-traffic')
-    if bool(args.events)!=bool(args.check or profile) or args.counters and not args.check:
+    if args.inputs and (args.output or args.orders or args.card):
+        p.error('Use --inputs alone to check every confirmation input on CPU')
+    if bool(args.results) != (args.check in SUITES) or (args.results and args.output):
+        p.error('Check prefix and confirm with --results, without --output')
+    if bool(args.events)!=bool(args.check in CYCLES or profile) or args.counters and args.check not in CYCLES:
         p.error('Use --events with --check or a cycle counter replay, and --counters only with --check')
     if not __debug__ or sys.version_info<(3,11) or args.card<0:
         p.error('Use Python 3.11+ with assertions and a nonnegative card index')
@@ -60,11 +72,13 @@ def main():
         if str(args.card)!=str(card):
             p.error(f'Timing used card {card}. Repeat with --card {card}.')
     if args.orders:
-        allowed={'sweep': sweep_orders, 'traffic': (*sweep_orders,32768), 'prefix': PREFIX_ORDERS}
-        if args.run not in allowed or len(args.orders)!=len(set(args.orders)):
-            p.error('Use distinct orders for sweep, traffic or prefix')
-        if not set(args.orders).issubset(allowed[args.run]):
-            p.error(f'Choose {args.run} orders from {allowed[args.run]}')
+        mode = args.run or args.check
+        allowed = {'sweep': sweep_orders, 'traffic': (*sweep_orders,32768),
+                   **{name: spec[1] for name, spec in SUITES.items()}}
+        if mode not in allowed or len(args.orders)!=len(set(args.orders)):
+            p.error('Use distinct orders for sweep, traffic, prefix or confirm')
+        if not set(args.orders).issubset(allowed[mode]):
+            p.error(f'Choose {mode} orders from {allowed[mode]}')
     if args.output and (args.output.exists() or args.output.is_symlink()):
         p.error('Choose a fresh output directory')
     with TemporaryDirectory(prefix='selected-',dir=Path.cwd()) as tmp:
@@ -76,6 +90,13 @@ def main():
             proc=subprocess.run([*command,grid/script,*arguments],check=True,
                                 stdout=subprocess.PIPE if capture else None)
             return proc.stdout
+        if args.inputs:
+            launch('leaf10/confirmation.py','--inputs',live=True)
+            return
+        if args.check in SUITES:
+            script, orders = SUITES[args.check]
+            launch(script, '--check', args.results.resolve(), '--orders', *map(str, args.orders or orders))
+            return
         if args.check:
             flags=['--events',args.events]
             if args.counters:
@@ -85,6 +106,7 @@ def main():
             launch(CYCLES[args.check][2],*flags)
             return
         launch('leaf10/check.py')
+        launch('leaf10/confirmation.py')
         launch('replay.py')
         launch('test_selection.py')
         if launch('m5/audit_w16.py',capture=True)!=(grid/'m5/summary.csv').read_bytes():
@@ -100,13 +122,16 @@ def main():
         launch('traffic/check_cycle.py')
         launch('traffic/tiled_check.py')
         launch('m5/traffic/probe.py',capture=True)
-        print('Verified 36 pairs, stage profiles, A6000 traffic and the M5 probe.',flush=True)
+        print('Verified 36 original pairs, 6 fresh-seed comparisons, stage profiles, A6000 traffic and the M5 probe.',flush=True)
         if not args.run:
             if args.output:
                 export(grid,args.output)
             return
         os.environ['CUDA_VISIBLE_DEVICES']=str(args.card)
-        if args.run=='prefix':
+        if args.run=='confirm':
+            launch('leaf10/confirmation.py', '--run', args.output.resolve(), '--card', str(args.card),
+                   '--orders', *map(str, args.orders or CONFIRM_ORDERS), live=True)
+        elif args.run=='prefix':
             launch('leaf10/check.py','--run','--card',str(args.card),
                    '--orders',*map(str,args.orders or PREFIX_ORDERS),
                    '--output',args.output.resolve(),live=True)
@@ -171,4 +196,8 @@ def main():
 
 
 if __name__=='__main__':
-    main()
+    try:
+        main()
+    except subprocess.CalledProcessError as exc:
+        # The child reports its own errors, including input-stream mismatches.
+        sys.exit(exc.returncode)

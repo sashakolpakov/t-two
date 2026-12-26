@@ -89,6 +89,7 @@ def check():
         ("networks.html", "", circuits),
         ("experiments.html", "", {"gpu": pairs, "wall": pairs}),
         ("experiments.html", "cycle-", {"gpu": len(controls), "wall": len(controls)}),
+        ("experiments.html", "confirm-", {"gpu": 24, "wall": 24}),
     )
     for name, prefix, rows in tables:
         page = pages[HTML / name]
@@ -107,6 +108,9 @@ def check():
         "paired-products.csv", "cuda-crossover.html", "cuda-accuracy.html", "orders/all-orders.html",
         "t-two-repro.pyz", "t-two-repro.pyz.sha256",
         "bridge/selected-grids.pyz", "bridge/selected-grids.pyz.sha256",
+        "bridge/grid/leaf10/confirm.csv", "bridge/grid/leaf10/confirm-seeds.csv",
+        "bridge/grid/leaf10/confirm-rounds.csv", "bridge/grid/leaf10/confirm-16384.json",
+        "bridge/grid/leaf10/confirm-20480.json", "bridge/grid/leaf10/confirm-32768.json",
         "bridge/grid/leaf10/prefix.csv", "bridge/grid/leaf10/prefix-stages.csv",
         "bridge/grid/leaf10/prefix-16384.json", "bridge/grid/leaf10/prefix-20480.json",
         "bridge/grid/traffic/tiled-stages.csv", "bridge/grid/traffic/tiled-transfer.csv",

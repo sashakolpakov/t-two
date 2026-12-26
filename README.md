@@ -9,15 +9,45 @@ checks, Metal and CUDA programs, and paired GPU measurements.
 [Short paper · 20 pages](manuscript/labels.pdf) ·
 [Technical reference · 53 pages](manuscript/balanced-products.pdf) ·
 [Documentation](https://sashakolpakov.github.io/t-two/) ·
-[Compare 761 results at 38 orders offline](matrix-multiplication/networks/orders/all-orders.html) ·
-[Explore all 26 two-method comparisons offline](matrix-multiplication/networks/paired-products.html) ·
+[Compare 767 results at 38 orders offline](matrix-multiplication/networks/orders/all-orders.html) ·
+[Explore the 26 original two-method comparisons offline](matrix-multiplication/networks/paired-products.html) ·
 [Selected weighted grids](matrix-multiplication/networks/bridge/selected-grids.pyz) ·
 [Full reproduction package](matrix-multiplication/networks/t-two-repro.pyz) ·
 [Reproduction guide](REPRODUCING.md)
 
+## Confirmation on fresh inputs
+
+On two RTX A6000s, the selected weighted grids won **36 of 36 paired rounds
+against fused Strassen** at its arithmetic-minimizing depth. The grid
+lost **36 of 36 against direct multiplication**. These tests measure the
+effect of the construction and schedule relative to a specific tree.
+For latency alone, use direct cuBLAS on these dense cases and direct
+block paths on the cycle.
+
+| Product | Order | Fused Strassen ms | Grid ms | Saved vs Strassen | Direct ms | Grid ms | Grid / direct |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Dense | 16,384 | 4,716.26 | 1,844.58 | 60.88% | 360.12 | 1,843.19 | 5.12× |
+| Dense | 20,480 | 7,659.33 | 3,272.81 | 57.27% | 759.46 | 3,268.38 | 4.30× |
+| Cycle | 32,768 | 529.72 | 355.58 | 32.88% | 49.58 | 357.08 | 7.19× |
+
+Each grid column belongs to its own control. Times are separate GPU
+medians. Savings and ratios are medians of matched rounds. Each order
+uses three new inputs and four balanced rounds per input per control.
+The sparse case uses the same cycle family with new permutations.
+All calls include transforms and recovery on resident FP32 data.
+Plan construction, warm-up and validation are separate. For example,
+the shared dense plan took 311 s before serialization. Building the
+16,384 grid program on the busy host took another 368 s. The savings
+above apply to repeated calls with that work already done.
+
+[Results, numerical errors and protocol](matrix-multiplication/networks/bridge/grid/leaf10/confirmation.md) ·
+[By seed](matrix-multiplication/networks/bridge/grid/leaf10/confirm-seeds.csv) ·
+[All 72 rounds](matrix-multiplication/networks/bridge/grid/leaf10/confirm-rounds.csv) ·
+[Verify and run locally or over SSH](REPRODUCING.md#check-the-fresh-input-experiments)
+
 ## The selected grid against fused Strassen
 
-On the RTX A6000, the selected weighted grid saved **60.64% of GPU time**
+In the paper’s original RTX A6000 trials, the grid saved **60.64% of GPU time**
 at dense order 16,384 and **57.32%** at 20,480 after
 [fusing the first projection](manuscript/harmonic.pdf#page=79).
 On the [16-group sparse cycle](manuscript/harmonic.pdf#page=78)
@@ -42,7 +72,9 @@ The [original dense sweep](matrix-multiplication/networks/bridge/grid/sweep.csv)
 and [cycle trials](matrix-multiplication/networks/bridge/grid/traffic/tiled-pairs.csv)
 time resident FP32 products from input transforms through ordinary
 output recovery. Setup is excluded. Times are separate medians.
-Each saving is the median of eight paired percentages. Negative values
+Each saving is the median of eight paired percentages. The dense prefix
+and tiled-cycle studies used four rounds on each of two inputs, one of
+which was used for tuning. Negative values
 mean the grid took longer. The sparse win held in all eight rounds.
 **Direct paths were faster** on that support, taking 50.99 ms against
 357.95 ms for the grid in their own comparison.
@@ -62,11 +94,12 @@ wins. The output hashes matched the original run for every method.
 Run from the repository root with Python 3.11 or later. The first command
 uses only the standard library. It verifies both packages and exports
 the tables, including `tables/selected/prefix.csv` and `tiled-pairs.csv`.
-The remaining commands run fresh trials on a 48 GiB CUDA GPU with
+The remaining commands run the confirmation and paper trials on a 48 GiB CUDA GPU with
 NumPy and CuPy.
 
 ~~~sh
 python3 -B -S matrix-multiplication/networks/t-two-repro.pyz verify --output tables
+python3 -B matrix-multiplication/networks/t-two-repro.pyz cuda --suite confirm --output confirmation
 python3 -B matrix-multiplication/networks/t-two-repro.pyz cuda --suite prefix --orders 20480 --output dense-fresh
 python3 -B matrix-multiplication/networks/t-two-repro.pyz cuda --suite tiled --output fresh
 ~~~

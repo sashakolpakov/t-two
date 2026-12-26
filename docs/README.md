@@ -14,7 +14,8 @@ python -m http.server --bind 127.0.0.1 --directory docs/_build/html 8000
 ~~~
 
 Open [the local site](http://127.0.0.1:8000/) or jump to the
-[cycle timings by control](http://127.0.0.1:8000/experiments.html#tiled-cycle),
+[fresh-input comparisons](http://127.0.0.1:8000/experiments.html#fresh-grid),
+the [cycle timings by control](http://127.0.0.1:8000/experiments.html#tiled-cycle),
 the [two-method comparisons](http://127.0.0.1:8000/experiments.html#hexagon-masks)
 or the [original block sweep](http://127.0.0.1:8000/networks.html#block-results).
 The tables use native HTML controls. MathJax loads from a CDN.

@@ -56,6 +56,14 @@ tr:first-child td{border-top:none}
 <p id="intro"></p>
 <nav aria-label="Choose a comparison" id="nav"></nav>
 <section id="overview">
+<section id="fresh">
+<h2>How do the selected grids compare on fresh inputs?</h2>
+<p>The RTX A6000 ran the fixed dense prefix tiles and the cache-tiled sparse cycle on three new inputs per order. Each grid faced two controls in separate pairs. The fused Strassen tree minimizes arithmetic at depth eleven for dense inputs and eight for the cycle. Direct multiplication uses cuBLAS for dense inputs and only the supported paths for the cycle.</p>
+<div class="scroll"><table>
+<thead><tr><th>Order</th><th class="l">Weighted schedule</th><th class="l">Control</th><th>Ops saved</th><th>GPU time saved</th><th>Wins</th><th>Grid ms</th><th>Control ms</th></tr></thead>
+<tbody id="freshRows"></tbody></table></div>
+<p class="sub">Each row uses four balanced rounds per input, with a separate set of grid times for each control. Savings are medians of 12 paired percentages. Select <b>Fresh seeds</b> to inspect the sources or export these rows. The earlier prefix and cache-tiling trials below include a tuning input and stay separate.</p>
+</section>
 <section id="sweep" hidden>
 <h2>How does the schedule affect GPU time?</h2>
 <div id="twoControls" hidden>
@@ -79,7 +87,7 @@ tr:first-child td{border-top:none}
 <div class="scroll"><table>
 <thead><tr><th class="l">W16 schedule</th><th class="l">Control</th><th>Ops saved</th><th>GPU time saved</th><th>Wins</th><th>Grid ms</th><th>Control ms</th></tr></thead>
 <tbody id="projectionRows"></tbody><tbody id="tiledRows"></tbody></table></div>
-<p class="sub">Each comparison uses eight fresh paired rounds on the same two inputs. All three grid schedules gave identical output hashes. These trials are outside the calibration below.</p>
+<p class="sub">Each comparison uses eight paired rounds on the same two original inputs. All three grid schedules gave identical output hashes. These trials are outside the calibration below.</p>
 </section>
 <section id="traffic" hidden>
 <h2>How much data moved on the RTX A6000?</h2>
@@ -169,8 +177,10 @@ const value=x=>x==null?'—':x.toFixed(x<1?4:3);
 const time=x=>x==null?'<td>—</td>':'<td class="'+(x<0?'neg':'pos')+'">'+pc(x)+'</td>';
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const sweepRows=rows.filter(r=>r.family==='Carrier sweep');
+const study=name=>['Fresh seeds','Carrier sweep','Matched runs'].includes(name);
 const groups={
 'Overview':'',
+'Fresh seeds':'Each grid ran on seeds 64001, 64002 and 64003. Four balanced rounds per seed give 12 rounds per pair. Fused Strassen uses its arithmetic-minimizing depth. Direct controls are cuBLAS for dense products and direct paths for the cycle. Each pair has its own grid timings. Carrier sweep retains the earlier sessions.',
 'Carrier sweep':'M5 compares SIMD shuffles against original W16 and direct MPS separately. A6000 compares first-digit bands, prefix tiles, register joins, shared projection and cache tiling against the stated controls. Prefix tiles use fused signed depth eleven. Search by section, schedule or record name.',
 'Matched runs':'Search for “weighted” to see the measured grids or enter a section number to isolate its tests. The other rows are one-level controls on dense inputs (q = 1) and the sparse cycle (q = 16). Independent repeats the signed maps for each path. Shared transforms each input block once and recovers each output once. The number after Signed gives the depth.',
 'Block sparse':'GPU times. Depth and layout tests use distinct sessions. A free layout gives direct multiplication preordered inputs and accepts its output permutation. The paid comparison starts and finishes in the same order as the signed method.',
@@ -206,6 +216,7 @@ function weightedTable(records){
   '<td>'+r.wins+'/'+r.rounds+'</td><td>'+value(r.candidate_ms)+'</td><td>'+value(r.control_ms)+'</td></tr>').join('');
 }
 el('measured').innerHTML=weightedTable(rows.filter(r=>r.family==='Matched runs' && r.candidate.startsWith('Weighted grid ')));
+el('freshRows').innerHTML=weightedTable(rows.filter(r=>r.family==='Fresh seeds'));
 function compareControls(){
  const series=sweepRows.filter(r=>r.control.startsWith('Original signed')).map(a=>
   [a,sweepRows.find(b=>b.n===a.n&&b.candidate===a.candidate&&b.control===a.control.replace('Original','Fused'))]
@@ -288,7 +299,7 @@ function view(name,fromOverview=false){
  el('overview').hidden=name!=='Overview';el('observations').hidden=name==='Overview';
  if(name==='Overview')return;
  el('heading').textContent=name;
- el('key').textContent=(name==='Matched runs'||name==='Carrier sweep'?'':name==='All records'?'The weighted tests identify the selection by manuscript section. ':'These comparisons serve as controls for the weighted study. ')+groups[name];
+ el('key').textContent=(study(name)?'':name==='All records'?'The weighted tests identify the selection by manuscript section. ':'These comparisons serve as controls for the weighted study. ')+groups[name];
  base=rows.filter(r=>name==='All records'||r.family===name);
  if(fromOverview){
   base=base.filter(sweepFilter);
@@ -308,7 +319,7 @@ function render(){
  selected=base.filter(r=>match('device',r.device)&&match('order',r.n)&&match('product',r.product)&&
  [r.candidate,r.control,r.session,r.family,r.source,r.clock,r.side].join(' ').toLowerCase().includes(query));
  el('summary').textContent=selected.length+' comparisons · '+new Set(selected.map(r=>r.n)).size+' orders';
- el('list').innerHTML=selected.map(r=>'<tr><td>'+fmt(r.n)+'<small>'+r.device+' · '+r.product+'</small></td>'+time(r.pct)+'<td>'+r.wins+'/'+r.rounds+'</td><td class="l">'+esc(r.candidate)+(r.side?'<small>Block '+fmt(r.side)+' · q = '+r.q+'</small>':'')+'</td><td class="l">'+esc(r.control)+'</td><td>'+value(r.candidate_ms)+'</td><td>'+value(r.control_ms)+'</td><td>'+(r.ops==null?'—':pc(r.ops))+'</td><td class="l">'+esc(r.session)+'<small>'+(r.family==='Matched runs'||r.family==='Carrier sweep'?'':'Control · ')+r.clock+(r.calls?' · '+r.calls+' product'+(r.calls===1?'':'s'):'')+'</small></td><td class="l">'+esc(r.source)+'</td></tr>').join('');
+ el('list').innerHTML=selected.map(r=>'<tr><td>'+fmt(r.n)+'<small>'+r.device+' · '+r.product+'</small></td>'+time(r.pct)+'<td>'+r.wins+'/'+r.rounds+'</td><td class="l">'+esc(r.candidate)+(r.side?'<small>Block '+fmt(r.side)+' · q = '+r.q+'</small>':'')+'</td><td class="l">'+esc(r.control)+'</td><td>'+value(r.candidate_ms)+'</td><td>'+value(r.control_ms)+'</td><td>'+(r.ops==null?'—':pc(r.ops))+'</td><td class="l">'+esc(r.session)+'<small>'+(study(r.family)?'':'Control · ')+r.clock+(r.calls?' · '+r.calls+' product'+(r.calls===1?'':'s'):'')+'</small></td><td class="l">'+esc(r.source)+'</td></tr>').join('');
  el('list').closest('.scroll').scrollTop=0;
 }
 el('openSweep').onclick=()=>view('Carrier sweep',true);

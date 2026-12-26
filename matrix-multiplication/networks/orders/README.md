@@ -2,12 +2,13 @@
 
 [Interactive offline report](all-orders.html) · [Timings](timings.csv) · [Operation counts for the cycle](cycle-costs.csv) · [Sparse comparisons, §§20.6–20.11](../../../manuscript/harmonic.pdf#page=66) · [Selected grids, §§20.12–20.21](../../../manuscript/harmonic.pdf#page=71)
 
-The report covers 761 comparisons at 38 matrix orders from 192 through 98,304. The 30 comparisons in **Carrier sweep** combine the [initial 22](../bridge/grid/sweep.md), two dense [prefix tile trials](../bridge/grid/leaf10/prefix.csv) and three pairs each for [shared projection](../bridge/grid/traffic/cycle-events.json) and [cache tiling](../bridge/grid/traffic/tiled-events.json) on the sparse cycle. Select **All records** to search by device, order, product, session, method or source. The download button exports the selected rows. Some comparisons share rounds or inputs, which limits the number of independent replications. The [separate SSH package check](../repro/runs/README.md#tiled-cycle-over-ssh) repeats the same tiled inputs and is excluded from these totals.
+The report covers 767 comparisons at 38 matrix orders from 192 through 98,304. Start with **Fresh seeds** for six paired tests of the selected grids on new inputs. Select **All records** to search by device, order, product, session, method or source. The download button exports the selected rows. Some comparisons share rounds or inputs, which limits the number of independent replications. The [separate SSH package check](../repro/runs/README.md#tiled-cycle-over-ssh) repeats the original tiled inputs and is excluded from these totals.
 
 ## What was timed?
 
 | View | Rows | Comparison |
 |---|---:|---|
+| Fresh seeds | 6 | Fixed A6000 grid schedules against fused Strassen and direct multiplication at three orders |
 | Carrier sweep | 30 | M5 shuffle trials and A6000 grid schedules with separate timing controls |
 | Matched runs | 34 | Six measured comparisons for the selected weighted grids on M5 and A6000 and 28 one-level controls across both devices |
 | Block sparse | 66 | The original cycles, one and two signed levels, variant schedules and direct controls with and without layout costs |
@@ -24,7 +25,15 @@ In the timing CSV, `n` is the matrix order and `side` the stored block side wher
 
 The ten-block mask counts use the [packed groups](../hexagon_masks.py) with 25, 10 and 5 substitutions for TG, TU and TT. A classical tile product of side $w$ costs $w^2(2w-1)$ operations in this model. Each substitution saves $w^2(2w-15)$ after [accounting for all the signed maps](../sparse/theory.md#arithmetic-for-independent-cubes). At order 10,240 this saves 8.86%, 6.45% and 6.21% against admissible paths. The comparison to dense HS2 uses the [Metal register schedule](../../half-trials/summary.csv) or the [CUDA counts](../repro/counts.csv). These are algorithm counts, independent of library instruction choices.
 
+## Fresh seeds
+
+The six comparisons use seeds 64001, 64002 and 64003 after fixing the weighted schedules. Dense orders 16,384 and 20,480 use grouped prefixes and face fused depth-eleven Strassen and direct cuBLAS. The order-32,768 cycle uses cache tiling and faces fused depth-eight Strassen and direct paths through the occupied blocks.
+
+Each control has its own grid timings and four order-balanced rounds per input. The reported saving is the median of the 12 paired GPU percentages. The two controls share inputs, so the six rows cover nine distinct order and seed combinations. The [confirmation checker](../bridge/grid/leaf10/confirmation.py) verifies the schedules, distinct input digests, agreement of grid outputs across pairs, errors and both clocks. The report reads the three `confirm-N.json` files through that checker and recomputes the arithmetic costs.
+
 ## Carrier sweep
+
+These 30 comparisons combine the [initial 22](../bridge/grid/sweep.md), two dense [prefix tile trials](../bridge/grid/leaf10/prefix.csv) and three pairs each for [shared projection](../bridge/grid/traffic/cycle-events.json) and [cache tiling](../bridge/grid/traffic/tiled-events.json) on the sparse cycle. The original prefix and cache-tiling experiments included one tuning seed. Their eight paired rounds stay separate from **Fresh seeds**.
 
 Choose a **Device**, **Weighted schedule** and **Control** on the overview tab. **View and export carrier sweep** opens the selected comparisons with their source records. Use **Save filtered CSV** to download them. Reset restores all available sweep rows. Each row uses its own paired rounds. The report keeps the original six weighted trials in **Matched runs** separate.
 
@@ -87,7 +96,7 @@ in the same schedule family. **Held-out ms** uses the measured DRAM
 count of the omitted order. [Predictions from source counts](../bridge/grid/traffic/projected.csv)
 include the number of samples available for each conversion.
 
-In **How much data moved on the RTX A6000?**, select the order and support. The initial selection is the 16-group cycle at order 32,768. Order 2,048 has two entries. **Single block** covers the original grid and register joins. **Dense bands** uses the first-digit schedule. Both entries retain the signed controls measured in their own sessions. The traffic panel adds no rows to the 761 paired comparisons. The [M5 probe](../bridge/grid/m5/traffic/README.md) exposed timestamps only. See [calibration and reproducibility](../bridge/grid/traffic/README.md) for the two A6000 cards.
+In **How much data moved on the RTX A6000?**, select the order and support. The initial selection is the 16-group cycle at order 32,768. Order 2,048 has two entries. **Single block** covers the original grid and register joins. **Dense bands** uses the first-digit schedule. Both entries retain the signed controls measured in their own sessions. The traffic panel adds no rows to the 767 paired comparisons. The [M5 probe](../bridge/grid/m5/traffic/README.md) exposed timestamps only. See [calibration and reproducibility](../bridge/grid/traffic/README.md) for the two A6000 cards.
 
 | Column | Interpretation |
 |---|---|

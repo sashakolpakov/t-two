@@ -14,6 +14,35 @@ TRAFFIC = HERE / "grid" / "traffic"
 PACKAGE = "selected-grids.pyz"
 
 
+class SparseOutputDigests(unittest.TestCase):
+    """Exercise both checkout verifiers without a GPU or a counter profile."""
+
+    def test_standalone_timing_control_digests(self):
+        self.addCleanup(setattr, sys, "path", sys.path)
+        sys.path = [str(TRAFFIC), *sys.path]
+        import check_cycle
+        import tiled_check
+
+        for checker in (check_cycle, tiled_check):
+            raw = checker.EVENTS.read_bytes()
+            data = json.loads(raw)
+            checker.events(data, archived=False)
+            for i, case in enumerate(data["cases"]):
+                for control in ("signed", "direct"):
+                    with self.subTest(checker=checker.__name__, seed=case["seed"], control=control):
+                        changed = json.loads(raw)
+                        pair = changed["cases"][i]["pairs"][control]
+                        # Another seed's valid digest leaves the two passes in
+                        # agreement and cannot be detected by format checks.
+                        other = data["cases"][1-i]["pairs"][control]["errors"][control]
+                        for key in ("errors", "replay"):
+                            pair[key][control]["sha256"] = other["sha256"]
+                        self.assertEqual(pair["errors"], pair["replay"])
+                        reason = rf"{control} output SHA-256.*seed {case['seed']}"
+                        with self.assertRaisesRegex(AssertionError, reason):
+                            checker.events(changed, archived=False)
+
+
 class SelectedGrids(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -98,8 +127,8 @@ class SelectedGrids(unittest.TestCase):
         profile = json.loads((self.work / counters).read_bytes())
         pair = data["cases"][0]["pairs"]["signed"]
         old = profile["cases"][0]["observations"]["signed"]["sha256"]
-        # Keep a valid digest and agreement between the timing run and its
-        # replay. Only the separately recorded output can expose the mismatch.
+        # Keep the timing and replay internally consistent while changing
+        # their digest relative to the archived output and counter run.
         changed = ("1" if old[0] == "0" else "0") + old[1:]
         for key in ("errors", "replay"):
             self.assertEqual(pair[key]["signed"]["sha256"], old)

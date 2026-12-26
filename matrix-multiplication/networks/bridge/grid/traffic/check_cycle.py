@@ -50,9 +50,15 @@ def common(d,profile,*,pins=pc.pins,projection_key='plan'):
 
 
 def events(d,archived=True,*,verify=common):
+    """Require the archived FP32 output bytes even for standalone timing runs.
+
+    The direct cuBLAS path has no counter sample. All four methods have
+    FP64-checked reference digests for both seeds in project_cycle.expected.
+    """
     verify(d,False)
     for i,row in enumerate(d['cases']):
         pairs=row['pairs']
+        _,expected=pc.expected(i)
         assert tuple(pairs)==(pc.CONTROLS if not i else pc.CONTROLS[::-1])
         assert 0<row['norm']<float('inf')
         for control,p in pairs.items():
@@ -61,10 +67,11 @@ def events(d,archived=True,*,verify=common):
             for name,e in p['errors'].items():
                 assert 0<=e['relative_frobenius']<pc.ag.TOLERANCE and 0<=e['max_absolute']<float('inf')
                 assert re.fullmatch('[0-9a-f]{64}',e['sha256'])
-                if archived or name in ('previous','weighted'):
-                    assert e['sha256']==pc.expected(i)[1][name]['sha256']
+                assert e['sha256']==expected[name]['sha256'], (
+                    f"{name} output SHA-256 differs from the archived A6000 result "
+                    f"for seed {row['seed']}. Exact replay requires matching output bytes.")
                 if archived:
-                    assert e==pc.expected(i)[1][name]
+                    assert e==expected[name]
                 for field in ('gpu_ms','wall_ms'):
                     values=p[field][name]
                     assert len(values)==4 and all(isfinite(v) and v>0 for v in values)

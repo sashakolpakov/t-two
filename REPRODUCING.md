@@ -7,6 +7,7 @@ the original dense timings. In the [technical reference](manuscript/balanced-pro
 Section 7 gives the six-torsor product, Section 11 counts the surviving
 terms and Section 17 describes the one-pass GPU experiment.
 
+* [Check the fresh-input experiments](#check-the-fresh-input-experiments)
 * [Reproduce the dense prefix experiments](#reproduce-the-dense-prefix-experiments)
 * [Reproduce the sparse cycle](#reproduce-the-sparse-cycle)
 * [Verify all selected carriers](#verify-and-run-the-selected-carriers)
@@ -16,6 +17,73 @@ terms and Section 17 describes the one-pass GPU experiment.
 * [Run on Apple silicon](#run-on-apple-silicon) or [run on NVIDIA](#run-on-nvidia)
 * [Check the inverse problems](#check-the-inverse-problems) or
   [check the arithmetic and original Metal comparisons](#check-the-main-comparisons)
+
+## Check the fresh-input experiments
+
+The [confirmation trials](matrix-multiplication/networks/bridge/grid/leaf10/confirmation.md)
+use the same arithmetic choices and kernels as §§20.20–20.21. Three
+additional seeds (64001–64003) give separate grid versus Strassen and
+grid versus direct comparisons. They are outside the tuning data and
+the traffic regression. The original tables in the paper keep their
+own two seeds.
+
+From `matrix-multiplication/networks/` use Python 3.11 or later. The
+first three commands require only the standard library and a writable
+directory. The dry run checks the plans and requested orders. It
+does not measure performance.
+
+~~~sh
+shasum -a 256 -c t-two-repro.pyz.sha256
+python3 -B -S t-two-repro.pyz verify --output checked
+python3 -B -S t-two-repro.pyz cuda --suite confirm --dry-run
+~~~
+
+| File under `checked/` | Contents |
+|---|---|
+| `selected/confirm.csv` | Six comparisons. Each has its own grid times, a paired median, range, wins and peak relative errors |
+| `selected/confirm-seeds.csv` | Four rounds per input, with separate estimates for each seed and each execution order |
+| `selected/confirm-rounds.csv` | All 72 matched rounds on both clocks, including which method ran first |
+| `selected/confirm-*.json` | Raw input and output digests, FP64 checks, execution order, timings, configuration and source hashes |
+| `selected-ssh/` | Independent SSH replay of the original two-seed tiled cycle with three controls |
+
+Run a new pair of comparisons per order on a 48 GiB A6000 with NumPy
+and CuPy. The examples use the same card assignments as the new trials.
+For SSH, choose a host with an existing writable `t-two` directory and
+use `--python` or `--env-file` as needed. The files come back to the
+local output directory after the job completes. A separate invocation
+per order keeps completed results if another order fails.
+
+~~~sh
+python3 -B t-two-repro.pyz cuda --suite confirm --orders 16384 --gpu 0 --output test-16
+python3 -B t-two-repro.pyz cuda --suite confirm --orders 20480 --gpu 1 --ssh user@host --remote-dir t-two --output test-20
+python3 -B t-two-repro.pyz cuda --suite confirm --orders 32768 --gpu 0 --ssh user@host --remote-dir t-two --output test-cycle
+python3 -B -S checked/selected-grids.pyz --check confirm --orders 20480 --results test-20
+~~~
+
+Omit `--orders` for all three on one GPU. The two dense orders reuse
+a temporary map bank in that case. Use a new output directory for each
+invocation. The verifier compares each method's full FP32 output digest
+with its own archived result, in addition to the FP64 check. A change in
+the random stream, GPU or library can prevent exact replay. The check
+does not require the same timing or winner. See the [hardware requirements](matrix-multiplication/networks/repro/README.md).
+
+**Check input portability before reserving a GPU.** Run either command
+on the machine that will run CUDA. This CPU test uses NumPy and creates
+one FP32 array at a time, up to 1,600 MiB. It checks all 18 input hashes.
+
+~~~sh
+python3 -B t-two-repro.pyz inputs
+python3 -B t-two-repro.pyz inputs --ssh user@host --remote-dir t-two
+~~~
+
+The Linux x86-64 and M5 arm64 NumPy 2.4.4 installations differed by
+one FP32 step at index 1,717,586 of seed 64001. See the
+[stream test](matrix-multiplication/networks/bridge/grid/leaf10/confirmation.md#input-portability).
+The live confirmation checks the first 8 MiB before planning. It
+requires the full input and output hashes for exact replay. The
+offline archive check and the Metal suites work independently of
+this test. Each order restarts the same three pseudorandom streams.
+The orders share values, so report their results separately.
 
 ## Reproduce the dense prefix experiments
 
@@ -39,7 +107,8 @@ and environment requirements.
 
 Compare `evidence/selected/prefix.csv` with `large/prefix.csv` and
 `smaller/prefix.csv`. The [diagnostic table](matrix-multiplication/networks/bridge/grid/leaf10/prefix-stages.csv)
-isolates the effects of on-chip accumulation and prefix order. Those
+compares the original, fused and grouped schedules. Fusion also changed
+vector loads and launch geometry. The last comparison isolates grouping. Those
 calls are separate from the eight balanced rounds. From a checkout,
 run `python3 -B -S bridge/grid/leaf10/check.py` for source and digest
 checks. The [experiment notes](matrix-multiplication/networks/bridge/grid/leaf10/README.md)
@@ -58,7 +127,7 @@ python3 -B -S t-two-repro.pyz verify --output tables
 ~~~
 
 The offline check needs no GPU. It verifies the original experiments
-and 36 selected-grid comparisons, then writes the following evidence
+and 42 selected-grid comparisons, then writes the following evidence
 for [§20.20](manuscript/harmonic.pdf#page=78).
 
 | File in `tables/selected/` | What it checks |

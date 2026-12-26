@@ -24,6 +24,8 @@ import selected
 sys.path.insert(0,str(NET/'bridge/grid/traffic'))
 import check_cycle
 import tiled_check
+sys.path.insert(0,str(NET/'bridge/grid/leaf10'))
+import confirmation
 
 
 def table(source):
@@ -303,6 +305,32 @@ def carrier_sweep():
                            'cache tiling',tiled_check.events)
 
 
+def fresh_seeds():
+    """Keep both pairs per order separate from tuning runs and from each other."""
+    for n in (16384,20480,32768):
+        source=f'bridge/grid/leaf10/confirm-{n}.json'
+        trials=confirmation.verify(load(source),n,archived=True)
+        assert sorted(trial['control'] for trial in trials)==['direct','signed']
+        q=16 if n==32768 else 1
+        side=n//q
+        section,choice,depth,prices=sweep_costs(q,side)
+        method='Cache-tiled' if q==16 else 'Prefix tiles'
+        labels={'signed':f'Fused Strassen {depth}', 'direct':'Direct paths' if q==16 else 'cuBLAS'}
+        for trial in trials:
+            x=confirmation.summarize(trial)
+            control=x['control']
+            assert trial['choice']==choice and (x['q'],x['width'],x['n'])==(q,side,n)
+            assert (x['seeds'],x['rounds'])==(3,12)
+            assert x['depth']==(depth if control=='signed' else 0)
+            assert (x['candidate_ops'],x['control_ops'])==(choice['ops'],prices[control])
+            yield dict(family='Fresh seeds',session='Fresh seeds',device='A6000',
+                       product='SS' if q==16 else 'GG',n=n,q=q,side=side,
+                       candidate=f"{method} · weighted t={choice['t']} ({section})",
+                       control=labels[control],source=source,ops=x['ops_saved_pct'],
+                       pct=x['gpu_saved_pct'],rounds=x['rounds'],wins=x['gpu_wins'],
+                       candidate_ms=x['gpu_candidate_ms'],control_ms=x['gpu_control_ms'])
+
+
 def cycle_pairs(stem,method,previous,session,audit):
     """Report separately timed pairs at the same cycle order, outside the traffic fit."""
     source=f'bridge/grid/traffic/{stem}-events.json'
@@ -449,7 +477,8 @@ def traffic():
 
 def timings():
     data=[]
-    for records in (block_sparse(), scalar(),dense.rows(NET),extra(),blocks.rows(NET),metal_archive(),matched(),carrier_sweep()):
+    for records in (block_sparse(),scalar(),dense.rows(NET),extra(),blocks.rows(NET),
+                    metal_archive(),matched(),carrier_sweep(),fresh_seeds()):
         for row in records:
             assert (NET/row['source']).is_file()
             assert 0<=row['wins']<=row['rounds'] and row['rounds']>0

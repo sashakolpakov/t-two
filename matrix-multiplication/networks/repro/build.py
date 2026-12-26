@@ -30,6 +30,8 @@ repeat-hs2/stages_cuda repeat-hs2/warmup_cuda
 RECORDS = """
 weighted-bound.json paired-products.csv cuda-replay/*.json
 repro/runs/m5/*.json repro/runs/a6000/*.json
+repro/runs/tiled/tiled-events.json
+repro/runs/tiled/tables/tiled-pairs.csv repro/runs/tiled/tables/tiled-stages.csv
 repeat-hs2/**/*.json repeat-hs2/*.csv hexagon-replay/confirmation-10240-*.json
 hexagon-masks/m5-*.json masked-pairs-cuda/*-hs2.json d2-pairs-*-a6000.json
 """
@@ -95,10 +97,21 @@ def main():
             records = [*(selected.GRID/"traffic").glob("*.csv"),
                        selected.GRID/"leaf10"/"prefix.csv", selected.GRID/"leaf10"/"prefix-stages.csv",
                        selected.GRID/"leaf10"/"prefix-16384.json",
-                       selected.GRID/"leaf10"/"prefix-20480.json"]
+                       selected.GRID/"leaf10"/"prefix-20480.json",
+                       *(selected.GRID/"leaf10").glob("confirm*.csv"),
+                       *(selected.GRID/"leaf10").glob("confirm-*.json")]
             for source in records:
                 if source.read_bytes() != (tables/"selected"/source.name).read_bytes():
                     raise SystemExit(f"Export differs from {source}")
+            repeat = HERE/"runs/tiled"
+            expected = [repeat/"tiled-events.json", repeat/"tables/tiled-pairs.csv",
+                        repeat/"tables/tiled-stages.csv"]
+            exported = tables/"selected-ssh"
+            if {p.name for p in exported.iterdir()} != {p.name for p in expected}:
+                raise SystemExit("Unexpected SSH repeat exports")
+            for source in expected:
+                if source.read_bytes() != (exported/source.name).read_bytes():
+                    raise SystemExit(f"SSH repeat export differs from {source}")
     elif args.force:
         with tempfile.TemporaryDirectory(dir=args.output.parent) as folder:
             path = Path(folder)/"build.pyz"

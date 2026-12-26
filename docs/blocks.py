@@ -160,8 +160,59 @@ class TiledResults(Results):
         yield title, partial(tiled_table, rows, title)
 
 
+def confirmation_table(rows, title, clock):
+    parts = [
+        f'<div class="block-scroll" tabindex="0"><table aria-label="{title}, {clock.upper()} time">',
+        '<thead><tr><th>Order</th><th>Control</th><th>Control ms</th><th>Grid ms</th>'
+        '<th>Fewer operations</th><th>Time saved</th><th>Grid wins</th>'
+        '<th>Control error</th><th>Grid error</th></tr></thead>',
+        '<tbody>',
+    ]
+    for row in rows:
+        n = int(row["n"])
+        if row["control"] == "signed":
+            label = f'Fused Strassen, depth {int(row["depth"])}'
+        else:
+            label = "Direct paths" if n == 32768 else "cuBLAS"
+        parts.extend([
+            f'<tr data-clock="{clock}"><th scope="row">{n:,}</th><td>{label}</td>',
+            f'<td>{float(row[clock + "_control_ms"]):,.2f}</td>',
+            f'<td>{float(row[clock + "_candidate_ms"]):,.2f}</td>',
+            f'<td>{float(row["ops_saved_pct"]):.2f}%</td>',
+            saving(row[clock + "_saved_pct"]),
+            f'<td>{int(row[clock + "_wins"])}/{int(row["rounds"])}</td>',
+            f'<td>{float(row["control_max_relative"]):.3g}</td>',
+            f'<td>{float(row["candidate_max_relative"]):.3g}</td></tr>',
+        ])
+    return "".join(parts) + "</tbody></table></div>"
+
+
+class ConfirmationResults(Results):
+    filename = "bridge/grid/leaf10/confirm.csv"
+    prefix = "confirm-"
+
+    def tables(self, data):
+        seed_file = Path(self.env.srcdir).parent / "matrix-multiplication/networks/bridge/grid/leaf10/confirm-seeds.csv"
+        self.env.note_dependency(str(seed_file))
+        with seed_file.open(encoding="utf8", newline="") as f:
+            detail = list(csv.DictReader(f))
+        if len(detail) != 18:
+            raise self.error("Expected 18 per-input comparisons")
+        groups = [("All three inputs · 12 rounds per control", data, 12)]
+        for seed in ("64001", "64002", "64003"):
+            groups.append((f"Seed {seed} · four rounds per control",
+                           [row for row in detail if row["seed"] == seed], 4))
+        for title, rows, rounds in groups:
+            if [(int(row["n"]), row["control"], int(row["rounds"])) for row in rows] != [
+                (n, control, rounds) for n in (16384, 20480, 32768) for control in ("signed", "direct")
+            ]:
+                raise self.error(f"Incomplete confirmation table for {title}")
+            yield title, partial(confirmation_table, rows, title)
+
+
 def setup(app):
     app.add_directive("block-results", BlockResults)
     app.add_directive("masked-results", MaskedResults)
     app.add_directive("tiled-results", TiledResults)
+    app.add_directive("confirmation-results", ConfirmationResults)
     return {"parallel_read_safe": True, "parallel_write_safe": True}

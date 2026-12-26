@@ -76,6 +76,19 @@ JavaScript. Run ``python -B check_masked_pairs.py`` and
 ``python -B check_blocks.py`` from that directory to check the tables
 against the raw timing records.
 
+The ``confirmation-results`` directive reads ``confirm.csv`` and
+``confirm-seeds.csv`` in ``networks/bridge/grid/leaf10/``. Its clock switch
+covers six comparisons for all inputs and for each seed. The documentation
+workflow verifies both packages and regenerates the timing report before
+publishing. Run the same checks from ``matrix-multiplication/networks/``.
+
+.. code-block:: bash
+
+   python3 -B -S bridge/bundle.py
+   python3 -B -S bridge/test_package.py
+   python3 -B -S repro/test_release.py
+   python3 -B -S orders/report.py
+
 After changing the evidence, rerun the relevant checks in
 :doc:`verification` before updating claims. Keep the main README
 focused on the principal results. Put exploratory comparisons and

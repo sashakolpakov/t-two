@@ -17,7 +17,7 @@ offline with the standard library. Give every run a fresh output directory.
    python3 -B -S t-two-repro.pyz verify --output tables
 
 The verifier checks the weighted certificate, plans and original D2
-and block comparisons. It also checks the 36 selected-grid comparisons
+and block comparisons. It also checks the 36 original comparisons, six fresh-input pairs
 and the traffic calibration. Open ``tables/selected/tiled-pairs.csv``
 for the three :ref:`cycle controls <tiled-cycle>` in Section 20.20 of the
 :download:`paper <../manuscript/harmonic.pdf>`. The stage measurements
@@ -26,14 +26,53 @@ in the same folder. The :download:`raw timings <../matrix-multiplication/network
 and :download:`counter observations <../matrix-multiplication/networks/bridge/grid/traffic/tiled-counters.json>`
 come from separate executions.
 
+Fresh-input confirmations
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+After verification, open ``tables/selected/confirm.csv``. It contains
+two comparisons for each of three orders. Each comparison uses its
+own grid times. The seed and round tables are ``confirm-seeds.csv``
+and ``confirm-rounds.csv``. The three ``confirm-*.json`` records contain
+the schedules, inputs identified by hash, both clocks, FP64 errors and
+full-output hashes. See the :ref:`confirmation results <fresh-grid>`.
+The export under ``tables/selected-ssh/`` independently checks the
+earlier SSH repeat on the original two sparse inputs.
+
+With NumPy, the ``inputs`` command regenerates all 18 input hashes
+on the CPU. Allow up to 1,600 MiB per array. We observed different
+streams on the M5 and the x86-64 Linux host even with the same
+NumPy version. The first 8 MiB are checked before a live confirmation
+builds its map bank. Offline verification uses only Python.
+
+Here are examples for checking the orders offline, testing the
+remote generator, running the dense confirmation locally and
+running the sparse confirmation over SSH. Each timing job needs a new output directory. The last
+command verifies a returned directory with only the standalone reader.
+
+.. code-block:: bash
+
+   python3 -B -S t-two-repro.pyz cuda --suite confirm --dry-run
+   python3 -B t-two-repro.pyz inputs --ssh user@host --remote-dir t-two
+   python3 -B t-two-repro.pyz cuda --suite confirm --orders 16384 --gpu 0 --output check-dense
+   python3 -B t-two-repro.pyz cuda --suite confirm --orders 32768 --gpu 0 --ssh user@host --remote-dir t-two --output check-cycle
+   python3 -B -S tables/selected-grids.pyz --check confirm --orders 32768 --results check-cycle
+
+Use ``--orders 20480 --gpu 1`` to match the larger dense session.
+Omitting ``--orders`` runs all three on one card. Exact replays require
+matching input and FP32 output hashes for every method. Library and
+hardware changes can break this check despite a small FP64 error.
+The measured times and the winner are allowed to change.
+
 Dense orders 16,384 and 20,480
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The :download:`prefix comparisons <../matrix-multiplication/networks/bridge/grid/leaf10/prefix.csv>`
-use the selected grid and the same depth-eleven control as the first
-sweep. The :download:`separate stage times <../matrix-multiplication/networks/bridge/grid/leaf10/prefix-stages.csv>`
-compare the original kernels, the fused kernel and the fused kernel
-with reordered prefixes. Both tables are in ``tables/selected/``.
+pair the selected grid with the same fused depth-eleven Strassen
+control as the first sweep. Four balanced rounds use the tuning seed
+20261222 and four use 20261223. The :download:`separate stage times <../matrix-multiplication/networks/bridge/grid/leaf10/prefix-stages.csv>`
+use just the tuning seed, with two calls each for the original kernels,
+the fused kernel and the fused kernel with reordered prefixes. Look for
+``prefix.csv`` and ``prefix-stages.csv`` in ``tables/selected/``.
 The raw records for :download:`16,384 <../matrix-multiplication/networks/bridge/grid/leaf10/prefix-16384.json>`
 and :download:`20,480 <../matrix-multiplication/networks/bridge/grid/leaf10/prefix-20480.json>`
 include the full-output hashes and method order in each round.
@@ -43,11 +82,26 @@ include the full-output hashes and method order in each round.
    python3 -B t-two-repro.pyz cuda --suite prefix --orders 20480 --output dense-local
    python3 -B t-two-repro.pyz cuda --suite prefix --orders 16384 --gpu 1 --ssh user@host --remote-dir t-two --output dense-remote
 
-Omit ``--orders`` to run both on one device. Use a 48 GiB GPU with
-NumPy, CuPy and room on the host for the full FP64 references and
-the temporary map bank. Fresh timings are written to ``prefix.csv``
-in the requested directory. See :ref:`the stage comparison <dense-prefix>`
-for interpretation.
+Omit ``--orders`` to run both on one device. The archived runs used
+48 GiB RTX A6000 cards, NumPy 2.4.4, CuPy 14.3.0 and CUDA runtime 12.9.
+At 20,480 allow 37.84 GiB for grid workspace, 4.69 GiB for arrays,
+additional room for the CUDA libraries and 81,600 bytes of dynamic
+shared memory per block. Allow 64 GiB of available host RAM and
+7 GiB of temporary storage for the map bank.
+
+The runner requires the original input hashes and each method's own
+output hashes. A different random stream or floating-point implementation
+can fail this check even when the FP64 error is small. A successful
+run writes both CSVs and a JSON record per order. To check the local
+example again without a GPU, run the following from
+``matrix-multiplication/networks/`` in a checkout, using the path to
+the returned directory.
+
+.. code-block:: bash
+
+   python3 -B -S bridge/grid/leaf10/check.py --check dense-local --orders 20480
+
+See :ref:`the stage comparison <dense-prefix>` for interpretation.
 
 Sparse cycle at order 32,768
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -65,9 +119,11 @@ per block for tiling. Use ``--gpu`` to select a device.
    python3 -B t-two-repro.pyz cuda --suite tiled --ssh user@host --remote-dir t-two --output remote
 
 Compare ``fresh/tables/tiled-pairs.csv`` with the archived pairs.
-The three rows use independent timings. The grid won against the
+Each control has its own paired timings on the same two inputs.
+The first seed also served for tuning. The grid won against the
 fused Strassen tree and the preceding projection. Direct paths won
-against the grid. Setup and numerical checks are outside the timers.
+all eight rounds against the grid. Setup and numerical checks are
+outside the timers.
 
 SSH needs a writable remote directory. The client transfers the archive,
 runs it in a temporary subdirectory there and retrieves the results.

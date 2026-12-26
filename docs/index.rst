@@ -17,17 +17,32 @@ dense integer order from 8,192. The bound includes all three linear maps
 and the optional top split. Timing depends on the order and on how both
 circuits reuse intermediate results.
 
+**Fresh inputs.** With :ref:`three fresh inputs per order <fresh-grid>`,
+the same grids saved **60.88%, 57.27% and 32.88%** against
+fused Strassen at 16,384, 20,480 and 32,768 respectively. They took
+5.12×, 4.30× and 7.19× the direct time on those
+inputs. Each control has 12 paired rounds per order. The two dense
+controls use cuBLAS and the cycle uses direct block paths.
+
+The original comparisons in the paper used different inputs.
+
 * **Dense, orders 16,384 and 20,480.** With :ref:`the first projection
-  on chip <dense-prefix>` the selected grid saved **60.64% and 57.32% of
-  GPU time** on the RTX A6000 against the fused eleven-level tree.
-  The operation savings were 29.33% and 28.36%. At 10,240 in the
-  :ref:`original sweep <carrier-sweep>` the grid took 50.84% longer than
-  the fused ten-level tree.
+  on chip and grouped prefixes <dense-prefix>` the selected grid saved
+  **60.64% and 57.32% of GPU time** on the RTX A6000 against fused
+  eleven-level Strassen. The operation savings were 29.33% and 28.36%.
+  These pairs used the Strassen depth that minimizes arithmetic and
+  included no direct cuBLAS run. The :ref:`original sweep <carrier-sweep>`
+  used an earlier grid implementation. At 10,240 it took 50.84% longer
+  than the fused ten-level tree.
 * **Block sparse, order 32,768.** Against fused depth-eight Strassen
   the grid used **25.97% fewer operations** and saved **32.69% of GPU
   time** on a 16-group cycle. Direct paths took 50.99 ms against the
   grid's 357.95 ms in a separate pair. Compare :ref:`all three controls
   <tiled-cycle>` and the :ref:`traffic measurements <traffic-calibration>`.
+
+The original dense prefix and sparse tiling results each use four paired rounds
+on each of two inputs. The first input also served for tuning. Savings
+are medians of the eight within-round percentages for each control.
 
 :download:`Read the paper <../manuscript/harmonic.pdf>` ·
 :download:`Browse all orders offline <../matrix-multiplication/networks/orders/all-orders.html>` ·
