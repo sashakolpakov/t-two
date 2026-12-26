@@ -64,13 +64,12 @@ the arithmetic saving against standard Strassen trees from
 24.17\% to 24.73\%. For arbitrary supports of full square blocks
 of power-of-two side at least 2,048, a weighted grid saves at
 least 23.24\% of arithmetic against every common depth of Strassen
-with shared maps. On an RTX A6000 with both methods fused,
-the selected grid loses at 10,240. With fused projection it
-saves 60.64\% of GPU time at 16,384 and 57.32\% at 20,480
-against the arithmetic-minimizing signed tree. On a sparse cycle of block side 2,048 the grid saves
-25.97\% of operations. With on-chip projection and cache tiling
-it saves 32.69\% of GPU time against the fused tree. Direct paths
-are faster.
+with shared maps. In 72 paired rounds on RTX A6000 GPUs, the
+selected grids saved 60.88\% and 57.27\% of GPU time at dense
+orders 16,384 and 20,480 and 32.88\% on a block-sparse cycle of
+order 32,768 against fused Strassen at its arithmetic-minimizing
+depth. They won all 36 such rounds. Direct cuBLAS or direct
+block paths won all 36 comparisons against the same grids.
 \end{abstract}
 
 \noindent\textbf{A small experiment to keep in mind.}
@@ -108,7 +107,7 @@ Shared maps on sparse supports & \pageref{gpu:sparse}\\
 Which implementation realizes the selected carrier? & \pageref{gpu:selected}\\
 Device traffic and the cost model & \pageref{gpu:dram}\\
 On-chip projections on the sparse cycle & \pageref{gpu:projection}\\
-Dense CUDA results with grouped prefixes & \pageref{gpu:prefix}\\
+Dense projection and fresh-input comparisons & \pageref{gpu:prefix}\\
 Accuracy and changes of basis & \pageref{sec:mean}\\
 \end{tabular}
 \end{center}
@@ -3181,21 +3180,21 @@ For $TG,TU,TT$ we use the signed packing of Section~\ref{cir:tile}.
 \cmidrule(lr){4-5}\cmidrule(lr){6-7}
 Device & $n$ & Case & Ours & HS2 & GPU & Wall & wins\\
 \midrule
-M5 & 10,240 & $GG$ D2 & 745.69 & 827.93 & $9.79\%$ & $9.65\%$ & 23/24\\
- & & $TG$ & 344.39 & 839.39 & $58.24\%$ & $57.91\%$ & 16/16\\
- & & $TU$ & 195.75 & 815.62 & $76.11\%$ & $76.00\%$ & 16/16\\
- & & $TT$ & 105.07 & 820.86 & $87.16\%$ & $87.05\%$ & 16/16\\
+M5 & 10,240 & $GG$ D2 & 768.42 & 823.74 & $8.62\%$ & $8.67\%$ & 24/24\\
+ & & $TG$ & 357.39 & 844.38 & $57.75\%$ & $57.67\%$ & 16/16\\
+ & & $TU$ & 201.46 & 846.25 & $76.37\%$ & $76.11\%$ & 16/16\\
+ & & $TT$ & 107.31 & 831.09 & $87.20\%$ & $87.06\%$ & 16/16\\
 \addlinespace
-A6000 & 10,240 & $GG$ D2 & 94.02 & 88.42 & $-5.82\%$ & $-5.78\%$ & 0/16\\
- & & $TG$ & 37.50 & 88.73 & $57.80\%$ & $57.79\%$ & 16/16\\
- & & $TU$ & 21.20 & 88.60 & $76.06\%$ & $76.00\%$ & 16/16\\
- & & $TT$ & 11.66 & 88.48 & $86.84\%$ & $86.81\%$ & 16/16\\
+A6000 & 10,240 & $GG$ D2 & 93.66 & 87.66 & $-5.93\%$ & $-5.93\%$ & 0/16\\
+ & & $TG$ & 37.41 & 88.47 & $57.75\%$ & $57.73\%$ & 16/16\\
+ & & $TU$ & 21.21 & 88.37 & $75.96\%$ & $75.92\%$ & 16/16\\
+ & & $TT$ & 11.65 & 88.42 & $86.85\%$ & $86.82\%$ & 16/16\\
 \addlinespace
-A6000 & 20,480 & $GG$ D2 & 567.86 & 629.71 & $9.83\%$ & $9.83\%$ & 16/16\\
+A6000 & 20,480 & $GG$ D2 & 565.02 & 626.30 & $9.94\%$ & $9.94\%$ & 16/16\\
  & & $GG$ fused & 588.05 & 631.47 & $6.62\%$ & $6.62\%$ & 16/16\\
- & & $TG$ & 255.04 & 632.86 & $59.58\%$ & $59.57\%$ & 16/16\\
- & & $TU$ & 143.82 & 630.68 & $77.19\%$ & $77.19\%$ & 16/16\\
- & & $TT$ & 76.52 & 632.55 & $87.93\%$ & $87.92\%$ & 16/16\\
+ & & $TG$ & 254.72 & 630.72 & $59.65\%$ & $59.65\%$ & 16/16\\
+ & & $TU$ & 143.65 & 629.44 & $77.21\%$ & $77.21\%$ & 16/16\\
+ & & $TT$ & 76.33 & 630.57 & $87.90\%$ & $87.89\%$ & 16/16\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -3211,7 +3210,9 @@ candidate took longer. After one warm-up per method each input gets
 four consecutive pairs of rounds, reversing the order in each pair.
 Seeds 20261222 and 20261223 supply two Gaussian input pairs per case.
 The M5 dense replay adds the third original seed 20261224.
-CUDA card 0 ran dense pairs and card 1 masked pairs.
+We use the latest complete session per pair. The package supplies D2
+and the M5 masks. The two-seed CUDA mask repeats used card 1,
+the dense runs card 0. The fused change of means has its own run.
 
 \paragraph{What did we gain?}
 Of 1,000 dense block paths, $TG,TU,TT$ leave 280, 154 and 80.
@@ -3579,10 +3580,10 @@ Package check &768.42&823.74&8.62\%&8.67\%&24/24\\
 \bottomrule
 \end{tabular}
 \end{center}
-All four session medians favored D2. The replays and local package
-check matched all six original warm-up digests.
-GPU savings by seed were 10.23\%, 11.60\% and 6.80\% in the first
-replay and $-3.17\%$, 6.69\%, 6.38\% in the second.
+All four sessions reproduced the six warm-up digests. Two later
+checks on 20261222 alone saved $6.74\%$ then $8.11\%$ on the GPU
+($6.72\%$ then $8.03\%$ wall), each with eight wins. These checks
+reuse one input and stay separate from the 24-round estimates.
 
 \paragraph{What happens with a third method?}
 We added one direct MPS call in a separate run, shuffling all
@@ -3801,26 +3802,17 @@ confirming the crossover measured without profiling events.
 
 \subsection{Replication, precision and memory}\label{gpu:replication}
 
-All twelve repeats against dense HS2 use the input bytes of
-Section~\ref{gpu:pairs}. The first row collects the dense repeats
-above. The rest use the ten-by-ten block masks of that section.
-
-\begin{center}\small
-\begin{tabular}{@{}lrrr@{}}
-\toprule
-Product & M5, 10,240 & A6000, 10,240 & A6000, 20,480\\
-\midrule
-General $\times$ general & $4.15\%$ & $-5.99\%$ & $9.85\%$\\
-Tridiagonal $\times$ general & $58.47\%$ & $57.75\%$ & $59.65\%$\\
-Tridiagonal $\times$ upper triangular & $76.74\%$ & $75.96\%$ & $77.21\%$\\
-Tridiagonal $\times$ tridiagonal & $88.15\%$ & $86.85\%$ & $87.90\%$\\
-\bottomrule
-\end{tabular}
-\end{center}
-Signed circuits beat dense HS2 in all 144 masked rounds.
-Section~\ref{gpu:pairs} measures the smaller gain over paths
-that also exploit zeros. A6000 cards 0 and 1 ran the dense and
-masked repeats respectively, sometimes concurrently.
+Section~\ref{gpu:pairs} reports the latest complete comparisons
+against HS2. Replaying the same inputs and orders checks
+sensitivity to the session. Over the complete runs, the M5
+dense saving ranged from $4.15\%$ to $10.83\%$. At 10,240 the
+CUDA loss persisted even with six warm-ups. At 20,480 every
+paired session favored D2. All 144 masked rounds in the latest
+complete comparisons favored signed packing on both clocks.
+A later CUDA check of seed 20261222 alone at 10,240 gave
+$57.90\%$, $75.93\%$ and $86.88\%$ for $TG,TU,TT$ in 24 wins.
+Section~\ref{gpu:pairs} also measures the smaller gains over
+paths that exploit zeros.
 
 \paragraph{What it costs.}
 At 40,960 the common pool occupies about 31 GiB. We kept the
@@ -4515,7 +4507,7 @@ Cycle & Grid &1745.62&652.61&300.15&952.75&995.77&1512.53\\
 \end{tabular}
 \end{center}
 
-On the fused cycle the grid takes $1.903$ times as long and moves
+On the cycle the register-join grid takes $1.903$ times as long and moves
 $1.891$ times the DRAM bytes. Reads account for $296.90$ of the
 extra $298.04$ GiB. The break-even price in
 Section~\ref{gpu:traffic} shifts from $0.334$ operations per
@@ -4613,9 +4605,9 @@ Logical volume falls from $648.02$ to $361.62$ GiB with the same
 $329\,936\,104\,704$ operations.
 
 \paragraph{Matched comparisons.}
-For this schedule and those of Sections~\ref{gpu:tiling}
-and~\ref{gpu:prefix}, we tuned on the first seed and retained
-both under the protocol of Section~\ref{gpu:selected}. Here
+For the original two-seed runs we tuned on the first input
+and retained both under Section~\ref{gpu:selected}. The final
+comparisons below use fresh inputs. For this projection
 all $48\cdot2048^2$ FP32 entries match the earlier grid bit for
 bit on each seed.
 
@@ -4668,68 +4660,72 @@ private tiles at its sole use and write the final layout directly.
 This removes $8\cdot48\cdot4^2(833\,536+512^2)$ bytes of global
 references at fixed arithmetic cost.
 
-\paragraph{Matched trials.}
-On the same card both full outputs matched the preceding grid
-bit for bit. Against the fused tree GPU savings ranged from
-$32.55\%$ to $32.85\%$ and median wall savings were $32.79\%$.
+\paragraph{Separate diagnostics.}
+On the original two inputs, a repeat against the preceding
+projection gave $356.91$ versus $483.80$ ms ($26.23\%$ saved).
+Four instrumented calls per grid gave median input, product with
+projection and recovery times of $(68.89,299.32,115.73)$ ms
+before tiling and $(58.11,233.48,64.93)$ afterwards.
+Logical volume fell $1.73\%$ from $361.62$ to $355.35$ GiB.
+DRAM traffic fell $37.41\%$ from $297.94$ to $186.47$ GiB,
+and L2 traffic from $364.33$ to $349.07$ GiB. The tree moved
+$334.62$ and $286.15$ GiB respectively. Holding out this order
+in Section~\ref{gpu:calibration}, the DRAM fit predicts $302.88$
+ms. Adding L2 gives $367.38$ ms, $3.02\%$ above the original
+$356.62$ ms, and predicts a $30.41\%$ saving over the tree.
+
+\paragraph{Fresh inputs for both final schedules.}\label{gpu:fresh}
+Freeze the carriers, depths and kernels before generating
+seeds 64001--64003. Apply Section~\ref{gpu:selected} on identical
+inputs separately against the fused tree and direct multiplication.
+Reverse execution order in each adjacent pair of rounds. Run
+the direct comparison first on the middle seed. We thus obtain
+$3$ orders times $2$ controls times $3$ inputs times $4$ rounds,
+or 72 paired rounds. The streams overlap across orders. No timing
+here enters the traffic fit.
+
+For the cycle each seed also permutes the three index sets,
+preserving 32 blocks per factor, 64 paths and 48 output blocks.
+On card 0 the tiled grid reproduced the preceding projection
+bit for bit. It saved $25.97\%$ of operations against the
+depth-eight tree and $69.99\%$ against direct paths.
 
 \begin{center}\small
-\begin{tabular}{@{}lrrrr@{}}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrr@{}}
 \toprule
-Control & Control ms & Tiled ms & GPU saved & Wins\\
+Run & Control & Control ms & Grid ms & GPU saved & Wall saved & Wins\\
 \midrule
-Fused signed, depth 8 &529.73&356.62&$32.69\%$&8/8\\
-Previous projection &482.77&357.43&$26.00\%$&8/8\\
-Direct paths &50.99&357.95&$-604.74\%$&0/8\\
+Fresh & Tree & 529.72 & 355.58 & $32.88\%$ & $32.75\%$ & 12/12\\
+      & Paths & 49.58 & 357.08 & $-618.97\%$ & $-620.12\%$ & 0/12\\
+SSH & Tree & 529.75 & 355.50 & $32.90\%$ & $32.92\%$ & 12/12\\
+    & Paths & 49.75 & 356.29 & $-617.05\%$ & $-615.22\%$ & 0/12\\
 \bottomrule
 \end{tabular}
 \end{center}
-
-Four diagnostic calls per grid gave median times for input,
-products with projection and recovery of $(68.89,299.32,115.73)$
-ms before tiling and $(58.11,233.48,64.93)$ ms afterwards.
-Logical volume fell only $1.73\%$, from $361.62$ to $355.35$ GiB.
-DRAM traffic fell $37.41\%$, from $297.94$ to $186.47$ GiB,
-and L2 traffic from $364.33$ to $349.07$ GiB. The tree moved
-$334.62$ and $286.15$ GiB respectively. Holding out this order,
-the DRAM fit predicts $302.88$ ms for the tiled grid, $15.07\%$
-low. Including L2 gives $367.38$ ms, $3.02\%$ high, and predicts
-a $30.41\%$ saving against the tree. This tests one support,
-where direct paths won all eight rounds.
-
-\paragraph{Package check.}
-An SSH repeat of all three pairs on the same GPU and inputs gave
-$356.29$ ms against $529.73$ ms for the tree, saving $32.75\%$
-in eight wins. All output digests matched. These rounds enter
-neither table nor fit.
+The later SSH check repeated these 24 pairs with matching
+output hashes. Peak relative Frobenius errors were
+$4.11\cdot10^{-6}$ for the grid, $1.88\cdot10^{-5}$ for the
+tree and $8.11\cdot10^{-7}$ for paths.
 
 \clearpage
 \subsection{Keeping dense leaf products on chip}\label{gpu:prefix}
 
-From 16,384 to 20,480 the arithmetic advantage over fused depth
-eleven in Section~\ref{gpu:orders} fell by less than one percentage
-point, yet GPU savings fell from $20.20\%$ to $7.99\%$.
-
-\paragraph{Locate the cost.}
-On the first seed, two replays with events between kernels gave
-2499.63 and 5028.96 ms for the point products at the two orders. Other stages together
-grew by a factor of $1.60$, close to the tree's $1.62$. Warps
-filled 64 of 64 accumulator positions at $u=8$ and 100 of 128 in
-five-column strips at $u=10$. The original kernel wrote each
-product globally and reread it per incident test. Whole-grid DRAM
-traffic rose from 2.60 to 4.49 TB and tree traffic from 3.17 to
-5.21 TB, with one TB equal to $10^{12}$ bytes.
+In the banded sweep of Section~\ref{gpu:orders}, GPU savings
+fell from $20.20\%$ at 16,384 to $7.99\%$ at 20,480 with similar
+arithmetic savings. Point products grew from 2499.63 to 5028.96 ms,
+other stages by a factor of $1.60$. Warps filled 64 of 64 slots at
+$u=8$ but only 100 of 128 at $u=10$. Writing every product to
+global memory also required rereading it for each incident test.
 
 \paragraph{Preserve the circuit.}
-Keep the $(t,m)=(32,5)$ grid, routed maps and first-digit bands.
-For a fixed four-digit prefix the remaining digits $(a,b)$ span
-a $34\times34$ square. Warp $w$, $0\le w<17$, owns columns $w$
-and $w+17$. Load adjacent entry pairs. Form each live product once
-with the rounded first multiply and subsequent fused multiply-adds
-in order. Sign it once. Accumulate columns in registers in increasing
-$a$. Reduce each required row in increasing $b$ using a shared
-strip of $h$ rows occupying $4h\cdot34u^2$ bytes, with
-$(u,h)=(8,4)$ or $(10,6)$.
+Keep the $(t,m)=(32,5)$ grid, maps and first-digit bands.
+For each four-digit prefix, warp $w<17$ owns columns $w,w+17$
+of the remaining $34\times34$ square. Load adjacent pairs and
+form each live product once, retaining the rounded first multiply
+and the order of fused multiply-adds. Sign once. Sum columns in
+registers in row order, then rows in column order through a shared
+strip of $4h\cdot34u^2$ bytes, $(u,h)=(8,4)$ or $(10,6)$.
 
 Each projection retains its ordered signed terms and initial
 assignment. Eliminating $R=1\,517\,767\,301$ product stores and
@@ -4743,28 +4739,36 @@ omits one digit, hence takes at most $8^2$ values per suffix
 over $8^3$ prefixes. Moving both output address lists with their
 prefix permutes independent blocks and preserves every sum.
 
+Two instrumented calls on the first tuning input gave median
+product and projection times of $3201.16,1612.40,1276.36$ ms
+at 16,384 and $6130.39,2641.86,2330.43$ ms at 20,480 (original,
+fused, grouped). Output hashes agreed.
+
+\paragraph{Fresh pairs.}
+Apply Section~\ref{gpu:fresh} on cards 0 and 1 respectively,
+swapped since tuning. Compare with the fused depth-eleven
+tree and one cuBLAS call, using Section~\ref{gpu:pairs} for medians.
+
 \begin{center}\small
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}rrrrrrrr@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}rlrrrrrr@{}}
 \toprule
-&\multicolumn{3}{c}{Products and first projection, ms}
-&\multicolumn{4}{c}{Complete resident product}\\
-\cmidrule(lr){2-4}\cmidrule(lr){5-8}
-$n$&Original&Fused&Grouped&Tree ms&Grid ms&Saved&Wins\\
+$n$ & Control & Ops saved & Control ms & Grid ms & GPU saved & Wall saved & Wins\\
 \midrule
-16,384&3201.16&1612.40&1276.36&4716.14&1856.57&$60.64\%$&8/8\\
-20,480&6130.39&2641.86&2330.43&7657.03&3268.07&$57.32\%$&8/8\\
+16,384 & Tree & $29.33\%$ & 4716.26 & 1844.58 & $60.88\%$ & $60.84\%$ & 12/12\\
+ & cuBLAS & $78.66\%$ & 360.12 & 1843.19 & $-412.19\%$ & $-408.51\%$ & 0/12\\
+20,480 & Tree & $28.36\%$ & 7659.33 & 3272.81 & $57.27\%$ & $57.26\%$ & 12/12\\
+ & cuBLAS & $79.40\%$ & 759.46 & 3268.38 & $-330.28\%$ & $-329.97\%$ & 0/12\\
 \bottomrule
 \end{tabular}
 \end{center}
 
-The first three timing columns give medians of two instrumented
-calls per schedule on the first seed. The last four pair the grouped
-grid with the same fused tree on both seeds without instrumentation. Both methods
-matched the earlier output hashes. These timings give no comparison
-with a library call or shallower tree. For the combined package
-use \code{cuda --suite prefix}.
-
+Relative errors stayed below $5.63\cdot10^{-6}$ (grid),
+$1.55\cdot10^{-4}$ (tree) and $2.30\cdot10^{-6}$ (cuBLAS).
+The grid took $5.12$ and $4.30$ times the direct time. We
+minimized tree arithmetic, leaving latency tuning open.
+Excluded setup took 311 s for the shared plan before serialization
+and 368 and 239 s for the concurrent grid builds.
 
 \section{A grid with lower error and slow leaves}\label{gpu:grid}
 
@@ -5156,13 +5160,13 @@ thirteen products, optimal for the packing of Section~\ref{cir:tile}
 and an upper bound on outer bilinear rank. Section~\ref{gpu:pairs}
 isolates the saving over paths with the same mask.
 
-Even at fixed arithmetic, reusing projections changed the timings.
-The tiled grid beat the fused tree on the sparse cycle, where direct
-paths were faster still. Dense grouped projection beat the fused
-depth-eleven tree at 16,384 and 20,480 (Sections~\ref{gpu:tiling}
-and~\ref{gpu:prefix}). The arithmetic guarantees of
-Theorems~\ref{thm:weightedstop} and~\ref{thm:shared} leave timing
-and accuracy to separate tests.
+The selected weighted grids beat fused Strassen in 36 of 36
+fresh pairs at the arithmetic-minimizing depths. They lost
+all 36 pairs against direct cuBLAS or direct paths despite
+using fewer operations (Sections~\ref{gpu:tiling}
+and~\ref{gpu:prefix}). Theorems~\ref{thm:weightedstop} and
+\ref{thm:shared} concern arithmetic. Reuse, memory traffic
+and the efficiency of the leaves affect elapsed time.
 
 At dense order three the simplex gives 25 products and the informed
 dictionary of Section~\ref{cir:lp} recovers 23. How can we locate a
@@ -5175,23 +5179,25 @@ scan moments under noise near a change in rank?
 \subsection*{Reproducing the checks}
 \begingroup\raggedright\small
 In \code{matrix-multiplication/networks/} use Python 3.11 or later
-and fresh output paths. The first command checks the archive offline.
-The others time resident products.\par\smallskip
+and fresh output paths. The first command checks the archive
+offline. The second regenerates all 18 inputs with NumPy on the
+intended CUDA host. Library versions alone do not guarantee
+identical streams across platforms.\par\smallskip
 \code{python3 -B -S t-two-repro.pyz verify --output tables}\\
-\code{python3 t-two-repro.pyz cuda --suite prefix --output dense}\\
-\code{python3 t-two-repro.pyz cuda --suite tiled --output fresh}\\
-\code{python3 t-two-repro.pyz cuda --suite projection --output previous}\\
-\code{python3 t-two-repro.pyz metal --output m5}\\
-\code{python3 t-two-repro.pyz cuda --output pairs}
+\code{python3 -B t-two-repro.pyz inputs}\\
+\code{python3 -B t-two-repro.pyz cuda --suite confirm --output live}\\
+\code{python3 -B t-two-repro.pyz cuda --suite tiled --output fresh}\\
+\code{python3 -B t-two-repro.pyz metal --output m5}\\
+\code{python3 -B t-two-repro.pyz cuda --output pairs}
 \par\smallskip
-For Sections~\ref{gpu:projection} and~\ref{gpu:tiling} compare
-\code{cycle-pairs.csv} and \code{tiled-pairs.csv} in
-\code{tables/selected/} with the new files under each run's
-\code{tables/}. For remote timing append
-\code{--ssh user@host --remote-dir t-two}. Timing needs NumPy
-and either CuPy on CUDA or macOS developer tools on Metal.
-The last two commands time D2 and HS2. Add \code{--suite masks}
-for the three block masks.
+Read \code{tables/latest-hs2.csv} for Section~\ref{gpu:pairs}.
+For Sections~\ref{gpu:tiling}--\ref{gpu:prefix} compare
+\code{confirm.csv}, \code{confirm-seeds.csv} and
+\code{confirm-rounds.csv} under \code{tables/selected/} and
+\code{live/}. The later cycle repeat is in \code{tables/confirm-ssh/}.
+For SSH append \code{--ssh user@host --remote-dir t-two}.
+Timing needs NumPy and either CuPy or macOS developer tools.
+Add \code{--suite masks} to the last two commands for the masks.
 \par\smallskip
 \begin{minipage}{\linewidth}
 For a separate CUPTI profile on the same card, run this as one command.
@@ -5200,57 +5206,45 @@ Use \code{--card} if needed.\par
 \hspace*{1em}\code{--events fresh/tiled-events.json --output counters}
 \end{minipage}
 \par\smallskip
-For Section~\ref{gpu:prefix} use \code{--run prefix}. Other choices
+For the earlier stage checks use \code{--run prefix} or \code{--run projection}. Other choices
 include \code{dense}, \code{single},
 \code{cycle}, \code{m5}, \code{joins}, \code{joins-cycle},
 \code{m5-shuffle}, \code{sweep} and \code{traffic}.
 \par\medskip
 \textbf{Further checks in the source tree.}
-\begingroup\small
 \begin{itemize}
 \setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
-\item Test basis changes with \code{python3 -B check_structure.py}
-(SymPy), signed coefficients for both masks through order nine with
-\code{structured_cubes.py} and 48 shuffled, rescaled lists with
-\code{measurement_inverse.py}.
-\item \code{order_three_cubature.py} checks tetrahedral contractions and
-restricted ranks. \code{python3 -B order_three_dictionary.py --discover}
-checks the integer certificate and solves the LP with SciPy. Omit
-\code{--discover} for the exact check alone. \code{scan_inverse.py}
-checks projected moments and collisions on 27 atoms.
-\item In the parent directory run \code{check_cuda_schedule.py},
-\code{check_cuda_trials.py} and \code{check_cuda_scaling.py} with NumPy
-for maps, source hashes and the sweep. In \code{networks/}, use
-\code{verify.py} for the 38 records in \code{results/} (Section~\ref{sec:protocol}).
-\item Use \code{pair_report.py} (424 paired rounds),
-\code{check_masked_pairs.py} (masked controls),
-\code{repeat-hs2/check_repeat.py} (200 repeats) and
-\code{check_cuda_replay.py} (three-way replay). For Section~\ref{sec:through}
-and Theorem~\ref{thm:weightedstop} run \code{hexagon_bounds.py}
-and \code{weighted_bound.py} respectively.
-\item Run \code{mask_tradeoffs.py} for the exact packing and
-coefficient costs, and \code{triangle.py} for the identity over
-$\mathbb Q(\sqrt3)$. Run \code{check_blocks.py}, \code{confirm_thirteen.py},
-\code{band_cuda.py} and \code{triangle_cuda.py} for both devices.
-On macOS \code{m5_trials.py --check} replays block plans on CPU.
-Use \code{live_metal.py --check-plan} and \code{live_cuda.py --check-plan}
-for dense plans, \code{cuda_accuracy.py --check} for accuracy.
-\item Run \code{crossover/check_cuda.py}, \code{locality/audit.py}
-and \code{sparse/compact/audit.py} for the extra CUDA comparisons.
-In \code{sparse/}, check \code{check_variants.py}, \code{depths.py},
-\code{rank_certificate.py}, \code{degree_two.py}, \code{csr_series.py},
-\code{weighted_cycle.py} and \code{shared_bound.py}. Run
-\code{orders/report.py} for the tables by order. In \code{bridge/},
-run \code{audit_masks.py}, \code{verify.py} and \code{grid/replay.py}
-for the selected circuits and their controls.
-\item Time the main sweep with \code{structured_metal.py} and
+\item In \code{networks/} run \code{check_structure.py} (SymPy),
+\code{structured_cubes.py} and \code{measurement_inverse.py} for
+basis changes, both masks through order nine and 48 shuffled lists.
+\code{order_three_cubature.py} checks restricted ranks.
+\code{order_three_dictionary.py} checks the integer certificate.
+Add \code{--discover} for the LP (SciPy). Use \code{scan_inverse.py}
+for the 27-atom test.
+\item Check the 38 accuracy records with \code{verify.py}, the 424
+original pairs with \code{pair_report.py}, the masks with
+\code{check_masked_pairs.py}, the 200 repeats with
+\code{repeat-hs2/check_repeat.py} and the three-way replay with
+\code{check_cuda_replay.py}. For Section~\ref{sec:through} and
+Theorem~\ref{thm:weightedstop} use \code{hexagon_bounds.py} and
+\code{weighted_bound.py}. Run \code{orders/report.py} for all orders.
+\item Check packing and coefficients with \code{mask_tradeoffs.py},
+the triangle identity with \code{triangle.py}, and the measurements
+with \code{check_blocks.py}, \code{confirm_thirteen.py},
+\code{band_cuda.py} and \code{triangle_cuda.py}. Use
+\code{m5_trials.py --check} for the Metal block plans.
+\item For sparse timing and arithmetic use \code{locality/audit.py},
+\code{sparse/compact/audit.py} and, in \code{sparse/},
+\code{check_variants.py}, \code{depths.py}, \code{rank_certificate.py},
+\code{degree_two.py}, \code{csr_series.py}, \code{weighted_cycle.py}
+and \code{shared_bound.py}. In \code{bridge/} run \code{audit_masks.py},
+\code{verify.py} and \code{grid/replay.py} for the selected circuits.
+\item For the block sweep use \code{structured_metal.py} and
 \code{m5_trials.py --large} on Metal or \code{structured_cuda.py}
-on CUDA. Supply \code{--output} with a fresh JSON path. For extensions
-use the \code{band} and \code{triangle} drivers for each device or
-\code{confirm_thirteen.py} with \code{--device M5} or
-\code{--device A6000}.
+on CUDA. Give \code{--output} a fresh JSON path. For extensions
+use the \code{band} and \code{triangle} drivers or
+\code{confirm_thirteen.py} with \code{--device M5} or \code{--device A6000}.
 \end{itemize}
-\endgroup
 \endgroup
 \clearpage\begingroup\small
 \begin{thebibliography}{99}

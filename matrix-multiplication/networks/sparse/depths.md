@@ -127,7 +127,9 @@ The [original streamed CUDA implementation](../bridge/grid/README.md) uses 28.71
 
 [Projecting the products on chip](../bridge/grid/traffic/README.md#shared-projection-on-the-cycle) and skipping intermediate signed copies lowered the logical count to 361.62 GiB. This version beat fused depth eight by 8.76% and the previous grid by 52.07%.
 
-[Cache tiling](../bridge/grid/traffic/README.md#cache-tiling-on-the-same-cycle) then saved 32.69% against fused depth eight, 356.62 ms versus 529.73 ms. It saved 26.00% against the shared projection while preserving the exact outputs. In the [third pair](../bridge/grid/traffic/tiled-pairs.csv), direct paths won all eight rounds, 50.99 ms against 357.95 ms. The grid saved 69.99% of arithmetic against direct paths but took 7.05 times as long in the median paired ratio. Each control was timed separately.
+In the [§20.20 benchmark](../bridge/grid/leaf10/confirmation.md), the tiled grid saved **32.88% against fused depth eight**, 355.58 ms versus 529.72 ms. Direct paths won their own comparison in all 12 rounds, 49.58 ms against 357.08 ms. Although the grid used 69.99% fewer operations, it took 7.19 times as long in the median paired ratio. Both comparisons used seeds 64001–64003 after tuning.
+
+The [earlier two-seed comparison](../bridge/grid/traffic/tiled-pairs.csv) measured a 26.00% saving against the preceding shared projection with identical outputs. The stage and counter measurements below describe those earlier inputs.
 
 The [counter measurements](../bridge/grid/traffic/tiled-transfer.csv) distinguish program references from DRAM traffic. At unchanged arithmetic, the tiled grid reduced the former by 1.73% and the latter by 37.41% against shared projection. The two grids moved 186.47 and 297.94 GiB through DRAM in this measurement. Fused depth eight moved 334.62 GiB. The [stage times](../bridge/grid/traffic/tiled-stages.csv) come from separate calls.
 

@@ -1,8 +1,10 @@
 # Matrix products on the Apple M5
 
-At order 10,240 on dense inputs, cyclic D2 beat two-strip Strassen in
-**23 of 24 rounds** in each of two separate tests. The median paired GPU
-savings were [10.83% and 9.79%](#repeating-the-original-two-method-test).
+At order 10,240 on dense inputs, cyclic D2 saved **8.62%** against
+two-strip Strassen in the [full M5 trial used for §18](repro/runs/README.md#dense-trials-in-the-primary-table),
+winning all 24 GPU rounds. The [earlier two-method sessions](#repeating-the-original-two-method-test)
+gave 10.83% and 9.79% savings. Two [later checks](repro/runs/README.md#later-single-seed-metal-checks)
+used only the first seed.
 At the same order with known block masks, packing the supported products
 saved [2.30% to 7.12% against a control using the same masks](#against-a-method-using-the-same-masks).
 On smaller unmasked inputs, [both order-three candidates](#two-method-checks-at-order-3072)

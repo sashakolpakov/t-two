@@ -109,14 +109,57 @@ def masked_table(rows, control, title, clock):
     return "".join(parts) + "</table></div>"
 
 
+class HS2Results(Results):
+    filename = "repro/runs/latest-hs2.csv"
+    prefix = "hs2-"
+
+    def tables(self, data):
+        products = {"GG": "Dense × dense", "TG": "Tri × dense",
+                    "TU": "Tri × upper", "TT": "Tri × tri"}
+        devices = (("M5", 10240), ("A6000", 10240), ("A6000", 20480))
+        keys = [(d, n, p) for d, n in devices for p in products]
+        rows = {(r["device"], int(r["order"]), r["product"]): r for r in data}
+        if len(data) != len(keys) or rows.keys() != set(keys):
+            raise self.error("Expected four HS2 comparisons for each device and order")
+        for (device, _, product), row in rows.items():
+            rounds = 24 if device == "M5" and product == "GG" else 16
+            if row["control"].lower() != "hs2" or int(row["rounds"]) != rounds:
+                raise self.error("Incomplete two-method comparison against HS2")
+
+        def render(clock):
+            parts = [
+                f'<div class="block-scroll" tabindex="0"><table aria-label="HS2 comparisons, {clock.upper()} time">',
+                '<thead><tr><th>Device</th><th>Order</th><th>Product</th><th>Method</th>'
+                '<th>Method ms</th><th>HS2 ms</th><th>Saved</th><th>Wins</th><th>Error</th></tr></thead>',
+            ]
+            for device, n in devices:
+                parts.append("<tbody>")
+                for product, label in products.items():
+                    row = rows[device, n, product]
+                    method = "D2" if product == "GG" else "Packed"
+                    parts.extend([
+                        f'<tr data-clock="{clock}"><th scope="row">{device}</th>',
+                        f'<td>{n:,}</td><td>{label}</td><td>{method}</td>',
+                        f'<td>{float(row[clock + "_candidate_ms"]):,.2f}</td>',
+                        f'<td>{float(row[clock + "_control_ms"]):,.2f}</td>',
+                        saving(row[clock + "_saved_pct"]),
+                        f'<td>{int(row[clock + "_wins"])}/{int(row["rounds"])}</td>',
+                        f'<td>{float(row["candidate_error"]):.3g}</td></tr>',
+                    ])
+                parts.append("</tbody>")
+            return "".join(parts) + "</table></div>"
+
+        yield "D2 and packed products against two-strip Strassen", render
+
+
 class MaskedResults(Results):
     filename = "masked-pairs.csv"
 
     def tables(self, data):
         rows = {(r["control"], r["device"], int(r["order"]), r["right"]): r
                 for r in data if r["seed"] == "pooled"}
-        for control, title in (("hs2", "Packed circuit vs two-strip Strassen"),
-                               ("masked_classical", "Packed circuit vs admissible paths")):
+        for control, title in (("masked_classical", "Original pairs · packed circuit vs admissible paths"),
+                               ("hs2", "Original pairs · packed circuit vs two-strip Strassen")):
             yield title, partial(masked_table, rows, control, title)
 
 
@@ -156,8 +199,43 @@ class TiledResults(Results):
         rows = {row["control"]: row for row in data}
         if len(data) != len(TILED_CONTROLS) or rows.keys() != TILED_CONTROLS.keys():
             raise self.error("Expected one tiled comparison for each of the three controls")
-        title = "Cache-tiled grid on the RTX A6000 · order 32,768"
+        title = "Earlier cycle trials · two inputs, eight rounds per control"
         yield title, partial(tiled_table, rows, title)
+
+
+class GridSummary(Results):
+    """Pair the two independently timed controls by order on the landing page."""
+    filename = "bridge/grid/leaf10/confirm.csv"
+    prefix = "headline-"
+
+    def tables(self, data):
+        rows = {(int(row["n"]), row["control"]): row for row in data}
+        orders = (16384, 20480, 32768)
+        expected = {(n, control) for n in orders for control in ("signed", "direct")}
+        if len(data) != len(expected) or rows.keys() != expected or any(
+                row["rounds"] != "12" or row["seeds"] != "3" for row in data):
+            raise self.error("Expected six paired comparisons with 12 rounds on three inputs each")
+
+        def render(clock):
+            parts = [
+                f'<div class="block-scroll" tabindex="0"><table aria-label="Selected grids, {clock.upper()} time">',
+                '<thead><tr><th>Order</th><th>Product</th><th>Strassen depth</th>'
+                '<th>Saved vs Strassen</th><th>Grid time / direct time</th></tr></thead><tbody>',
+            ]
+            for n in orders:
+                signed, direct = rows[n, "signed"], rows[n, "direct"]
+                product = "Sparse cycle" if n == 32768 else "Dense"
+                # The median paired ratio is one minus the median paired saving.
+                ratio = 1 - float(direct[clock + "_saved_pct"]) / 100
+                parts.extend([
+                    f'<tr data-clock="{clock}"><th scope="row">{n:,}</th><td>{product}</td>',
+                    f'<td>{int(signed["depth"])}</td>',
+                    saving(signed[clock + "_saved_pct"]),
+                    f'<td>{ratio:.2f}×</td></tr>',
+                ])
+            return "".join(parts) + "</tbody></table></div>"
+
+        yield "RTX A6000 · three fresh inputs, 12 rounds per control", render
 
 
 def confirmation_table(rows, title, clock):
@@ -188,7 +266,7 @@ def confirmation_table(rows, title, clock):
 
 
 class ConfirmationResults(Results):
-    filename = "bridge/grid/leaf10/confirm.csv"
+    filename = GridSummary.filename
     prefix = "confirm-"
 
     def tables(self, data):
@@ -198,7 +276,7 @@ class ConfirmationResults(Results):
             detail = list(csv.DictReader(f))
         if len(detail) != 18:
             raise self.error("Expected 18 per-input comparisons")
-        groups = [("All three inputs · 12 rounds per control", data, 12)]
+        groups = [("All three inputs · 12 rounds per order and control", data, 12)]
         for seed in ("64001", "64002", "64003"):
             groups.append((f"Seed {seed} · four rounds per control",
                            [row for row in detail if row["seed"] == seed], 4))
@@ -212,7 +290,9 @@ class ConfirmationResults(Results):
 
 def setup(app):
     app.add_directive("block-results", BlockResults)
+    app.add_directive("hs2-results", HS2Results)
     app.add_directive("masked-results", MaskedResults)
     app.add_directive("tiled-results", TiledResults)
+    app.add_directive("grid-summary", GridSummary)
     app.add_directive("confirmation-results", ConfirmationResults)
     return {"parallel_read_safe": True, "parallel_write_safe": True}

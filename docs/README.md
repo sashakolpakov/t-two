@@ -14,9 +14,10 @@ python -m http.server --bind 127.0.0.1 --directory docs/_build/html 8000
 ~~~
 
 Open [the local site](http://127.0.0.1:8000/) or jump to the
-[fresh-input comparisons](http://127.0.0.1:8000/experiments.html#fresh-grid),
-the [cycle timings by control](http://127.0.0.1:8000/experiments.html#tiled-cycle),
-the [two-method comparisons](http://127.0.0.1:8000/experiments.html#hexagon-masks)
+[72 paired rounds in Sections 20.20–20.21](http://127.0.0.1:8000/experiments.html#fresh-grid),
+the [Section 18 comparisons with HS2](http://127.0.0.1:8000/experiments.html#latest-hs2),
+the [earlier cycle diagnostics](http://127.0.0.1:8000/experiments.html#tiled-cycle),
+the [original mask and path comparisons](http://127.0.0.1:8000/experiments.html#hexagon-masks)
 or the [original block sweep](http://127.0.0.1:8000/networks.html#block-results).
 The tables use native HTML controls. MathJax loads from a CDN.
 
@@ -24,7 +25,9 @@ The [experiment guide](../REPRODUCING.md) distinguishes CPU audits of the
 saved timings from new hardware runs. The site build includes the three PDF
 manuscripts, both executable archives, their checksums and the timing
 and counter records. The site check compares the downloads with the
-source files and counts the GPU and wall-time rows.
+source files and counts the GPU and wall-time rows. It also checks
+that the main series has four distinct rounds for each order, control
+and seed. The separate SSH replay uses the same three sparse inputs.
 
 For the [current paper](../manuscript/harmonic.tex) and the
 reproduction packages follow the [build order](contributing.rst).

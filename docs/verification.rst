@@ -16,27 +16,23 @@ offline with the standard library. Give every run a fresh output directory.
    shasum -a 256 -c t-two-repro.pyz.sha256
    python3 -B -S t-two-repro.pyz verify --output tables
 
-The verifier checks the weighted certificate, plans and original D2
-and block comparisons. It also checks the 36 original comparisons, six fresh-input pairs
-and the traffic calibration. Open ``tables/selected/tiled-pairs.csv``
-for the three :ref:`cycle controls <tiled-cycle>` in Section 20.20 of the
-:download:`paper <../manuscript/harmonic.pdf>`. The stage measurements
-and model tests are in ``tiled-stages.csv`` and ``tiled-transfer.csv``
-in the same folder. The :download:`raw timings <../matrix-multiplication/networks/bridge/grid/traffic/tiled-events.json>`
-and :download:`counter observations <../matrix-multiplication/networks/bridge/grid/traffic/tiled-counters.json>`
-come from separate executions.
+The verifier checks the weighted certificate, plans, D2 and block
+comparisons, 42 selected-grid comparisons and the traffic calibration.
+For the :download:`paper <../manuscript/harmonic.pdf>`, start with
+``tables/selected/confirm.csv`` for Sections 20.20–20.21 and
+``tables/latest-hs2.csv`` for Section 18.
 
-Fresh-input confirmations
-~~~~~~~~~~~~~~~~~~~~~~~~~
+.. _verify-confirm:
 
-After verification, open ``tables/selected/confirm.csv``. It contains
-two comparisons for each of three orders. Each comparison uses its
-own grid times. The seed and round tables are ``confirm-seeds.csv``
-and ``confirm-rounds.csv``. The three ``confirm-*.json`` records contain
-the schedules, inputs identified by hash, both clocks, FP64 errors and
-full-output hashes. See the :ref:`confirmation results <fresh-grid>`.
-The export under ``tables/selected-ssh/`` independently checks the
-earlier SSH repeat on the original two sparse inputs.
+Replay the 72 main rounds
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The :ref:`main series <fresh-grid>` includes a separately timed pair for
+each of two controls at each order. The directory ``tables/selected/``
+contains six summaries in ``confirm.csv``, 18 per-input comparisons in
+``confirm-seeds.csv`` and the 72 pairs of times in ``confirm-rounds.csv``.
+The three ``confirm-*.json`` records contain the schedules, input hashes,
+both clocks, FP64 errors and full-output hashes.
 
 With NumPy, the ``inputs`` command regenerates all 18 input hashes
 on the CPU. Allow up to 1,600 MiB per array. We observed different
@@ -44,27 +40,68 @@ streams on the M5 and the x86-64 Linux host even with the same
 NumPy version. The first 8 MiB are checked before a live confirmation
 builds its map bank. Offline verification uses only Python.
 
-Here are examples for checking the orders offline, testing the
-remote generator, running the dense confirmation locally and
-running the sparse confirmation over SSH. Each timing job needs a new output directory. The last
-command verifies a returned directory with only the standalone reader.
+The archived runs used two 48 GiB RTX A6000 cards, NumPy 2.4.4,
+CuPy 14.3.0 and CUDA runtime 12.9. Allow 64 GiB of available host
+RAM and 7 GiB of temporary storage for the dense map bank. The
+largest dense kernel requests 81,600 bytes of dynamic shared memory
+per block. The cycle needs 70,848 bytes. Grid workspaces for 16,384,
+20,480 and 32,768 take 26.87, 37.84 and 29.51 GiB respectively.
+Allow extra device space for arrays, validation and libraries.
+
+The first command checks the archive and prints the selected orders.
+The next two test the generator locally or on the SSH host. The three
+timing commands use distinct output paths. Replace the SSH host and
+working directory with your own. The final command checks the returned
+cycle records offline.
 
 .. code-block:: bash
 
    python3 -B -S t-two-repro.pyz cuda --suite confirm --dry-run
+   python3 -B t-two-repro.pyz inputs
    python3 -B t-two-repro.pyz inputs --ssh user@host --remote-dir t-two
    python3 -B t-two-repro.pyz cuda --suite confirm --orders 16384 --gpu 0 --output check-dense
+   python3 -B t-two-repro.pyz cuda --suite confirm --orders 20480 --gpu 1 --output check-large
    python3 -B t-two-repro.pyz cuda --suite confirm --orders 32768 --gpu 0 --ssh user@host --remote-dir t-two --output check-cycle
    python3 -B -S tables/selected-grids.pyz --check confirm --orders 32768 --results check-cycle
 
-Use ``--orders 20480 --gpu 1`` to match the larger dense session.
-Omitting ``--orders`` runs all three on one card. Exact replays require
-matching input and FP32 output hashes for every method. Library and
-hardware changes can break this check despite a small FP64 error.
-The measured times and the winner are allowed to change.
+Omit ``--orders`` to run all three on one card. Use the same order list
+when verifying a subset. Exact replays require matching input and FP32
+output hashes for every method. Library and hardware changes can break
+this check despite a small FP64 error. Timings and winners can change.
 
-Dense orders 16,384 and 20,480
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+The :download:`packaged SSH replay <../matrix-multiplication/networks/repro/runs/confirm-ssh/confirm.csv>`
+repeated the cycle on card 0. Its 24 rounds reuse the same three inputs
+and are exported separately to ``tables/confirm-ssh/``. The verifier
+checks that the digests match and the timing samples differ.
+
+.. _verify-hs2:
+
+Reproduce the Section 18 comparisons
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The :ref:`complete HS2 table <latest-hs2>` has twelve comparisons,
+four at each device and order. The ``source`` column in
+``tables/latest-hs2.csv`` names the input table relative to
+``matrix-multiplication/networks/``. The default suite runs D2 against
+two-strip Strassen. Use ``--suite masks`` for the three masked products.
+Keep all default inputs for the complete comparison. The Metal host
+needs NumPy and the macOS developer tools.
+
+.. code-block:: bash
+
+   python3 -B t-two-repro.pyz metal --output metal-pairs
+   python3 -B t-two-repro.pyz metal --suite masks --output metal-masks
+   python3 -B t-two-repro.pyz cuda --output cuda-pairs
+   python3 -B t-two-repro.pyz cuda --suite masks --output cuda-masks
+
+The complete CUDA mask results use both inputs at both orders.
+The earlier :download:`one-input package check <../matrix-multiplication/networks/repro/runs/a6000-masks/summary.csv>`
+tested the command at 10,240. It adds no samples to Section 18.
+
+.. _original-prefix:
+
+Earlier dense schedule and stage diagnostics
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The :download:`prefix comparisons <../matrix-multiplication/networks/bridge/grid/leaf10/prefix.csv>`
 pair the selected grid with the same fused depth-eleven Strassen
@@ -82,12 +119,9 @@ include the full-output hashes and method order in each round.
    python3 -B t-two-repro.pyz cuda --suite prefix --orders 20480 --output dense-local
    python3 -B t-two-repro.pyz cuda --suite prefix --orders 16384 --gpu 1 --ssh user@host --remote-dir t-two --output dense-remote
 
-Omit ``--orders`` to run both on one device. The archived runs used
-48 GiB RTX A6000 cards, NumPy 2.4.4, CuPy 14.3.0 and CUDA runtime 12.9.
-At 20,480 allow 37.84 GiB for grid workspace, 4.69 GiB for arrays,
-additional room for the CUDA libraries and 81,600 bytes of dynamic
-shared memory per block. Allow 64 GiB of available host RAM and
-7 GiB of temporary storage for the map bank.
+Omit ``--orders`` to run both on one device. The large dense prefixes
+use the same memory limits as the :ref:`main series <verify-confirm>`.
+At 20,480 the input and output arrays occupy another 4.69 GiB.
 
 The runner requires the original input hashes and each method's own
 output hashes. A different random stream or floating-point implementation
@@ -103,8 +137,18 @@ the returned directory.
 
 See :ref:`the stage comparison <dense-prefix>` for interpretation.
 
-Sparse cycle at order 32,768
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.. _original-tiled:
+
+Earlier cycle comparisons and counters
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Open ``tables/selected/tiled-pairs.csv`` for the three
+:ref:`earlier cycle controls <tiled-cycle>`. Stage measurements and
+model tests are in ``tiled-stages.csv`` and ``tiled-transfer.csv``.
+The :download:`raw timings <../matrix-multiplication/networks/bridge/grid/traffic/tiled-events.json>`
+and :download:`counter observations <../matrix-multiplication/networks/bridge/grid/traffic/tiled-counters.json>`
+come from separate executions. These runs used seeds 20261222 and
+20261223, including the tuning input.
 
 These commands run the tiled cycle locally and over SSH. Use
 ``--suite projection`` for the preceding schedule in Section 20.19.
@@ -130,12 +174,12 @@ runs it in a temporary subdirectory there and retrieves the results.
 See the :download:`package guide <../matrix-multiplication/networks/repro/README.md>`
 for remote environments, memory and diagnostic flags.
 
-The :download:`SSH repeat <../matrix-multiplication/networks/repro/runs/tiled/tiled-events.json>`
-used the same GPU and inputs. Its :download:`paired results <../matrix-multiplication/networks/repro/runs/tiled/tables/tiled-pairs.csv>`
-give 32.75% saved against fused Strassen in eight wins, compared with
-32.69% in the original session. Every output digest matched. From
-``matrix-multiplication/networks/`` run ``python3 -B -S bridge/test_package.py``
-to check the repeat separately from the original timings and calibration.
+The :download:`two-input SSH repeat <../matrix-multiplication/networks/repro/runs/tiled/tiled-events.json>`
+reused this earlier setup. Find its :download:`paired results <../matrix-multiplication/networks/repro/runs/tiled/tables/tiled-pairs.csv>`
+under ``tables/selected-ssh/``. Every output digest matched. Run
+``python3 -B -S bridge/test_package.py`` from
+``matrix-multiplication/networks/`` to check this repeat separately
+from the main three-input series and the traffic calibration.
 
 Check a new run and its optional counters
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -154,19 +198,6 @@ hashes and regenerates the :ref:`model comparison <traffic-calibration>` offline
    python3 -B -S tables/selected-grids.pyz --check tiled --events fresh/tiled-events.json --output checked
    python3 -B tables/selected-grids.pyz --run tiled-traffic --events fresh/tiled-events.json --output profile
    python3 -B -S tables/selected-grids.pyz --check tiled --events fresh/tiled-events.json --counters profile/tiled-counters.json --output checked-profile
-
-Original dense and block trials
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-For the :ref:`original crossover <cuda-operation-counts>` use the default
-suite. Append ``--suite masks`` on either device for the three block
-products. Metal needs NumPy and the macOS developer tools.
-
-.. code-block:: bash
-
-   python3 t-two-repro.pyz metal --output metal-pairs
-   python3 t-two-repro.pyz cuda --output cuda-pairs
-   python3 t-two-repro.pyz cuda --ssh user@host --remote-dir t-two --output remote-pairs
 
 Checks from the checkout
 ------------------------

@@ -30,6 +30,11 @@ repeat-hs2/stages_cuda repeat-hs2/warmup_cuda
 RECORDS = """
 weighted-bound.json paired-products.csv cuda-replay/*.json
 repro/runs/m5/*.json repro/runs/a6000/*.json
+repro/runs/package.csv repro/runs/latest-hs2.csv
+repro/runs/m5-masks/*.json repro/runs/m5-masks/summary.csv
+repro/runs/metal-check/*.json repro/runs/metal-check/summary.csv
+repro/runs/metal-final/*.json repro/runs/metal-final/summary.csv
+repro/runs/confirm-ssh/confirm-32768.json repro/runs/confirm-ssh/confirm*.csv
 repro/runs/tiled/tiled-events.json
 repro/runs/tiled/tables/tiled-pairs.csv repro/runs/tiled/tables/tiled-stages.csv
 repeat-hs2/**/*.json repeat-hs2/*.csv hexagon-replay/confirmation-10240-*.json
@@ -89,7 +94,7 @@ def main():
             tables = Path(folder)/"tables"
             subprocess.run([sys.executable, "-B", "-S", args.output.resolve(), "verify",
                             "--output", tables], cwd=folder, check=True)
-            for source in (HERE/"counts.csv", HERE/"runs/package.csv"):
+            for source in (HERE/"counts.csv", HERE/"runs/package.csv", HERE/"runs/latest-hs2.csv"):
                 if source.read_bytes() != (tables/source.name).read_bytes():
                     raise SystemExit(f"Regenerated table differs from {source}")
             if (tables/"selected-grids.pyz").read_bytes() != selected.TARGET.read_bytes():
@@ -103,6 +108,12 @@ def main():
             for source in records:
                 if source.read_bytes() != (tables/"selected"/source.name).read_bytes():
                     raise SystemExit(f"Export differs from {source}")
+            for name in ("metal-check","metal-final"):
+                if (HERE/"runs"/name/"summary.csv").read_bytes() != (tables/(name+".csv")).read_bytes():
+                    raise SystemExit(f"Regenerated table differs from {name}")
+            for source in (HERE/"runs/confirm-ssh").glob("confirm*"):
+                if (tables/"confirm-ssh"/source.name).read_bytes() != source.read_bytes():
+                    raise SystemExit(f"SSH confirmation differs from {source}")
             repeat = HERE/"runs/tiled"
             expected = [repeat/"tiled-events.json", repeat/"tables/tiled-pairs.csv",
                         repeat/"tables/tiled-stages.csv"]

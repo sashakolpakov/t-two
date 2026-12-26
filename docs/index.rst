@@ -8,95 +8,81 @@ A Tensor–Torsor Approach to Matrix Multiplication
 `Research archive <https://github.com/sashakolpakov/t-two/blob/main/RESEARCH.md>`__ ·
 :doc:`contributing`
 
-How much does the selected grid save?
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Which products ran faster?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The :ref:`weighted grid <weighted-guarantee>` uses at least **24.73%
-fewer scalar operations** than the specified Strassen trees at every
-dense integer order from 8,192. The bound includes all three linear maps
-and the optional top split. Timing depends on the order and on how both
-circuits reuse intermediate results.
+The selected weighted grids beat fused Strassen in **all 36 paired
+rounds** on two RTX A6000s. **Direct multiplication won all 36 rounds**
+against the grids. The GPU and wall clocks agreed on every winner.
+The :ref:`72 rounds in Sections 20.20–20.21 <fresh-grid>` cover two dense
+orders and one sparse cycle.
 
-**Fresh inputs.** With :ref:`three fresh inputs per order <fresh-grid>`,
-the same grids saved **60.88%, 57.27% and 32.88%** against
-fused Strassen at 16,384, 20,480 and 32,768 respectively. They took
-5.12×, 4.30× and 7.19× the direct time on those
-inputs. Each control has 12 paired rounds per order. The two dense
-controls use cuBLAS and the cycle uses direct block paths.
+.. grid-summary::
 
-The original comparisons in the paper used different inputs.
+The Strassen depth minimizes the scalar operation count. The grid
+used 29.33%, 28.36% and 25.97% fewer operations than those trees,
+respectively. Each direct comparison timed the grid again on the
+same inputs. The dense control calls cuBLAS once. The sparse control
+batches the products along admissible paths. The last column gives
+the median of the paired ratios, so a value above 1× favors direct
+multiplication.
 
-* **Dense, orders 16,384 and 20,480.** With :ref:`the first projection
-  on chip and grouped prefixes <dense-prefix>` the selected grid saved
-  **60.64% and 57.32% of GPU time** on the RTX A6000 against fused
-  eleven-level Strassen. The operation savings were 29.33% and 28.36%.
-  These pairs used the Strassen depth that minimizes arithmetic and
-  included no direct cuBLAS run. The :ref:`original sweep <carrier-sweep>`
-  used an earlier grid implementation. At 10,240 it took 50.84% longer
-  than the fused ten-level tree.
-* **Block sparse, order 32,768.** Against fused depth-eight Strassen
-  the grid used **25.97% fewer operations** and saved **32.69% of GPU
-  time** on a 16-group cycle. Direct paths took 50.99 ms against the
-  grid's 357.95 ms in a separate pair. Compare :ref:`all three controls
-  <tiled-cycle>` and the :ref:`traffic measurements <traffic-calibration>`.
-
-The original dense prefix and sparse tiling results each use four paired rounds
-on each of two inputs. The first input also served for tuning. Savings
-are medians of the eight within-round percentages for each control.
+The :ref:`weighted bound <weighted-guarantee>` guarantees at least
+**24.73% fewer scalar operations** than the specified Strassen trees
+at every dense integer order from 8,192. It includes all three linear
+maps and the optional top split. The timings cover resident FP32
+products with prepared schedules. The :ref:`dense diagnostics
+<dense-prefix>` and :ref:`cycle measurements <tiled-cycle>` show how
+reuse and memory traffic affect execution time.
 
 :download:`Read the paper <../manuscript/harmonic.pdf>` ·
 :download:`Browse all orders offline <../matrix-multiplication/networks/orders/all-orders.html>` ·
 :ref:`Verify the tables or run new pairs <single-file>`
 
-How do the earlier experiments compare?
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+How much do the block patterns save?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The starting point is `Hexagon 2612.05811v3 <https://hexagonmath.org/2612.05811v3>`__.
-The six-coordinate construction guarantees **24.17% fewer operations**
-against the specified Strassen trees for every integer order from 8,192.
-The original dense timings use the cyclic LITA schedule D2. At 10,240
-on the Apple M5 it saved **10.83%** over two-strip Strassen with
-1,993.25 MiB of shared buffers. At 40,960 on an RTX A6000 it saved
-**19.47%** over two-strip Strassen and **35.05%** over direct cuBLAS,
-using a 31.14 GiB pool. The :ref:`carrier audit <selected-grids>` identifies
-the construction timed in each experiment.
+In :ref:`Section 18 <latest-hs2>`, two-strip Strassen (HS2) evaluates
+dense products even where blocks vanish. At order 10,240 with a
+tridiagonal left factor and upper triangular right factor, the packed
+circuit saved **76.37% of GPU time on M5 and 75.96% on A6000** against
+HS2. At 20,480 on A6000 it saved **77.21%**.
 
-In the :ref:`fixed CUDA schedules <cuda-operation-counts>` the operation
-saving grows from 25.12% to 25.44% across four orders. At 10,240 the
-extra map time outweighs the product saving. D2 wins at 20,480 and
-every larger tested order. The :ref:`standalone package <single-file>`
-checks the counts offline and runs new trials locally or over SSH.
+Much of that gain comes from skipping zeros. In :ref:`separate tests
+against admissible paths <hexagon-masks>`, replacing 154 block products
+with 144 saved 2.30% on M5 and 2.86% on A6000 at order 10,240.
+The saving was 4.04% on A6000 at 20,480.
 
-The :ref:`second two-method M5 session <m5-two>` used the same inputs,
-kernels and method order. D2 won 23 of 24 rounds again, saving **9.79%**
-of GPU time. On CUDA at 20,480 the
-:ref:`fused change of means <cuda-two>` saved **6.62%** over two-strip
-Strassen in 16 wins. It cut D2's relative error by about one third.
+On three dense input pairs the cyclic schedule D2 saved 8.62% against HS2
+on the M5 at 10,240. On the A6000 it took 5.93% longer at 10,240 and
+saved 9.94% at 20,480. The :ref:`CUDA stage timings <cuda-operation-counts>`
+show how the input and output maps affect the crossover.
 
-The :doc:`companion paper <networks>` asks which blocks a
-tensor tells us to multiply. The :ref:`ten-block tests <hexagon-masks>`
-measure the resulting circuits against the original two-strip Strassen
-implementation at the same orders.
+Earlier results
+~~~~~~~~~~~~~~~~
 
-At 10,240 with a tridiagonal left factor and upper triangular right
-factor, the recovered circuit saved **76.11% on M5 and 76.06% on
-A6000** against two-strip Strassen. Both algorithms returned the
-complete output. Much of the saving comes from skipping zeros.
-Replacing 154 admissible products with 144 saved **2.30% on M5 and
-2.86% on A6000** against a batch that already skips the zeros.
-At 20,480 the A6000 saved 4.04% against this same path control.
+`Hexagon 2612.05811v3 <https://hexagonmath.org/2612.05811v3>`__ gives
+a 24.17% arithmetic guarantee for the six-coordinate construction.
+In those original dense trials D2 saved 10.83% against HS2 at 10,240
+on M5 with 1,993.25 MiB of shared buffers. At 40,960 on A6000 it saved
+19.47% against HS2 and 35.05% against direct cuBLAS in a 31.14 GiB
+pool. The :ref:`carrier audit <selected-grids>` identifies each timed
+construction. A :ref:`separate change of means <cuda-two>` cut D2's
+relative error by about one third at 20,480.
 
 .. list-table::
    :header-rows: 1
 
    * - Start with a question
      - Follow the evidence
-   * - Which sparse controls did the grid beat?
+   * - How did the grid compare with both controls?
+     - :ref:`fresh-grid`
+   * - What did cache tiling change on the sparse cycle?
      - :ref:`tiled-cycle`
    * - Does the two-method M5 comparison repeat?
      - :ref:`m5-two`
-   * - What happens with the same two-method protocol on CUDA?
-     - :ref:`cuda-two`
+   * - Which products beat two-strip Strassen?
+     - :ref:`latest-hs2`
    * - What changes at the original dense test sizes?
      - :ref:`hexagon-masks`
    * - How does 24.17% improve to 24.73%?

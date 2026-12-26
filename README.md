@@ -47,14 +47,12 @@ above apply to repeated calls with that work already done.
 
 ## The selected grid against fused Strassen
 
-In the paper’s original RTX A6000 trials, the grid saved **60.64% of GPU time**
-at dense order 16,384 and **57.32%** at 20,480 after
-[fusing the first projection](manuscript/harmonic.pdf#page=79).
-On the [16-group sparse cycle](manuscript/harmonic.pdf#page=78)
-it saved **32.69%**.
-Each comparison uses the Strassen depth that minimizes the counted
-arithmetic. Both programs share intermediate results. The cycle has
-32 occupied blocks per input, 64 admissible paths and 48 output blocks.
+The first five rows of the [banded sweep](matrix-multiplication/networks/bridge/grid/sweep.csv)
+use two inputs and eight pairs. The last three give the [paper’s
+fresh comparisons](matrix-multiplication/networks/bridge/grid/leaf10/confirm.csv)
+on three inputs and 12 pairs. The selector fixes the grid and the
+arithmetic-minimizing Strassen depth at each order. Only the two
+largest dense orders use the grouped projection schedule.
 
 | Product | Order | Strassen depth | Fewer operations | Strassen ms | Grid ms | GPU time saved |
 |---|---:|---:|---:|---:|---:|---:|
@@ -63,37 +61,28 @@ arithmetic. Both programs share intermediate results. The cycle has
 | Dense | 10,240 | 10 | 28.35% | 1,087.86 | 1,640.64 | −50.84% |
 | Dense | 12,288 | 10 | 28.97% | 1,532.08 | 2,384.96 | −55.64% |
 | Dense | 14,336 | 10 | 29.44% | 2,126.24 | 3,100.37 | −45.82% |
-| Dense, grouped prefixes | 16,384 | 11 | 29.33% | 4,716.14 | 1,856.57 | 60.64% |
-| Dense, grouped prefixes | 20,480 | 11 | 28.36% | 7,657.03 | 3,268.07 | 57.32% |
-| Sparse cycle, block side 2,048 | 32,768 | 8 | 25.97% | 529.73 | 356.62 | 32.69% |
+| Dense, grouped prefixes | 16,384 | 11 | 29.33% | 4,716.26 | 1,844.58 | 60.88% |
+| Dense, grouped prefixes | 20,480 | 11 | 28.36% | 7,659.33 | 3,272.81 | 57.27% |
+| Sparse cycle, block side 2,048 | 32,768 | 8 | 25.97% | 529.72 | 355.58 | 32.88% |
 
-The [original dense sweep](matrix-multiplication/networks/bridge/grid/sweep.csv),
-[two new dense comparisons](matrix-multiplication/networks/bridge/grid/leaf10/prefix.csv)
-and [cycle trials](matrix-multiplication/networks/bridge/grid/traffic/tiled-pairs.csv)
-time resident FP32 products from input transforms through ordinary
-output recovery. Setup is excluded. Times are separate medians.
-Each saving is the median of eight paired percentages. The dense prefix
-and tiled-cycle studies used four rounds on each of two inputs, one of
-which was used for tuning. Negative values
-mean the grid took longer. The sparse win held in all eight rounds.
-**Direct paths were faster** on that support, taking 50.99 ms against
-357.95 ms for the grid in their own comparison.
+The later [SSH replay of the cycle](matrix-multiplication/networks/repro/runs/confirm-ssh/confirm.csv)
+saved **32.90%** in 12 wins against the same tree. Direct paths won
+the other 12 rounds. All output hashes matched. These 24 repeated
+pairs use the same three inputs and stay separate from the main 72.
 
 At 20,480 the original point products and first projection took
 6,130.39 ms. [Fusing them and grouping shared inputs](matrix-multiplication/networks/bridge/grid/leaf10/README.md)
 cut that stage to 2,330.43 ms. All output hashes matched. This schedule
-has been tested at the two largest dense orders. The comparison fixes
-the arithmetic-minimizing tree and makes no claim over direct cuBLAS.
-
-A separate [SSH repeat of the sparse cycle with the packaged code](matrix-multiplication/networks/repro/runs/README.md#tiled-cycle-over-ssh)
-on the same sparse inputs saved **32.75%** against fused Strassen in eight
-wins. The output hashes matched the original run for every method.
+has been tested at the two largest dense orders. The [original stage diagnostics](matrix-multiplication/networks/bridge/grid/leaf10/prefix-stages.csv)
+and the [two-seed tiled experiment](matrix-multiplication/networks/bridge/grid/traffic/tiled-pairs.csv)
+include the tuning input. Their timings and counters stay separate.
 
 ### Reproduce the comparison
 
 Run from the repository root with Python 3.11 or later. The first command
 uses only the standard library. It verifies both packages and exports
-the tables, including `tables/selected/prefix.csv` and `tiled-pairs.csv`.
+the tables, including `tables/latest-hs2.csv`, `tables/selected/confirm.csv`
+and the independent replay under `tables/confirm-ssh/`.
 The remaining commands run the confirmation and paper trials on a 48 GiB CUDA GPU with
 NumPy and CuPy.
 
@@ -104,7 +93,7 @@ python3 -B matrix-multiplication/networks/t-two-repro.pyz cuda --suite prefix --
 python3 -B matrix-multiplication/networks/t-two-repro.pyz cuda --suite tiled --output fresh
 ~~~
 
-[Local and SSH instructions](REPRODUCING.md#reproduce-the-dense-prefix-experiments) ·
+[Local and SSH instructions](REPRODUCING.md#check-the-fresh-input-experiments) ·
 [Timing records](matrix-multiplication/networks/bridge/grid/traffic/tiled-events.json) ·
 [Counter measurements](matrix-multiplication/networks/bridge/grid/traffic/tiled-transfer.csv) ·
 [Package checksum](matrix-multiplication/networks/t-two-repro.pyz.sha256)
@@ -150,7 +139,7 @@ In the original band schedule at **16,384** it won both comparisons, saving **54
 original depth-eleven tree and **20.20%** against the fused version.
 The grid used **29.33% fewer operations** in both tests. At 20,480 it
 saved 52.01% and 7.99% respectively, winning all eight rounds in each pair.
-The [new pairs](matrix-multiplication/networks/bridge/grid/leaf10/prefix.csv)
+The [fresh pairs](matrix-multiplication/networks/bridge/grid/leaf10/confirm.csv)
 keep the fused control and the same weighted grid. The updated grid
 uses registers and shared memory to avoid writing the point products.
 The [M5 test](matrix-multiplication/networks/bridge/grid/m5/shuffle.md) saved 39.00% by fusing the grid's
@@ -220,25 +209,21 @@ includes the original crossover trials and the selected grid experiments.
 
 ### Repeating the two-method experiment
 
-The [M5 replay](matrix-multiplication/networks/hexagon-replay/summary.csv)
-used the original inputs, kernels, buffers and execution order. At 10,240
-D2 again beat HS2 in **23 of 24 rounds**, saving **9.79% on the GPU**
-and **9.65% on the wall clock**. Each of three input pairs contributed
-four pairs of rounds. The two methods exchanged places within each pair.
-A [further repeat](matrix-multiplication/networks/repeat-hs2/summary.csv)
-saved 4.15% in 17 of 24 wins, with the same six output digests.
-A [separate test with direct MPS](#apple-m5-at-order-10240) gave a
-smaller margin over HS2.
+The [latest complete HS2 sessions](matrix-multiplication/networks/repro/runs/latest-hs2.csv)
+cover 200 paired rounds across 12 device, order and product combinations.
+M5 saved 8.62% on the GPU and 8.67% on the wall clock against HS2
+on three inputs. The [later single-input check](matrix-multiplication/networks/repro/runs/metal-final/summary.csv)
+saved 8.11% on the GPU across eight rounds. See the
+[session history](matrix-multiplication/networks/repro/runs/README.md) and
+[separate MPS comparison](#apple-m5-at-order-10240).
 
-RTX A6000 card 0 used two dense inputs and the same order of calls.
-D2 [lost all 16 rounds at 10,240](matrix-multiplication/networks/d2-pairs-10240-a6000.json),
-taking 5.82% longer than HS2. At 20,480, we tested each candidate
-separately against HS2. The fused version changes the means of groups
+On A6000 card 0, D2 took 5.93% longer than HS2 at 10,240 and won
+all 16 pairs at 20,480. The fused variant changes the means of groups
 of ten coordinates and undoes the change on the output.
 
 | At 20,480 on CUDA | Median GPU time | HS2 time | GPU saved | Wins | Largest relative error |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [D2](matrix-multiplication/networks/d2-pairs-20480-a6000.json) | 567.86 ms | 629.71 ms | **9.83%** | 16/16 | 3.49 × 10⁻⁵ |
+| [D2](matrix-multiplication/networks/repro/runs/latest-hs2.csv) | 565.02 ms | 626.30 ms | **9.94%** | 16/16 | 3.49 × 10⁻⁵ |
 | [Fused change of means](matrix-multiplication/networks/fused-pairs-a6000.json) | 588.05 ms | 631.47 ms | **6.62%** | 16/16 | 2.33 × 10⁻⁵ |
 
 For an application allowing relative Frobenius error of 3 × 10⁻⁵,
@@ -289,14 +274,15 @@ at fixed block width leaves the arithmetic ratio unchanged.
 and removing intermediate copies reversed that result on the same cycle.
 That grid saved [8.76% against fused depth eight](matrix-multiplication/networks/bridge/grid/traffic/cycle-pairs.csv).
 [Cache tiling](matrix-multiplication/networks/bridge/grid/traffic/README.md#cache-tiling-on-the-same-cycle)
-raised the saving to **32.69% against fused depth-eight Strassen**.
-The tiled grid won all eight paired rounds, 356.62 ms versus 529.73 ms.
-It saved 26.00% in a separate pair against the preceding grid with
-identical output bytes. [Measured DRAM traffic](matrix-multiplication/networks/bridge/grid/traffic/tiled-transfer.csv)
+saved **32.88% against fused depth-eight Strassen** on the fresh
+inputs. The grid won 12/12 pairs, taking 355.58 ms versus 529.72 ms.
+The separate two-seed SSH test against the preceding projection
+saved 26.23% with identical output bytes.
+[Measured DRAM traffic](matrix-multiplication/networks/bridge/grid/traffic/tiled-transfer.csv)
 fell from 297.94 to 186.47 GiB. The logical count fell by only 1.73%.
 The original fit using both DRAM and L2 counters, trained without
 this order, predicted 367.38 ms for the tiled grid, 3.02% above the
-observed time. The pilot used the first of two seeds.
+original two-seed timing of 356.62 ms. The pilot used the first of those inputs.
 
 At that width the arithmetic
 saved by sharing alone is 0.044% for one signed level and 12.86% for
@@ -317,7 +303,8 @@ The right matrix is dense, block upper triangular or block tridiagonal.
 Five batches each produce two complete output block rows. All programs
 receive the same arrays within a round and return a full dense output.
 
-The [two-method comparisons](matrix-multiplication/networks/masked-pairs.csv)
+The [latest full HS2 tests](matrix-multiplication/networks/repro/runs/latest-hs2.csv)
+and the [path comparisons](matrix-multiplication/networks/masked-pairs.csv)
 on M5 and RTX A6000 card 1 measure two effects separately. Savings over HS2 include skipping zero
 blocks. Savings over the path batch measure the extra contribution of
 replacing groups of eight admissible products with seven. Each figure
@@ -325,9 +312,9 @@ uses two input pairs and 16 rounds per control.
 
 | Order 10,240 | Paths → products | M5 vs HS2 | M5 vs paths | A6000 vs HS2 | A6000 vs paths |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Dense right | 280 → 255 | 58.24% | **5.94%** | 57.80% | **3.27%** |
-| Upper triangular right | 154 → 144 | 76.11% | **2.30%** | 76.06% | **2.86%** |
-| Tridiagonal right | 80 → 75 | 87.16% | **7.12%** | 86.84% | **1.05%** |
+| Dense right | 280 → 255 | 57.75% | **5.94%** | 57.75% | **3.27%** |
+| Upper triangular right | 154 → 144 | 76.37% | **2.30%** | 75.96% | **2.86%** |
+| Tridiagonal right | 80 → 75 | 87.20% | **7.12%** | 86.85% | **1.05%** |
 
 At 10,240 the circuit beat HS2 in every GPU round. Against the paths it
 won **35 of 48 on M5 and 47 of 48 on A6000**. The largest gains over

@@ -117,6 +117,32 @@ def verify_ssh_repeat(root, run, output):
     print("Verified the separate SSH tiled-cycle repeat against all three controls.")
 
 
+def verify_confirmation_repeat(root, run, output):
+    """Replay the later three-input SSH evidence separately from the 72 primary pairs."""
+    source = root/"networks/repro/runs/confirm-ssh"
+    run("-S", "selected-grids.pyz", "--check", "confirm", "--orders", "32768",
+        "--results", source, capture=True)
+    with ZipFile(root/"selected-grids.pyz") as archive:
+        first = json.loads(archive.read("networks/bridge/grid/leaf10/confirm-32768.json"))
+    later = json.loads((source/"confirm-32768.json").read_bytes())
+    if not first["end"] < later["start"]:
+        raise ValueError("SSH check must follow the three-seed cycle comparison")
+    for key in ("device", "card", "numpy", "cupy", "runtime", "driver"):
+        if first[key] != later[key]:
+            raise ValueError(f"SSH confirmation platform differs in {key}")
+    for before, after in zip(first["cases"], later["cases"], strict=True):
+        for control, a in before["pairs"].items():
+            b = after["pairs"][control]
+            if a["errors"] != b["errors"] or any(a[k] == b[k] for k in ("gpu_ms", "wall_ms")):
+                raise ValueError(f"SSH confirmation mismatch or reused timings for {control}")
+    if output:
+        target = output/"confirm-ssh"
+        target.mkdir()
+        for record in source.iterdir():
+            (target/record.name).write_bytes(record.read_bytes())
+    print("Verified the 24 later SSH rounds against the three-input cycle.")
+
+
 def local(app, args, flags):
     with tempfile.TemporaryDirectory(prefix=".t-two-", dir=".") as tmp:
         root = Path(tmp).resolve()
@@ -174,6 +200,7 @@ def local(app, args, flags):
         export = ["--output", str(output/"selected")] if args.output else []
         run("-S", "selected-grids.pyz", *export)
         verify_ssh_repeat(root, run, output if args.output else None)
+        verify_confirmation_repeat(root, run, output if args.output else None)
         if args.output:
             # Preserve the independently runnable archive for counter collection
             # and verification of subsequent event files, even over SSH.

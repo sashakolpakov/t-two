@@ -2,14 +2,23 @@
 
 [Selection audit](../README.md) · [Paper, §§20.12–20.21](../../../../manuscript/harmonic.pdf#page=71) · [CUDA at width 2,048](summary.csv) · [M5 at width 2,048](m5/summary.csv) · [Dense CUDA at 10,240](selected-10240.csv)
 
-[Compare the new schedules through order 20,480](sweep.md) · [20 initial CUDA sweep pairs](sweep.csv) · [Two M5 pairs](m5/shuffle.md) · [Three shared projection pairs](traffic/cycle-pairs.csv) · [Three cache tiling pairs](traffic/tiled-pairs.csv) · [Logical data references](access.csv) · [Measured DRAM and L2 traffic](traffic/README.md)
+[Primary results](leaf10/confirm.csv) · [By input](leaf10/confirm-seeds.csv) · [All 72 rounds](leaf10/confirm-rounds.csv) · [Protocol](leaf10/confirmation.md)
 
-The [new dense measurements](leaf10/README.md) save **60.64% at 16,384**
-and **57.32% at 20,480** against fused depth eleven. The product
-kernel keeps the first projection on chip. Grouping independent
-prefixes preserves the selected carrier and both output digests.
+## The paper benchmark for §§20.20–20.21
 
-In the original sweep at 16,384 the grid saved 20.20% against the fused depth-eleven tree. At 10,240 fusing the signed tree's last split reverses the original timing advantage. At width 2,048 using registers for both joined inputs makes the grid faster than the original signed implementation on both supports. Fusing the signed program's last split put it ahead of register joins on both supports. On the cycle, the [shared projection experiment](traffic/README.md#shared-projection-on-the-cycle) saved 8.76% against fused depth eight. [Cache tiling](traffic/README.md#cache-tiling-on-the-same-cycle) raised that saving to **32.69%** in eight wins, 356.62 ms against 529.73 ms. Direct paths won all eight rounds in their separate comparison, 50.99 ms against 357.95 ms. All of these changes preserve the selected carriers.
+The selected grid won all 12 rounds against fused Strassen at each order. The signed controls use the depth minimizing arithmetic on the same support. Direct multiplication won its own 12 rounds at every order.
+
+| Product | Signed depth | GPU saving against fused tree | Grid time / direct time |
+|---|---:|---:|---:|
+| Dense 16,384 | 11 | **60.88%** | 5.12× |
+| Dense 20,480 | 11 | **57.27%** | 4.30× |
+| Cycle 32,768 | 8 | **32.88%** | 7.19× |
+
+The [dense implementation](leaf10/README.md) groups prefixes and keeps the first projection on chip. The [cycle implementation](traffic/README.md#cache-tiling-on-the-same-cycle) groups consumers of common input tiles. Both were fixed before measurement on seeds 64001, 64002 and 64003. Separate grid timings against each control include the full resident product after setup. The [24-round package replay](../../repro/runs/README.md#sparse-confirmation-over-ssh) repeats the sparse case on the same inputs and is excluded here.
+
+The earlier two-seed studies explain changes in execution. At 10,240, fusing the signed tree's last split reversed the original timing advantage. At width 2,048, register joins beat the original signed implementation on both supports and lost to its fused version. On the cycle, [shared projection](traffic/README.md#shared-projection-on-the-cycle) saved 8.76% against fused depth eight.
+
+[Order sweep](sweep.md) · [20 initial CUDA sweep pairs](sweep.csv) · [Two M5 pairs](m5/shuffle.md) · [Three shared projection pairs](traffic/cycle-pairs.csv) · [Three cache tiling pairs](traffic/tiled-pairs.csv) · [Logical data references](access.csv) · [Measured DRAM and L2 traffic](traffic/README.md)
 
 ## From the proof to the run
 
@@ -42,11 +51,11 @@ At 10,240 the selected grid also saved 24.81% of wall time. Its largest relative
 
 ## The three cache tiling comparisons
 
-At order 32,768 on the RTX A6000, the [tiled grid](traffic/locality.py) keeps the selected 64 paths, 4 × 4 leaves and all 48 output blocks. It groups input rows with common sources, batches nearby prefixes and computes private recovery values at their only use. All 201,326,592 FP32 entries matched the preceding grid on each seed. The pilot used the first seed.
+This earlier two-seed study at 32,768 included a tuning input. The [tiled grid](traffic/locality.py) keeps the selected 64 paths, 4 × 4 leaves and all 48 output blocks. It groups input rows with common sources, batches nearby prefixes and computes private recovery values at their only use. All 201,326,592 FP32 entries matched the preceding grid on each seed. The table below is the historical comparison used for the stage and counter analysis.
 
 | Control | Control ms | Tiled ms | Paired GPU time saved | Tiled wins |
 |---|---:|---:|---:|---:|
-| Fused shared Strassen, depth eight | 529.73 | 356.62 | **32.69%** | 8/8 |
+| Fused shared Strassen, depth eight | 529.73 | 356.62 | 32.69% | 8/8 |
 | Same weighted circuit, shared projection | 482.77 | 357.43 | 26.00% | 8/8 |
 | Direct sparse paths | 50.99 | 357.95 | −604.74% | 0/8 |
 
@@ -60,7 +69,7 @@ At 10,240 [dense.py](dense.py) holds 87,149,634 projected tiles per slot. A warp
 
 ## Timings and validation
 
-Each GPU case uses resident FP32 inputs, two NumPy Gaussian seeds (20261222 and 20261223), two warm-ups per method including validation, and four timed paired rounds per seed. Consecutive pairs reverse the order. All numerical transforms, products and recovery are timed. Planning, compilation, allocations, transfers and validation are excluded. The JSON files retain setup costs separately. The full output is checked against FP64 and the result digest must repeat. CUDA disables TF32. Savings are medians of the eight paired values of 100(1−candidate/control). Each time column is a separate median. The same seeds give different input bytes on the two hosts. Every within-device comparison shares the exact arrays.
+All trials use resident FP32 inputs, with two warm-ups per method including validation and four paired rounds per seed. Consecutive rounds reverse order. The primary results use 12 rounds per comparison on seeds 64001–64003. The earlier experiments above used eight on 20261222 and 20261223. All numerical transforms, products and recovery are timed. Planning, compilation, allocations, transfers and validation are excluded. The JSON files retain setup costs separately. The full output is checked against FP64 and the result digest must repeat. CUDA disables TF32. Savings are medians of paired values of 100(1−candidate/control). Each time column is a separate median. The same seeds can give different input bytes across hosts. Every within-device comparison shares the exact arrays.
 
 For costs C and times T, the effective rate is C/T. The candidate saves time if its rate relative to the control exceeds its cost ratio. The audit reports that threshold beside the cost ratio divided by the median paired time ratio. This is a diagnostic of the observed times, with no prediction for an unmeasured order. In the original schedules at width 2,048 the grid needed 76.59% of the signed rate for one block and 74.03% for the cycle. It attained 47.37% and 51.07%, respectively. At 10,240 the threshold was 71.65% and the grid attained 95.27%.
 
@@ -69,6 +78,7 @@ For costs C and times T, the effective rate is C/T. The candidate saves time if 
 Run in this directory with Python 3.11 or later. Commands using `-S` need only the standard library. The numerical checks require NumPy. The signed code test uses the standard library and a C++ compiler. Use the generating host and NumPy build for exact input stream regeneration.
 
 ~~~sh
+python3 -B -S leaf10/confirmation.py
 python3 -B -S replay.py
 python3 -B -S test_selection.py
 python3 -B -S m5/audit_w16.py
@@ -93,7 +103,7 @@ The small-grid checks reconstruct each slot independently from the ordered rows 
 
 ## Fresh local or remote runs
 
-The [portable archive](../selected-grids.pyz) runs the same jobs from a single file. It is also bundled in [t-two-repro.pyz](../../t-two-repro.pyz). From the directory containing the combined package, use `python3 -B t-two-repro.pyz cuda --suite tiled --output fresh` for the cache-tiled schedule. The commands below run the original schedules. See the [reproduction guide](../../../../REPRODUCING.md#verify-and-run-the-selected-carriers) for the SSH command. The source-checkout instructions follow.
+The [portable archive](../selected-grids.pyz) is also bundled in [t-two-repro.pyz](../../t-two-repro.pyz). From the combined package directory, run `python3 -B t-two-repro.pyz cuda --suite confirm --output fresh` for the paper benchmark. Choose a single order with `--orders 16384`, `--orders 20480` or `--orders 32768`. See the [local and SSH guide](../../repro/README.md#confirm-both-baselines-on-fresh-inputs). The commands below run the earlier schedules from the checkout.
 
 Use fresh directories. The CUDA trials used an RTX A6000 with 48 GiB, NumPy 2.4.4, CuPy 14.3.0 and CUDA runtime 12.9. Allow space for the original inputs, answer, reference, signed workspaces, CUDA context and library buffers beyond the weighted workspace. The 10,240 host plan can take several minutes. An insufficient-memory error stops the run. The original cards were 0 for dense and 1 for the cycle. A single GPU can run all cases sequentially.
 

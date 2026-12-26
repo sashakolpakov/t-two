@@ -27,7 +27,15 @@ The ten-block mask counts use the [packed groups](../hexagon_masks.py) with 25, 
 
 ## Fresh seeds
 
-The six comparisons use seeds 64001, 64002 and 64003 after fixing the weighted schedules. Dense orders 16,384 and 20,480 use grouped prefixes and face fused depth-eleven Strassen and direct cuBLAS. The order-32,768 cycle uses cache tiling and faces fused depth-eight Strassen and direct paths through the occupied blocks.
+These [six primary comparisons for §§20.20–20.21](../bridge/grid/leaf10/confirmation.md) use seeds 64001, 64002 and 64003 after fixing the weighted schedules. The [72 paired rounds](../bridge/grid/leaf10/confirm-rounds.csv) include 36 wins against fused Strassen and 36 losses against direct multiplication.
+
+| Order | Grid schedule | Fused Strassen depth | GPU saved against tree | Grid / direct GPU time |
+|---:|---|---:|---:|---:|
+| 16,384 | Grouped dense prefixes | 11 | **60.88%** | 5.12× |
+| 20,480 | Grouped dense prefixes | 11 | **57.27%** | 4.30× |
+| 32,768 | Cache-tiled cycle | 8 | **32.88%** | 7.19× |
+
+Direct uses cuBLAS on dense inputs and admissible paths on the cycle. The [subsequent SSH check](../repro/runs/README.md#sparse-confirmation-over-ssh) repeats the sparse case in 24 rounds on the same inputs and is excluded from these comparisons.
 
 Each control has its own grid timings and four order-balanced rounds per input. The reported saving is the median of the 12 paired GPU percentages. The two controls share inputs, so the six rows cover nine distinct order and seed combinations. The [confirmation checker](../bridge/grid/leaf10/confirmation.py) verifies the schedules, distinct input digests, agreement of grid outputs across pairs, errors and both clocks. The report reads the three `confirm-N.json` files through that checker and recomputes the arithmetic costs.
 
@@ -72,12 +80,12 @@ The grid saved 25.97% of operations against the minimizing signed depth. GPU sav
 
 ### Cache tiling on the same cycle
 
-The [cache-tiled schedule](../bridge/grid/traffic/locality.py) groups rows that read common values, processes neighboring grid points in batches and reduces intermediate writes during output recovery. It preserved the order of arithmetic within each result and reproduced both output hashes. Logical FP32 references fell from 361.62 to 355.35 GiB. The timings measure the combined effect of these changes.
+The [cache-tiled schedule](../bridge/grid/traffic/locality.py) groups rows that read common values, processes neighboring grid points in batches and reduces intermediate writes during output recovery. The earlier two-seed study below preserved the order of arithmetic and reproduced both output hashes. Logical FP32 references fell from 361.62 to 355.35 GiB. These stage and schedule comparisons use one tuning input.
 
 | Control | Cache-tiled GPU ms | Control GPU ms | GPU time saved | Wins |
 |---|---:|---:|---:|---:|
 | Shared projection | 357.433 | 482.773 | 26.00% | 8/8 |
-| Fused signed depth eight | 356.616 | 529.726 | **32.69%** | 8/8 |
+| Fused signed depth eight | 356.616 | 529.726 | 32.69% | 8/8 |
 | Direct paths | 357.949 | 50.994 | −604.74% | 0/8 |
 
 Each comparison uses eight fresh paired rounds, including a new measurement of shared projection. Against fused depth eight the grid saved 32.55% to 32.85% of GPU time across rounds and 32.79% of wall time at the median. Direct paths were 7.05 times as fast at the median paired ratio.

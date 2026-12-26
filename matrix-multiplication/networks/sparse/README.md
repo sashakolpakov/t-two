@@ -12,15 +12,16 @@ The [all-orders report](../orders/all-orders.html) keeps every measured block wi
 
 On the 16-group cycle at width 2,048, the [weighted grid](depths.md#when-both-methods-share-the-maps) saves 25.97% of operations against the least expensive common signed depth, eight. Both programs skip absent paths and share transforms. Adding groups at this fixed block width preserves the arithmetic ratio. The [degree-two criterion](theory.md#the-degree-two-criterion) distinguishes masks with identical input degrees, path counts and output multiplicities but different rank.
 
-The [original grid](../bridge/grid/summary.csv) took 1,512.53 ms against 1,043.45 ms for eight shared signed levels on the A6000. [Register joins](../bridge/grid/sweep.md) beat that signed implementation but lost against its fused version. [Shared projection](../bridge/grid/traffic/cycle-pairs.csv) saved 8.76% against the fused tree. [Cache tiling](../bridge/grid/traffic/README.md#cache-tiling-on-the-same-cycle) raised the saving to **32.69% against fused depth eight**.
+The [§20.20 benchmark](../bridge/grid/leaf10/confirm-32768.json) uses the tiled grid on an RTX A6000. The three seeds 64001, 64002 and 64003 change the inputs and permute the cycle after the schedules were fixed. Each comparison has four balanced rounds per seed. Timings include the complete resident FP32 product after plan construction.
 
 | Control | Control ms | Cache-tiled grid ms | GPU time saved | Grid wins |
 |---|---:|---:|---:|---:|
-| Fused shared Strassen, depth eight | 529.73 | 356.62 | 32.69% | 8/8 |
-| Previous grid with shared projection | 482.77 | 357.43 | 26.00% | 8/8 |
-| Direct sparse paths | 50.99 | 357.95 | −604.74% | 0/8 |
+| Fused shared Strassen, depth eight | 529.72 | 355.58 | **32.88%** | 12/12 |
+| Direct sparse paths | 49.58 | 357.08 | −618.97% | 0/12 |
 
-The [three pairs](../bridge/grid/traffic/tiled-pairs.csv) each used eight timed rounds on two inputs, with the first seed used for tuning. All numerical work was timed with the plan already built. The two grids produced identical output bytes. [Measured DRAM traffic](../bridge/grid/traffic/tiled-transfer.csv) fell from 297.94 to 186.47 GiB between the two grid schedules. Direct sparse paths remained faster than either grid.
+These are separate timing medians. The [paired ratios](../bridge/grid/leaf10/confirm-rounds.csv) give a median grid time of 7.19 times that of direct paths. The grid matched the earlier projection's output bytes on every new input.
+
+The earlier schedule study used seeds 20261222 and 20261223, including a tuning input. The [original grid](../bridge/grid/summary.csv) took 1,512.53 ms against 1,043.45 ms for eight shared signed levels. [Register joins](../bridge/grid/sweep.md) beat that implementation but lost against its fused version. [Shared projection](../bridge/grid/traffic/cycle-pairs.csv) saved 8.76% against the fused tree. [Tiling](../bridge/grid/traffic/tiled-pairs.csv) saved 26.00% against shared projection with identical output bytes. [Separate counter measurements](../bridge/grid/traffic/tiled-transfer.csv) recorded a drop from 297.94 to 186.47 GiB of DRAM traffic.
 
 ## Faster execution at fixed width
 
@@ -89,9 +90,9 @@ CUDA_VISIBLE_DEVICES=1 python3 -B bsr_cuda.py --q 128 --widths 256 --output smal
 CUDA_VISIBLE_DEVICES=1 python3 -B csr_control.py --output scalar.json
 ~~~
 
-Use the available card number on a single-device host. These commands cover the original sparse controls. For the selected weighted trial, the [combined package](../t-two-repro.pyz) includes [selected-grids.pyz](../bridge/selected-grids.pyz). Run the following from the directory containing `t-two-repro.pyz` with fresh output directories. The offline command writes `tables/selected/tiled-pairs.csv`. The second command runs the three pairs on [CUDA](../bridge/grid/traffic/README.md#run-the-cache-tiling-checks).
+Use the available card number on a single-device host. These commands cover the original sparse controls. To check the §20.20 paper benchmark, run the following from the directory containing [t-two-repro.pyz](../t-two-repro.pyz) with fresh output directories. The offline command writes `tables/selected/confirm.csv`. The second runs the two cycle comparisons on [CUDA](../repro/README.md#confirm-both-baselines-on-fresh-inputs). For the earlier stage and counter study use the [two-seed procedure](../bridge/grid/traffic/README.md#run-the-cache-tiling-checks).
 
 ~~~sh
 python3 -B -S t-two-repro.pyz verify --output tables
-python3 -B t-two-repro.pyz cuda --suite tiled --output fresh
+python3 -B t-two-repro.pyz cuda --suite confirm --orders 32768 --output fresh
 ~~~

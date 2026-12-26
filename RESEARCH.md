@@ -17,8 +17,9 @@ At 16,384, 20,480 and 32,768, respectively, the grid saved 60.88%,
 rounds on identical inputs it took 5.12×, 4.30× and
 7.19× the direct time. The direct comparisons include direct
 cuBLAS at two dense orders and a path-based sparse program. These
-data are outside the original sweep, the hardware fit and the paper's
-tables. The arithmetic reference is selected by operation count. The
+data appear in §§20.20–20.21 of the paper. They are separate from
+the original sweep and hardware fit. A [later SSH replay](matrix-multiplication/networks/repro/runs/confirm-ssh/confirm.csv)
+on the same sparse inputs saved 32.90% against the fused tree. The arithmetic reference is selected by operation count. The
 tests do not optimize the Strassen stopping depth for time.
 
 ## A Tensor–Torsor Approach to Matrix Multiplication
@@ -85,7 +86,8 @@ combined grew by 1.60. Moving both first projections on chip
 removed 36.92% of logical FP32 references. Grouping prefixes brought
 consumers of the same projected input closer together. At 16,384
 and 20,480 the resulting GPU savings over the fused tree were
-60.64% and 57.32%. All output bytes matched the earlier runs.
+60.88% and 57.27% on three fresh inputs. The stage checks on the
+original inputs preserved the output bytes.
 
 On [Apple M5](matrix-multiplication/networks/bridge/grid/m5/shuffle.md) fusing the
 width-2,048 grid saved 39.00% against the same grid before fusion.
@@ -164,11 +166,11 @@ retains every point and signed reduction. Folding the first test map into
 the product kernel and skipping signed copies cuts logical traffic to
 361.62 GiB. It beat the fused tree in all eight pairs, saving 8.76%
 at the same 25.97% arithmetic advantage. [Grouping neighboring prefixes](matrix-multiplication/networks/bridge/grid/traffic/README.md#cache-tiling-on-the-same-cycle)
-raised this saving to 32.69% while preserving all output bytes. The
+saved 32.88% on three new inputs, with all output bytes matching the preceding projection. The
 two grids differ by 1.73% in logical references and 37.41% in measured
 DRAM traffic. At this order, the unchanged two-counter fit predicted
-30.41% saved against the tree. Direct paths took 50.99 ms against
-357.95 ms for the tiled grid in a separate pair. Sparse D2 remains
+30.41% saved against the tree. Direct paths took 49.58 ms against
+357.08 ms for the tiled grid in a separate pair. Sparse D2 remains
 an arithmetic estimate. For the two irregular scalar
 supports, a [rank bound](matrix-multiplication/networks/sparse/theory.md#a-sharper-obstruction-for-the-two-measured-scalar-supports)
 proves all 294,912 products necessary on each mask. Reusing index data
@@ -179,28 +181,17 @@ saved time after repeated calls on those supports.
 [Inspect every round offline](matrix-multiplication/networks/paired-products.html) ·
 [All 26 paired results](matrix-multiplication/networks/paired-products.csv)
 
-The [second M5 session](matrix-multiplication/networks/hexagon-replay/)
-repeats the original D2 and HS2 calls at 10,240 with the same inputs,
-sources, shaders, memory budget, output bytes and randomized execution
-order. Each input gives four pairs of rounds. Within each pair the
-programs exchange places. Across the 24 paired GPU measurements,
-D2 again won 23, saving **9.79% GPU and 9.65% wall time**. The
-[per-input GPU savings](matrix-multiplication/networks/hexagon-replay/summary.csv)
-were 10.23%, 11.60% and 6.80%. The two sessions share all three inputs,
-so the repetition measures session variation. The
-[three-way MPS test](#adding-direct-mps-on-the-same-input-pairs)
-also changes the method order. A
-[further two-way session](matrix-multiplication/networks/repeat-hs2/inputs.csv)
-saved 4.15% overall on M5, with per-input savings of −3.17%, 6.69% and 6.38%.
+The [latest complete HS2 comparisons](matrix-multiplication/networks/repro/runs/latest-hs2.csv)
+cover 200 paired rounds. On Apple M5 at 10,240 the order-20 D2 schedule
+won 24/24 rounds and saved **8.62% GPU and 8.67% wall time**. Later
+single-input checks saved 6.74% and 8.11% on the GPU. See the
+[run history](matrix-multiplication/networks/repro/runs/README.md)
+for the repeated inputs and the [three-way MPS test](#adding-direct-mps-on-the-same-input-pairs)
+for the additional control.
 
-The two-method CUDA trials used RTX A6000 card 0 for the dense
-comparisons and card 1 for the masked products. At
-[10,240 on CUDA](matrix-multiplication/networks/d2-pairs-10240-a6000.json),
-D2 lost all 16 rounds against HS2 on both clocks, taking 5.82% longer
-by paired GPU medians. At [20,480](matrix-multiplication/networks/d2-pairs-20480-a6000.json)
-the programs took 567.86 and 629.71 ms respectively. D2 won all 16
-rounds, saving 9.83% on each clock and 61.83 ms in paired GPU time.
-Its maximum relative error was 3.49 × 10⁻⁵.
+On RTX A6000 card 0, D2 took 5.93% longer at 10,240. At 20,480
+it took 565.02 ms against 626.30 ms for HS2, saving 9.94% in
+16/16 wins. Its maximum relative error was 3.49 × 10⁻⁵.
 
 In a [separate two-method CUDA session](matrix-multiplication/networks/fused-pairs-a6000.json)
 at 20,480, the fused harmonic change of means took 588.05 ms against
@@ -226,31 +217,26 @@ width 2,048, reusing the shared buffer pool.
 
 The dense HS2 comparison charges Strassen for every zero block. For
 a second control we use one product per admissible path, with the
-same batching and output layout as the packed circuit. Compare the
-[Metal HS2](matrix-multiplication/networks/hexagon-masks/) and
-[Metal path](matrix-multiplication/networks/hexagon-paths/) sessions
-or the [CUDA tests](matrix-multiplication/networks/masked-pairs-cuda/).
-The [pooled table](matrix-multiplication/networks/masked-pairs.csv)
-keeps each two-method comparison separate. The
-[checker](matrix-multiplication/networks/check_masked_pairs.py)
-also checks the input and error records from an earlier
-[four-method CUDA comparison](matrix-multiplication/networks/hexagon-masks-cuda/).
-That preliminary session contributes no times to the table.
+same batching and output layout as the packed circuit. The table uses the
+[latest complete HS2 pairs](matrix-multiplication/networks/repro/runs/latest-hs2.csv)
+and the independent [path pairs](matrix-multiplication/networks/masked-pairs.csv).
+The [path checker](matrix-multiplication/networks/check_masked_pairs.py)
+cross-checks the inputs and errors against the original experiments.
 
 | Device | Order | Right factor | GPU saved vs HS2 | GPU saved vs paths | Wall saved vs paths | GPU wins vs paths |
 | --- | ---: | --- | ---: | ---: | ---: | ---: |
-| M5 | 10,240 | Dense | 58.24% | 5.94% | 5.55% | 14/16 |
-| M5 | 10,240 | Upper triangular | 76.11% | 2.30% | 2.58% | 10/16 |
-| M5 | 10,240 | Tridiagonal | 87.16% | 7.12% | 8.16% | 11/16 |
-| A6000 | 10,240 | Dense | 57.80% | 3.27% | 3.29% | 16/16 |
-| A6000 | 10,240 | Upper triangular | 76.06% | 2.86% | 2.84% | 16/16 |
-| A6000 | 10,240 | Tridiagonal | 86.84% | 1.05% | 1.10% | 15/16 |
-| A6000 | 20,480 | Dense | 59.58% | 5.82% | 5.82% | 16/16 |
-| A6000 | 20,480 | Upper triangular | 77.19% | 4.04% | 4.04% | 16/16 |
-| A6000 | 20,480 | Tridiagonal | 87.93% | 3.89% | 3.89% | 16/16 |
+| M5 | 10,240 | Dense | 57.75% | 5.94% | 5.55% | 14/16 |
+| M5 | 10,240 | Upper triangular | 76.37% | 2.30% | 2.58% | 10/16 |
+| M5 | 10,240 | Tridiagonal | 87.20% | 7.12% | 8.16% | 11/16 |
+| A6000 | 10,240 | Dense | 57.75% | 3.27% | 3.29% | 16/16 |
+| A6000 | 10,240 | Upper triangular | 75.96% | 2.86% | 2.84% | 16/16 |
+| A6000 | 10,240 | Tridiagonal | 86.85% | 1.05% | 1.10% | 15/16 |
+| A6000 | 20,480 | Dense | 59.65% | 5.82% | 5.82% | 16/16 |
+| A6000 | 20,480 | Upper triangular | 77.21% | 4.04% | 4.04% | 16/16 |
+| A6000 | 20,480 | Tridiagonal | 87.90% | 3.89% | 3.89% | 16/16 |
 
 For example, with the upper triangular right factor on the M5 the
-GPU medians were 195.75 ms and 815.62 ms in the HS2 test, compared
+GPU medians were 201.46 ms and 846.25 ms in the HS2 test, compared
 with 206.49 ms and 209.44 ms in the path test. The packed program
 produced matching output hashes in both sessions. The discrepancy
 between those two packed timings is larger than the marginal gain

@@ -3,11 +3,15 @@ From continuous potentials to matrix multiplication
 
 :download:`Read the 87-page companion paper <../manuscript/harmonic.pdf>`
 · :download:`Inspect the original 26 two-method comparisons offline <../matrix-multiplication/networks/paired-products.html>`
+· :ref:`Compare the 72 paired rounds <fresh-grid>`
 · :ref:`Reproduce the GPU comparisons <single-file>`
 · :download:`Explore the weights <../matrix-multiplication/networks/explore.html>`
 
 The companion follows one product from a voltage experiment to a tensor,
-then back to a list of measurements and products.
+then back to a list of measurements and products. The :ref:`Section 18
+comparisons <latest-hs2>` measure the effect of the block pattern.
+Sections 20.20–20.21 compare selected weighted grids with fused
+Strassen and direct multiplication on the same input arrays.
 
 .. contents:: In this guide
    :local:
@@ -177,12 +181,14 @@ weighted maps on every path would cost 378,635,645,952 operations.
 Sharing reduces the count to 329,936,104,704, a 12.86% saving.
 Storing all three FP32 arrays at once would take 213.42 GiB.
 The :download:`offline report <../matrix-multiplication/networks/orders/all-orders.html>`
-lets you change the arithmetic comparison. For execution time, see
-:ref:`the confirmation on new inputs <fresh-grid>`,
-:ref:`the three cycle controls <tiled-cycle>`. The :ref:`selected CUDA runs
-<selected-grids>` execute the weighted grid at this width. Streaming
-keeps its workspace to 28.71 GiB. Widths above 2,048 in the uncut-grid
-table can use a different selection from the signed prefix in Theorem 26.
+lets you change the arithmetic comparison. On the :ref:`three fresh cycle
+inputs <fresh-grid>` the grid saved 32.88% of GPU time against fused
+depth-eight Strassen. Direct paths ran 7.19 times as fast as the grid
+in their own pairs. The :ref:`original streaming plan <selected-grids>`
+used 28.71 GiB of workspace. The :ref:`tiled version <tiled-cycle>`
+retains two more tables, bringing the total to 29.51 GiB before arrays,
+validation and library storage. Above width 2,048 the uncut-grid table
+can use a different selection from the signed prefix in Theorem 26.
 
 A longer degree-two cycle scales every arithmetic bill by the same
 factor when its block width stays fixed. With both programs fused at
@@ -205,17 +211,19 @@ addresses of signed copies removes another 21.79 GiB. The logical
 total falls to 361.62 GiB and the break-even price rises to 2.997
 operations per logical byte. Cache tiling reduces the volume further
 to 355.35 GiB and moves this threshold to 3.630. The arithmetic count
-remains unchanged. The latest DRAM comparison favors the grid at every
-nonnegative price, with 186.47 GiB against 334.62 GiB for the tree.
+remains unchanged. In the earlier two-input counter study, the DRAM
+comparison favored the grid at every nonnegative price, with 186.47
+GiB against 334.62 GiB for the tree.
 
 At dense orders 16,384 and 20,480, keeping each product on chip through
 its first projection removes 36.92% of logical FP32 traffic. This is
 a count of array references. The :ref:`dense stage measurements
 <dense-prefix>` combine fusion, vector loads and a change in how CUDA
 threads divide the work. Reordering the same fused kernel's prefixes
-then isolates the effect of grouping nearby inputs. In separate
-whole-product pairs the grouped grid saved 60.64% and 57.32% of GPU
-time against fused depth-eleven Strassen.
+then isolates the effect of grouping nearby inputs. In the :ref:`full
+three-input comparisons <fresh-grid>` the grouped grid saved 60.88%
+and 57.27% of GPU time against fused depth-eleven Strassen. Direct
+cuBLAS was 5.12 and 4.30 times as fast as the grid, respectively.
 
 .. _block-results:
 

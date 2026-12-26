@@ -85,8 +85,20 @@ def check():
     if controls != {"signed": 1, "previous": 1, "direct": 1}:
         raise SystemExit("Expected three distinct cache-tiled controls")
 
+    rounds = directory / "bridge/grid/leaf10/confirm-rounds.csv"
+    with rounds.open(encoding="utf-8", newline="") as f:
+        trials = Counter((int(r["n"]), r["control"], int(r["seed"]), int(r["round"]))
+                         for r in csv.DictReader(f))
+    orders = (16384, 20480, 32768)
+    if trials != Counter((n, control, seed, i) for n in orders
+                         for control in ("signed", "direct")
+                         for seed in (64001, 64002, 64003) for i in range(1, 5)):
+        raise SystemExit("Expected 72 distinct rounds, four per order, control and seed")
+
     tables = (
+        ("index.html", "headline-", {"gpu": len(orders), "wall": len(orders)}),
         ("networks.html", "", circuits),
+        ("experiments.html", "hs2-", {"gpu": 12, "wall": 12}),
         ("experiments.html", "", {"gpu": pairs, "wall": pairs}),
         ("experiments.html", "cycle-", {"gpu": len(controls), "wall": len(controls)}),
         ("experiments.html", "confirm-", {"gpu": 24, "wall": 24}),
@@ -115,6 +127,7 @@ def check():
         "bridge/grid/leaf10/prefix-16384.json", "bridge/grid/leaf10/prefix-20480.json",
         "bridge/grid/traffic/tiled-stages.csv", "bridge/grid/traffic/tiled-transfer.csv",
         "bridge/grid/traffic/tiled-counters.json", "bridge/grid/traffic/tiled-events.json",
+        "repro/runs/latest-hs2.csv", "repro/runs/confirm-ssh/confirm.csv",
         "repro/runs/tiled/tiled-events.json", "repro/runs/tiled/tables/tiled-pairs.csv",
     )]
     for source in [table, masks, tiled, *reports, *papers, directory / "repro/counts.csv",
@@ -133,7 +146,7 @@ def check():
         if counts[tag] != expected:
             raise SystemExit(f"{tag}: rendered {counts[tag]}, expected {expected}")
     total = sum(sum(rows.values()) for _, _, rows in tables)
-    print(f"Checked links in {len(pages)} pages, {total} circuit rows, "
+    print(f"Checked links in {len(pages)} pages, {total} circuit rows, {len(trials)} paired rounds, "
           "downloads and reference coverage.")
 
 

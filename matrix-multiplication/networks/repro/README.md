@@ -4,7 +4,17 @@ Copy [t-two-repro.pyz](../t-two-repro.pyz) to a writable directory. This single 
 
 ## Confirm both baselines on fresh inputs
 
-Use `cuda --suite confirm` to compare the grid **separately** with fused Strassen and with direct multiplication. Orders 16384 and 20480 use the original grouped dense kernels. Order 32768 uses the tiled cycle with 2048-wide blocks. The three seeds 64001, 64002 and 64003 were held out from tuning. Each control gets four reversed-order balanced rounds per seed. The sparse inputs also change the row, inner and column permutations while keeping the same support family.
+For §§20.20–20.21, use `cuda --suite confirm`. The primary benchmark is the [72 paired rounds](../bridge/grid/leaf10/confirm-rounds.csv) on RTX A6000s. Each of six comparisons has four rounds on each of three seeds (64001, 64002 and 64003), held out from tuning. Consecutive rounds reverse execution order. The sparse case also permutes the row, inner and column indices for each seed.
+
+| Product | Fused Strassen control | Grid GPU time saved | Direct control | Grid / direct GPU time |
+|---|---|---:|---|---:|
+| §20.20 cycle 32,768 | Shared depth 8 | **32.88%** | Direct paths | 7.19× |
+| §20.21 dense 16,384 | Depth 11 | **60.88%** | cuBLAS | 5.12× |
+| §20.21 dense 20,480 | Depth 11 | **57.27%** | cuBLAS | 4.30× |
+
+The [grid](../bridge/grid/leaf10/confirm.csv) won all 36 rounds against the trees chosen to minimize arithmetic. Direct multiplication won its 36 rounds. Each control has a separate paired measurement of the grid. These results cover complete resident FP32 products after setup.
+
+The first two commands work offline. The others run individual orders and check a live result. Use NumPy and CuPy on the GPU host.
 
 ~~~sh
 python3 -B -S t-two-repro.pyz verify --output archived
@@ -23,12 +33,9 @@ The dense tests need a 48 GiB GPU, at least 64 GiB of available host RAM and 7 G
 
 [Protocol and results](../bridge/grid/leaf10/confirmation.md) · [By input](../bridge/grid/leaf10/confirm-seeds.csv) · [By round](../bridge/grid/leaf10/confirm-rounds.csv)
 
-## Reproduce the dense comparison in Section 20.21
+## Replay the earlier dense stage study
 
-The [prefix experiments](../bridge/grid/leaf10/README.md) compare the
-selected dense grid against fused depth-eleven Strassen. They reuse the
-original two seeds and the complete projection tables. To reproduce
-one order locally or on an SSH host use a fresh output directory.
+Use `--suite prefix` for the [two-seed experiment](../bridge/grid/leaf10/README.md) that isolates fusion and prefix grouping. It compares the selected dense grid with fused depth-eleven Strassen using seeds 20261222 and 20261223. The first seed was used for tuning. Keep its eight paired rounds per order and separate instrumented calls outside the 72-round benchmark.
 
 ~~~sh
 python3 -B t-two-repro.pyz cuda --suite prefix --orders 20480 --output dense-local
@@ -50,9 +57,9 @@ archived versions in `tables/selected/`. Both schedules must reproduce
 the archived output hashes on each seed. A change in the random number
 stream or floating-point implementation can fail this check.
 
-## Reproduce the sparse comparison in Section 20.20
+## Replay the earlier cycle timings and hardware counters
 
-The [paper](../../../manuscript/harmonic.pdf#page=78) tests a 16-group cycle of order 32,768 with 2,048-wide blocks. The weighted grid uses 25.97% fewer operations than fused shared Strassen at its arithmetic-minimizing depth of eight. Cache tiling saved **32.69% of GPU time** in eight paired wins (356.62 versus 529.73 ms). Direct paths won their own comparison against the grid (50.99 versus 357.95 ms).
+Use `--suite tiled` for the [two-seed cycle study](../bridge/grid/traffic/README.md#cache-tiling-on-the-same-cycle). At order 32,768, it pairs the tiled grid with the previous projection, fused depth-eight Strassen and direct paths. The stage breakdown and counter predictions use this earlier session. The [separate SSH package repeat](runs/README.md#tiled-cycle-over-ssh) reuses the same two seeds.
 
 ```sh
 python3 -B -S t-two-repro.pyz verify --output tables
@@ -60,7 +67,7 @@ python3 -B t-two-repro.pyz cuda --suite tiled --output fresh
 python3 -B t-two-repro.pyz cuda --suite tiled --ssh user@host --remote-dir t-two --output remote
 ```
 
-The first command works offline. Compare `tables/selected/tiled-pairs.csv` with §20.20, `tiled-stages.csv` with the stage times and `tiled-transfer.csv` with the hardware measurements. The other commands are alternatives for new measurements. Each requires a CUDA host with NumPy, CuPy, a 48 GiB GPU and at least 70,848 bytes of dynamic shared memory per block. Use `--gpu` to change the default card 0. The SSH example uses an existing writable directory on the host.
+The first command exports the earlier timings in `tables/selected/tiled-pairs.csv`, the stage times in `tiled-stages.csv` and the hardware measurements in `tiled-transfer.csv`. The other commands are alternatives for new measurements. Each requires a CUDA host with NumPy, CuPy, a 48 GiB GPU and at least 70,848 bytes of dynamic shared memory per block. Use `--gpu` to change the default card 0. The SSH example uses an existing writable directory on the host.
 
 The embedded [weighted-grid runner](../bridge/selected-grids.pyz) fixes the two seeds and order. The tiled suite saves `tiled-events.json` and the checked CSVs in the output's `tables/` directory. Use `--suite projection` for §20.19. It writes `cycle-events.json`. The timing includes input transforms, products and recovery on resident FP32 arrays. Setup and checks are excluded. The first seed was also used to tune the schedule.
 
@@ -81,8 +88,11 @@ This uses only the standard library. Omit `--output tables` for a console check.
 
 | Output | What to compare |
 |---|---|
-| `selected-ssh/` | Original tiled-cycle SSH repeat checked against the first run, with separate times and stage diagnostics |
-| `selected/confirm.csv`, `confirm-seeds.csv`, `confirm-rounds.csv` | Pooled results, seed breakdown and all 72 fresh-input rounds |
+| `selected/confirm.csv`, `selected/confirm-seeds.csv`, `selected/confirm-rounds.csv` | Six paper comparisons, by-seed results and all 72 rounds for §§20.20–20.21 |
+| `confirm-ssh/` | Later SSH check of the same three sparse inputs, with 24 rounds distinct from the main 72 |
+| `latest-hs2.csv` | Most recent complete HS2 sessions for §18, with a source for each of 12 comparisons |
+| `metal-check.csv`, `metal-final.csv` | Two single-input M5 checks, each with eight rounds on seed 20261222 |
+| `selected-ssh/` | Earlier tiled-cycle SSH repeat on the two original inputs, with separate times and stage diagnostics |
 | `selected/` | Checked tables for 42 selected-grid comparisons, the two dense stage studies and records, calibration tables and raw event and counter files for the two cycle follow-ups |
 | `selected-grids.pyz` | Standalone copy of the embedded runner for new trials, counter replay or checking separate records |
 | `counts.csv` | Map coefficients per position, additions, subtractions, nonunit scales, classical dot products and total savings against HS2 |
@@ -129,9 +139,11 @@ The client needs only Python and OpenSSH. Configure the GPU dependencies on the 
 
 ## Reading the results
 
-Use the median of the matched percentages `100 * (1 - D2 / HS2)`. Positive values favor D2. The two time columns are separate medians. GPU measurements include both operand maps, products and reconstruction on resident data. Compilation, input generation, the untimed warm-up and the FP64 checks are outside timing. Each live run saves raw JSON and a summary.csv file (stages.csv for the profiler) separately from the published sessions. For multiple seeds, use the pooled rows for comparison. Some filenames preserve the original device label for compatibility. Read the device field inside each JSON for the actual hardware.
+Each saving is the median of `100 * (1 - candidate / control)` within paired rounds. For the weighted trials the candidate is the grid. For dense D2 versus HS2 it is D2. The two time columns are separate medians. GPU measurements include both operand maps, products and reconstruction on resident data. Compilation, input generation, warm-ups and FP64 checks are outside timing.
 
-For the two CUDA programs let m = n/20 and h = n/8. Counting each add, subtract and multiplication once gives (7980m + 30121)m² for D2 and (686h + 1331)h² for HS2. The full savings grow from 25.12% to 25.44% across the sweep. The paired A6000 repeat lost 5.99% at 10,240 and saved 9.85% at 20,480. The three-way sweep on card 0 saved 19.47% against HS2 at 40,960. The data bracket a change of sign. Timings vary with hardware, clocks, competing load and libraries. Neither the timing comparison nor these two fixed schedules optimize over all Strassen depths.
+Read `confirm.csv` for the paper benchmark. The other weighted suites have their own filenames above. The original D2 and mask suites write raw JSON and `summary.csv`, with `stages.csv` for the profiler. Use pooled rows for multiple seeds within a single comparison. Some filenames preserve the original device label for compatibility. Read the device field inside each JSON for the actual hardware.
+
+For the two CUDA programs let m = n/20 and h = n/8. Counting each add, subtract and multiplication once gives (7980m + 30121)m² for D2 and (686h + 1331)h² for HS2. The full savings grow from 25.12% to 25.44% across the sweep. In the latest complete HS2 sessions D2 took 5.93% longer at 10,240 and saved 9.94% at 20,480 on A6000. On M5 at 10,240 it saved 8.62% over 24 pairs. The three-way sweep on card 0 saved 19.47% against HS2 at 40,960. The data bracket a change of sign. Timings vary with hardware, clocks, competing load and libraries. Neither the timing comparison nor these two fixed schedules optimize over all Strassen depths.
 
 ## Inspect or rebuild
 

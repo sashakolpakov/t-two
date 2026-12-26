@@ -21,6 +21,7 @@ NETWORKS = ROOT / "networks"
 REPEAT = NETWORKS / "repeat-hs2"
 sys.path[:0] = [str(NETWORKS), str(REPEAT)]
 import cuda_crossover
+import metal
 import pair_report
 import stages_cuda
 
@@ -67,13 +68,14 @@ def orders(seed, candidate):
     return result
 
 
-def compare_cases(device, n, mask, original, repeat, *, extended=False, packaged=False):
+def compare_cases(device, n, mask, original, repeat, *, extended=False, packaged=False, seeds=None):
     """Require identical workloads with distinct measurements for every seed."""
     apple = device == "M5"
     candidate = "structured" if mask else "d2"
     methods = {candidate, "hs2"}
     clocks = ("samples_ms", "submit_ms") if apple else ("gpu_ms", "wall_ms")
-    seeds = (*pair_report.SEEDS, 20261224) if apple and not mask else pair_report.SEEDS
+    if seeds is None:
+        seeds = (*pair_report.SEEDS, 20261224) if apple and not mask else pair_report.SEEDS
     for seed, old, new in zip(seeds, original, repeat, strict=True):
         context = f"{device} {n} {mask or 'dense'} {seed}"
         same(old, new, ("seed", "order", "errors"), context)
@@ -81,16 +83,30 @@ def compare_cases(device, n, mask, original, repeat, *, extended=False, packaged
         for field in clocks:
             check(set(old[field]) == set(new[field]) == methods and old[field] != new[field],
                   f"{context}: missing methods or identical {field}")
+            check(all(len(times) == 8 and all(isfinite(t) and t > 0 for t in times)
+                      for times in new[field].values()), f"{context}: invalid {field}")
         check(set(new["errors"]) == methods, context)
         if apple:
             fields = METAL_FIELDS
             if packaged:
-                # The standalone driver records the exported code hashes instead of
-                # the checkout's generation scripts and compile-time statistics.
+                # The first dense package omitted compile-time statistics.
+                # Compare all package runs directly with the frozen Metal assets.
                 fields = tuple(f for f in fields if f not in ("sources", "stats"))
-                reference = read(ROOT / "metal_assets/manifest.json")["reference"][str(seed)]
+                key = metal.case_key(seed, mask)
+                manifest = read(ROOT / "metal_assets/manifest.json")
+                reference, pins = manifest["reference"][key], manifest["sha256"]
                 check(new["archive_inputs_match"] and new["archive_outputs_match"]
-                      and new["archive_receipt_sha256"] == reference["receipt_sha256"], context)
+                      and new["archive_receipt_sha256"] == reference["receipt_sha256"]
+                      and new["inputs"] == reference["inputs"]
+                      and new["warmup_hashes"] == reference["outputs"]
+                      and new["driver_sha256"] == pins["native.mm"]
+                      and new["plan_sha256"] == pins[f"plan-{key}.json"]
+                      and new["shaders"] == {k: pins[v] for k, v in reference["shaders"].items()},
+                      f"{context}: Metal archive mismatch")
+                if mask or len(seeds) == 1:
+                    check(new["stats"] == reference["stats"]
+                          and new["runner_sha256"] == digest(ROOT / "metal.py"),
+                          f"{context}: Metal runner or statistics mismatch")
             same(old, new, fields, context)
             check(new["device"] == "Apple M5" and new["n"] == n
                   and new["cohort"] == (mask or "confirmation") and new["warmups"] == 1
@@ -196,6 +212,52 @@ def package_rows():
         yield pair_report.summarize(device, n, "GG", "d2", "hs2", new)[0]
 
 
+def latest_rows(repeat, package):
+    """Use the most recent complete session per case, retaining paired_rows order."""
+    masks, summaries = {}, []
+    for mask, product in pair_report.MASKS.items():
+        names = [f"m5-10240-{mask}-{s}.json" for s in pair_report.SEEDS]
+        old = [read(REPEAT / "m5-masks" / name) for name in names]
+        new = [read(NETWORKS / "repro/runs/m5-masks" / name) for name in names]
+        compare_cases("M5", 10240, mask, old, new, packaged=True)
+        summaries.extend(metal.summarize([case]) for case in new)
+        summaries.append(metal.summarize(new))
+        masks[product] = pair_report.summarize("M5", 10240, product, "structured", "hs2", new)[0]
+    mask_source = "repro/runs/m5-masks/summary.csv"
+    check(render(summaries).encode() == (NETWORKS / mask_source).read_bytes(),
+          "Metal mask summaries differ from the package records")
+
+    dense = {(r["device"], r["order"]): r for r in package}
+    for row in repeat:
+        if row["product"] == "GG":
+            current = dense[row["device"], row["order"]]
+            source = "repro/runs/package.csv"
+        elif row["device"] == "M5":
+            current, source = masks[row["product"]], mask_source
+        else:
+            # The CUDA mask package check only ran one of the two seeds.
+            current, source = row, "repeat-hs2/summary.csv"
+        same(row, current, ("device", "order", "product", "candidate", "control", "rounds",
+                            "candidate_error", "control_error"), source)
+        yield {k: current[k] for k in package[0]} | {"source": source}
+
+
+def single_seed_tables():
+    """Two successive runs on the first dense input, kept out of the full sessions."""
+    runs = NETWORKS / "repro/runs"
+    seed = pair_report.SEEDS[0]
+    name = f"confirmation-10240-{seed}.json"
+    prior = read(runs / "m5" / name)
+    for label in ("metal-check", "metal-final"):
+        record = read(runs / label / name)
+        compare_cases("M5", 10240, None, [prior], [record], packaged=True, seeds=(seed,))
+        summary = render([metal.summarize([record])])
+        check(summary.encode() == (runs / label / "summary.csv").read_bytes(),
+              f"{label} summary differs from the raw record")
+        yield label + ".csv", summary
+        prior = record
+
+
 def warmup_rows(original, repeat):
     extra = read(REPEAT / "cuda-warmup-10240.json")
     check(extra["diagnostic"] == dict(
@@ -289,21 +351,27 @@ def tables():
         published = [r for r in csv.DictReader(f)
                      if r["control"] == "hs2" and r["candidate"] in ("d2", "structured")]
     check(render(original) == render(published), "original HS2 comparison differs from paired-products.csv")
+    package = list(package_rows())
     files = {"original.csv": render(original), "sweep.csv": render(sweep),
-             "package.csv": render(list(package_rows()))}
+             "package.csv": render(package)}
     for name, rows in (("summary", repeat), ("inputs", inputs), ("warmups", list(warmup_rows(*dense[10240]))),
                        ("stages", list(stage_rows()))):
         filename = name + ".csv"
         files[filename] = render(rows)
         check((REPEAT / filename).read_text(encoding="utf-8") == files[filename],
               f"recomputed {filename} differs from the archive")
+    files["latest-hs2.csv"] = render(list(latest_rows(repeat, package)))
+    for name in ("package.csv", "latest-hs2.csv"):
+        check((NETWORKS / "repro/runs" / name).read_bytes() == files[name].encode(),
+              f"recomputed {name} differs from the archive")
+    files.update(single_seed_tables())
     return files
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, metavar="DIR",
-                        help="save seven CSVs in a new or existing directory, preserving unrelated files")
+                        help="save ten CSVs in a new or existing directory, preserving unrelated files")
     args = parser.parse_args()
     if not __debug__:
         parser.error("run without -O to enable the archived checks")
@@ -324,6 +392,8 @@ def main():
         parser.error(f"evidence check failed: {exc or 'invalid record'}")
     print("Verified 12 original and 12 repeated HS2 comparisons, 200 paired rounds per session.")
     print("Verified 56 additional paired rounds from the local and SSH package runs.")
+    print("Verified the 12 latest complete HS2 comparisons, including 48 Metal mask rounds, "
+          "and two separate eight-round Metal checks.")
     print("Verified the six-warm-up test, Gaussian stage profiles at 10,240 and 20,480, "
           "and 84 three-way CUDA rounds.")
     if args.output:

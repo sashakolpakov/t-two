@@ -1,13 +1,25 @@
 # Fusing dense point products with their first projection
 
 [Paper, §20.21](../../../../../manuscript/harmonic.pdf#page=79) ·
-[Paired results](prefix.csv) · [Stage times](prefix-stages.csv) ·
-[16,384 record](prefix-16384.json) · [20,480 record](prefix-20480.json) ·
-[All orders](../../../orders/all-orders.html)
+[Primary results](confirm.csv) · [By input](confirm-seeds.csv) ·
+[All 72 paper rounds](confirm-rounds.csv) · [All orders](../../../orders/all-orders.html)
 
-The [fresh-input confirmation](confirmation.md) keeps these programs fixed
-and adds a direct cuBLAS pair on each of three new seeds. It reports
-both controls separately from the tuning-session results below.
+## Dense benchmark in §20.21
+
+The grouped kernels used fixed schedules on seeds 64001, 64002 and 64003. Each dense order accounts for 24 of the paper's 72 paired rounds. The remaining 24 cover the sparse cycle in §20.20. See the [common protocol](confirmation.md) for execution order, FP64 checks, costs, memory and local or SSH replay.
+
+| Order | Control | Control ms | Grid ms | GPU saved | Wall saved | Grid wins |
+|---:|---|---:|---:|---:|---:|---:|
+| 16,384 | Fused depth 11 | 4,716.26 | 1,844.58 | **60.88%** | 60.84% | 12/12 |
+| 16,384 | cuBLAS | 360.12 | 1,843.19 | −412.19% | −408.51% | 0/12 |
+| 20,480 | Fused depth 11 | 7,659.33 | 3,272.81 | **57.27%** | 57.26% | 12/12 |
+| 20,480 | cuBLAS | 759.46 | 3,268.38 | −330.28% | −329.97% | 0/12 |
+
+Times are medians of complete resident GPU calls after setup. Savings use the paired ratios within each row. The grid beat the arithmetic-minimizing tree at both orders. It took 5.12 and 4.30 times as long as direct cuBLAS. [16,384 record](confirm-16384.json) · [20,480 record](confirm-20480.json)
+
+## Earlier two-seed experiments
+
+The following measurements use 20261222 and 20261223, including the tuning seed. The [paired results](prefix.csv), [instrumented stages](prefix-stages.csv), [16,384 record](prefix-16384.json) and [20,480 record](prefix-20480.json) show the effects of fusion and grouping independently of the primary results.
 
 ## Where the time went
 
@@ -70,12 +82,12 @@ timings measure the net effect of fusion, vector loads and the changed
 launch geometry together. The last column isolates the additional
 effect of grouping. No new DRAM counters enter these estimates.
 
-## Complete resident products
+## Earlier complete resident products
 
 | Order | Fewer operations | Fused Strassen ms | Updated grid ms | GPU saved | Wall saved | GPU wins |
 |---|---:|---:|---:|---:|---:|---:|
-| 16,384 | 29.33% | 4716.14 | 1856.57 | **60.64%** | 60.62% | 8/8 |
-| 20,480 | 28.36% | 7657.03 | 3268.07 | **57.32%** | 57.32% | 8/8 |
+| 16,384 | 29.33% | 4716.14 | 1856.57 | 60.64% | 60.62% | 8/8 |
+| 20,480 | 28.36% | 7657.03 | 3268.07 | 57.32% | 57.32% | 8/8 |
 
 [Paired execution](paired.py) uses the same fused Strassen source,
 FP32 inputs, arithmetic depths, plan hashes and execution orders as
@@ -94,6 +106,8 @@ sessions. The control minimizes arithmetic among the specified trees.
 These results do not establish an advantage against direct cuBLAS.
 
 ## Check and reproduce
+
+For the [72-round benchmark](confirmation.md#replay), use `cuda --suite confirm` with the combined package. The commands below check the earlier two-seed experiments only.
 
 From this directory, the first command needs only Python 3.11 or later.
 The second uses NumPy. The remaining commands run from the networks

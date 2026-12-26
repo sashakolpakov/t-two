@@ -1,6 +1,25 @@
-# Hardware checks of the standalone runner
+# Paper benchmarks and separate package checks
 
-The [dense summary](package.csv) gives the additional sessions marked “Package check” in Sections 20.1 and 20.4 of the [paper](../../../../manuscript/harmonic.pdf). All timings compare whole resident FP32 products against HS2. Positive savings favor D2. The same input bytes and execution orders were used in each session on a given platform.
+## Primary two-method results for §18
+
+The [latest full comparisons with HS2](latest-hs2.csv) use the most recent complete seed set for each of the 12 cells in §18 of the [paper](../../../../manuscript/harmonic.pdf). Each cell retains its own timings. Positive percentages favor D2 for the dense product or the packed signed circuit for the three masked products.
+
+| Product | M5 at 10,240 | A6000 at 10,240 | A6000 at 20,480 |
+|---|---:|---:|---:|
+| General × general | 8.62% | −5.93% | 9.94% |
+| Tridiagonal × general | 57.75% | 57.75% | 59.65% |
+| Tridiagonal × upper triangular | 76.37% | 75.96% | 77.21% |
+| Tridiagonal × tridiagonal | 87.20% | 86.85% | 87.90% |
+
+* The [three dense comparisons](package.csv) have 24 rounds on M5 and 16 per order on A6000.
+* The [three M5 mask comparisons](m5-masks/summary.csv) use the pooled rows, each covering both seeds and 16 rounds.
+* The [six A6000 mask comparisons](../../repeat-hs2/summary.csv) use the two-seed repeats at both orders, 16 rounds per cell. The one-seed checks below remain separate.
+
+The [original study](../../paired-products.csv) and [repeat study](../../repeat-hs2/README.md) keep the full history of each session. The latest table selects one complete session per cell without pooling timings across sessions.
+
+### Dense trials in the primary table
+
+Both methods compute whole resident FP32 products on identical input bytes, with the same execution orders as earlier runs on that platform.
 
 | Device and route | Order | D2 GPU ms | HS2 GPU ms | GPU time saved | Wins |
 |---|---:|---:|---:|---:|---:|
@@ -10,13 +29,26 @@ The [dense summary](package.csv) gives the additional sessions marked “Package
 
 The [package](../../t-two-repro.pyz) includes the raw JSON for these 56 rounds. Its verifier checks the per-input errors and order, matches the workload against the earlier repeat, and regenerates `package.csv`. The dense trials used the first build of the runner. Subsequent builds added masked Metal support, CUDA summary generation and these verification records. The CUDA dense summary here was generated afterwards from the original JSON with the added summary code. The benchmark kernels and schedules stayed fixed.
 
+### Later single-seed Metal checks
+
+Two subsequent M5 runs at 10,240 reused seed 20261222. D2 saved [6.74%](metal-check/summary.csv) and then [8.11%](metal-final/summary.csv) against HS2, winning 8/8 GPU rounds each time. These checks exercise one input from the three-seed dense trial. The primary table retains that complete 24-round session.
+
+## Sparse confirmation over SSH
+
+The [§§20.20–20.21 benchmark](../../bridge/grid/leaf10/confirmation.md) contains 72 rounds on seeds 64001, 64002 and 64003. Its order-32,768 row saved 32.88% against fused depth eight. The following **24 additional rounds** reran the sparse part over SSH on the same three inputs, separately from the paper measurements.
+
+| Control at 32,768 | Control ms | Tiled grid ms | Paired GPU result | Grid wins |
+|---|---:|---:|---|---:|
+| Fused shared Strassen, depth 8 | 529.75 | 355.50 | Grid saved 32.90% | 12/12 |
+| Direct paths | 49.75 | 356.29 | Grid took 7.17× as long | 0/12 |
+
+The grid saved 32.92% of wall time against the tree. Each control has separate grid calls. The times are individual medians and the percentages and ratios use matched rounds. This package check adds no new input draws to the benchmark.
+
+[Replay summary](confirm-ssh/confirm.csv) · [Raw record](confirm-ssh/confirm-32768.json) · [By seed](confirm-ssh/confirm-seeds.csv) · [All 24 replay rounds](confirm-ssh/confirm-rounds.csv)
+
 ## Tiled cycle over SSH
 
-The [combined package](../../t-two-repro.pyz) ran `cuda --suite tiled`
-on RTX A6000 card 1 over SSH. The GPU, two inputs, operation counts
-and execution orders match the [experiment in §20.20](../../../../manuscript/harmonic.pdf#page=78).
-The repeat reused seeds 20261222 and 20261223. It tests the exported
-program on the same data. It adds no new support or input sample.
+The earlier [combined package](../../t-two-repro.pyz) ran `cuda --suite tiled` on RTX A6000 card 1 over SSH. The GPU, two inputs, operation counts and execution orders match the [two-seed schedule study](../../bridge/grid/traffic/tiled-events.json). This replay used 20261222 and 20261223 and included a third control, the previous shared projection. Its results stay separate from both the 72 paper rounds and the later three-seed SSH check.
 
 | Control | Control ms | Tiled ms | GPU time saved | Wall time saved | GPU wins |
 |---|---:|---:|---:|---:|---:|
@@ -47,7 +79,7 @@ python3 -B -S bridge/test_package.py
 
 ## Additional hardware checks
 
-The records below exercise each remaining command at 10,240. They are separate from the paper's estimates. On CUDA we tested one seed, 20261222. On M5 we also used 20261223. We kept both A6000 devices available for separate suites, with masks on card 1 and dense trials on card 0.
+These records cover the other commands at 10,240. The complete M5 mask session used 20261222 and 20261223 and supplies the three primary mask rows above. The CUDA checks used only 20261222, with masks on card 1 and dense trials on card 0. They remain separate from the full sessions.
 
 | Trial | Observation |
 |---|---|

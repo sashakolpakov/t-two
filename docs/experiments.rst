@@ -1,34 +1,138 @@
-Hexagon v3 and the follow-up GPU experiments
-============================================
+GPU experiments on Apple M5 and RTX A6000
+===========================================
 
-The :download:`short paper <../manuscript/labels.pdf>` is available
-as `Hexagon v3 <https://hexagonmath.org/2612.05811v3>`__.
+The :download:`paper <../manuscript/harmonic.pdf>` compares two ways
+to reduce the work of a matrix product. Sections 20.20–20.21 time the
+selected weighted grid against fused Strassen and direct multiplication.
+Section 18 tests how much the block pattern saves against two-strip
+Strassen and against a method that already skips the zeros.
+
+.. contents:: In this guide
+   :local:
+   :depth: 1
+
+.. _fresh-grid:
+
+How did the selected grids perform on fresh inputs?
+---------------------------------------------------
+
+The grid beat fused Strassen in all 36 paired rounds and lost to
+direct multiplication in all 36. Both clocks agreed. On the RTX A6000,
+median GPU savings against Strassen were **60.88% at 16,384**,
+**57.27% at 20,480** and **32.88% at 32,768**. In the separate direct
+comparisons the grid took **5.12×, 4.30× and 7.19×** as long, respectively.
+
+* The two dense orders use :ref:`grouped prefixes <dense-prefix>` and
+  leaf sides 8 and 10. The controls are fused depth-eleven Strassen
+  and a single cuBLAS call.
+* The :ref:`16-group sparse cycle <tiled-cycle>` at 32,768 uses
+  cache tiling with block side 2,048. The controls are fused depth-eight
+  Strassen and batched products along the 64 admissible paths.
+
+In each case the signed depth minimizes the counted arithmetic.
+A schedule optimized for elapsed time can choose a different depth.
+Each control has its own timed grid calls on the same input bytes.
+
+.. confirmation-results::
+
+Times are separate medians. Within each round we divide the grid time
+by the control time. Time saved is 100 times the median of one minus
+that ratio. Negative values indicate a slower grid. Operation counts
+include multiplications, additions, subtractions and scales. Each
+error column gives the maximum relative Frobenius error against a
+full FP64 reference over the inputs shown. In all three products the
+grid gave smaller errors than fused Strassen and larger errors than
+direct multiplication.
+
+We fixed both schedules before using seeds 64001, 64002 and 64003.
+At 32,768 the seeds also change three index permutations while
+preserving 32 occupied blocks per input and 48 output blocks. Each
+method ran twice before timing. Each input provided four timed rounds
+per control, reversing method order between adjacent rounds in each
+pair. The first and third inputs used the Strassen comparison first.
+The second used the direct comparison first. These **72 rounds** measure
+three inputs per order. The random streams overlap across orders.
+
+Card 0 ran 16,384 and the cycle. Card 1 ran 20,480. The two dense jobs
+overlapped on separate cards. Timing covers a resident FP32 product
+with TF32 disabled, including the input maps and output recovery. The
+wall clock includes host submission and synchronization. Both clocks
+exclude planning, construction, upload, warm-ups and validation. For
+example, building the grid program at 16,384 took 368 seconds before
+the timed calls. These results describe repeated use of a prepared
+program on two cards and one sparse support family.
+
+* Download the :download:`six summaries <../matrix-multiplication/networks/bridge/grid/leaf10/confirm.csv>`,
+  :download:`results by input <../matrix-multiplication/networks/bridge/grid/leaf10/confirm-seeds.csv>` and
+  :download:`72 individual rounds <../matrix-multiplication/networks/bridge/grid/leaf10/confirm-rounds.csv>`.
+* Inspect the records for :download:`16,384 <../matrix-multiplication/networks/bridge/grid/leaf10/confirm-16384.json>`,
+  :download:`20,480 <../matrix-multiplication/networks/bridge/grid/leaf10/confirm-20480.json>` and
+  :download:`32,768 <../matrix-multiplication/networks/bridge/grid/leaf10/confirm-32768.json>`.
+* Read the `setup times, memory and execution-order checks <https://github.com/sashakolpakov/t-two/blob/main/matrix-multiplication/networks/bridge/grid/leaf10/confirmation.md>`__.
+* :ref:`Verify or repeat the trials <verify-confirm>` with the standalone package.
+
+A separate :download:`SSH replay of the packaged cycle <../matrix-multiplication/networks/repro/runs/confirm-ssh/confirm.csv>`
+reused all three inputs on card 0. Against fused Strassen the grid
+took 355.50 versus 529.75 ms, winning 12/12 and saving 32.90% GPU
+time and 32.92% wall time. Direct paths won 12/12 at 49.75 ms against
+356.29 ms for the grid, a paired ratio of 7.17×. This checks the
+package on the same inputs. It contributes no rounds to the table.
+
+.. _latest-hs2:
+
+How much do the dense and masked products save against HS2?
+-----------------------------------------------------------
+
+The :download:`complete two-method sessions <../matrix-multiplication/networks/repro/runs/latest-hs2.csv>`
+compare every product with **HS2**, the dense two-strip Strassen
+schedule. **D2** uses the cyclic order-20 LITA formula for dense
+products. **Packed** uses the recovered circuits for the
+:ref:`ten-block masks <hexagon-masks>`. In the table, “Tri” means
+block tridiagonal and “upper” means block upper triangular.
+
+.. hs2-results::
+
+D2 saved 8.62% on the M5 at order 10,240. On the A6000 it took
+5.93% longer at that order and saved 9.94% at 20,480. With a
+tridiagonal left factor and upper triangular right factor, the
+packed circuit saved 76.37% and 75.96% at 10,240 on M5 and A6000
+respectively, and 77.21% at 20,480 on A6000. Most of that saving
+comes from skipping zero blocks. See the :ref:`separate path controls
+<hexagon-masks>` for the contribution of replacing groups of eight
+products by seven.
+
+Each input supplied eight balanced rounds. The dense M5 test uses
+three inputs. The other tests use two each. Error is the candidate's
+largest relative Frobenius error against the FP64 product. See
+:ref:`how to reproduce Section 18 <verify-hs2>` for all twelve rows.
+The :ref:`weighted grids <fresh-grid>` use different circuits and inputs.
+
+Earlier trials and source records
+----------------------------------
+
+The :download:`short paper <../manuscript/labels.pdf>` appeared as
+`Hexagon v3 <https://hexagonmath.org/2612.05811v3>`__.
 Its 24.17% arithmetic guarantee concerns the six-coordinate formula.
-The order-20 LITA schedule D2 saved 10.83% over two-strip Strassen
-at 10,240 on the M5, within a 1,993.25 MiB pool. On an RTX A6000
-at 40,960, D2 saved 19.47% against two-strip Strassen and 35.05%
-against direct cuBLAS in a 31.14 GiB pool. Those are pooled GPU
-savings on the original dense inputs. The
-:ref:`new 24.73% bound <weighted-guarantee>` uses a weighted
-arithmetic circuit. The GPU experiments use the schedules below.
+In those original dense trials D2 saved 10.83% over HS2 at 10,240
+on the M5 within a 1,993.25 MiB pool. On an RTX A6000 at 40,960 it
+saved 19.47% against HS2 and 35.05% against direct cuBLAS in a
+31.14 GiB pool. The :ref:`24.73% bound <weighted-guarantee>`
+concerns the weighted circuit.
 
 The :download:`offline report by order <../matrix-multiplication/networks/orders/all-orders.html>`
-covers 38 measured orders. It separates comparisons with different
-controls and includes the earlier M5 trials. Download the
+covers 38 measured orders. **Fresh seeds** contains the six main grid
+comparisons. **Carrier sweep** keeps earlier schedules separate.
+Download the
 :download:`timing table <../matrix-multiplication/networks/orders/timings.csv>`
 and :download:`block-sparse operation counts <../matrix-multiplication/networks/orders/cycle-costs.csv>`
 for analysis.
 
 The :download:`two-method viewer <../matrix-multiplication/networks/paired-products.html>`
-shows all 424 paired rounds from 26 comparisons. There are eight
+shows the original 424 paired rounds from 26 comparisons. There are eight
 rounds per input. The repeated calls measure timing variation on
 the same arrays. The
 :download:`summary table <../matrix-multiplication/networks/paired-products.csv>`
 has one row per comparison.
-
-.. contents:: In this guide
-   :local:
-   :depth: 1
 
 How the measured calls compare
 -------------------------------
@@ -122,7 +226,7 @@ The CUDA controls used the same frozen programs as the original
 trials, with TF32 off. Relative errors are maxima over the two
 inputs, measured against the full FP64 result.
 
-.. list-table:: Two-method comparisons on centered Gaussian inputs
+.. list-table:: Original two-method comparisons on centered Gaussian inputs
    :header-rows: 1
 
    * - Order
@@ -200,7 +304,7 @@ block rows. No output accumulation crosses a batch boundary.
      - 5
      - 75
 
-We used the Apple M5 and RTX A6000 card 1 for the masked experiments.
+The original masked experiments used the Apple M5 and RTX A6000 card 1.
 Each two-method session compares the packed circuit with a single
 control. Both programs see identical masked arrays. HS2 is the original
 dense two-strip Strassen schedule, including the work on zero blocks.
@@ -214,10 +318,8 @@ rounds per input. The two programs exchange places within each of four
 pairs of rounds. The :ref:`smaller circuit tests <block-results>` also compare
 both methods with a direct library call.
 
-At 10,240 the packed circuit beat HS2 in all 48 rounds on each device
-on both clocks. With the upper triangular right factor the GPU saving
-was 76.11% on M5 and 76.06% on A6000. Against a batch of all
-154 paths the circuit saved **2.30% on M5 and 2.86% on A6000**.
+At 10,240 with an upper triangular right factor, the circuit saved
+**2.30% on M5 and 2.86% on A6000** against a batch of all 154 paths.
 It won 10 and 16 of 16 GPU rounds, respectively. The large HS2
 difference mainly comes from exploiting the sparsity.
 
@@ -228,7 +330,9 @@ saved 5.82% of GPU time over the 280 paths, a paired median of
 and 3.89% against 80 paths for tridiagonal. For each mask the paths
 produced a smaller relative error than the circuit.
 
-Choose a clock and a control. Times are medians across the two inputs.
+Choose a clock and a control for the original sessions. For the
+current HS2 numbers see :ref:`Section 18 <latest-hs2>`.
+Times are medians across the two inputs.
 Savings use the median percentage within a round. A negative value means
 the packed circuit took longer. Error is its largest relative Frobenius
 error against the full FP64 product.
@@ -614,8 +718,8 @@ separate pair. These comparisons exclude the one-time plan build.
 
 .. _tiled-cycle:
 
-What does cache tiling save on the cycle?
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+How did cache tiling change the earlier cycle timings?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 At order 32,768, the same selected grid still uses 329,936,104,704
 scalar operations against 445,687,890,944 for fused shared Strassen.
@@ -641,11 +745,11 @@ The saving is the median of the eight within-round percentages.
 The range shows the smallest and largest of those percentages.
 Setup, validation and counter collection are outside the timers.
 
-The tiled grid saved **32.69%** against fused Strassen and **26.00%**
-against the preceding projection. Direct paths won every round against
-the grid. The :download:`stage timings <../matrix-multiplication/networks/bridge/grid/traffic/tiled-stages.csv>`
-show gains in all three stages over the preceding projection.
-:ref:`Verify the archived tables or repeat the pairs <single-file>`.
+The tiled grid saved 26.00% against the preceding projection on these
+two inputs. The :download:`stage timings <../matrix-multiplication/networks/bridge/grid/traffic/tiled-stages.csv>`
+show gains in all three stages. The :ref:`main comparison <fresh-grid>`
+uses three other inputs, with a new set of permutations for each.
+Use :ref:`the archived trials <original-tiled>` to repeat the diagnostics.
 
 Dense orders and the M5 trial
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -712,70 +816,13 @@ CUDA threads. Only the last two columns hold the kernel fixed and
 vary the prefix order. The :ref:`hardware counters <traffic-calibration>`
 cover the earlier dense implementation.
 
-The :download:`whole-product pairs <../matrix-multiplication/networks/bridge/grid/leaf10/prefix.csv>`
-compare the grouped grid with fused depth-eleven Strassen on resident
-FP32 inputs. Timing includes both input maps and output recovery.
-Plan construction, stage diagnostics and FP64 checks ran separately.
-Each order used four balanced rounds on the tuning seed 20261222 and
-four on 20261223. The grid won all eight rounds at each order.
-Median paired GPU savings were **60.64% at 16,384** and **57.32% at
-20,480**. On the second seed alone it saved 60.52% and 57.29%.
-
+The :download:`original whole-product pairs <../matrix-multiplication/networks/bridge/grid/leaf10/prefix.csv>`
+used four rounds on the tuning input 20261222 and four on 20261223.
 Each method reproduced its own output hashes from the original sweep.
-At 20,480 the largest relative Frobenius errors across the two inputs
-were :math:`5.62\times10^{-6}` for the grid and :math:`1.54\times10^{-4}`
-for Strassen. These pairs compare the grid with the arithmetic-minimizing
-tree. They contain no direct cuBLAS timings. The earlier sweep used a
-different grid implementation at the smaller orders. Use :ref:`the
-package <single-file>` with ``cuda --suite prefix`` to repeat the pairs.
-
-.. _fresh-grid:
-
-Confirmation on three fresh inputs
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-After fixing the grids and the fused controls, we changed the input
-seeds and exchanged the two cards between the dense orders. Card 0
-also ran the 16-group sparse cycle. Each row compares two methods on
-identical FP32 arrays. The dense direct call is cuBLAS. Direct paths
-multiply only admissible block pairs on the sparse cycle. Each control
-gets its own paired grid times.
-
-.. confirmation-results::
-
-Each error column gives the maximum relative Frobenius error against
-a full FP64 reference over the inputs shown. Times are separate medians.
-The operation column counts scalar products, additions, subtractions
-and scales in each circuit. Time saved uses within-round ratios, so
-dividing the time columns can give a slightly different answer. Negative values mean
-the grid was slower. Switch to wall time to include host submission
-and synchronization. Neither clock includes setup or validation.
-
-The inputs use seeds 64001, 64002 and 64003. At 32,768 these also
-change three index permutations while preserving the same cycle
-geometry. Each seed supplies two pairs of rounds in reversed order.
-The first and third seeds start with the Strassen comparison, and
-the middle seed starts with the direct comparison. Repeated rounds
-measure timing variation on a fixed input. The same three seeds
-generate overlapping streams across orders. Treat each order
-separately. Three inputs per order limit what we can infer about
-other matrices and hardware.
-
-* Download the :download:`six summaries <../matrix-multiplication/networks/bridge/grid/leaf10/confirm.csv>`,
-  :download:`results by input <../matrix-multiplication/networks/bridge/grid/leaf10/confirm-seeds.csv>` and
-  :download:`72 individual rounds <../matrix-multiplication/networks/bridge/grid/leaf10/confirm-rounds.csv>`.
-* Inspect the records for :download:`16,384 <../matrix-multiplication/networks/bridge/grid/leaf10/confirm-16384.json>`,
-  :download:`20,480 <../matrix-multiplication/networks/bridge/grid/leaf10/confirm-20480.json>` and
-  :download:`32,768 <../matrix-multiplication/networks/bridge/grid/leaf10/confirm-32768.json>`.
-* Read the `setup times, memory and execution-order checks <https://github.com/sashakolpakov/t-two/blob/main/matrix-multiplication/networks/bridge/grid/leaf10/confirmation.md>`__.
-* :ref:`Verify or repeat the trials <single-file>` with the standalone package.
-
-For exact CUDA replay run ``python3 -B t-two-repro.pyz inputs`` on
-the intended host. This CPU test regenerates all 18 input hashes.
-At seed 64001, the two NumPy 2.4.4 installations on arm64 macOS and
-x86-64 Linux first differed by one FP32 step at index 1,717,586.
-Offline verification needs no NumPy. The Metal results have their
-own input and output checks.
+These pairs measured the grouped grid against fused depth-eleven
+Strassen only. Use :ref:`the prefix suite <original-prefix>` for those
+two inputs or :ref:`the main series <fresh-grid>` for three new inputs
+and a separate direct cuBLAS comparison at each order.
 
 Running the selected grids
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -785,9 +832,9 @@ contains all 42 selected-grid comparisons. Use ``python3 -B -S selected-grids.py
 to audit them offline. For a live CUDA trial the same file accepts
 ``--run dense --output new-dense`` on a local or remote host with CuPy.
 Use ``--run m5 --output new-m5`` on a Mac with NumPy and developer tools.
-Use ``--run confirm --output new-comparisons`` for the paired confirmation or
+Use ``--run confirm --output new-comparisons`` for all 72 rounds or
 ``--run prefix --orders 16384 20480 --output new-prefix`` for the
-grouped dense kernels. Other comparisons accept ``--run m5-shuffle``,
+earlier dense timings and stage diagnostics. Other comparisons accept ``--run m5-shuffle``,
 ``--run joins``, ``--run joins-cycle``, ``--run projection``, ``--run tiled``
 or ``--run sweep --orders 10240 20480`` with a fresh output directory.
 The full sweep uses seven orders.
@@ -804,6 +851,7 @@ with CuPy and NumPy. Use a fresh directory for each run.
    python3 -B -S bridge/grid/m5/audit_w16.py
    python3 -B -S bridge/grid/m5/audit_shuffle.py
    python3 -B -S bridge/grid/sweep.py
+   python3 -B -S bridge/grid/leaf10/confirmation.py
    python3 -B -S bridge/grid/leaf10/check.py
    python3 -B -S bridge/grid/access.py
    python3 -B -S bridge/grid/stages.py
@@ -857,8 +905,9 @@ logical FP32 references fell 1.73% between grids, DRAM traffic fell
 37.41% and L2 traffic fell 4.19%. The same held-order model using
 DRAM predicted 302.88 ms for the new grid, 15.07% low. Including
 L2 gave 367.38 ms, 3.02% high. With both counters the fitted saving
-against fused Strassen was 30.41%, compared with 32.69% observed.
-Both predictions use measured traffic at the held-out order.
+against fused Strassen was 30.41%, compared with 32.69% observed on
+the two original inputs. Both predictions use measured traffic at
+the held-out order. The 72 main rounds are separate from this study.
 Run ``--run tiled --output fresh``
 to collect the paired times. The separate counter run uses
 ``--run tiled-traffic --events fresh/tiled-events.json --output profile``

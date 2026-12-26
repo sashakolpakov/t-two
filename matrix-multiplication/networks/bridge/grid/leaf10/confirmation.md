@@ -2,12 +2,9 @@
 
 [Summary](confirm.csv) · [By input](confirm-seeds.csv) · [All 72 paired rounds](confirm-rounds.csv) · [Interactive report](../../../orders/all-orders.html) · [Run locally or over SSH](../../../../../REPRODUCING.md#check-the-fresh-input-experiments)
 
-The selected grids beat the fused Strassen trees at all three tested
-orders. Direct multiplication was faster in each case. The choice of
-reference matters. The signed depth is the one minimizing the arithmetic
-cost in the paper. A time-optimized Strassen implementation can choose
-a different depth. The direct control is a single dense cuBLAS call or
-a sequence of batched calls over the full blocks on admissible paths.
+These are the **primary paper measurements for §§20.20–20.21**. Over 72 balanced rounds, the weighted grids won all 36 rounds against the fused Strassen trees and direct multiplication won all 36 of its rounds. The tree depth minimizes arithmetic in the paper's reference family. A time-optimized tree could use a different depth. The direct control uses one dense cuBLAS call or batched calls over admissible block paths.
+
+The [earlier dense stage study](README.md#earlier-two-seed-experiments) and [cycle counter study](../traffic/README.md#cache-tiling-on-the-same-cycle) used two other seeds. A [later 24-round SSH check](../../../repro/runs/README.md#sparse-confirmation-over-ssh) reran the sparse case on the same three inputs. All three sessions remain outside the table.
 
 ## Resident FP32 products
 
@@ -61,11 +58,7 @@ movement or occupancy.
   the prior on-chip projection bit for bit on each new input.
   [Sparse driver](confirm_cycle.py) · [32,768 record](confirm-32768.json)
 
-The three seeds below were fixed before these runs. No tuning or selection
-uses these inputs. This is a check of new inputs on the same two devices
-and one sparse support family. The original paper tables and the traffic
-model retain their original samples. Neither the two dense orders nor the
-three permutations establish a general timing threshold.
+The three seeds below were fixed before these runs. No tuning or selection used these inputs. The two dense orders and three cycle permutations test fixed programs on the same two devices and one sparse support family. They do not establish a general timing threshold. The traffic model retains its original samples.
 
 ## Input and execution order
 
@@ -178,13 +171,7 @@ and library allocations require additional memory. Dense grid and
 tree programs use the same arena.
 These are steady-state comparisons. A one-off request also pays setup.
 
-For scale, consider order 16,384. The median wall-time difference
-between the two programs was about
-2.87 seconds
-per product. The grid build alone took 368 seconds, with both dense
-jobs using the same host. This is why the measured speedup applies to
-repeated use of a prepared circuit. Host contention, plan reuse and
-the cost of preparing each matrix can change the end-to-end result.
+At order 16,384 the median paired wall-time difference was about 2.87 seconds per product against the tree. The grid build alone took 368 seconds while both dense jobs shared the host. The measured saving concerns repeated use of a prepared circuit. Host contention, plan reuse and input preparation can change end-to-end time.
 
 ## Replay
 

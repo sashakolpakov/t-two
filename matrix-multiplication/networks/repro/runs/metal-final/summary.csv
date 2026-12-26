@@ -1,0 +1,2 @@
+seed,rounds,gpu_d2_ms,gpu_hs2_ms,gpu_saved_pct,gpu_wins,wall_d2_ms,wall_hs2_ms,wall_saved_pct,wall_wins,hs2_max_relative_error,d2_max_relative_error,peak_vm_level
+20261222,8,752.070292,815.486896,8.107768,8,756.451333,816.012979,8.030534,8,7.287506762119179e-06,3.521142817854963e-05,1

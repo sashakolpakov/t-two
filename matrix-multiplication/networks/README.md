@@ -6,42 +6,34 @@
 
 ## Confirmation against both controls
 
-[Three fresh seeds per order](bridge/grid/leaf10/confirmation.md) test the
-grouped dense and tiled sparse grids against fused Strassen, then against
-direct multiplication in a separate pair, alternating the order of the
-two comparisons. The [complete record](bridge/grid/leaf10/confirm-rounds.csv)
-includes 72 matched rounds. Run [the confirmation suite](repro/README.md#confirm-both-baselines-on-fresh-inputs)
-locally or via SSH.
+The [72 paired rounds for §§20.20–20.21](bridge/grid/leaf10/confirmation.md) measure complete resident FP32 products on the RTX A6000. **The weighted grids won all 36 rounds against fused Strassen at the depth minimizing arithmetic. Direct multiplication won all 36 of its rounds.** These timings apply to a prepared plan.
+
+| Order and support | Control | Control ms | Grid ms | GPU time saved by grid | Grid wins |
+|---|---|---:|---:|---:|---:|
+| 16,384 dense | Fused depth 11 | 4,716.26 | 1,844.58 | **60.88%** | 12/12 |
+| 16,384 dense | cuBLAS | 360.12 | 1,843.19 | −412.19% | 0/12 |
+| 20,480 dense | Fused depth 11 | 7,659.33 | 3,272.81 | **57.27%** | 12/12 |
+| 20,480 dense | cuBLAS | 759.46 | 3,268.38 | −330.28% | 0/12 |
+| 32,768 cycle | Fused shared depth 8 | 529.72 | 355.58 | **32.88%** | 12/12 |
+| 32,768 cycle | Direct paths | 49.58 | 357.08 | −618.97% | 0/12 |
+
+Each row has its own grid timings, four rounds per seed on 64001, 64002 and 64003. The schedules were fixed before these inputs were drawn. Times are separate medians. Savings use within-round ratios. The [records by seed](bridge/grid/leaf10/confirm-seeds.csv) and [by round](bridge/grid/leaf10/confirm-rounds.csv) keep these six comparisons separate from tuning, profiling and package validation.
+
+A [later SSH check](repro/runs/README.md#sparse-confirmation-over-ssh) repeated the sparse case in 24 additional rounds on the same three inputs. It saved 32.90% against the tree and took 7.17 times as long as direct paths. The table above uses only the initial 72 rounds.
 
 ## The two largest dense products
 
-[Keeping the leaf products on chip](bridge/grid/leaf10/README.md)
-raised GPU time savings against fused depth-eleven Strassen from
-20.20% to **60.64%** at 16,384 and from 7.99% to **57.32%** at 20,480.
-The arithmetic savings remain 29.33% and 28.36%. The new schedule
-preserves all output bytes and the original map and leaf choices.
+[Grouping prefixes](bridge/grid/leaf10/README.md) keeps products and their first projection on chip. The grid uses 29.33% and 28.36% fewer operations than depth eleven at 16,384 and 20,480. In the separate direct comparisons it took 5.12 and 4.30 times as long as cuBLAS. The [earlier two-seed timings](bridge/grid/leaf10/prefix.csv) and [instrumented stages](bridge/grid/leaf10/prefix-stages.csv) document how fusion and grouping changed execution.
 
-[Paired times](bridge/grid/leaf10/prefix.csv) ·
-[Separate stage timings](bridge/grid/leaf10/prefix-stages.csv) ·
-[Reproduce the dense comparisons](repro/README.md#reproduce-the-dense-comparison-in-section-2021)
+## The weighted grid on the 16-group cycle
 
-## The selected weighted grid on two sparse inputs
+At order 32,768 all three programs skip absent paths on a 16-group cycle of 2,048-wide blocks. Each seed changes the row, inner and column permutations. The grid uses 25.97% fewer operations than shared depth eight. Its paired time ratio against direct paths was 7.19. In the [earlier two-seed study](bridge/grid/traffic/README.md#cache-tiling-on-the-same-cycle), tiling reduced measured DRAM traffic from 297.94 to 186.47 GiB relative to the previous projection. The hardware counters belong to that study.
 
-On the RTX A6000, the [cache-tiled grid](bridge/grid/traffic/README.md#cache-tiling-on-the-same-cycle) saved **32.69% of GPU time against fused depth-eight Strassen**. Eight levels minimize the signed operation count on this 16-group cycle at order 32,768. **Direct paths were 7.05 times as fast as the grid** in their separate paired trial. All programs skip absent paths.
-
-| Control at block width 2,048 | Control ms | Tiled grid ms | GPU time saved | Grid wins |
-|---|---:|---:|---:|---:|
-| Fused shared Strassen, depth eight | 529.73 | 356.62 | 32.69% | 8/8 |
-| Same grid with shared projection | 482.77 | 357.43 | 26.00% | 8/8 |
-| Direct paths | 50.99 | 357.95 | −604.74% | 0/8 |
-
-Each [comparison](bridge/grid/traffic/tiled-pairs.csv) uses eight paired rounds on two resident FP32 input pairs. Times are individual medians and savings are medians of within-round percentages. Input maps, products and full recovery are timed after setup. The pilot used the first seed. Tiling preserved the earlier grid's arithmetic and both output hashes. [Measured DRAM traffic](bridge/grid/traffic/tiled-transfer.csv) fell from 297.94 to 186.47 GiB between the two grids.
-
-The [single-file download](t-two-repro.pyz) includes [selected-grids.pyz](bridge/selected-grids.pyz). Run the first command offline to regenerate the tables, including `tables/selected/tiled-pairs.csv`. The second runs the three pairs on CUDA with NumPy and CuPy. Use fresh output directories. See [hardware requirements and profiling](bridge/grid/traffic/README.md#run-the-cache-tiling-checks).
+To regenerate the [paper table](bridge/grid/leaf10/confirm.csv) offline, use the first command and read `tables/selected/confirm.csv`. The second runs the six comparisons on CUDA with NumPy and CuPy. See the [local and SSH instructions](repro/README.md#confirm-both-baselines-on-fresh-inputs) for memory requirements and single-order runs.
 
 ~~~sh
 python3 -B -S t-two-repro.pyz verify --output tables
-python3 -B t-two-repro.pyz cuda --suite tiled --output fresh
+python3 -B t-two-repro.pyz cuda --suite confirm --output fresh
 ~~~
 
 ## Faster execution at fixed orders
@@ -66,9 +58,13 @@ The [follow-up tests](sparse/diagnostics.md) separate map time, arithmetic depth
 
 The [weighted comparison](sparse/depths.md#when-both-methods-share-the-maps) lets the signed control select any common depth. On the 16-group cycle, eight shared levels at width 2,048 cost 445,687,890,944 operations. Sparse D2 with direct strips costs 27.03% more and has no GPU timing here. The weighted grid costs 25.97% less.
 
-The [original A6000 schedule](bridge/grid/summary.csv) took 44.96% longer than eight shared signed levels. [Fusing input joins](bridge/grid/sweep.md) gave the grid a 3.34% saving against the original control. Against the fused signed version it took 90.33% longer. [Keeping the first projection on chip](bridge/grid/traffic/README.md#shared-projection-on-the-cycle) and removing signed copies gave an 8.76% saving against that fused tree. [Cache tiling](bridge/grid/traffic/README.md#cache-tiling-on-the-same-cycle) raised the saving to **32.69%** at the same operation count. Direct paths remained faster. A [separate dense sweep](bridge/grid/sweep.csv) compares the original and fused signed controls through order 20,480.
+In the earlier two-seed cycle trials the [original A6000 schedule](bridge/grid/summary.csv) took 44.96% longer than eight shared signed levels. [Fusing input joins](bridge/grid/sweep.md) gave a 3.34% saving against that control but took 90.33% longer than the fused signed version. [Projecting on chip](bridge/grid/traffic/README.md#shared-projection-on-the-cycle) and removing signed copies saved 8.76% against the fused tree. [Cache tiling](bridge/grid/traffic/tiled-pairs.csv) saved a further 26.00% in a direct comparison with the previous projection. A [separate dense sweep](bridge/grid/sweep.csv) compares the original and fused signed controls through order 20,480.
 
 ## Which products saved time?
+
+For §18 the [primary HS2 table](repro/runs/latest-hs2.csv) uses the [latest complete sessions](repro/runs/README.md#primary-two-method-results-for-18) for each product and platform. D2 saved **8.62%** on M5 at 10,240. On the A6000 it took **5.93% longer** at 10,240 and saved **9.94%** at 20,480. The nine masked comparisons saved 57.75% to 87.90% against dense HS2. The path controls below measure a different question, the gain once both methods exploit the mask.
+
+### Original two-method study
 
 [Original 424 rounds, offline](paired-products.html) · [26 two-method comparisons](paired-products.csv) · [Masked trials by seed](masked-pairs.csv) · [Metal procedure](structured-metal.md) · [CUDA procedure](../cuda-trials.md)
 

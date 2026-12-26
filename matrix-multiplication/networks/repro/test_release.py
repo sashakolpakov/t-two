@@ -50,6 +50,12 @@ class Release(unittest.TestCase):
             if name.endswith('.csv'):
                 path /= 'tables'
             self.assertEqual((tables/'selected-ssh'/name).read_bytes(), (path/name).read_bytes())
+        runs = ROOT/'repro/runs'
+        for record in (runs/'confirm-ssh').glob('confirm*'):
+            self.assertEqual(record.read_bytes(), (tables/'confirm-ssh'/record.name).read_bytes())
+        for session in ('metal-check', 'metal-final'):
+            self.assertEqual((runs/session/'summary.csv').read_bytes(), (tables/(session+'.csv')).read_bytes())
+        self.assertEqual((runs/'latest-hs2.csv').read_bytes(), (tables/'latest-hs2.csv').read_bytes())
         reader = tables/'selected-grids.pyz'
         for suite in ('prefix', 'confirm'):
             self.invoke(reader, '--check', suite, '--results', selected)
@@ -112,6 +118,54 @@ class Release(unittest.TestCase):
                 self.assertCountEqual(order, [name, 'weighted']*2)
             wins = sum(float(r['gpu_grid_ms']) < float(r['gpu_control_ms']) for r in group)
             self.assertEqual(wins, int(row['gpu_wins']))
+
+    def test_manuscript_tables(self):
+        """Match whole manuscript rows so that a number in an old session cannot pass."""
+        paper = (ROOT.parents[1]/'manuscript/harmonic.tex').read_text()
+        lines = [' '.join(line.split()) for line in paper.splitlines() if '&' in line]
+        runs = ROOT/'repro/runs'
+
+        def records(path):
+            with path.open(newline='') as f:
+                return list(csv.DictReader(f))
+
+        def pct(row, key):
+            return '$' + format(float(row[key]), '.2f') + r'\%$'
+
+        def timings(row, first, second):
+            return [format(float(row[k]), '.2f') for k in (first,second)] + [
+                pct(row,'gpu_saved_pct'), pct(row,'wall_saved_pct'),
+                f"{row['gpu_wins']}/{row['rounds']}"]
+
+        def check_line(values):
+            line = ' & '.join(values) + r'\\'
+            self.assertEqual(lines.count(' '.join(line.split())), 1, line)
+
+        hs2 = records(runs/'latest-hs2.csv')
+        self.assertEqual(len(hs2),12)
+        self.assertEqual(sum(int(row['rounds']) for row in hs2),200)
+        for row in hs2:
+            product = row['product']
+            values = [row['device'], f"{int(row['order']):,}", '$GG$ D2'] if product == 'GG' else [
+                '', '', f'${product}$']
+            check_line(values + timings(row, 'gpu_candidate_ms', 'gpu_control_ms'))
+
+        abstract = paper.split(r'\end{abstract}')[0]
+        for folder, session in ((GRID,'Fresh'), (runs/'confirm-ssh','SSH')):
+            comparisons = records(folder/'confirm.csv')
+            self.assertEqual(len(comparisons),6 if session == 'Fresh' else 2)
+            for row in comparisons:
+                tree = row['control'] == 'signed'
+                n = int(row['n'])
+                if n == 32768:
+                    prefix = [session if tree else '',
+                              'Tree' if tree else 'Paths']
+                else:
+                    prefix = [f"{n:,}" if tree else '', 'Tree' if tree else 'cuBLAS',
+                              pct(row,'ops_saved_pct')]
+                check_line(prefix + timings(row,'gpu_control_ms','gpu_candidate_ms'))
+                if tree and session == 'Fresh':
+                    self.assertIn(pct(row,'gpu_saved_pct').strip('$'), abstract)
 
     def test_cli(self):
         for flags in [('--output','results'), ('--suite','confirm'), ('--gpu','0'), ('--dry-run',)]:

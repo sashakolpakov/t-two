@@ -21,11 +21,11 @@ terms and Section 17 describes the one-pass GPU experiment.
 ## Check the fresh-input experiments
 
 The [confirmation trials](matrix-multiplication/networks/bridge/grid/leaf10/confirmation.md)
-use the same arithmetic choices and kernels as §§20.20–20.21. Three
-additional seeds (64001–64003) give separate grid versus Strassen and
-grid versus direct comparisons. They are outside the tuning data and
-the traffic regression. The original tables in the paper keep their
-own two seeds.
+are the paper’s main comparisons in §§20.20–20.21. Three seeds
+(64001–64003) give separate grid versus Strassen and grid versus direct
+comparisons. The stage diagnostics and traffic fit use earlier inputs.
+A later [SSH replay](matrix-multiplication/networks/repro/runs/confirm-ssh/confirm.csv)
+repeats the same three cycle inputs on card 0.
 
 From `matrix-multiplication/networks/` use Python 3.11 or later. The
 first three commands require only the standard library and a writable
@@ -40,6 +40,9 @@ python3 -B -S t-two-repro.pyz cuda --suite confirm --dry-run
 
 | File under `checked/` | Contents |
 |---|---|
+| `latest-hs2.csv` | Section 18, latest complete comparisons with HS2, 12 rows covering 200 rounds |
+| `metal-check.csv`, `metal-final.csv` | Later M5 checks on seed 20261222 alone, eight pairs each |
+| `confirm-ssh/` | The later three-seed SSH replay of the sparse cycle, 24 pairs with matching output hashes |
 | `selected/confirm.csv` | Six comparisons. Each has its own grid times, a paired median, range, wins and peak relative errors |
 | `selected/confirm-seeds.csv` | Four rounds per input, with separate estimates for each seed and each execution order |
 | `selected/confirm-rounds.csv` | All 72 matched rounds on both clocks, including which method ran first |
@@ -87,7 +90,7 @@ The orders share values, so report their results separately.
 
 ## Reproduce the dense prefix experiments
 
-For [§20.21](manuscript/harmonic.pdf#page=79), start in
+For the original stage experiments in [§20.21](manuscript/harmonic.pdf#page=79), start in
 `matrix-multiplication/networks/` with Python 3.11 or later.
 The [combined archive](matrix-multiplication/networks/t-two-repro.pyz)
 checks the full dense schedules offline with the standard library.
@@ -128,11 +131,12 @@ python3 -B -S t-two-repro.pyz verify --output tables
 
 The offline check needs no GPU. It verifies the original experiments
 and 42 selected-grid comparisons, then writes the following evidence
-for [§20.20](manuscript/harmonic.pdf#page=78).
+for the original two-seed diagnostics in [§20.20](manuscript/harmonic.pdf#page=78).
+Use the [fresh-input commands](#check-the-fresh-input-experiments) for the 72 primary rounds.
 
 | File in `tables/selected/` | What it checks |
 |---|---|
-| `tiled-pairs.csv` | Medians, ranges and wins from eight GPU and wall-time pairs per control, including 32.69% saved against fused depth eight |
+| `tiled-pairs.csv` | Medians, ranges and wins from eight GPU and wall-time pairs per control, including the tuning input |
 | `tiled-stages.csv` | Four separately instrumented calls per grid for inputs, products with projection and recovery |
 | `tiled-transfer.csv` | DRAM and L2 measurements and predictions with order 32,768 omitted from training |
 | `tiled-events.json`, `tiled-counters.json` | Raw rounds, numerical errors, source and output hashes, and separate counter readings |
@@ -140,7 +144,7 @@ for [§20.20](manuscript/harmonic.pdf#page=78).
 Run either live command below on a 48 GiB A6000 with NumPy and CuPy.
 The remote form uses SSH and an existing writable `t-two/` directory.
 The package copies the results back and leaves the published records intact.
-Use `--gpu 1` to select card 1, which produced the archived cycle results.
+Use `--gpu 1` to select card 1, which produced the two-seed cycle results.
 The default for the weighted cycle is card 0.
 
 ~~~sh

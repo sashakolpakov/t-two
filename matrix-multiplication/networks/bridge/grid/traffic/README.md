@@ -2,11 +2,9 @@
 
 [Paper, §§20.17–20.20](../../../../../manuscript/harmonic.pdf#page=75) · [Interactive comparison](../../../orders/all-orders.html) · [Measurements](observations.csv) · [Calibration](scores.csv) · [Predictions](predictions.csv) · [M5 counter probe](../m5/traffic/README.md)
 
-The [fresh-seed check](../leaf10/confirmation.md) uses the same tiled
-kernel on three new input pairs and permutations of this cycle. It
-keeps all 24 paired rounds separate from the calibration fit.
+The [§20.20 paper benchmark](../leaf10/confirmation.md) uses the tiled kernel on three fresh inputs and permutations of the order-32,768 cycle. It saved **32.88% against fused depth eight** in 12 wins. Direct paths won their 12 rounds, taking 49.58 ms against 357.08 ms for the grid. These 24 rounds form the sparse part of the [72-round benchmark](../leaf10/confirm-rounds.csv).
 
-[Cache tiling](#cache-tiling-on-the-same-cycle) raised the [shared projection](#shared-projection-on-the-cycle) saving against fused depth eight from **8.76% to 32.69%**. The original calibration below uses only the earlier schedules. Both follow-up tests keep the fit fixed.
+The stage and counter measurements below use the earlier two-seed workloads. The calibration was fixed before testing [shared projection](#shared-projection-on-the-cycle) and [cache tiling](#cache-tiling-on-the-same-cycle). No fresh-input timing or package replay enters the fit.
 
 ## Is the cycle limited by arithmetic or data movement?
 
@@ -137,11 +135,11 @@ Use card 0 for a single GPU. The final command is an independent offline replay 
 
 ## Cache tiling on the same cycle
 
-The [new run](tiled-events.json) compares the same weighted circuit with three controls at order 32,768 on card 1. The grid uses **329,936,104,704 operations**, still **25.97% fewer** than fused shared Strassen at depth eight. It uses all 64 admissible paths and returns all 48 ordinary output blocks. All 201,326,592 entries matched the previous grid bitwise on both seeds. The maximum relative Frobenius error against FP64 was below 4.11 × 10⁻⁶.
+The [earlier two-seed run](tiled-events.json) compares the weighted circuit with three controls at order 32,768 on card 1. One seed was used for tuning. The grid uses **329,936,104,704 operations**, **25.97% fewer** than fused shared Strassen at depth eight. It uses all 64 admissible paths and returns all 48 ordinary output blocks. All 201,326,592 entries matched the previous grid bitwise on both seeds. Maximum relative Frobenius error against FP64 was below 4.11 × 10⁻⁶.
 
 | Control | Control ms | Tiled ms | Paired GPU time saved | Tiled wins |
 |---|---:|---:|---:|---:|
-| Fused shared Strassen, depth 8 | 529.73 | 356.62 | **32.69%** | 8/8 |
+| Fused shared Strassen, depth 8 | 529.73 | 356.62 | 32.69% | 8/8 |
 | Previous shared projection | 482.77 | 357.43 | **26.00%** | 8/8 |
 | Direct paths | 50.99 | 357.95 | −604.74% | 0/8 |
 
@@ -177,6 +175,8 @@ All three programs were reprofiled on the same GPU, separate from the balanced t
 The fixed 32,768 fold uses the 23 eligible observations at other orders. None of the new observations enters the training set. Using only arithmetic and logical references predicts 552.46 ms for the tiled grid, 555.38 ms for the previous projection and 674.53 ms for the signed tree. That fit predicts just **0.52%** saved between the grid implementations. The DRAM-only prediction for the tiled grid was 15.07% low. The two-counter model was 3.02% high and predicted 30.41% savings against the signed tree, close to the 32.69% observed. This single comparison cannot establish which fit transfers best to further schedules.
 
 ### Run the cache tiling checks
+
+For the paper's three-seed timings, use [the confirmation suite](../../../repro/README.md#confirm-both-baselines-on-fresh-inputs) with `--orders 32768`. The commands below reproduce the earlier two-seed stage and traffic study.
 
 From this directory, run the first command with the Python standard library. The second uses NumPy to rebuild the four tables and verify their digests, including every active prefix, 857,206 recovery rows, 11,453,836 signed terms and 262,144 final tile positions.
 

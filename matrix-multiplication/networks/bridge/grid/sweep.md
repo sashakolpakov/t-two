@@ -2,19 +2,18 @@
 
 [Paper, §§20.14–20.21](../../../../manuscript/harmonic.pdf#page=72) · [Offline comparison by order](../../orders/all-orders.html) · [CUDA trials](sweep.csv) · [M5 trials](m5/shuffle.csv) · [Original schedules](README.md) · [Run locally or over SSH](../../../../REPRODUCING.md#verify-and-run-the-selected-carriers)
 
-The selected grid saves 25.97% of operations on the 16-group cycle. With register joins alone it lost every round against fused depth eight. [Keeping the first projection on chip](traffic/README.md#shared-projection-on-the-cycle) and removing intermediate copies gave an **8.76% time saving** in eight wins. [Tiling the same cycle](traffic/README.md#cache-tiling-on-the-same-cycle) raised the saving to **32.69%** with the same signed control and weighted circuit. Direct paths remain much faster.
+The [primary benchmark for §§20.20–20.21](leaf10/confirmation.md) uses 72 paired rounds on three seeds held out from tuning. Against fused Strassen, the grouped dense grids saved **60.88%** at 16,384 and **57.27%** at 20,480. The tiled sparse grid saved **32.88%** at 32,768. The direct controls won all 36 of their rounds. Each control has separate measurements of the grid.
+
+The earlier two-seed trials below isolate changes in scheduling. On the 16-group cycle the grid uses 25.97% fewer operations than the arithmetic-minimizing tree. With register joins alone it lost every round against fused depth eight. [Projecting on chip](traffic/README.md#shared-projection-on-the-cycle) and removing intermediate copies saved 8.76% against that control. [Cache tiling](traffic/README.md#cache-tiling-on-the-same-cycle) then saved 26.00% against shared projection in a separate pair.
 
 ## Removing the dense product buffer traffic
 
-At 16,384 and 20,480 the [new schedule](leaf10/README.md) retains the
-same weighted grid and the same fused signed control. The first table
-compares fresh sessions with the earlier results shown below. The first
-seed was used for tuning, and both seeds passed the output hash checks.
+At 16,384 and 20,480 the [grouped schedule](leaf10/README.md) retains the same weighted grid and fused signed control as the initial sweep. These two-seed sessions include the tuning seed and reproduce both output hashes. The columns compare savings against the same tree in separate sessions.
 
-| Order | Earlier saving | New Strassen ms | New grid ms | New GPU saving |
+| Order | Initial band saving | Fused tree ms | Grouped grid ms | Grouped grid saving |
 |---|---:|---:|---:|---:|
-| 16,384 | 20.20% | 4716.14 | 1856.57 | **60.64%** |
-| 20,480 | 7.99% | 7657.03 | 3268.07 | **57.32%** |
+| 16,384 | 20.20% | 4716.14 | 1856.57 | 60.64% |
+| 20,480 | 7.99% | 7657.03 | 3268.07 | 57.32% |
 
 [Full pairs](leaf10/prefix.csv) · [Separate stage measurements](leaf10/prefix-stages.csv)
 
@@ -67,11 +66,11 @@ An initial version of the fused signed control failed the full-output check on t
 
 ## Projecting before the products leave shared memory
 
-In [three new comparisons](traffic/cycle-pairs.csv) the selected grid takes 483.34 ms versus 529.63 ms for fused depth eight, 483.19 ms versus 1,007.96 ms for the previous grid and 483.28 ms versus 52.93 ms for direct paths. All three pairs use full outputs, two seeds and four rounds per seed. GPU savings are respectively 8.76%, 52.07% and −814.47%. [The counter study](traffic/README.md#shared-projection-on-the-cycle) applies the original model to this schedule separately.
+In [three two-seed comparisons](traffic/cycle-pairs.csv) the selected grid took 483.34 ms versus 529.63 ms for fused depth eight, 483.19 ms versus 1,007.96 ms for the previous grid and 483.28 ms versus 52.93 ms for direct paths. Each pair used full outputs and four rounds per seed. GPU savings were respectively 8.76%, 52.07% and −814.47%. [The counter study](traffic/README.md#shared-projection-on-the-cycle) applies the original model to this schedule separately.
 
 ## Reusing inputs across CUDA blocks
 
-The [cache-tiled grid](traffic/tiled-pairs.csv) beat fused depth eight in all eight rounds, 356.62 ms versus 529.73 ms. In a separate pair it saved 26.00% against the previous projection with identical output bytes. Direct paths won their own pair at 50.99 ms versus 357.95 ms. The [timed stages](traffic/tiled-stages.csv) improved from 68.89 to 58.11 ms for inputs, 299.32 to 233.48 ms for the middle kernel sequence and 115.73 to 64.93 ms for output recovery. [Counter readings](traffic/tiled-transfer.csv) show 37.41% less DRAM traffic between the grids, despite just 1.73% fewer logical references.
+In the [two-seed study](traffic/tiled-pairs.csv) the cache-tiled grid beat fused depth eight in all eight rounds, 356.62 ms versus 529.73 ms. In a separate pair it saved 26.00% against the previous projection with identical output bytes. Direct paths won their own pair at 50.99 ms versus 357.95 ms. The [timed stages](traffic/tiled-stages.csv) improved from 68.89 to 58.11 ms for inputs, 299.32 to 233.48 ms for the middle kernel sequence and 115.73 to 64.93 ms for output recovery. [Counter readings](traffic/tiled-transfer.csv) show 37.41% less DRAM traffic between the grids, despite just 1.73% fewer logical references.
 
 ## Arithmetic and logical data accesses
 

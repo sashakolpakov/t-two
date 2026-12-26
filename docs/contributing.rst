@@ -38,11 +38,11 @@ Run these commands from the repository root, then rebuild the site with
    (cd bridge && shasum -a 256 -c selected-grids.pyz.sha256)
    cd ../..
 
-The ``tiled-results`` directive reads ``bridge/grid/traffic/tiled-pairs.csv``
-from the networks directory. Run ``python3 -B -S bridge/grid/traffic/tiled_check.py``
-there to check both clocks, stage times, output digests and the fit on
-the held-out order. Keep new timing sessions separate from the paper's
-rounds and the observations used to estimate the model.
+The ``tiled-results`` directive reads the earlier two-input trials in
+``bridge/grid/traffic/tiled-pairs.csv`` from the networks directory.
+Run ``python3 -B -S bridge/grid/traffic/tiled_check.py`` there to check
+both clocks, stage times, output digests and the fit on the held-out
+order. Keep those data separate from the paper's three-input series.
 
 Update the reference
 --------------------
@@ -76,10 +76,13 @@ JavaScript. Run ``python -B check_masked_pairs.py`` and
 ``python -B check_blocks.py`` from that directory to check the tables
 against the raw timing records.
 
-The ``confirmation-results`` directive reads ``confirm.csv`` and
-``confirm-seeds.csv`` in ``networks/bridge/grid/leaf10/``. Its clock switch
-covers six comparisons for all inputs and for each seed. The documentation
-workflow verifies both packages and regenerates the timing report before
+The landing page's ``grid-summary`` and the experiment guide's
+``confirmation-results`` use ``networks/bridge/grid/leaf10/confirm.csv``.
+The guide adds ``confirm-seeds.csv`` for the per-input tables. Keep the
+24 rounds in ``networks/repro/runs/confirm-ssh/`` separate from the 72
+main rounds. The ``hs2-results`` directive reads the twelve complete
+comparisons from ``networks/repro/runs/latest-hs2.csv``. The documentation
+workflow verifies both packages and checks the timing report before
 publishing. Run the same checks from ``matrix-multiplication/networks/``.
 
 .. code-block:: bash

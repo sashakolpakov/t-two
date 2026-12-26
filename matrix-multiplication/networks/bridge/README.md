@@ -14,12 +14,14 @@ A carrier here specifies which blocks, linear forms and products are used, with 
 | §20.16, larger dense orders | One grid of digit length 32 and weight 5 at all six orders, minimizing signed depth on the other side | [Paired order sweep](grid/sweep.csv). At 10,240 the grid saves 21.69% against the original tree and takes 50.84% longer against the fused implementation of that tree. At 16,384 the grid saves 54.25% and 20.20%, respectively. At 20,480 it saves 52.01% and 7.99%. |
 | §§20.17–20.18, CUDA traffic | Repeat the identical programs with full-output checks. Collect CUPTI counters and timings on separate invocations | [Hardware measurements and cost fits](grid/traffic/README.md) cover 31 configurations and eight withheld orders. The M5 probe supplies timestamps only. |
 | §20.19, cycle 32,768 | Keep the width-2,048 weighted grid, compute the first projection in shared memory and skip input copies | [Shared projection](grid/traffic/cycle-pairs.csv) saved 8.76% against the fused depth-eight tree and 52.07% against register joins. Direct paths were faster. |
-| §20.20, same cycle | Reorder independent rows, batch nearby prefixes and keep private recovery values in registers | [Cache tiling](grid/traffic/tiled-pairs.csv) saved **32.69% against fused depth eight** and 26.00% against shared projection. Direct paths won every round, 50.99 ms against 357.95 ms. |
-| §20.21, dense orders 16,384 and 20,480 | Keep the same W32 circuit, fuse products with projection and group shared inputs | [Two fresh comparisons](grid/leaf10/prefix.csv) saved 60.64% and 57.32% against fused depth eleven. |
+| §20.20, cycle 32,768 | Reorder independent rows, batch nearby prefixes and keep private recovery values in registers | [Tiled cycle](grid/leaf10/confirm-32768.json) saved **32.88% against fused depth eight**. Direct paths were 7.19 times as fast. |
+| §20.21, dense orders 16,384 and 20,480 | Preserve W32, fuse products with projection and group shared inputs | [Grouped dense grids](grid/leaf10/confirm.csv) saved **60.88% and 57.27%** against fused depth eleven. The grids took 5.12 and 4.30 times as long as cuBLAS. |
 | Proposition 25, dense D2 | Order-20 cyclic LITA, compared to three signed levels with two strips | [Separate schedule prices](../repro/counts.csv). D2's CUDA crossover applies to that comparison alone. |
 | §20.12, one signed level | Preserve all 448 signed products on the cycle, change map reuse | [M5](metal/README.md) and [A6000](cuda/README.md) isolate reuse in the signed control. |
 
-The [three cache-tiling comparisons](grid/traffic/tiled-events.json) each use eight paired rounds on two inputs. The first seed was used for tuning. The grid preserves all 329,936,104,704 operations across schedules, 25.97% fewer than the minimizing shared signed depth. Its [measured DRAM traffic](grid/traffic/tiled-transfer.csv) fell from 297.94 to 186.47 GiB relative to shared projection, with identical output bytes. The [timing protocol and traffic analysis](grid/traffic/README.md#cache-tiling-on-the-same-cycle) separate the paired times from the counter measurements.
+The [primary 72 rounds](grid/leaf10/confirmation.md) used fixed schedules on three inputs per order, seeds 64001, 64002 and 64003. Separate pairs with fused Strassen and direct multiplication each covered 12 rounds. The grid won all 36 comparisons with Strassen and direct multiplication won its 36 rounds.
+
+The [earlier cache-tiling study](grid/traffic/tiled-events.json) used two inputs, including the tuning seed. The grid preserved all 329,936,104,704 operations, 25.97% fewer than the minimizing shared signed depth. [Measured DRAM traffic](grid/traffic/tiled-transfer.csv) fell from 297.94 to 186.47 GiB relative to shared projection, with identical output bytes. The [counter study](grid/traffic/README.md#cache-tiling-on-the-same-cycle) and [dense stage measurements](grid/leaf10/prefix-stages.csv) retain the earlier inputs.
 
 ## Why the carrier check matters
 
@@ -43,17 +45,16 @@ Sharing saves 41.67% of the signed tile storage. It also changes accumulation an
 
 The [selected-grid archive](selected-grids.pyz) verifies 42 weighted comparisons across the six original pairs, 22 earlier follow-ups, [three shared projection pairs](grid/traffic/cycle-pairs.csv), [three cache tiling pairs](grid/traffic/tiled-pairs.csv), [two dense prefix pairs](grid/leaf10/prefix.csv) and [six fresh-input confirmations](grid/leaf10/confirmation.md) with `python3 -B -S selected-grids.pyz`. For live measurements, see [local and SSH commands](../../../REPRODUCING.md#verify-and-run-the-selected-carriers). The archive extracts into a temporary directory under the working directory. Use `python3 -B -S bundle.py` here to verify every archived source and record against the checkout. Add `--write` to regenerate the archive.
 
-The [combined package](../t-two-repro.pyz) includes that archive. From the directory containing `t-two-repro.pyz`, `python3 -B -S t-two-repro.pyz verify --output tables` writes the three cycle comparisons to `tables/selected/tiled-pairs.csv` along with the other results. For the live CUDA trial use `python3 -B t-two-repro.pyz cuda --suite tiled --output fresh`. Use new output directories.
+The [combined package](../t-two-repro.pyz) includes that archive. From its directory, use fresh output names. The offline command writes the six primary rows to `tables/selected/confirm.csv`. The CUDA command runs all three orders. Add `--orders 32768` for the cycle alone.
 
-The [packaged SSH repeat](../repro/runs/README.md#tiled-cycle-over-ssh)
-uses the same selected grid on the same inputs. Run `python3 -B -S test_package.py`
-in this directory to compare plans and hashes across sessions, verify
-both CSV export modes and test rejection of mismatched profiles.
+~~~sh
+python3 -B -S t-two-repro.pyz verify --output tables
+python3 -B t-two-repro.pyz cuda --suite confirm --output fresh
+~~~
 
-To repeat the [dense projection experiment](grid/leaf10/README.md)
-use `python3 -B selected-grids.pyz --run prefix --orders 20480 --output dense`.
-Omit `--orders` for both sizes. The [combined package](../t-two-repro.pyz)
-accepts `cuda --suite prefix` with the same order selection.
+The [24-round SSH check](../repro/runs/README.md#sparse-confirmation-over-ssh) reran the three-seed sparse case separately. The [earlier SSH repeat](../repro/runs/README.md#tiled-cycle-over-ssh) uses the two original inputs and three controls. Run `python3 -B -S test_package.py` here to check the archived two-seed replay, CSV exports and profile matching.
+
+For the earlier two-seed experiments, use `cuda --suite tiled` for the cycle and `cuda --suite prefix` for the [dense stage study](grid/leaf10/README.md). The standalone equivalent for one dense order is `python3 -B selected-grids.pyz --run prefix --orders 20480 --output dense`.
 
 ## Audit without a GPU
 
@@ -71,6 +72,7 @@ python3 -B -S grid/sweep.py | cmp - grid/sweep.csv
 python3 -B -S grid/traffic/check_cycle.py
 python3 -B -S grid/traffic/tiled_check.py
 python3 -B -S grid/leaf10/check.py
+python3 -B -S grid/leaf10/confirmation.py
 ~~~
 
 The mask audit checks the optimum in the paper's restricted library and regenerates both platforms' plans and sources. The signed audit compares schedules, counts, paired timings and input hashes. The [weighted audit](grid/README.md) replays both selection rules and checks the raw records. The earlier D2 and mask measurements remain separate controls in the combined package.

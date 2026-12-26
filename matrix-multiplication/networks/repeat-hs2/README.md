@@ -4,6 +4,8 @@ This is an independent repeat of the twelve cells in the [original two-method co
 
 [Comparison by product](summary.csv) · [Results by input](inputs.csv) · [Warm-up sensitivity](warmups.csv) · [Stage timings](stages.csv)
 
+The [primary §18 table](../repro/runs/latest-hs2.csv) retains the six complete A6000 mask rows from this repeat. Its three dense comparisons and three M5 mask comparisons use [later full sessions](../repro/runs/README.md). Both original and repeat data below remain available for comparing runs on the same inputs.
+
 ## GPU time saved against HS2
 
 Each cell gives the previous result followed by the repeat. GG uses two general factors. TG, TU and TT use a block tridiagonal left factor and a general, block upper triangular or block tridiagonal right factor, respectively.
