@@ -1,0 +1,723 @@
+{
+  "units": "Exact real operations for uncut cycle with aliased signs. RMS factors refer to independent point-product perturbations.",
+  "unit_degrees": {
+    "2": 176,
+    "3": 200,
+    "4": 96,
+    "5": 40
+  },
+  "unit_double_pivots": {
+    "0": 296,
+    "1": 144,
+    "2": 72
+  },
+  "extra_coefficients": [
+    [
+      8,
+      80,
+      68,
+      16,
+      0
+    ],
+    [
+      12,
+      124,
+      140,
+      56,
+      4
+    ],
+    [
+      8,
+      96,
+      136,
+      48,
+      4
+    ]
+  ],
+  "results": [
+    {
+      "t": 3,
+      "scores": {
+        "positive": {
+          "w_first": [
+            -4,
+            1,
+            1
+          ],
+          "worst": 25234.0,
+          "gpu_rms": 47.14003127776129,
+          "alias_rms": 47.14111862437876
+        },
+        "dyadic": {
+          "w_first": [
+            -2,
+            1,
+            1
+          ],
+          "worst": 19340.0,
+          "gpu_rms": 26.402420182536275,
+          "alias_rms": 26.39259882953326
+        },
+        "heavy": {
+          "w_first": [
+            -2,
+            -2,
+            2
+          ],
+          "worst": 17220.0,
+          "gpu_rms": 23.287211913046345,
+          "alias_rms": 23.21828633430519
+        },
+        "root": {
+          "w_first": [
+            -2,
+            -2,
+            2
+          ],
+          "worst": 17220.0,
+          "gpu_rms": 23.287211913046345,
+          "alias_rms": 23.21828633430519
+        }
+      },
+      "arithmetic": {
+        "order": 18,
+        "k": 1,
+        "products": 6800,
+        "original_cost": 43172,
+        "cost_m_above_one": 42768,
+        "scales_and_lost_aliases": [
+          568,
+          1332,
+          1192
+        ]
+      }
+    },
+    {
+      "t": 4,
+      "scores": {
+        "positive": {
+          "w_first": [
+            -5,
+            1,
+            1
+          ],
+          "worst": 57444.8,
+          "gpu_rms": 68.80439873690399,
+          "alias_rms": 68.80818133303173
+        },
+        "unit": {
+          "w_first": [
+            1,
+            -1,
+            1
+          ],
+          "worst": 44904.0,
+          "gpu_rms": 32.26498183378343,
+          "alias_rms": 32.26788732988844
+        },
+        "heavy": {
+          "w_first": [
+            -3,
+            -3,
+            3
+          ],
+          "worst": 34984.0,
+          "gpu_rms": 33.25774456307933,
+          "alias_rms": 33.22788074945671
+        },
+        "root": {
+          "w_first": [
+            -1,
+            -1,
+            1
+          ],
+          "worst": 44904.0,
+          "gpu_rms": 32.2774267157502,
+          "alias_rms": 32.26788732988844
+        }
+      },
+      "arithmetic": {
+        "order": 32,
+        "k": 1,
+        "products": 26629,
+        "original_cost": 157543,
+        "cost_m_above_one": 165455,
+        "scales_and_lost_aliases": [
+          1292,
+          3480,
+          3140
+        ]
+      }
+    },
+    {
+      "t": 5,
+      "scores": {
+        "positive": {
+          "w_first": [
+            -6,
+            1,
+            1
+          ],
+          "worst": 111165.33333333333,
+          "gpu_rms": 91.77119262896832,
+          "alias_rms": 91.77415319181144
+        },
+        "dyadic": {
+          "w_first": [
+            -2,
+            1,
+            1
+          ],
+          "worst": 83624.0,
+          "gpu_rms": 37.563860078538255,
+          "alias_rms": 37.56565580420499
+        },
+        "heavy": {
+          "w_first": [
+            -4,
+            -4,
+            4
+          ],
+          "worst": 58940.0,
+          "gpu_rms": 43.73002160987346,
+          "alias_rms": 43.714886823598206
+        },
+        "root": {
+          "w_first": [
+            -2,
+            -2,
+            2
+          ],
+          "worst": 59966.0,
+          "gpu_rms": 27.592142649674745,
+          "alias_rms": 27.58502202282971
+        }
+      },
+      "arithmetic": {
+        "order": 50,
+        "k": 1,
+        "products": 78320,
+        "original_cost": 479124,
+        "cost_m_above_one": 479528,
+        "scales_and_lost_aliases": [
+          2440,
+          7356,
+          6664
+        ]
+      }
+    },
+    {
+      "t": 6,
+      "scores": {
+        "positive": {
+          "w_first": [
+            -7,
+            1,
+            1
+          ],
+          "worst": 193596.57142857142,
+          "gpu_rms": 116.43565700572132,
+          "alias_rms": 116.4377673609294
+        },
+        "unit": {
+          "w_first": [
+            1,
+            -1,
+            1
+          ],
+          "worst": 229440.0,
+          "gpu_rms": 46.053822204123875,
+          "alias_rms": 46.05673133058119
+        },
+        "heavy": {
+          "w_first": [
+            -5,
+            -5,
+            5
+          ],
+          "worst": 89088.0,
+          "gpu_rms": 54.3998334758632,
+          "alias_rms": 54.39120680220792
+        },
+        "root": {
+          "w_first": [
+            -3,
+            -3,
+            3
+          ],
+          "worst": 86018.96296296296,
+          "gpu_rms": 33.05787682497461,
+          "alias_rms": 33.053087820578014
+        }
+      },
+      "arithmetic": {
+        "order": 72,
+        "k": 1,
+        "products": 192281,
+        "original_cost": 1130683,
+        "cost_m_above_one": 1160811,
+        "scales_and_lost_aliases": [
+          4108,
+          13632,
+          12388
+        ]
+      }
+    },
+    {
+      "t": 7,
+      "scores": {
+        "positive": {
+          "w_first": [
+            -8,
+            1,
+            1
+          ],
+          "worst": 338822.0,
+          "gpu_rms": 142.9671320028862,
+          "alias_rms": 142.96864098783468
+        },
+        "dyadic": {
+          "w_first": [
+            -2,
+            1,
+            1
+          ],
+          "worst": 286111.0,
+          "gpu_rms": 46.78596297732395,
+          "alias_rms": 46.78757350225523
+        },
+        "heavy": {
+          "w_first": [
+            -6,
+            -6,
+            6
+          ],
+          "worst": 125428.0,
+          "gpu_rms": 65.16519775466219,
+          "alias_rms": 65.15984273598117
+        },
+        "root": {
+          "w_first": [
+            -2,
+            -2,
+            2
+          ],
+          "worst": 150068.0,
+          "gpu_rms": 30.51748654902207,
+          "alias_rms": 30.515578076068987
+        }
+      },
+      "arithmetic": {
+        "order": 98,
+        "k": 1,
+        "products": 416176,
+        "original_cost": 2477412,
+        "cost_m_above_one": 2480576,
+        "scales_and_lost_aliases": [
+          6392,
+          23076,
+          21032
+        ]
+      }
+    },
+    {
+      "t": 8,
+      "scores": {
+        "positive": {
+          "w_first": [
+            -9,
+            1,
+            1
+          ],
+          "worst": 568783.1111111111,
+          "gpu_rms": 171.4449927830733,
+          "alias_rms": 171.44609508644757
+        },
+        "unit": {
+          "w_first": [
+            1,
+            -1,
+            1
+          ],
+          "worst": 855392.0,
+          "gpu_rms": 58.911844861074435,
+          "alias_rms": 58.91379012765866
+        },
+        "heavy": {
+          "w_first": [
+            -7,
+            -7,
+            7
+          ],
+          "worst": 167960.0,
+          "gpu_rms": 75.98318561123949,
+          "alias_rms": 75.97964290397053
+        },
+        "root": {
+          "w_first": [
+            -3,
+            -3,
+            3
+          ],
+          "worst": 175014.8148148148,
+          "gpu_rms": 32.93658454659794,
+          "alias_rms": 32.935140691038455
+        }
+      },
+      "arithmetic": {
+        "order": 1024,
+        "k": 8,
+        "products": 420006400,
+        "original_cost": 1039307584,
+        "cost_m_above_one": 1044386112,
+        "scales_and_lost_aliases": [
+          9388,
+          36552,
+          33412
+        ]
+      }
+    },
+    {
+      "t": 13,
+      "scores": {
+        "positive": {
+          "w_first": [
+            -14,
+            1,
+            1
+          ],
+          "worst": 4070226.285714286,
+          "gpu_rms": 343.90186208033236,
+          "alias_rms": 343.9021785838374
+        },
+        "dyadic": {
+          "w_first": [
+            -2,
+            1,
+            1
+          ],
+          "worst": 4771039.0,
+          "gpu_rms": 72.09556117526556,
+          "alias_rms": 72.09617965323024
+        },
+        "heavy": {
+          "w_first": [
+            -12,
+            -12,
+            12
+          ],
+          "worst": 473500.0,
+          "gpu_rms": 130.3814798076834,
+          "alias_rms": 130.3806871215643
+        },
+        "root": {
+          "w_first": [
+            -4,
+            -4,
+            4
+          ],
+          "worst": 544188.0,
+          "gpu_rms": 36.407388048262824,
+          "alias_rms": 36.40712918066749
+        }
+      },
+      "arithmetic": {
+        "order": 1690,
+        "k": 5,
+        "products": 1302950000,
+        "original_cost": 3557597300,
+        "cost_m_above_one": 3558416200,
+        "scales_and_lost_aliases": [
+          38408,
+          201372,
+          186632
+        ]
+      }
+    },
+    {
+      "t": 16,
+      "scores": {
+        "positive": {
+          "w_first": [
+            -17,
+            1,
+            1
+          ],
+          "worst": 9814099.294117646,
+          "gpu_rms": 471.6346010045927,
+          "alias_rms": 471.63478111668314
+        },
+        "unit": {
+          "w_first": [
+            1,
+            -1,
+            1
+          ],
+          "worst": 22050240.0,
+          "gpu_rms": 108.08707707103864,
+          "alias_rms": 108.0876499413983
+        },
+        "heavy": {
+          "w_first": [
+            -15,
+            -15,
+            15
+          ],
+          "worst": 731128.0,
+          "gpu_rms": 163.11136014935335,
+          "alias_rms": 163.11094090465755
+        },
+        "root": {
+          "w_first": [
+            -3,
+            -3,
+            3
+          ],
+          "worst": 1591332.0,
+          "gpu_rms": 34.67228048578792,
+          "alias_rms": 34.67215964010888
+        }
+      },
+      "arithmetic": {
+        "order": 4096,
+        "k": 8,
+        "products": 16368568832,
+        "original_cost": 39972019008,
+        "cost_m_above_one": 40029102400,
+        "scales_and_lost_aliases": [
+          70508,
+          424872,
+          396548
+        ]
+      }
+    },
+    {
+      "t": 23,
+      "scores": {
+        "positive": {
+          "w_first": [
+            -24,
+            1,
+            1
+          ],
+          "worst": 48016908.666666664,
+          "gpu_rms": 840.369856805263,
+          "alias_rms": 840.3699224380197
+        },
+        "dyadic": {
+          "w_first": [
+            -2,
+            1,
+            1
+          ],
+          "worst": 70098319.0,
+          "gpu_rms": 112.872435127086,
+          "alias_rms": 112.8726496941362
+        },
+        "heavy": {
+          "w_first": [
+            -22,
+            -22,
+            22
+          ],
+          "worst": 1548980.0,
+          "gpu_rms": 239.55609038356792,
+          "alias_rms": 239.55595200955625
+        },
+        "root": {
+          "w_first": [
+            -4,
+            -4,
+            4
+          ],
+          "worst": 4008064.25,
+          "gpu_rms": 35.52410905720044,
+          "alias_rms": 35.5240728927742
+        }
+      },
+      "arithmetic": {
+        "order": 8464,
+        "k": 8,
+        "products": 121014476800,
+        "original_cost": 293823578368,
+        "cost_m_above_one": 293837064192,
+        "scales_and_lost_aliases": [
+          205048,
+          1603812,
+          1516072
+        ]
+      }
+    },
+    {
+      "t": 24,
+      "scores": {
+        "positive": {
+          "w_first": [
+            -25,
+            1,
+            1
+          ],
+          "worst": 58062804.8,
+          "gpu_rms": 901.108432923478,
+          "alias_rms": 901.1084911395501
+        },
+        "unit": {
+          "w_first": [
+            1,
+            -1,
+            1
+          ],
+          "worst": 154048800.0,
+          "gpu_rms": 156.43016578501093,
+          "alias_rms": 156.43043154387354
+        },
+        "heavy": {
+          "w_first": [
+            -23,
+            -23,
+            23
+          ],
+          "worst": 1690584.0,
+          "gpu_rms": 250.48095189836314,
+          "alias_rms": 250.48083034843467
+        },
+        "root": {
+          "w_first": [
+            -5,
+            -5,
+            5
+          ],
+          "worst": 2996662.848,
+          "gpu_rms": 37.16561757423235,
+          "alias_rms": 37.16558669295109
+        }
+      },
+      "arithmetic": {
+        "order": 9216,
+        "k": 8,
+        "products": 153491819008,
+        "original_cost": 372169130816,
+        "cost_m_above_one": 372417941824,
+        "scales_and_lost_aliases": [
+          232492,
+          1877640,
+          1777540
+        ]
+      }
+    },
+    {
+      "t": 29,
+      "scores": {
+        "positive": {
+          "w_first": [
+            -30,
+            1,
+            1
+          ],
+          "worst": 136304725.33333334,
+          "gpu_rms": 1234.9733260703717,
+          "alias_rms": 1234.9733601226728
+        },
+        "dyadic": {
+          "w_first": [
+            -2,
+            1,
+            1
+          ],
+          "worst": 212947087.0,
+          "gpu_rms": 137.18409877551107,
+          "alias_rms": 137.18423630417465
+        },
+        "heavy": {
+          "w_first": [
+            -28,
+            -28,
+            28
+          ],
+          "worst": 2491484.0,
+          "gpu_rms": 305.11316702640937,
+          "alias_rms": 305.1130986711825
+        },
+        "root": {
+          "w_first": [
+            -6,
+            -6,
+            6
+          ],
+          "worst": 4498727.407407408,
+          "gpu_rms": 39.04855205950218,
+          "alias_rms": 39.04853545062299
+        }
+      },
+      "arithmetic": {
+        "order": 8410,
+        "k": 5,
+        "products": 108611638000,
+        "original_cost": 289996054900,
+        "cost_m_above_one": 290006977800,
+        "scales_and_lost_aliases": [
+          406792,
+          3801180,
+          3621640
+        ]
+      }
+    },
+    {
+      "t": 32,
+      "scores": {
+        "positive": {
+          "w_first": [
+            -33,
+            1,
+            1
+          ],
+          "worst": 213587029.57575756,
+          "gpu_rms": 1459.4052389834935,
+          "alias_rms": 1459.4052647009664
+        },
+        "unit": {
+          "w_first": [
+            1,
+            -1,
+            1
+          ],
+          "worst": 621008768.0,
+          "gpu_rms": 204.58888455991155,
+          "alias_rms": 204.58903719451945
+        },
+        "heavy": {
+          "w_first": [
+            -31,
+            -31,
+            31
+          ],
+          "worst": 3046328.0,
+          "gpu_rms": 337.8968537677839,
+          "alias_rms": 337.89680307481467
+        },
+        "root": {
+          "w_first": [
+            -5,
+            -5,
+            5
+          ],
+          "worst": 10046306.112,
+          "gpu_rms": 36.3970517329401,
+          "alias_rms": 36.39703946992812
+        }
+      },
+      "arithmetic": {
+        "order": 16384,
+        "k": 8,
+        "products": 777096858112,
+        "original_cost": 1876201802560,
+        "cost_m_above_one": 1876925194560,
+        "scales_and_lost_aliases": [
+          544492,
+          5500776,
+          5257732
+        ]
+      }
+    }
+  ]
+}

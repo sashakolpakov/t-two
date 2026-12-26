@@ -1,0 +1,514 @@
+{
+  "environment": {
+    "device": "NVIDIA RTX A6000",
+    "gpu": "0",
+    "driver": 13000,
+    "runtime": 12090,
+    "cublas": 120902,
+    "free_start": 47411953664,
+    "limit_gib": 4,
+    "cupy": "14.3.0",
+    "numpy": "2.4.4",
+    "tf32": false
+  },
+  "source_sha256": {
+    "structured_cuda.py": "8b5dd91032ecac392e0e3d1642e0898ea54f6c9b419467960b40c1b86c78c475",
+    "structured_metal.py": "5c50eebfdc6cf02a90467ac02bc70dd541a4b5bae6353005bfa38c221f8dff96",
+    "structured_cubes.py": "9c64f6f2215ea67635ac977327d4765dc322a4545ade49e4c84f73a7a5a22b66",
+    "order_three_cubature.py": "b2cde23b2ef401a14256ba8ed3194906f95e7304d799945ba16d10a3b38fd536",
+    "check.py": "2fdd0be7149b2b668e551d96e9392a1f657a6c8f1ca94e343648eece0c1bb093",
+    "timing.py": "0644db5b421c783698314afa6cd7ce3f6b5cb45a8152ccf5f53fe1bcfc750166",
+    "dense_pairs_cuda.py": "8b134ffc9d2ff10de0ef8afe43578fed85be6ade8398c99e679e65c85ea2f7ce",
+    "masked_pairs_cuda.py": "bb58ee4986f0e48c7b1bf2db21e90de3f246b09ac79709c61f506bc290003326"
+  },
+  "cases": [
+    {
+      "seed": 29511,
+      "norm": 170228.55505431528,
+      "errors": {
+        "dense_strassen": {
+          "relative": 1.4054749247680452e-06,
+          "max_abs": 0.0009032188386015605
+        },
+        "tetrahedron": {
+          "relative": 1.1598600943611778e-06,
+          "max_abs": 0.0007283719835911029
+        }
+      },
+      "replay": {
+        "dense_strassen": {
+          "relative": 1.4054749247680452e-06,
+          "max_abs": 0.0009032188386015605
+        },
+        "tetrahedron": {
+          "relative": 1.1598600943611778e-06,
+          "max_abs": 0.0007283719835911029
+        }
+      },
+      "order": [
+        [
+          "dense_strassen",
+          "tetrahedron"
+        ],
+        [
+          "tetrahedron",
+          "dense_strassen"
+        ],
+        [
+          "tetrahedron",
+          "dense_strassen"
+        ],
+        [
+          "dense_strassen",
+          "tetrahedron"
+        ],
+        [
+          "dense_strassen",
+          "tetrahedron"
+        ],
+        [
+          "tetrahedron",
+          "dense_strassen"
+        ],
+        [
+          "dense_strassen",
+          "tetrahedron"
+        ],
+        [
+          "tetrahedron",
+          "dense_strassen"
+        ]
+      ],
+      "warmups": 1,
+      "gpu_ms": {
+        "dense_strassen": [
+          2.956511974334717,
+          2.960383892059326,
+          3.053567886352539,
+          2.9900801181793213,
+          3.0044798851013184,
+          3.1825919151306152,
+          3.1334400177001953,
+          3.1385600566864014
+        ],
+        "tetrahedron": [
+          5.109824180603027,
+          5.1129279136657715,
+          5.12716817855835,
+          5.1609601974487305,
+          5.189631938934326,
+          5.3145599365234375,
+          5.299200057983398,
+          5.30841588973999
+        ]
+      },
+      "wall_ms": {
+        "dense_strassen": [
+          2.983342041261494,
+          2.9943030094727874,
+          3.0877930112183094,
+          3.0133529799059033,
+          3.0362720135599375,
+          3.2127820886671543,
+          3.162403008900583,
+          3.1652519246563315
+        ],
+        "tetrahedron": [
+          5.139845074154437,
+          5.147963995113969,
+          5.1584040047600865,
+          5.194033961743116,
+          5.217834957875311,
+          5.349374958314002,
+          5.32678491435945,
+          5.34087501000613
+        ]
+      },
+      "pool_bytes": 603979776,
+      "candidate": "tetrahedron",
+      "n": 3072,
+      "maps": {
+        "tetrahedron": {
+          "block_products": 25,
+          "tile": 1024,
+          "cu_sha256": "0d5801a27e02774c49d2b2a958f38cdd3f6ebb149963745d7350fc15fbb8a690"
+        },
+        "dense_strassen": {
+          "block_products": 7,
+          "tile": 1536,
+          "cu_sha256": "3ffe3ef6b050df13de2aafa4b089a783ba6a4299a130b508803f36aae2d827f7"
+        }
+      },
+      "input_sha256": {
+        "a": "b2da469ec396adc8c99bad1dd36e6873d90eee49f9bc774cd95751411cfb8fa7",
+        "b": "41ec9c00de859ee6cb8307e4438c56644659f887d19c0bab8d072eb3597fa878"
+      }
+    },
+    {
+      "seed": 29511,
+      "norm": 170228.55505431528,
+      "errors": {
+        "dense_strassen": {
+          "relative": 1.4054749247680452e-06,
+          "max_abs": 0.0009032188386015605
+        },
+        "bilr": {
+          "relative": 1.5700947562735809e-06,
+          "max_abs": 0.001121371584176245
+        }
+      },
+      "replay": {
+        "dense_strassen": {
+          "relative": 1.4054749247680452e-06,
+          "max_abs": 0.0009032188386015605
+        },
+        "bilr": {
+          "relative": 1.5700947562735809e-06,
+          "max_abs": 0.001121371584176245
+        }
+      },
+      "order": [
+        [
+          "dense_strassen",
+          "bilr"
+        ],
+        [
+          "bilr",
+          "dense_strassen"
+        ],
+        [
+          "bilr",
+          "dense_strassen"
+        ],
+        [
+          "dense_strassen",
+          "bilr"
+        ],
+        [
+          "dense_strassen",
+          "bilr"
+        ],
+        [
+          "bilr",
+          "dense_strassen"
+        ],
+        [
+          "dense_strassen",
+          "bilr"
+        ],
+        [
+          "bilr",
+          "dense_strassen"
+        ]
+      ],
+      "warmups": 1,
+      "gpu_ms": {
+        "dense_strassen": [
+          2.9542720317840576,
+          2.9471359252929688,
+          3.0003199577331543,
+          3.0300159454345703,
+          3.022847890853882,
+          3.0812160968780518,
+          3.1774721145629883,
+          3.166208028793335
+        ],
+        "bilr": [
+          3.4549760818481445,
+          3.441663980484009,
+          3.44268798828125,
+          3.5184640884399414,
+          3.5174400806427,
+          3.516416072845459,
+          3.658751964569092,
+          3.654655933380127
+        ]
+      },
+      "wall_ms": {
+        "dense_strassen": [
+          2.9840830247849226,
+          2.97510193195194,
+          3.0255820602178574,
+          3.0571629758924246,
+          3.0487230978906155,
+          3.1872530234977603,
+          3.2094729831442237,
+          3.1964529771357775
+        ],
+        "bilr": [
+          3.48241301253438,
+          3.4646529238671064,
+          3.4671130124479532,
+          3.544352948665619,
+          3.5440929932519794,
+          3.5408029798418283,
+          3.698303014971316,
+          3.6809630692005157
+        ]
+      },
+      "pool_bytes": 578813952,
+      "candidate": "bilr",
+      "n": 3072,
+      "maps": {
+        "bilr": {
+          "block_products": 23,
+          "tile": 1024,
+          "cu_sha256": "6651d67568d6f4f6e27076b397d71ea411e1a57198bbcaf586e5bea015bd1696"
+        },
+        "dense_strassen": {
+          "block_products": 7,
+          "tile": 1536,
+          "cu_sha256": "3ffe3ef6b050df13de2aafa4b089a783ba6a4299a130b508803f36aae2d827f7"
+        }
+      },
+      "input_sha256": {
+        "a": "b2da469ec396adc8c99bad1dd36e6873d90eee49f9bc774cd95751411cfb8fa7",
+        "b": "41ec9c00de859ee6cb8307e4438c56644659f887d19c0bab8d072eb3597fa878"
+      }
+    },
+    {
+      "seed": 29513,
+      "norm": 170332.04011522475,
+      "errors": {
+        "dense_strassen": {
+          "relative": 1.4059903422720118e-06,
+          "max_abs": 0.0009649232215309667
+        },
+        "tetrahedron": {
+          "relative": 1.159187133750451e-06,
+          "max_abs": 0.0007017079881137533
+        }
+      },
+      "replay": {
+        "dense_strassen": {
+          "relative": 1.4059903422720118e-06,
+          "max_abs": 0.0009649232215309667
+        },
+        "tetrahedron": {
+          "relative": 1.159187133750451e-06,
+          "max_abs": 0.0007017079881137533
+        }
+      },
+      "order": [
+        [
+          "tetrahedron",
+          "dense_strassen"
+        ],
+        [
+          "dense_strassen",
+          "tetrahedron"
+        ],
+        [
+          "dense_strassen",
+          "tetrahedron"
+        ],
+        [
+          "tetrahedron",
+          "dense_strassen"
+        ],
+        [
+          "tetrahedron",
+          "dense_strassen"
+        ],
+        [
+          "dense_strassen",
+          "tetrahedron"
+        ],
+        [
+          "dense_strassen",
+          "tetrahedron"
+        ],
+        [
+          "tetrahedron",
+          "dense_strassen"
+        ]
+      ],
+      "warmups": 1,
+      "gpu_ms": {
+        "dense_strassen": [
+          2.9573121070861816,
+          2.939903974533081,
+          2.944000005722046,
+          3.072096109390259,
+          3.0760319232940674,
+          3.0607359409332275,
+          3.077120065689087,
+          3.176448106765747
+        ],
+        "tetrahedron": [
+          5.104159832000732,
+          5.101439952850342,
+          5.094399929046631,
+          5.253119945526123,
+          5.277696132659912,
+          5.249023914337158,
+          5.242879867553711,
+          5.265408039093018
+        ]
+      },
+      "wall_ms": {
+        "dense_strassen": [
+          2.987543004564941,
+          2.965722931548953,
+          2.9745929641649127,
+          3.1001130118966103,
+          3.1067730160430074,
+          3.0844429275020957,
+          3.11048305593431,
+          3.2093320041894913
+        ],
+        "tetrahedron": [
+          5.1402440294623375,
+          5.12876408174634,
+          5.118693923577666,
+          5.288954940624535,
+          5.308604100719094,
+          5.281193996779621,
+          5.273325019516051,
+          5.303365061990917
+        ]
+      },
+      "pool_bytes": 603979776,
+      "candidate": "tetrahedron",
+      "n": 3072,
+      "maps": {
+        "tetrahedron": {
+          "block_products": 25,
+          "tile": 1024,
+          "cu_sha256": "0d5801a27e02774c49d2b2a958f38cdd3f6ebb149963745d7350fc15fbb8a690"
+        },
+        "dense_strassen": {
+          "block_products": 7,
+          "tile": 1536,
+          "cu_sha256": "3ffe3ef6b050df13de2aafa4b089a783ba6a4299a130b508803f36aae2d827f7"
+        }
+      },
+      "input_sha256": {
+        "a": "693326cfc5e0972c251d10412ceae07c290caaba32ccb3a70f7d2de2df8c2be2",
+        "b": "bec407eac852acd71215623cd6c83eb9deae1db9fde19fef1923c283c8913bb6"
+      }
+    },
+    {
+      "seed": 29513,
+      "norm": 170332.04011522475,
+      "errors": {
+        "dense_strassen": {
+          "relative": 1.4059903422720118e-06,
+          "max_abs": 0.0009649232215309667
+        },
+        "bilr": {
+          "relative": 1.5703851760433537e-06,
+          "max_abs": 0.0012018845997943117
+        }
+      },
+      "replay": {
+        "dense_strassen": {
+          "relative": 1.4059903422720118e-06,
+          "max_abs": 0.0009649232215309667
+        },
+        "bilr": {
+          "relative": 1.5703851760433537e-06,
+          "max_abs": 0.0012018845997943117
+        }
+      },
+      "order": [
+        [
+          "bilr",
+          "dense_strassen"
+        ],
+        [
+          "dense_strassen",
+          "bilr"
+        ],
+        [
+          "dense_strassen",
+          "bilr"
+        ],
+        [
+          "bilr",
+          "dense_strassen"
+        ],
+        [
+          "bilr",
+          "dense_strassen"
+        ],
+        [
+          "dense_strassen",
+          "bilr"
+        ],
+        [
+          "dense_strassen",
+          "bilr"
+        ],
+        [
+          "bilr",
+          "dense_strassen"
+        ]
+      ],
+      "warmups": 1,
+      "gpu_ms": {
+        "dense_strassen": [
+          2.953119993209839,
+          2.9419519901275635,
+          2.940063953399658,
+          3.0760960578918457,
+          3.0740480422973633,
+          3.063807964324951,
+          3.131392002105713,
+          3.1692800521850586
+        ],
+        "bilr": [
+          3.43833589553833,
+          3.4406399726867676,
+          3.433471918106079,
+          3.530751943588257,
+          3.557375907897949,
+          3.571647882461548,
+          3.6526079177856445,
+          3.6669440269470215
+        ]
+      },
+      "wall_ms": {
+        "dense_strassen": [
+          2.983883023262024,
+          2.965523046441376,
+          2.970932051539421,
+          3.1080220360308886,
+          3.099821973592043,
+          3.094553016126156,
+          3.159272950142622,
+          3.198991995304823
+        ],
+        "bilr": [
+          3.4694429486989975,
+          3.462092950940132,
+          3.4620430087670684,
+          3.5618640249595046,
+          3.5883740056306124,
+          3.610362997278571,
+          3.680962952785194,
+          3.6977139534428716
+        ]
+      },
+      "pool_bytes": 578813952,
+      "candidate": "bilr",
+      "n": 3072,
+      "maps": {
+        "bilr": {
+          "block_products": 23,
+          "tile": 1024,
+          "cu_sha256": "6651d67568d6f4f6e27076b397d71ea411e1a57198bbcaf586e5bea015bd1696"
+        },
+        "dense_strassen": {
+          "block_products": 7,
+          "tile": 1536,
+          "cu_sha256": "3ffe3ef6b050df13de2aafa4b089a783ba6a4299a130b508803f36aae2d827f7"
+        }
+      },
+      "input_sha256": {
+        "a": "693326cfc5e0972c251d10412ceae07c290caaba32ccb3a70f7d2de2df8c2be2",
+        "b": "bec407eac852acd71215623cd6c83eb9deae1db9fde19fef1923c283c8913bb6"
+      }
+    }
+  ]
+}

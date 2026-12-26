@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Block width and CUDA time · T-two</title>
+<style>
+:root{font:16px/1.5 system-ui;color:#202d34;background:#f6f5f0;--edge:#d7dcd6;--win:#007567;--loss:#a94024}
+body{margin:2rem auto;max-width:900px;padding:0 1rem;font-variant-numeric:tabular-nums}
+h1{font:normal clamp(30px,5vw,47px)/1.1 Georgia,serif;letter-spacing:-.035em;margin:.45em 0}
+p{max-width:80ch}header{font-size:.8rem;font-weight:bold;letter-spacing:.12em;color:var(--win)}
+h2{font-size:1.06rem;margin:1.4rem 0 .45rem}
+label{padding:.3em .6em;cursor:pointer}input{accent-color:var(--win)}
+input:checked+label{background:#dbece6;color:#224c41;border-radius:.3em}
+details{background:#fffefa;border:1px solid var(--edge);border-top:none}
+summary{cursor:pointer;padding:.55em .75em}
+summary:hover,details[open] summary{background:#eef1ec}
+summary::marker{color:#506669}
+small{color:#536168}summary small{margin-left:.4em}
+.line{display:grid;grid-template-columns:5.8em 1fr 5.8em 4em;align-items:center;font-size:.88rem;gap:.5em}
+.axis,.line{padding:.08em .1em}.axis{display:flex;justify-content:space-between;color:#536168;font-size:.82em;border-bottom:1px solid var(--edge)}
+.rail{background:#efeee9;height:.73em;position:relative}
+.rail:before{content:'';position:absolute;left:50%;height:145%;top:-22%;width:1px;background:#65767c}
+.bar{height:100%;background:currentColor;position:absolute}
+.win{color:var(--win)}.loss{color:var(--loss)}
+.line b,.line small{text-align:right}
+#gpu:checked~main .wall,#wall:checked~main .gpu{display:none}
+.info{font-size:.88rem;padding:0 1rem .8rem;overflow-wrap:anywhere}
+.info p{margin:.45em 0}
+footer{padding:1em 0;font-size:.85rem;color:#536168}
+@media(max-width:500px){body{padding:0 .6rem}.line{font-size:.75rem;gap:.28em;grid-template-columns:4.9em 1fr 5em 3.5em}summary{padding:.5em}summary small{font-size:.76rem}}
+</style>
+<header>T-TWO &nbsp; / &nbsp; RTX A6000 &nbsp; / &nbsp; FP32</header>
+<h1>When do fewer products save time?</h1>
+<p>Both sides have 87.5% zeros. Direct multiplication skips every missing block.
+Each signed circuit competes with a fresh timing of that control. Positive values
+show time saved. Open a width for operation counts, timings, memory and error.</p>
+<input type="radio" name="clock" id="gpu" checked><label for="gpu">GPU time</label>
+<input type="radio" name="clock" id="wall"><label for="wall">Wall time</label>
+<main>
+
+<h2>Around the crossover</h2><div class="axis"><span>−35% · slower</span><span>0</span><span>+35% · faster &nbsp; / &nbsp; wins</span></div>
+<details><summary><b>Block 2,048</b><small>Order 32,768</small>
+<span class="line gpu"><span>1 level</span><span class="rail"><span class="bar loss" style="left:43.9820%;width:6.0180%"></span></span><b class="loss">-4.21%</b><small>0/16</small></span><span class="line wall"><span>1 level</span><span class="rail"><span class="bar loss" style="left:43.9389%;width:6.0611%"></span></span><b class="loss">-4.24%</b><small>0/16</small></span>
+<span class="line gpu"><span>2 levels</span><span class="rail"><span class="bar loss" style="left:45.3640%;width:4.6360%"></span></span><b class="loss">-3.25%</b><small>0/16</small></span><span class="line wall"><span>2 levels</span><span class="rail"><span class="bar loss" style="left:45.3356%;width:4.6644%"></span></span><b class="loss">-3.27%</b><small>0/16</small></span>
+<span class="line gpu"><span>Views</span><span class="rail"><span class="bar loss" style="left:42.8124%;width:7.1876%"></span></span><b class="loss">-5.03%</b><small>0/16</small></span><span class="line wall"><span>Views</span><span class="rail"><span class="bar loss" style="left:42.7847%;width:7.2153%"></span></span><b class="loss">-5.05%</b><small>1/16</small></span>
+</summary><div class="info">
+<p><b>1 level</b> · 12.45% fewer operations · 3.06 GiB extra<br><span class="gpu">55.545 ms against 53.294 ms for direct. Savings on the two inputs were -4.56% and -4.06%.</span><span class="wall">55.723 ms against 53.475 ms for direct. Savings on the two inputs were -4.57% and -3.66%.</span> Relative error 1.15e-06 against 8.11e-07 for direct.</p>
+<p><b>2 levels</b> · 23.29% fewer operations · 5.36 GiB extra<br><span class="gpu">55.253 ms against 53.516 ms for direct. Savings on the two inputs were -3.41% and -2.81%.</span><span class="wall">55.317 ms against 53.571 ms for direct. Savings on the two inputs were -3.41% and -2.83%.</span> Relative error 1.63e-06 against 8.11e-07 for direct.</p>
+<p><b>Views</b> · 12.45% fewer operations · 2.56 GiB extra<br><span class="gpu">55.838 ms against 53.144 ms for direct. Savings on the two inputs were -5.28% and -4.68%.</span><span class="wall">55.885 ms against 53.193 ms for direct. Savings on the two inputs were -5.28% and -4.70%.</span> Relative error 1.15e-06 against 8.11e-07 for direct.</p>
+</div></details>
+<details><summary><b>Block 2,176</b><small>Order 34,816</small>
+<span class="line gpu"><span>1 level</span><span class="rail"><span class="bar loss" style="left:32.5837%;width:17.4163%"></span></span><b class="loss">-12.19%</b><small>0/16</small></span><span class="line wall"><span>1 level</span><span class="rail"><span class="bar loss" style="left:32.6436%;width:17.3564%"></span></span><b class="loss">-12.15%</b><small>0/16</small></span>
+<span class="line gpu"><span>2 levels</span><span class="rail"><span class="bar loss" style="left:10.1829%;width:39.8171%"></span></span><b class="loss">-27.87%</b><small>0/16</small></span><span class="line wall"><span>2 levels</span><span class="rail"><span class="bar loss" style="left:10.2473%;width:39.7527%"></span></span><b class="loss">-27.83%</b><small>0/16</small></span>
+</summary><div class="info">
+<p><b>1 level</b> · 12.45% fewer operations · 3.46 GiB extra<br><span class="gpu">71.936 ms against 63.910 ms for direct. Savings on the two inputs were -12.19% and -12.30%.</span><span class="wall">71.995 ms against 63.969 ms for direct. Savings on the two inputs were -12.15% and -12.28%.</span> Relative error 1.19e-06 against 8.35e-07 for direct.</p>
+<p><b>2 levels</b> · 23.30% fewer operations · 6.05 GiB extra<br><span class="gpu">81.535 ms against 63.808 ms for direct. Savings on the two inputs were -27.85% and -28.02%.</span><span class="wall">81.579 ms against 63.862 ms for direct. Savings on the two inputs were -27.77% and -28.00%.</span> Relative error 1.68e-06 against 8.35e-07 for direct.</p>
+</div></details>
+<details><summary><b>Block 2,304</b><small>Order 36,864</small>
+<span class="line gpu"><span>1 level</span><span class="rail"><span class="bar loss" style="left:46.6957%;width:3.3043%"></span></span><b class="loss">-2.31%</b><small>0/16</small></span><span class="line wall"><span>1 level</span><span class="rail"><span class="bar loss" style="left:46.8790%;width:3.1210%"></span></span><b class="loss">-2.18%</b><small>0/16</small></span>
+<span class="line gpu"><span>2 levels</span><span class="rail"><span class="bar loss" style="left:26.6203%;width:23.3797%"></span></span><b class="loss">-16.37%</b><small>0/16</small></span><span class="line wall"><span>2 levels</span><span class="rail"><span class="bar loss" style="left:26.6366%;width:23.3634%"></span></span><b class="loss">-16.35%</b><small>0/16</small></span>
+</summary><div class="info">
+<p><b>1 level</b> · 12.45% fewer operations · 3.88 GiB extra<br><span class="gpu">77.572 ms against 75.659 ms for direct. Savings on the two inputs were -2.07% and -2.43%.</span><span class="wall">77.635 ms against 75.713 ms for direct. Savings on the two inputs were -2.04% and -2.31%.</span> Relative error 1.22e-06 against 8.59e-07 for direct.</p>
+<p><b>2 levels</b> · 23.31% fewer operations · 6.78 GiB extra<br><span class="gpu">87.358 ms against 75.081 ms for direct. Savings on the two inputs were -16.36% and -16.45%.</span><span class="wall">87.460 ms against 75.137 ms for direct. Savings on the two inputs were -16.35% and -16.42%.</span> Relative error 1.73e-06 against 8.59e-07 for direct.</p>
+</div></details>
+<details><summary><b>Block 2,432</b><small>Order 38,912</small>
+<span class="line gpu"><span>1 level</span><span class="rail"><span class="bar loss" style="left:35.6613%;width:14.3387%"></span></span><b class="loss">-10.04%</b><small>0/16</small></span><span class="line wall"><span>1 level</span><span class="rail"><span class="bar loss" style="left:35.6686%;width:14.3314%"></span></span><b class="loss">-10.03%</b><small>0/16</small></span>
+<span class="line gpu"><span>2 levels</span><span class="rail"><span class="bar loss" style="left:39.7810%;width:10.2190%"></span></span><b class="loss">-7.15%</b><small>0/16</small></span><span class="line wall"><span>2 levels</span><span class="rail"><span class="bar loss" style="left:40.0791%;width:9.9209%"></span></span><b class="loss">-6.94%</b><small>0/16</small></span>
+</summary><div class="info">
+<p><b>1 level</b> · 12.46% fewer operations · 4.32 GiB extra<br><span class="gpu">98.088 ms against 88.889 ms for direct. Savings on the two inputs were -10.13% and -9.87%.</span><span class="wall">98.283 ms against 88.962 ms for direct. Savings on the two inputs were -10.11% and -9.90%.</span> Relative error 1.25e-06 against 8.83e-07 for direct.</p>
+<p><b>2 levels</b> · 23.32% fewer operations · 7.56 GiB extra<br><span class="gpu">95.536 ms against 88.953 ms for direct. Savings on the two inputs were -7.12% and -7.28%.</span><span class="wall">95.593 ms against 89.488 ms for direct. Savings on the two inputs were -7.02% and -6.79%.</span> Relative error 1.78e-06 against 8.83e-07 for direct.</p>
+</div></details>
+<details><summary><b>Block 2,560</b><small>Order 40,960</small>
+<span class="line gpu"><span>1 level</span><span class="rail"><span class="bar loss" style="left:48.9103%;width:1.0897%"></span></span><b class="loss">-0.76%</b><small>2/16</small></span><span class="line wall"><span>1 level</span><span class="rail"><span class="bar loss" style="left:48.8164%;width:1.1836%"></span></span><b class="loss">-0.83%</b><small>2/16</small></span>
+<span class="line gpu"><span>2 levels</span><span class="rail"><span class="bar win" style="left:50.0000%;width:1.3433%"></span></span><b class="win">+0.94%</b><small>15/16</small></span><span class="line wall"><span>2 levels</span><span class="rail"><span class="bar win" style="left:50.0000%;width:1.3350%"></span></span><b class="win">+0.93%</b><small>15/16</small></span>
+</summary><div class="info">
+<p><b>1 level</b> · 12.46% fewer operations · 4.79 GiB extra<br><span class="gpu">104.633 ms against 103.540 ms for direct. Savings on the two inputs were -0.97% and -0.76%.</span><span class="wall">104.823 ms against 103.594 ms for direct. Savings on the two inputs were -1.38% and -0.76%.</span> Relative error 1.28e-06 against 9.05e-07 for direct.</p>
+<p><b>2 levels</b> · 23.32% fewer operations · 8.37 GiB extra<br><span class="gpu">102.734 ms against 103.407 ms for direct. Savings on the two inputs were +0.92% and +1.04%.</span><span class="wall">102.776 ms against 103.457 ms for direct. Savings on the two inputs were +0.91% and +1.04%.</span> Relative error 1.82e-06 against 9.05e-07 for direct.</p>
+</div></details>
+<details><summary><b>Block 2,688</b><small>Order 43,008</small>
+<span class="line gpu"><span>1 level</span><span class="rail"><span class="bar loss" style="left:38.9174%;width:11.0826%"></span></span><b class="loss">-7.76%</b><small>0/16</small></span><span class="line wall"><span>1 level</span><span class="rail"><span class="bar loss" style="left:38.7717%;width:11.2283%"></span></span><b class="loss">-7.86%</b><small>0/16</small></span>
+<span class="line gpu"><span>2 levels</span><span class="rail"><span class="bar loss" style="left:23.8369%;width:26.1631%"></span></span><b class="loss">-18.31%</b><small>0/16</small></span><span class="line wall"><span>2 levels</span><span class="rail"><span class="bar loss" style="left:23.8353%;width:26.1647%"></span></span><b class="loss">-18.32%</b><small>0/16</small></span>
+</summary><div class="info">
+<p><b>1 level</b> · 12.46% fewer operations · 5.28 GiB extra<br><span class="gpu">129.231 ms against 119.886 ms for direct. Savings on the two inputs were -7.60% and -7.76%.</span><span class="wall">129.405 ms against 120.223 ms for direct. Savings on the two inputs were -7.59% and -8.05%.</span> Relative error 1.32e-06 against 9.28e-07 for direct.</p>
+<p><b>2 levels</b> · 23.33% fewer operations · 9.23 GiB extra<br><span class="gpu">141.487 ms against 119.470 ms for direct. Savings on the two inputs were -18.58% and -18.02%.</span><span class="wall">141.618 ms against 119.525 ms for direct. Savings on the two inputs were -18.59% and -18.04%.</span> Relative error 1.87e-06 against 9.28e-07 for direct.</p>
+</div></details>
+<details><summary><b>Block 2,816</b><small>Order 45,056</small>
+<span class="line gpu"><span>1 level</span><span class="rail"><span class="bar win" style="left:50.0000%;width:1.2664%"></span></span><b class="win">+0.89%</b><small>14/16</small></span><span class="line wall"><span>1 level</span><span class="rail"><span class="bar win" style="left:50.0000%;width:1.2500%"></span></span><b class="win">+0.88%</b><small>14/16</small></span>
+<span class="line gpu"><span>2 levels</span><span class="rail"><span class="bar loss" style="left:37.8901%;width:12.1099%"></span></span><b class="loss">-8.48%</b><small>0/16</small></span><span class="line wall"><span>2 levels</span><span class="rail"><span class="bar loss" style="left:37.8969%;width:12.1031%"></span></span><b class="loss">-8.47%</b><small>0/16</small></span>
+</summary><div class="info">
+<p><b>1 level</b> · 12.46% fewer operations · 5.79 GiB extra<br><span class="gpu">137.911 ms against 138.729 ms for direct. Savings on the two inputs were +0.40% and +1.45%.</span><span class="wall">137.966 ms against 138.787 ms for direct. Savings on the two inputs were +0.40% and +1.47%.</span> Relative error 1.35e-06 against 9.49e-07 for direct.</p>
+<p><b>2 levels</b> · 23.33% fewer operations · 10.13 GiB extra<br><span class="gpu">150.481 ms against 138.799 ms for direct. Savings on the two inputs were -8.60% and -8.48%.</span><span class="wall">150.560 ms against 138.857 ms for direct. Savings on the two inputs were -8.59% and -8.47%.</span> Relative error 1.91e-06 against 9.49e-07 for direct.</p>
+</div></details>
+<details><summary><b>Block 2,944</b><small>Order 47,104</small>
+<span class="line gpu"><span>1 level</span><span class="rail"><span class="bar loss" style="left:42.7676%;width:7.2324%"></span></span><b class="loss">-5.06%</b><small>0/16</small></span><span class="line wall"><span>1 level</span><span class="rail"><span class="bar loss" style="left:42.7700%;width:7.2300%"></span></span><b class="loss">-5.06%</b><small>0/16</small></span>
+<span class="line gpu"><span>2 levels</span><span class="rail"><span class="bar loss" style="left:47.8453%;width:2.1547%"></span></span><b class="loss">-1.51%</b><small>0/16</small></span><span class="line wall"><span>2 levels</span><span class="rail"><span class="bar loss" style="left:47.8464%;width:2.1536%"></span></span><b class="loss">-1.51%</b><small>0/16</small></span>
+</summary><div class="info">
+<p><b>1 level</b> · 12.46% fewer operations · 6.33 GiB extra<br><span class="gpu">167.944 ms against 159.884 ms for direct. Savings on the two inputs were -5.49% and -4.90%.</span><span class="wall">167.999 ms against 159.937 ms for direct. Savings on the two inputs were -5.49% and -4.90%.</span> Relative error 1.38e-06 against 9.71e-07 for direct.</p>
+<p><b>2 levels</b> · 23.34% fewer operations · 11.07 GiB extra<br><span class="gpu">161.420 ms against 158.753 ms for direct. Savings on the two inputs were -1.78% and -1.22%.</span><span class="wall">161.495 ms against 158.808 ms for direct. Savings on the two inputs were -1.77% and -1.22%.</span> Relative error 1.95e-06 against 9.71e-07 for direct.</p>
+</div></details>
+<details><summary><b>Block 3,072</b><small>Order 49,152</small>
+<span class="line gpu"><span>1 level</span><span class="rail"><span class="bar win" style="left:50.0000%;width:2.1976%"></span></span><b class="win">+1.54%</b><small>15/16</small></span><span class="line wall"><span>1 level</span><span class="rail"><span class="bar win" style="left:50.0000%;width:2.2230%"></span></span><b class="win">+1.56%</b><small>15/16</small></span>
+<span class="line gpu"><span>2 levels</span><span class="rail"><span class="bar win" style="left:50.0000%;width:7.4933%"></span></span><b class="win">+5.25%</b><small>16/16</small></span><span class="line wall"><span>2 levels</span><span class="rail"><span class="bar win" style="left:50.0000%;width:7.4911%"></span></span><b class="win">+5.24%</b><small>16/16</small></span>
+</summary><div class="info">
+<p><b>1 level</b> · 12.47% fewer operations · 6.89 GiB extra<br><span class="gpu">177.013 ms against 179.670 ms for direct. Savings on the two inputs were +1.31% and +1.64%.</span><span class="wall">177.055 ms against 179.722 ms for direct. Savings on the two inputs were +1.31% and +1.62%.</span> Relative error 1.41e-06 against 9.92e-07 for direct.</p>
+<p><b>2 levels</b> · 23.34% fewer operations · 12.06 GiB extra<br><span class="gpu">170.333 ms against 180.019 ms for direct. Savings on the two inputs were +5.10% and +5.47%.</span><span class="wall">170.382 ms against 180.095 ms for direct. Savings on the two inputs were +5.10% and +5.47%.</span> Relative error 2e-06 against 9.92e-07 for direct.</p>
+</div></details>
+<details><summary><b>Block 4,096</b><small>Order 65,536</small>
+<span class="line gpu"><span>1 level</span><span class="rail"><span class="bar win" style="left:50.0000%;width:7.5887%"></span></span><b class="win">+5.31%</b><small>16/16</small></span><span class="line wall"><span>1 level</span><span class="rail"><span class="bar win" style="left:50.0000%;width:7.5881%"></span></span><b class="win">+5.31%</b><small>16/16</small></span>
+<span class="line gpu"><span>2 levels</span><span class="rail"><span class="bar win" style="left:50.0000%;width:17.2129%"></span></span><b class="win">+12.05%</b><small>16/16</small></span><span class="line wall"><span>2 levels</span><span class="rail"><span class="bar win" style="left:50.0000%;width:17.2114%"></span></span><b class="win">+12.05%</b><small>16/16</small></span>
+</summary><div class="info">
+<p><b>1 level</b> · 12.47% fewer operations · 12.25 GiB extra<br><span class="gpu">410.006 ms against 431.648 ms for direct. Savings on the two inputs were +5.06% and +5.31%.</span><span class="wall">410.097 ms against 431.697 ms for direct. Savings on the two inputs were +5.06% and +5.31%.</span> Relative error 1.62e-06 against 1.15e-06 for direct.</p>
+<p><b>2 levels</b> · 23.37% fewer operations · 21.44 GiB extra<br><span class="gpu">382.179 ms against 433.812 ms for direct. Savings on the two inputs were +12.05% and +11.86%.</span><span class="wall">382.235 ms against 433.875 ms for direct. Savings on the two inputs were +12.05% and +11.86%.</span> Relative error 2.3e-06 against 1.15e-06 for direct.</p>
+</div></details>
+<h2>Smaller blocks</h2><div class="axis"><span>−130% · slower</span><span>0</span><span>+130% · faster &nbsp; / &nbsp; wins</span></div>
+<details><summary><b>Block 512</b><small>Order 8,192</small>
+<span class="line gpu"><span>1 level</span><span class="rail"><span class="bar loss" style="left:29.9711%;width:20.0289%"></span></span><b class="loss">-52.08%</b><small>0/16</small></span><span class="line wall"><span>1 level</span><span class="rail"><span class="bar loss" style="left:30.2953%;width:19.7047%"></span></span><b class="loss">-51.23%</b><small>2/16</small></span>
+<span class="line gpu"><span>2 levels</span><span class="rail"><span class="bar loss" style="left:2.2458%;width:47.7542%"></span></span><b class="loss">-124.16%</b><small>0/16</small></span><span class="line wall"><span>2 levels</span><span class="rail"><span class="bar loss" style="left:3.1053%;width:46.8947%"></span></span><b class="loss">-121.93%</b><small>0/16</small></span>
+</summary><div class="info">
+<p><b>1 level</b> · 12.30% fewer operations · 0.19 GiB extra<br><span class="gpu">1.375 ms against 0.905 ms for direct. Savings on the two inputs were -52.59% and -52.08%.</span><span class="wall">1.401 ms against 0.929 ms for direct. Savings on the two inputs were -54.14% and -50.63%.</span> Relative error 5.82e-07 against 4.06e-07 for direct.</p>
+<p><b>2 levels</b> · 22.87% fewer operations · 0.33 GiB extra<br><span class="gpu">2.019 ms against 0.900 ms for direct. Savings on the two inputs were -125.29% and -123.18%.</span><span class="wall">2.040 ms against 0.921 ms for direct. Savings on the two inputs were -122.75% and -118.89%.</span> Relative error 8.37e-07 against 4.06e-07 for direct.</p>
+</div></details>
+<details><summary><b>Block 1,024</b><small>Order 16,384</small>
+<span class="line gpu"><span>1 level</span><span class="rail"><span class="bar loss" style="left:41.2412%;width:8.7588%"></span></span><b class="loss">-22.77%</b><small>0/16</small></span><span class="line wall"><span>1 level</span><span class="rail"><span class="bar loss" style="left:41.2783%;width:8.7217%"></span></span><b class="loss">-22.68%</b><small>0/16</small></span>
+<span class="line gpu"><span>2 levels</span><span class="rail"><span class="bar loss" style="left:38.9999%;width:11.0001%"></span></span><b class="loss">-28.60%</b><small>0/16</small></span><span class="line wall"><span>2 levels</span><span class="rail"><span class="bar loss" style="left:39.0637%;width:10.9363%"></span></span><b class="loss">-28.43%</b><small>0/16</small></span>
+</summary><div class="info">
+<p><b>1 level</b> · 12.40% fewer operations · 0.77 GiB extra<br><span class="gpu">8.262 ms against 6.718 ms for direct. Savings on the two inputs were -24.55% and -22.77%.</span><span class="wall">8.301 ms against 6.756 ms for direct. Savings on the two inputs were -24.55% and -22.68%.</span> Relative error 8.16e-07 against 5.73e-07 for direct.</p>
+<p><b>2 levels</b> · 23.15% fewer operations · 1.34 GiB extra<br><span class="gpu">8.802 ms against 6.852 ms for direct. Savings on the two inputs were -28.34% and -29.00%.</span><span class="wall">8.841 ms against 6.890 ms for direct. Savings on the two inputs were -28.21% and -28.87%.</span> Relative error 1.16e-06 against 5.73e-07 for direct.</p>
+</div></details>
+<details><summary><b>Block 1,536</b><small>Order 24,576</small>
+<span class="line gpu"><span>1 level</span><span class="rail"><span class="bar loss" style="left:45.5418%;width:4.4582%"></span></span><b class="loss">-11.59%</b><small>0/16</small></span><span class="line wall"><span>1 level</span><span class="rail"><span class="bar loss" style="left:45.5587%;width:4.4413%"></span></span><b class="loss">-11.55%</b><small>1/16</small></span>
+<span class="line gpu"><span>2 levels</span><span class="rail"><span class="bar loss" style="left:45.3010%;width:4.6990%"></span></span><b class="loss">-12.22%</b><small>0/16</small></span><span class="line wall"><span>2 levels</span><span class="rail"><span class="bar loss" style="left:45.2497%;width:4.7503%"></span></span><b class="loss">-12.35%</b><small>1/16</small></span>
+</summary><div class="info">
+<p><b>1 level</b> · 12.43% fewer operations · 1.72 GiB extra<br><span class="gpu">24.739 ms against 22.176 ms for direct. Savings on the two inputs were -11.48% and -12.14%.</span><span class="wall">24.806 ms against 22.251 ms for direct. Savings on the two inputs were -11.49% and -12.24%.</span> Relative error 9.97e-07 against 7.03e-07 for direct.</p>
+<p><b>2 levels</b> · 23.25% fewer operations · 3.01 GiB extra<br><span class="gpu">25.031 ms against 22.362 ms for direct. Savings on the two inputs were -12.63% and -11.97%.</span><span class="wall">25.096 ms against 22.397 ms for direct. Savings on the two inputs were -12.74% and -11.96%.</span> Relative error 1.42e-06 against 7.03e-07 for direct.</p>
+</div></details>
+<details><summary><b>Block 1,792</b><small>Order 28,672</small>
+<span class="line gpu"><span>1 level</span><span class="rail"><span class="bar loss" style="left:47.0436%;width:2.9564%"></span></span><b class="loss">-7.69%</b><small>0/16</small></span><span class="line wall"><span>1 level</span><span class="rail"><span class="bar loss" style="left:47.0368%;width:2.9632%"></span></span><b class="loss">-7.70%</b><small>1/16</small></span>
+<span class="line gpu"><span>2 levels</span><span class="rail"><span class="bar loss" style="left:38.4982%;width:11.5018%"></span></span><b class="loss">-29.90%</b><small>0/16</small></span><span class="line wall"><span>2 levels</span><span class="rail"><span class="bar loss" style="left:38.5067%;width:11.4933%"></span></span><b class="loss">-29.88%</b><small>0/16</small></span>
+</summary><div class="info">
+<p><b>1 level</b> · 12.44% fewer operations · 2.34 GiB extra<br><span class="gpu">38.187 ms against 35.375 ms for direct. Savings on the two inputs were -7.64% and -7.83%.</span><span class="wall">38.265 ms against 35.431 ms for direct. Savings on the two inputs were -7.64% and -7.86%.</span> Relative error 1.08e-06 against 7.59e-07 for direct.</p>
+<p><b>2 levels</b> · 23.27% fewer operations · 4.10 GiB extra<br><span class="gpu">45.662 ms against 35.231 ms for direct. Savings on the two inputs were -30.36% and -28.85%.</span><span class="wall">45.714 ms against 35.296 ms for direct. Savings on the two inputs were -30.35% and -28.38%.</span> Relative error 1.53e-06 against 7.59e-07 for direct.</p>
+</div></details>
+</main>
+<footer>Each method has 16 paired rounds on two Gaussian input pairs. The bars show the median
+of the time saved within pairs. Timings include both maps and the products, with inputs and
+buffers already on the GPU. Errors are maximum relative Frobenius errors against FP64.
+The 4,096 one-level result comes from the earlier trial with matching input hashes.
+The two depths were timed separately. Results apply to this 16-group support and these sampled widths.</footer>
+</html>

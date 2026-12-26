@@ -1,0 +1,133 @@
+{
+  "bank_sha256": "82948c3c106c4ecdefeb324b866c7a8f6a1730b6202af2c4c43ed6ce4b398440",
+  "incidences": [
+    60519016,
+    60519016,
+    60519016
+  ],
+  "m": 3,
+  "maps": [
+    {
+      "edges": 15866260,
+      "ops": 9290408,
+      "rows": 6646360
+    },
+    {
+      "edges": 15993820,
+      "ops": 9644772,
+      "rows": 6746020
+    },
+    {
+      "edges": 15442040,
+      "ops": 12775010,
+      "rows": 3063578
+    }
+  ],
+  "q": 512,
+  "rank": 31969861,
+  "segments": [
+    {
+      "edges": 638978,
+      "resumes": 0,
+      "starts": 209622
+    },
+    {
+      "edges": 602944,
+      "resumes": 138274,
+      "starts": 60124
+    },
+    {
+      "edges": 164224,
+      "resumes": 163714,
+      "starts": 510
+    },
+    {
+      "edges": 669846,
+      "resumes": 27710,
+      "starts": 192794
+    },
+    {
+      "edges": 669846,
+      "resumes": 164972,
+      "starts": 55532
+    },
+    {
+      "edges": 669846,
+      "resumes": 175304,
+      "starts": 45200
+    },
+    {
+      "edges": 669846,
+      "resumes": 178496,
+      "starts": 42008
+    },
+    {
+      "edges": 669846,
+      "resumes": 181688,
+      "starts": 38816
+    },
+    {
+      "edges": 669846,
+      "resumes": 184880,
+      "starts": 35624
+    },
+    {
+      "edges": 669846,
+      "resumes": 188072,
+      "starts": 32432
+    },
+    {
+      "edges": 669846,
+      "resumes": 191264,
+      "starts": 29240
+    },
+    {
+      "edges": 669846,
+      "resumes": 194456,
+      "starts": 26048
+    },
+    {
+      "edges": 669846,
+      "resumes": 197648,
+      "starts": 22856
+    },
+    {
+      "edges": 669846,
+      "resumes": 200840,
+      "starts": 19664
+    },
+    {
+      "edges": 669846,
+      "resumes": 204032,
+      "starts": 16472
+    },
+    {
+      "edges": 669846,
+      "resumes": 207224,
+      "starts": 13280
+    },
+    {
+      "edges": 669846,
+      "resumes": 210416,
+      "starts": 10088
+    },
+    {
+      "edges": 669846,
+      "resumes": 213608,
+      "starts": 6896
+    }
+  ],
+  "source_sha256": {
+    "bands.py": "f0607e3c5ecd4d1d747d7049d0dab424c8009de77dec6c5976ef0dffd759f773",
+    "dense.py": "dc0d3a4cac354da6288f56f347638ec4ae62e5d573d67195330c7dfa35ff00b6",
+    "plan_bank.py": "020348e58af90842938c0203ce4fbaf8a146942e68720b10e093bc3ba0bc4422",
+    "stream.py": "f31ccc3ba726fd2d05515e8c97de37a4a901e72afdf3184002fabd1bda4e6344",
+    "traffic/dense_counts_snapshot.py": "ef5d0ee9beda27abad8c7691315ae0301ddb754ee9c47d9d5c1d3fa259a26e03"
+  },
+  "stars": [
+    3420706,
+    3420706,
+    3420706
+  ],
+  "t": 16
+}

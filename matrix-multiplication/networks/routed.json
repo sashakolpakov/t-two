@@ -1,0 +1,92 @@
+[
+  {
+    "t": 3,
+    "m": 2,
+    "n": 18,
+    "outputs_checked": 324,
+    "point_products": 6800,
+    "projection_adds": [
+      7776,
+      7776,
+      7776
+    ],
+    "reused_pairs": [
+      112,
+      32,
+      112
+    ],
+    "copies": [
+      0,
+      952,
+      1192
+    ],
+    "pivot_scales": [
+      568,
+      300,
+      0
+    ],
+    "unique_wires": 4600,
+    "total_charge": 42768,
+    "output_abs_sum": 20934
+  },
+  {
+    "t": 4,
+    "m": 3,
+    "n": 32,
+    "outputs_checked": 1024,
+    "point_products": 26629,
+    "projection_adds": [
+      31641,
+      31641,
+      31641
+    ],
+    "reused_pairs": [
+      414,
+      162,
+      414
+    ],
+    "copies": [
+      0,
+      2552,
+      3140
+    ],
+    "pivot_scales": [
+      1292,
+      676,
+      0
+    ],
+    "unique_wires": 12256,
+    "total_charge": 165455,
+    "output_abs_sum": 88094
+  },
+  {
+    "t": 5,
+    "m": 2,
+    "n": 50,
+    "outputs_checked": 2500,
+    "point_products": 78320,
+    "projection_adds": [
+      94304,
+      94304,
+      94304
+    ],
+    "reused_pairs": [
+      1088,
+      512,
+      1088
+    ],
+    "copies": [
+      0,
+      5512,
+      6664
+    ],
+    "pivot_scales": [
+      2440,
+      1268,
+      0
+    ],
+    "unique_wires": 26408,
+    "total_charge": 479528,
+    "output_abs_sum": 260130
+  }
+]

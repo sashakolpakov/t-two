@@ -1,0 +1,3 @@
+method,rounds,inputs_ms,products_and_projection_ms,recovery_ms,total_ms
+previous,4,68.92441559,299.02644348,115.74784088,483.66951752
+weighted,4,58.09561539,233.86112213,64.93695831,356.90547562

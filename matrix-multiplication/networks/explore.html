@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weights in the six-label cycle · t-two</title>
+<style>
+:root{--ink:#162f38;--soft:#4e646a;--line:#d3dcd9;--teal:#006f68;--rust:#a3421a;--paper:#f7f7f2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1110px;margin:auto;padding:38px 26px}
+h1,h2,p{margin:0}h1{font:normal clamp(32px,5vw,52px)/1.15 Georgia,serif;margin:8px 0 12px}
+h2{font-size:18px;font-weight:650}p{color:var(--soft);max-width:82ch}
+.tag{font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:700;color:var(--teal)}
+.controls{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:24px;padding:17px 20px;background:var(--ink);border-radius:14px;color:white;margin:24px 0 16px}
+select,button{font:inherit;color:inherit;cursor:pointer;border-radius:7px;padding:5px 11px;background:white;border:1px solid var(--line)}
+select{margin-left:7px;color:var(--ink)}button:hover{background:var(--paper)}
+:focus-visible{outline:3px solid #d89e39;outline-offset:3px}
+.slider{display:grid;align-items:center;grid-template-columns:75px 1fr}
+input{width:100%;accent-color:#83dace;cursor:pointer;margin:0}
+#product{font-size:14px;color:#daf1ec}#product b{color:white}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+article,section{padding:20px;background:#fff;border:1px solid var(--line);border-radius:14px;min-width:0}
+article{color:var(--teal)}article+article{color:var(--rust)}
+.big{font:38px/1.15 Georgia,serif}.metric,.foot,.weight{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.metric span,.foot{font-size:14px}.foot span{color:var(--soft)}.foot button{font-weight:600}
+svg{width:100%;display:block;margin:4px 0;cursor:crosshair;touch-action:pan-y}
+svg text{font:14px system-ui,sans-serif;fill:var(--soft)}
+section{margin-top:16px}.weight{justify-content:flex-start;margin:8px 0}
+code{font-size:15px;color:var(--ink);background:#e9f5f2;padding:6px 8px;border-radius:6px}
+.note{margin-top:8px;font-size:15px}.math{font-family:Georgia,serif;font-size:1.08em}
+details{margin-top:14px}summary{cursor:pointer;font-weight:600}details p{margin-top:8px}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px;text-align:right}th,td{padding:7px 10px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+th{color:var(--soft)}tr.hit{background:#e9f5f2}
+.scroll{overflow:auto;margin-top:10px}
+footer{color:var(--soft);font-size:13px;margin-top:20px}
+@media(max-width:800px){main{padding:22px 13px}.charts{grid-template-columns:1fr}.controls{grid-template-columns:auto 1fr;gap:12px}#product{grid-column:1/-1}article,section{padding:15px}.slider{grid-template-columns:65px 1fr}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="tag">t-two &nbsp; / &nbsp; Six-label cycle</div>
+<h1>One product, different weights</h1>
+<p>Changing <i>m</i> leaves the exact matrix product and the number of block multiplications unchanged. See how the same choice affects two different measures of sensitivity.</p></header>
+<noscript>Enable JavaScript to explore the embedded data. No network connection is needed.</noscript>
+<div class="controls">
+<label>Size <i>t</i> <select id="size"></select></label>
+<label class="slider"><span><i>m</i> = <b id="chosen"></b></span><input type="range" min="0" step="1" id="pick" aria-label="Weight magnitude m"></label>
+<div id="product"></div>
+</div>
+<div class="charts">
+<article><h2>RMS amplification &nbsp;ρ</h2>
+<div class="metric"><strong class="big" id="rho"></strong><span id="rhoScale"></span></div>
+<svg id="rhoPlot" viewBox="0 0 450 220" role="img" aria-label="RMS amplification by weight"></svg>
+<div class="foot"><button id="rhoMin"></button><span id="rhoDelta"></span></div>
+</article>
+<article><h2>Absolute path bound &nbsp;E</h2>
+<div class="metric"><strong class="big" id="E"></strong><span id="EScale"></span></div>
+<svg id="EPlot" viewBox="0 0 450 220" role="img" aria-label="Absolute path bound by weight"></svg>
+<div class="foot"><button id="EMin"></button><span id="EDelta"></span></div>
+</article>
+</div>
+<section>
+<h2>Weights on each label</h2>
+<div class="weight" aria-live="polite"><code id="special"></code><span id="ordinary"></span></div>
+<p class="note">The weights must sum to zero. Choose a positive <i>m</i> no larger than <i>t</i> − 1 with the same parity as <i>t</i> − 1. Each dot is one such choice. Select a dot or use the slider. Lines only guide the eye.</p>
+<details open><summary>Why the minima can differ</summary>
+<p><b>ρ</b> gives the relative root mean square error per unit of independent relative noise on the point products. It assumes independent centered input entries of unit variance and exact linear maps. At large <i>t</i>, the competing terms scale as <span class="math">t/m² + m²/t</span>. Magnitudes near the square root of <i>t</i> keep both small.</p>
+<p><b>E</b> adds absolute contributions before cancellation and takes the largest total over output entries. For inputs bounded by one and relative changes in path coefficients bounded by <i>ε</i>, the absolute error per entry is at most <i>εE</i>. Its order is <span class="math">t⁵/m³</span>. The exact finite curve need not decrease at every step.</p>
+<p>Both curves use the full six-label cycle and the signs of the GPU implementation. We evaluate finite sums at each dot. Neither curve predicts elapsed time or bounds all floating-point errors.</p>
+</details>
+<details><summary>All choices for this size</summary>
+<div class="scroll"><table><thead><tr><th>m</th><th>ρ</th><th>E</th><th>+1 count</th><th>−1 count</th></tr></thead><tbody id="rows"></tbody></table></div>
+</details>
+</section>
+<section>
+<h2>Separate hardware measurements</h2>
+<p id="hardware" class="note"></p>
+<div class="scroll" id="measured"><table>
+<thead><tr><th>Seed</th><th>Matrix order</th><th>Method</th><th>m</th><th>Relative error</th><th>Wall time (ms)</th></tr></thead>
+<tbody id="trials"></tbody></table></div>
+</section>
+<footer>Alexander Kolpakov · t-two &nbsp; / &nbsp; Computed with heavy.py · 99 weight choices · All data embedded</footer>
+</main>
+<script>
+const data = {"4":{"order":32,"count":26629,"points":[{"m":1,"rho":32.2774267157502,"E":44904.0,"plus":2,"minus":1},{"m":3,"rho":33.25774456307933,"E":34984.0,"plus":3,"minus":0}],"runs":[[5304,4096,"root",1,7.315235049181713e-06,48.94842900102958],[5304,4096,"heavy",3,7.482552640723054e-06,48.93408453790471],[5304,4096,"cublas",null,1.1449119093983862e-06,5.501349456608295],[5315,2048,"root",1,5.672915493999451e-06,10.913320002146065],[5315,2048,"heavy",3,5.774239635744716e-06,10.923029971309006],[5315,2048,"cublas",null,3.6598024342747305e-07,1.0050199925899506]]},"5":{"order":50,"count":78320,"points":[{"m":2,"rho":27.592142649674745,"E":59966.0,"plus":3,"minus":1},{"m":4,"rho":43.73002160987346,"E":58940.0,"plus":4,"minus":0}],"runs":[[5305,3200,"root",2,4.9899392902912145e-06,35.576224443502724],[5305,3200,"heavy",4,7.664017286543092e-06,35.57583404472098],[5305,3200,"cublas",null,1.0116697028039183e-06,2.7516649570316076]]},"6":{"order":72,"count":192281,"points":[{"m":1,"rho":46.05994414041453,"E":229440.0,"plus":3,"minus":2},{"m":3,"rho":33.05787682497461,"E":86018.96296296296,"plus":4,"minus":1},{"m":5,"rho":54.3998334758632,"E":89088.0,"plus":5,"minus":0}],"runs":[[5306,2304,"root",3,5.199562993203809e-06,26.460469525773078],[5306,2304,"heavy",5,8.194768796994297e-06,26.46479452960193],[5306,2304,"cublas",null,8.587624168016318e-07,1.1134850210510194]]},"7":{"order":98,"count":416176,"points":[{"m":2,"rho":30.51748654902207,"E":150068.0,"plus":4,"minus":2},{"m":4,"rho":40.64011067268994,"E":119298.0,"plus":5,"minus":1},{"m":6,"rho":65.16519775466219,"E":125428.0,"plus":6,"minus":0}],"runs":[[5307,3136,"root",2,5.252106956746556e-06,59.340378968045115],[5307,3136,"heavy",6,1.014454081083605e-05,59.253964049275964],[5307,3136,"cublas",null,1.0021731872522008e-06,2.6045150007121265]]},"8":{"order":128,"count":820325,"points":[{"m":1,"rho":58.91557714955764,"E":855392.0,"plus":4,"minus":3},{"m":3,"rho":32.93658454659794,"E":175014.8148148148,"plus":5,"minus":2},{"m":5,"rho":49.16826103437842,"E":159157.184,"plus":6,"minus":1},{"m":7,"rho":75.98318561123949,"E":167960.0,"plus":7,"minus":0}],"runs":[[5308,4096,"root",3,5.838674608730637e-06,121.38701794901863],[5308,4096,"heavy",7,1.2223766630230575e-05,120.8670279593207],[5308,4096,"cublas",null,1.1452204329274505e-06,5.573289992753416],[5313,4096,"root",3,5.837960566711426e-06,121.22769799316302],[5313,4096,"heavy",7,1.222656943972897e-05,120.86715805344284],[5313,4096,"cublas",null,1.144947129815463e-06,5.4994894890114665],[5314,4096,"root",3,5.835287710939e-06,121.69234297471121],[5314,4096,"heavy",7,1.2212566557035352e-05,121.26393296057358],[5314,4096,"cublas",null,1.1456523031325113e-06,5.509719485417008]]},"13":{"order":338,"count":10423600,"points":[{"m":2,"rho":38.313650631106896,"E":1565248.0,"plus":7,"minus":5},{"m":4,"rho":36.407388048262824,"E":544188.0,"plus":8,"minus":4},{"m":6,"rho":49.879541290372046,"E":460794.0,"plus":9,"minus":3},{"m":8,"rho":70.50148591724266,"E":444672.5,"plus":10,"minus":2},{"m":10,"rho":97.39628597625911,"E":452992.368,"plus":11,"minus":1},{"m":12,"rho":130.3814798076834,"E":473500.0,"plus":12,"minus":0}],"runs":[]},"16":{"order":512,"count":31969861,"points":[{"m":1,"rho":108.08816173789192,"E":22050240.0,"plus":8,"minus":7},{"m":3,"rho":34.67228048578792,"E":1591332.0,"plus":9,"minus":6},{"m":5,"rho":39.93488391545676,"E":833144.0,"plus":10,"minus":5},{"m":7,"rho":53.88350831319216,"E":720980.641399417,"plus":11,"minus":4},{"m":9,"rho":73.51792747167069,"E":687811.8518518518,"plus":12,"minus":3},{"m":11,"rho":98.3379005263094,"E":687340.5199098422,"plus":13,"minus":2},{"m":13,"rho":128.21599331655239,"E":703990.1647701411,"plus":14,"minus":1},{"m":15,"rho":163.11136014935335,"E":731128.0,"plus":15,"minus":0}],"runs":[]},"23":{"order":1058,"count":236356400,"points":[{"m":2,"rho":51.27630798906494,"E":20329038.0,"plus":12,"minus":10},{"m":4,"rho":35.52410905720044,"E":4008064.25,"plus":13,"minus":9},{"m":6,"rho":41.19527772292033,"E":1983491.4074074074,"plus":14,"minus":8},{"m":8,"rho":52.76075541607199,"E":1668404.375,"plus":15,"minus":7},{"m":10,"rho":68.48222390932797,"E":1528350.368,"plus":16,"minus":6},{"m":12,"rho":87.9695344104481,"E":1466484.8148148148,"plus":17,"minus":5},{"m":14,"rho":111.10433116254562,"E":1446375.1720116618,"plus":18,"minus":4},{"m":16,"rho":137.84372140097557,"E":1451452.671875,"plus":19,"minus":3},{"m":18,"rho":168.17009895097334,"E":1473158.8751714677,"plus":20,"minus":2},{"m":20,"rho":202.07551379740133,"E":1506648.176,"plus":21,"minus":1},{"m":22,"rho":239.55609038356795,"E":1548980.0,"plus":22,"minus":0}],"runs":[]},"24":{"order":1152,"count":299788709,"points":[{"m":1,"rho":156.4306763631244,"E":154048800.0,"plus":12,"minus":11},{"m":3,"rho":37.97743284103792,"E":9212058.518518519,"plus":13,"minus":10},{"m":5,"rho":37.16561757423235,"E":2996662.848,"plus":14,"minus":9},{"m":7,"rho":45.696874511421946,"E":2008354.8221574344,"plus":15,"minus":8},{"m":9,"rho":58.831330636158164,"E":1759735.780521262,"plus":16,"minus":7},{"m":11,"rho":75.74611361361242,"E":1643388.3876784372,"plus":17,"minus":6},{"m":13,"rho":96.22024008095406,"E":1591966.030040965,"plus":18,"minus":5},{"m":15,"rho":120.17938138380184,"E":1577381.1508148147,"plus":19,"minus":4},{"m":17,"rho":147.5946116558925,"E":1585967.682475066,"plus":20,"minus":3},{"m":19,"rho":178.45339997603202,"E":1610320.9482431842,"plus":21,"minus":2},{"m":21,"rho":212.7498405342543,"E":1646096.4673361408,"plus":22,"minus":1},{"m":23,"rho":250.48095189836314,"E":1690584.0,"plus":23,"minus":0}],"runs":[]},"32":{"order":2048,"count":1517767301,"points":[{"m":1,"rho":204.5891805164107,"E":621008768.0,"plus":16,"minus":15},{"m":3,"rho":41.84950103131988,"E":33457225.925925925,"plus":17,"minus":14},{"m":5,"rho":36.3970517329401,"E":10046306.112,"plus":18,"minus":13},{"m":7,"rho":41.69757844232575,"E":4921066.134110787,"plus":19,"minus":12},{"m":9,"rho":51.2675279327346,"E":3705007.3964334703,"plus":20,"minus":11},{"m":11,"rho":63.961322068941236,"E":3299502.395191585,"plus":21,"minus":10},{"m":13,"rho":79.46227990427572,"E":3071659.153390988,"plus":22,"minus":9},{"m":15,"rho":97.66036900040618,"E":2941907.7807407407,"plus":23,"minus":8},{"m":17,"rho":118.5114770424231,"E":2871995.087319357,"plus":24,"minus":7},{"m":19,"rho":141.9960137155251,"E":2841405.8947368423,"plus":25,"minus":6},{"m":21,"rho":168.10456074644742,"E":2838210.1034445525,"plus":26,"minus":5},{"m":23,"rho":196.83228892076133,"E":2855023.1182707325,"plus":27,"minus":4},{"m":25,"rho":228.17658519307878,"E":2887041.35936,"plus":28,"minus":3},{"m":27,"rho":262.13596945371364,"E":2931011.3064065436,"plus":29,"minus":2},{"m":29,"rho":298.7095695882435,"E":2984654.150313666,"plus":30,"minus":1},{"m":31,"rho":337.8968537677839,"E":3046328.0,"plus":31,"minus":0}],"runs":[]},"64":{"order":8192,"count":82262699269,"points":[{"m":1,"rho":396.8079345264863,"E":18524102400.0,"plus":32,"minus":31},{"m":3,"rho":59.140858260918854,"E":838974500.0,"plus":33,"minus":30},{"m":5,"rho":38.96570341885532,"E":218376862.528,"plus":34,"minus":29},{"m":7,"rho":37.21449897896456,"E":94737516.0,"plus":35,"minus":28},{"m":9,"rho":40.41335971398244,"E":52515088.0,"plus":36,"minus":27},{"m":11,"rho":46.12562865561072,"E":33584852.69722013,"plus":37,"minus":26},{"m":13,"rho":53.652317374894515,"E":23572442.18479745,"plus":38,"minus":25},{"m":15,"rho":62.737131652049854,"E":17655154.784,"plus":39,"minus":24},{"m":17,"rho":73.27084118110892,"E":15721911.049053531,"plus":40,"minus":23},{"m":19,"rho":85.20192239995947,"E":14607732.162705934,"plus":41,"minus":22},{"m":21,"rho":98.50420137351949,"E":13788344.0,"plus":42,"minus":21},{"m":23,"rho":113.16359134151719,"E":13175247.736335991,"plus":43,"minus":20},{"m":25,"rho":129.17214519111928,"E":12711840.185856,"plus":44,"minus":19},{"m":27,"rho":146.52519809061056,"E":12360369.481481481,"plus":45,"minus":18},{"m":29,"rho":165.21991672680596,"E":12094764.414449137,"plus":46,"minus":17},{"m":31,"rho":185.2545280565057,"E":11896483.032593736,"plus":47,"minus":16},{"m":33,"rho":206.62789286595378,"E":11752002.241923366,"plus":48,"minus":15},{"m":35,"rho":229.33926176683505,"E":11651242.304,"plus":49,"minus":14},{"m":37,"rho":253.38813128824467,"E":11586545.855605789,"plus":50,"minus":13},{"m":39,"rho":278.77415667577634,"E":11551997.520254893,"plus":51,"minus":12},{"m":41,"rho":305.4970977491528,"E":11542959.200591981,"plus":52,"minus":11},{"m":43,"rho":333.5567845351443,"E":11555745.68186449,"plus":53,"minus":10},{"m":45,"rho":362.9530950096849,"E":11587393.728,"plus":54,"minus":9},{"m":47,"rho":393.68594041475785,"E":11635494.824306753,"plus":55,"minus":8},{"m":49,"rho":425.7552554071026,"E":11698072.09329446,"plus":56,"minus":7},{"m":51,"rho":459.1609913449729,"E":11773488.408711582,"plus":57,"minus":6},{"m":53,"rho":493.90311164702575,"E":11860376.896955205,"plus":58,"minus":5},{"m":55,"rho":529.981588540672,"E":11957587.73820586,"plus":59,"minus":4},{"m":57,"rho":567.3964007555147,"E":12064146.994022451,"plus":60,"minus":3},{"m":59,"rho":606.1475318682103,"E":12179224.417803183,"plus":61,"minus":2},{"m":61,"rho":646.2349691019292,"E":12302108.051087977,"plus":62,"minus":1},{"m":63,"rho":687.6587024467585,"E":12432184.0,"plus":63,"minus":0}],"runs":[]}}
+const $ = id => document.getElementById(id)
+const size = $('size'), pick = $('pick')
+const fmt = (n,precision=5) => n.toLocaleString('en-US',{maximumSignificantDigits:precision})
+const small = n => n>=1e6 ? n.toExponential(2) : fmt(n,4)
+const best = (a,k) => a.reduce((b,e,i) => e[k] < a[b][k] ? i : b,0)
+function chart(a,k,i){
+  const values=a.map(p=>p[k]), b=best(a,k), low=values[b], high=Math.max(...values)
+  const log=high/low>6
+  const f=x=>log?Math.log10(x):x
+  const span=f(high)-f(low), lo=f(low)-span*.08, hi=f(high)+span*.08
+  const X=j=>85+345*j/(a.length-1), Y=v=>16+156*(hi-f(v))/(hi-lo)
+  const label=(x,y,s,pos='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+pos+'">'+s+'</text>'
+  let svg=''
+  for(let j=0;j<=4;j++){
+    const u=f(low)+span*j/4, v=log?10**u:u, y=Y(v)
+    svg+='<path d="M85 '+y+'h345" stroke="#dee6e2"/>'+label(76,y+5,small(v),'end')
+  }
+  const step=Math.max(1,Math.ceil((a.length-1)/8))
+  for(let j=0;j<a.length;j++)if(j===a.length-1 || (j%step===0 && a.length-1-j>=step*.75))
+    svg+=label(X(j),193,a[j].m)
+  svg+=label(257,216,'m')
+  svg+='<path d="M'+X(i)+' 10V174" stroke="currentColor" stroke-dasharray="3 4" opacity=".65"/>'
+  svg+='<polyline points="'+values.map((v,j)=>X(j)+','+Y(v)).join(' ')+'" stroke="currentColor" stroke-width="2" fill="none"/>'
+  for(let j=0;j<a.length;j++){
+    svg+='<circle cx="'+X(j)+'" cy="'+Y(values[j])+'" r="'+(i===j?6:3.7)+'" fill="currentColor" stroke="white"><title>m = '+a[j].m+' · '+fmt(values[j],8)+'</title></circle>'
+  }
+  $(k+'Plot').innerHTML=svg
+  $(k+'Scale').textContent=log?'Log scale':'Linear scale'
+  $(k).textContent=fmt(values[i])
+  $(k+'Min').textContent='Minimum at m = '+a[b].m
+  $(k+'Min').onclick=()=>select(b)
+  $(k+'Delta').textContent=i===b?'Minimum selected':fmt(values[i]/low,4)+'× minimum'
+}
+const row=(cells,hit)=>'<tr class="'+(hit?'hit':'')+'">'+cells.map(v=>'<td>'+v+'</td>').join('')+'</tr>'
+function select(i){
+  const d=data[size.value], a=d.points, p=a[i], m=p.m
+  pick.value=i
+  pick.setAttribute('aria-valuetext','m = '+m)
+  $('chosen').textContent=m
+  $('product').innerHTML='<b>'+fmt(d.order,12)+'</b> blocks per side · <b>'+fmt(d.count,12)+'</b> products'
+  chart(a,'rho',i)
+  chart(a,'E',i)
+  $('special').textContent='w = (−'+m+', −'+m+', +'+m+', …)'
+  const copies=n=>n+(n===1?' copy of ':' copies of ')
+  $('ordinary').textContent='then '+copies(p.plus)+'+1 and '+copies(p.minus)+'−1'
+  $('rows').innerHTML=a.map((v,j)=>row([v.m,fmt(v.rho,9),fmt(v.E,9),v.plus,v.minus],i===j)).join('')
+  $('hardware').textContent=d.runs.length?'RTX A6000, resident FP32 Gaussian matrices. Each row gives the relative Frobenius error against FP64 and the median wall time for one input pair. Highlighting marks measured choices of m. Direct cuBLAS provides a speed comparison.':'No GPU trial at this size. Select t from 4 through 8 to inspect the measured input pairs.'
+  $('measured').hidden=!d.runs.length
+  $('trials').innerHTML=d.runs.map(([seed,n,mode,w,e,ms])=>
+    row([seed,fmt(n),mode==='cublas'?'cuBLAS':mode,w??'—',e.toExponential(3),ms.toFixed(3)],w===m)).join('')
+}
+function reset(){
+  const a=data[size.value].points
+  pick.max=a.length-1
+  select(best(a,'rho'))
+}
+for(const t of Object.keys(data))size.add(new Option(t,t))
+size.value='8'
+size.onchange=reset
+pick.oninput=()=>select(Number(pick.value))
+for(const k of ['rho','E']){
+  const plot=$(k+'Plot')
+  plot.onclick=event=>{
+    const x=event.target.ownerSVGElement||plot
+    const pt=new DOMPoint(event.clientX,event.clientY).matrixTransform(x.getScreenCTM().inverse())
+    select(Math.round(Math.max(0,Math.min(1,(pt.x-85)/345))*Number(pick.max)))
+  }
+}
+reset()
+</script>
+</body>
+</html>

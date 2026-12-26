@@ -1,0 +1,141 @@
+{
+  "settings": {
+    "order": 8192,
+    "degree": 6,
+    "warmups": 3,
+    "rounds": 12,
+    "script_sha256": "515de38944a340a0af28e3abfb7395d65e512137af114bcaf55718a3f0239868"
+  },
+  "environment": {
+    "device": "NVIDIA RTX A6000",
+    "gpu": "1",
+    "cuda_runtime": 12090,
+    "cuda_driver": 13000,
+    "cusparse_package": "12.5.10.65",
+    "cupy": "14.3.0",
+    "numpy": "2.4.4",
+    "tf32": false
+  },
+  "cases": [
+    {
+      "seed": 81411,
+      "paths": 294912,
+      "left_nnz": 49152,
+      "right_nnz": 49152,
+      "output_nnz": 294389,
+      "inner_pairs_with_two_or_more_rows": 225,
+      "candidate_cubes": 0,
+      "output_support_sha256": "368293f4ae20567c4759815a1d8a3530e03ff76c6340fe204afba1bd29a2971e",
+      "input_sha256": {
+        "a_indices": "e66b22510824393367066e75c41e42dfae28dd08e6c81ed62ea103a23f438221",
+        "a_data": "b4996cfd507ac824188a817ec969f821c8335674b7a6e4a77deb7fbe59145687",
+        "b_indices": "73d574cb09b161512866aae511d5a120c99ae0d39b6081560196d4baa24b241c",
+        "b_data": "f083127863779bdfb00b05c5e1a8bc55e7c3d796bbe2b188486795efef54b158"
+      },
+      "warmup_check": {
+        "checked_entries": 294389,
+        "support_matches": true,
+        "relative_frobenius": 2.4732631271035656e-08,
+        "max_absolute": 2.2460140769453574e-07,
+        "max_entry_relative": 1.115893805290198e-07
+      },
+      "final_check": {
+        "checked_entries": 294389,
+        "support_matches": true,
+        "relative_frobenius": 2.4732631271035656e-08,
+        "max_absolute": 2.2460140769453574e-07,
+        "max_entry_relative": 1.115893805290198e-07
+      },
+      "gpu_ms": [
+        0.7188479900360107,
+        0.506879985332489,
+        0.4567039906978607,
+        0.4965760111808777,
+        0.4413439929485321,
+        0.5038080215454102,
+        0.43212801218032837,
+        0.44755199551582336,
+        0.43724799156188965,
+        0.4505600035190582,
+        0.4413439929485321,
+        0.4423680007457733
+      ],
+      "wall_ms": [
+        0.7577110081911087,
+        0.5344700766727328,
+        0.4822700284421444,
+        0.5220910534262657,
+        0.4662000574171543,
+        0.5297099705785513,
+        0.4577001091092825,
+        0.4746009362861514,
+        0.46395009849220514,
+        0.47594995703548193,
+        0.4659700207412243,
+        0.47023093793541193
+      ],
+      "gpu_median_ms": 0.4490559995174408,
+      "wall_median_ms": 0.47527544666081667
+    },
+    {
+      "seed": 81413,
+      "paths": 294912,
+      "left_nnz": 49152,
+      "right_nnz": 49152,
+      "output_nnz": 294372,
+      "inner_pairs_with_two_or_more_rows": 239,
+      "candidate_cubes": 0,
+      "output_support_sha256": "f624d0a427269117eaaf1fa4fdd20e674d4f3361b6a0eced95e468fb878b8cd4",
+      "input_sha256": {
+        "a_indices": "904559fbc08d740b9f9a6f5efeede43dd0855eba9c573244170a942a8728c5b7",
+        "a_data": "e97eac2d07f6361e4ea9c1f5e3f782920c4d16ba16b8f16095c928b8e2b7a2bc",
+        "b_indices": "84b4a8cd99a2dd7a6735e4edcc63289c07c41f186978cdd181a5ff5103dc31d1",
+        "b_data": "3bc5efa5eb6f9a36c404e77065dcaf7b525b0a287f5c81f57f091c7bd4f9979b"
+      },
+      "warmup_check": {
+        "checked_entries": 294372,
+        "support_matches": true,
+        "relative_frobenius": 2.4759267772072777e-08,
+        "max_absolute": 2.2070609873026115e-07,
+        "max_entry_relative": 9.953466889267661e-08
+      },
+      "final_check": {
+        "checked_entries": 294372,
+        "support_matches": true,
+        "relative_frobenius": 2.4759267772072777e-08,
+        "max_absolute": 2.2070609873026115e-07,
+        "max_entry_relative": 9.953466889267661e-08
+      },
+      "gpu_ms": [
+        0.7308800220489502,
+        0.5109760165214539,
+        0.4413439929485321,
+        0.47308799624443054,
+        0.43827199935913086,
+        0.477183997631073,
+        0.43324801325798035,
+        0.4864000082015991,
+        0.4403199851512909,
+        0.49459201097488403,
+        0.43827199935913086,
+        0.5160959959030151
+      ],
+      "wall_ms": [
+        0.7704310119152069,
+        0.5374299362301826,
+        0.46702998224645853,
+        0.4982099635526538,
+        0.46415103133767843,
+        0.5032999906688929,
+        0.4589100135490298,
+        0.5119900451973081,
+        0.4662709543481469,
+        0.5207200301811099,
+        0.4643000429496169,
+        0.5414299666881561
+      ],
+      "gpu_median_ms": 0.47513599693775177,
+      "wall_median_ms": 0.5007549771107733
+    }
+  ]
+}

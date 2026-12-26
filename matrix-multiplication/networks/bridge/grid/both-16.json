@@ -1,0 +1,306 @@
+{
+  "q": 16,
+  "t": 16,
+  "leaf": 4,
+  "counts": {
+    "width": 2048,
+    "n": 32768,
+    "active_a": 32,
+    "active_b": 32,
+    "outputs": 48,
+    "paths": 64,
+    "depth": 8,
+    "direct": {
+      "ops": 1099310301184,
+      "products": 549755813888,
+      "additions_and_scales": 549554487296,
+      "gates_per_path": 1,
+      "leaf": 2048
+    },
+    "signed": {
+      "ops": 445687890944,
+      "products": 188900999168,
+      "additions_and_scales": 256786891776,
+      "gates_per_path": 5764801,
+      "leaf": 8
+    },
+    "weighted": {
+      "ops": 329936104704,
+      "products": 130948550656,
+      "additions_and_scales": 198987554048,
+      "gates_per_path": 31969861,
+      "leaf": 4
+    },
+    "m": 3,
+    "alpha": 37839563,
+    "beta": 38193927,
+    "gamma": 69873320
+  },
+  "source_sha256": {
+    "networks/bridge/grid/run.py": "e10f15c9dde5a557bbebefc7c0c28c0263b00045d7050550f1015a73a0a40388",
+    "networks/bridge/grid/audit_grid.py": "5e52046ff86ad5dabff7172ed56f2c3e5489fb46b5672da1fe44780f9618cf85",
+    "networks/bridge/grid/stream.py": "f31ccc3ba726fd2d05515e8c97de37a4a901e72afdf3184002fabd1bda4e6344",
+    "networks/bridge/grid/signed.py": "dd3fdfbd1eaf1eb145766c72a417bf58682e7c7a58e4164f9418e98b35bd9b23",
+    "networks/bridge/cuda/schedule.py": "5d8f2514449c91bdee307b4c59ffec65376363243d32b6bfa7e53ca17e9a58a9",
+    "networks/sparse/bsr_cuda.py": "9fecba1a79869665a1443f8120b9bc8f97ca1b0bd3a97badbd404b7b0cf808de",
+    "networks/sparse/weighted_cycle.py": "02e66b03ad70dffe2386a55cdf455f7ce6edacaa9932e9a68117bb47d05a68d3",
+    "networks/heavy.py": "798ed55d4bd68c5fde310af2148b15b71cfa3fe304e2b1112af9be20b2f169fb",
+    "networks/gauge_search.py": "da91b298f9a12b3ce6138527bceefd66a16ef9b3716e93ae3acf6b2a020cb493",
+    "centered.py": "af94bf05354b6bb78f3e7f893aeb72846b970d15b57135e0e95788b002ce3893",
+    "paired_six.py": "16a38ab33dd982484d0e35381f891f1d11ba32901fb1688c3ec3c1ed507f3e27",
+    "shortened.py": "28951690e86e832bf5ecd82e45fd8208d925afbf696c4d94fca584c9821029a4",
+    "sparse_grid.py": "7ca1ebdac11b78df98541a42e12b8600a8ebf73bda1dbada69d893129ada6577",
+    "projected_grid.py": "5cc3b1f448602afa10f11866b54dd36a56f429c1b1f3dadb413b2e79cd3700f2",
+    "weighted_sections.py": "41aa485a43ada8ee7e4244f767daba7351649328e93ca2639292d06867c138bc",
+    "cycle_eight.py": "d4b534e2129076db22e28f5c48c02b453a6b5ce4b68b6d1bb239fda9448fbc48",
+    "cycle_shift.py": "6f06763ad6bcebacd7045b8b4fd28cb61bcc52b82e63250dc4b626126359977f",
+    "cycle_projection.py": "a68249247b574854915f1f99504fbef971e6ed6850560c190c24798f4d52c7bd",
+    "cycle_alias.py": "04d8aeebe970ca9ef7adf7f607277cda7556533a823977873a1062d47b80867d",
+    "cycle_prune.py": "7ba9d47e1fbbf30f27a958f24cf6dcba1e32988313af0be0f2e5a79ce75fe9d5",
+    "partial_lanes.py": "1653361cf7f90ccc0af6553e5f59ea9688c7b0d2e996ee2abc9bb1d57314bef5",
+    "cycle_weights.py": "b5a20d137e03771f1b4951be14370468826ac622af1ebfcd348122cd6df3b480",
+    "selected.py": "1d729476fb2598aefaecd18fc20004503d11fb55ced14e7e3b4777bb2c8bb6e2",
+    "shared_bound.py": "b2ff912ab3ac977ae092b5b0d9853b4f5f585cdbd6c39bb57891a5a4d5cbd26b",
+    "weighted_bound.py": "a70eb81c2c271e5e467fe86ac6d85b0503cf6e4f8010c22d43f39809e0362168",
+    "cycle_bound.py": "ca499f4d8a1104897a05088d51c12252fc58dc5d6ab1720d28872c5bd3272359",
+    "dense.py": "dc0d3a4cac354da6288f56f347638ec4ae62e5d573d67195330c7dfa35ff00b6",
+    "shared_pair.py": "b3bf16c4912120890bdf78a385a59dba2c31133a8d9383f92bab2e6628fbfac7",
+    "signed_fused.py": "fcb1a705e512178ff721aa19b8a99bb900cef637b4dcf00623dcd5398881e75c",
+    "sparse_control.py": "2a01b78b8e1a7870350ef2ea4f07da87a04f836a2bb841008e6bf5785f6ae524",
+    "sparse_join.py": "488ce409df52e2eedde5e2896aa04991c4385cd23f52718c4323fc98a32267d2",
+    "sparse_fused.py": "2d14b183a55fa42445e834ac749397eb84896072a46808b6302ba455e8e0662b"
+  },
+  "control": "signed",
+  "candidate": "weighted",
+  "rounds": 4,
+  "seeds": [
+    20261222,
+    20261223
+  ],
+  "variant": "shared_final_split",
+  "implementation": "fused_xy",
+  "device": "NVIDIA RTX A6000",
+  "driver": 13000,
+  "runtime": 12090,
+  "card": "1",
+  "numpy": "2.4.4",
+  "cupy": "14.3.0",
+  "tf32": false,
+  "tolerance": 0.003,
+  "start": "2026-12-25T23:07:15.558546+00:00",
+  "cases": [
+    {
+      "seed": 20261222,
+      "inputs": {
+        "a": "4c38a84ca84054ff0e9635e4650312e4d06fc89d5703bcb9f02252f250bc626d",
+        "b": "ccafdda9e6392df99eaaa7e1709038dfb7e1dea50146073d021e274ab4aba43e"
+      },
+      "norm": 741353.9718649404,
+      "entries": 201326592,
+      "build_ms": {
+        "signed": 837.9778160015121,
+        "weighted": 435.8430919237435
+      },
+      "workspace_bytes": {
+        "signed": 3349692864,
+        "weighted": 30825217104
+      },
+      "order": [
+        [
+          "signed",
+          "weighted"
+        ],
+        [
+          "weighted",
+          "signed"
+        ],
+        [
+          "weighted",
+          "signed"
+        ],
+        [
+          "signed",
+          "weighted"
+        ]
+      ],
+      "errors": {
+        "signed": {
+          "relative_frobenius": 1.8776916626985602e-05,
+          "max_absolute": 0.029962994952406063,
+          "sha256": "32227f7de45bcc87f5039a677436b1cc225d94a314042d366a960a0c97a25757"
+        },
+        "weighted": {
+          "relative_frobenius": 4.105254029791913e-06,
+          "max_absolute": 0.0020921242969293985,
+          "sha256": "9e4cd11232b7c40b07f076984afc3203753c4239aea494eab120093f899cd8b4"
+        }
+      },
+      "replay": {
+        "signed": {
+          "relative_frobenius": 1.8776916626985602e-05,
+          "max_absolute": 0.029962994952406063,
+          "sha256": "32227f7de45bcc87f5039a677436b1cc225d94a314042d366a960a0c97a25757"
+        },
+        "weighted": {
+          "relative_frobenius": 4.105254029791913e-06,
+          "max_absolute": 0.0020921242969293985,
+          "sha256": "9e4cd11232b7c40b07f076984afc3203753c4239aea494eab120093f899cd8b4"
+        }
+      },
+      "warmups": 2,
+      "gpu_ms": {
+        "signed": [
+          529.565673828125,
+          529.70703125,
+          529.65478515625,
+          529.5984497070312
+        ],
+        "weighted": [
+          1008.0962524414062,
+          1008.395263671875,
+          1007.7603759765625,
+          1008.0552978515625
+        ]
+      },
+      "wall_ms": {
+        "signed": [
+          529.6733560971916,
+          529.7639450291172,
+          529.7128650126979,
+          529.6563339652494
+        ],
+        "weighted": [
+          1008.1572070484981,
+          1008.45170696266,
+          1007.8171369386837,
+          1008.1155360676348
+        ]
+      }
+    },
+    {
+      "seed": 20261223,
+      "inputs": {
+        "a": "b04234db47e3fefba0aade01f66934edfd659e07ac12fa51906156e6b6c78803",
+        "b": "7cc92e0c485c41c5377574099199f191acd65f41a3dc979c00e0c4b3df0a36d9"
+      },
+      "norm": 741314.9176066006,
+      "entries": 201326592,
+      "build_ms": {
+        "signed": 3.6035809898748994,
+        "weighted": 517.4881890416145
+      },
+      "workspace_bytes": {
+        "signed": 3349692864,
+        "weighted": 30825217104
+      },
+      "order": [
+        [
+          "weighted",
+          "signed"
+        ],
+        [
+          "signed",
+          "weighted"
+        ],
+        [
+          "weighted",
+          "signed"
+        ],
+        [
+          "signed",
+          "weighted"
+        ]
+      ],
+      "errors": {
+        "signed": {
+          "relative_frobenius": 1.879014104788354e-05,
+          "max_absolute": 0.028850347176321733,
+          "sha256": "7dec6fbd8214f16488d1ef324a230f0f4d597b4c45a25fc1f23640f98977fd8e"
+        },
+        "weighted": {
+          "relative_frobenius": 4.104980216804068e-06,
+          "max_absolute": 0.0017830977052852859,
+          "sha256": "0a34f2fb8f0410343ec94cc9c5ae4eb85c298e1900d27e7dabb49115f5338904"
+        }
+      },
+      "replay": {
+        "signed": {
+          "relative_frobenius": 1.879014104788354e-05,
+          "max_absolute": 0.028850347176321733,
+          "sha256": "7dec6fbd8214f16488d1ef324a230f0f4d597b4c45a25fc1f23640f98977fd8e"
+        },
+        "weighted": {
+          "relative_frobenius": 4.104980216804068e-06,
+          "max_absolute": 0.0017830977052852859,
+          "sha256": "0a34f2fb8f0410343ec94cc9c5ae4eb85c298e1900d27e7dabb49115f5338904"
+        }
+      },
+      "warmups": 2,
+      "gpu_ms": {
+        "signed": [
+          529.5626220703125,
+          529.610595703125,
+          529.8626708984375,
+          529.46630859375
+        ],
+        "weighted": [
+          1008.3091430664062,
+          1007.7337646484375,
+          1007.8320922851562,
+          1007.6661987304688
+        ]
+      },
+      "wall_ms": {
+        "signed": [
+          529.6228909865022,
+          529.6675600111485,
+          529.9260299652815,
+          529.5256610261276
+        ],
+        "weighted": [
+          1008.7364499922842,
+          1007.8531189355999,
+          1008.3685679128394,
+          1007.7264569699764
+        ]
+      }
+    }
+  ],
+  "maps": [
+    37839563,
+    38193927,
+    69873320
+  ],
+  "plan_ms": 17654.124271008186,
+  "end": "2026-12-25T23:08:17.892131+00:00",
+  "summary": {
+    "q": 16,
+    "width": 2048,
+    "n": 32768,
+    "t": 16,
+    "leaf": 4,
+    "control": "signed",
+    "candidate": "weighted",
+    "depth": 8,
+    "seeds": 2,
+    "rounds": 8,
+    "control_ops": 445687890944,
+    "candidate_ops": 329936104704,
+    "ops_saved_pct": 25.971490047627082,
+    "control_products": 188900999168,
+    "candidate_products": 130948550656,
+    "products_saved_pct": 30.678741122200055,
+    "control_workspace": 3349692864,
+    "control_max_relative": 1.879014104788354e-05,
+    "candidate_workspace": 30825217104,
+    "candidate_max_relative": 4.105254029791913e-06,
+    "gpu_control_ms": 529.6045227050781,
+    "gpu_candidate_ms": 1007.9436950683594,
+    "gpu_saved_pct": -90.33033283519752,
+    "gpu_wins": 0,
+    "wall_control_ms": 529.67045805417,
+    "wall_candidate_ms": 1008.1363715580665,
+    "wall_saved_pct": -90.32064227403477,
+    "wall_wins": 0
+  }
+}

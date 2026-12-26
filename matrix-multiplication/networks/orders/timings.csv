@@ -1,0 +1,760 @@
+clock,q,side,ops,calls,family,device,n,product,candidate,control,session,pct,rounds,wins,candidate_ms,control_ms,source
+GPU,,,,,Small dense,A6000,192,GG,BILR,One Strassen level,"Sweep (q=3, k=64)",2.084877,16,10,0.050176,0.0512,block-comparison.csv
+GPU,,,,,Small dense,A6000,192,GG,BILR,cuBLAS,"Sweep (q=3, k=64)",-36.536453,16,1,0.050176,0.036864,block-comparison.csv
+GPU,,,,,Small dense,A6000,192,GG,Tetrahedron,One Strassen level,"Sweep (q=3, k=64)",5.972932,16,11,0.04864,0.0512,block-comparison.csv
+GPU,,,,,Small dense,A6000,192,GG,Tetrahedron,cuBLAS,"Sweep (q=3, k=64)",-36.260505,16,1,0.04864,0.036864,block-comparison.csv
+GPU,,,,,Small blocks,A6000,192,TG,Signed (20 products),21 paths,"Sweep (q=3, k=64)",-2.266,16,4,0.04816,0.04608,block-comparison.csv
+GPU,,,,,Small blocks,A6000,192,TG,Signed (20 products),One Strassen level,"Sweep (q=3, k=64)",5.797461,16,11,0.04816,0.0512,block-comparison.csv
+GPU,,,,,Small blocks,A6000,192,TG,Signed (20 products),cuBLAS,"Sweep (q=3, k=64)",-31.932773,16,2,0.04816,0.03584,block-comparison.csv
+GPU,,,,,Small blocks,A6000,192,TU,Signed (13 products),14 paths,"Sweep (q=3, k=64)",-4.506001,16,6,0.049152,0.046544,block-comparison.csv
+GPU,,,,,Small blocks,A6000,192,TU,Signed (13 products),One Strassen level,"Sweep (q=3, k=64)",8.166666,16,9,0.049152,0.0512,block-comparison.csv
+GPU,,,,,Small blocks,A6000,192,TU,Signed (13 products),cuBLAS,"Sweep (q=3, k=64)",-32.281024,16,1,0.049152,0.03584,block-comparison.csv
+GPU,,,,,Small dense,M5,192,GG,BILR,MPS,"Sweep (q=3, k=64)",-95.217324,16,0,0.0709167,0.0368333,block-comparison.csv
+GPU,,,,,Small dense,M5,192,GG,BILR,One Strassen level,"Sweep (q=3, k=64)",-6.946998,16,2,0.0709167,0.0664792,block-comparison.csv
+GPU,,,,,Small dense,M5,192,GG,Tetrahedron,MPS,"Sweep (q=3, k=64)",-231.636592,16,0,0.121,0.0368333,block-comparison.csv
+GPU,,,,,Small dense,M5,192,GG,Tetrahedron,One Strassen level,"Sweep (q=3, k=64)",-83.162838,16,0,0.121,0.0664792,block-comparison.csv
+GPU,,,,,M5 archive,M5,192,GG,nine,fixed3,nine · rounded ratio,-4762.86,8,0,5.346667,0.113354,../nine-trials/summary.csv
+GPU,,,,,M5 archive,M5,192,GG,nine,mps,nine · rounded ratio,-38603.08,8,0,5.346667,0.013333,../nine-trials/summary.csv
+GPU,,,,,M5 archive,M5,192,GG,nine,six,nine · rounded ratio,-925.58,8,0,5.346667,0.53575,../nine-trials/summary.csv
+GPU,,,,,Small blocks,M5,192,TG,Signed (20 products),21 paths,"Sweep (q=3, k=64)",0.687698,16,9,0.0519375,0.0515208,block-comparison.csv
+GPU,,,,,Small blocks,M5,192,TG,Signed (20 products),MPS,"Sweep (q=3, k=64)",-40.636152,16,2,0.0519375,0.0373333,block-comparison.csv
+GPU,,,,,Small blocks,M5,192,TG,Signed (20 products),One Strassen level,"Sweep (q=3, k=64)",22.764007,16,15,0.0519375,0.0650416,block-comparison.csv
+GPU,,,,,Small blocks,M5,192,TU,Signed (13 products),14 paths,"Sweep (q=3, k=64)",-4.672859,16,5,0.0428125,0.042,block-comparison.csv
+GPU,,,,,Small blocks,M5,192,TU,Signed (13 products),MPS,"Sweep (q=3, k=64)",-15.697237,16,1,0.0428125,0.0374583,block-comparison.csv
+GPU,,,,,Small blocks,M5,192,TU,Signed (13 products),One Strassen level,"Sweep (q=3, k=64)",39.702444,16,16,0.0428125,0.0703333,block-comparison.csv
+GPU,,,,,Small blocks,A6000,256,TG,Signed (36 products),40 paths,"Sweep (q=4, k=64)",-1.169541,16,6,0.049152,0.047104,block-comparison.csv
+GPU,,,,,Small blocks,A6000,256,TG,Signed (36 products),One Strassen level,"Sweep (q=4, k=64)",12.286322,16,15,0.049152,0.05536,block-comparison.csv
+GPU,,,,,Small blocks,A6000,256,TG,Signed (36 products),cuBLAS,"Sweep (q=4, k=64)",-27.027025,16,1,0.049152,0.037888,block-comparison.csv
+GPU,,,,,Small blocks,A6000,256,TU,Signed (24 products),25 paths,"Sweep (q=4, k=64)",-4.137807,16,5,0.049664,0.047072,block-comparison.csv
+GPU,,,,,Small blocks,A6000,256,TU,Signed (24 products),One Strassen level,"Sweep (q=4, k=64)",10.102026,16,13,0.049664,0.054736,block-comparison.csv
+GPU,,,,,Small blocks,A6000,256,TU,Signed (24 products),cuBLAS,"Sweep (q=4, k=64)",-29.751462,16,1,0.049664,0.037888,block-comparison.csv
+GPU,,,,,Small blocks,M5,256,TG,Signed (36 products),40 paths,"Sweep (q=4, k=64)",-10.571664,16,2,0.08375,0.0756458,block-comparison.csv
+GPU,,,,,Small blocks,M5,256,TG,Signed (36 products),MPS,"Sweep (q=4, k=64)",-18.295936,16,1,0.08375,0.070875,block-comparison.csv
+GPU,,,,,Small blocks,M5,256,TG,Signed (36 products),One Strassen level,"Sweep (q=4, k=64)",11.316964,16,15,0.08375,0.0945417,block-comparison.csv
+GPU,,,,,Small blocks,M5,256,TU,Signed (24 products),25 paths,"Sweep (q=4, k=64)",-4.290815,16,5,0.0634167,0.0599167,block-comparison.csv
+GPU,,,,,Small blocks,M5,256,TU,Signed (24 products),MPS,"Sweep (q=4, k=64)",15.785873,16,15,0.0634167,0.0730625,block-comparison.csv
+GPU,,,,,Small blocks,M5,256,TU,Signed (24 products),One Strassen level,"Sweep (q=4, k=64)",37.861132,16,16,0.0634167,0.1027292,block-comparison.csv
+GPU,,,,,Small dense,A6000,384,GG,BILR,One Strassen level,"Sweep (q=3, k=128)",10.704014,16,16,0.057776,0.065024,block-comparison.csv
+GPU,,,,,Small dense,A6000,384,GG,BILR,cuBLAS,"Sweep (q=3, k=128)",-33.24659,16,0,0.057776,0.043024,block-comparison.csv
+GPU,,,,,Small dense,A6000,384,GG,Tetrahedron,One Strassen level,"Sweep (q=3, k=128)",8.883766,16,15,0.060416,0.065024,block-comparison.csv
+GPU,,,,,Small dense,A6000,384,GG,Tetrahedron,cuBLAS,"Sweep (q=3, k=128)",-40.185879,16,0,0.060416,0.043024,block-comparison.csv
+GPU,,,,,Small blocks,A6000,384,TG,Signed (20 products),21 paths,"Sweep (q=3, k=128)",0.880682,16,8,0.05632,0.056832,block-comparison.csv
+GPU,,,,,Small blocks,A6000,384,TG,Signed (20 products),One Strassen level,"Sweep (q=3, k=128)",10.601065,16,15,0.05632,0.06344,block-comparison.csv
+GPU,,,,,Small blocks,A6000,384,TG,Signed (20 products),cuBLAS,"Sweep (q=3, k=128)",-35.171133,16,1,0.05632,0.041984,block-comparison.csv
+GPU,,,,,Small blocks,A6000,384,TU,Signed (13 products),14 paths,"Sweep (q=3, k=128)",-4.682042,16,2,0.057344,0.055296,block-comparison.csv
+GPU,,,,,Small blocks,A6000,384,TU,Signed (13 products),One Strassen level,"Sweep (q=3, k=128)",7.431691,16,12,0.057344,0.062976,block-comparison.csv
+GPU,,,,,Small blocks,A6000,384,TU,Signed (13 products),cuBLAS,"Sweep (q=3, k=128)",-39.236724,16,0,0.057344,0.041984,block-comparison.csv
+GPU,,,,,Small dense,M5,384,GG,BILR,MPS,"Sweep (q=3, k=128)",-57.029041,16,0,0.2731875,0.1746875,block-comparison.csv
+GPU,,,,,Small dense,M5,384,GG,BILR,One Strassen level,"Sweep (q=3, k=128)",-17.245342,16,0,0.2731875,0.2327292,block-comparison.csv
+GPU,,,,,Small dense,M5,384,GG,Tetrahedron,MPS,"Sweep (q=3, k=128)",-166.952955,16,0,0.4676667,0.1746875,block-comparison.csv
+GPU,,,,,Small dense,M5,384,GG,Tetrahedron,One Strassen level,"Sweep (q=3, k=128)",-100.544544,16,0,0.4676667,0.2327292,block-comparison.csv
+GPU,,,,,M5 archive,M5,384,GG,nine,fixed3,nine · rounded ratio,-16715.92,24,0,23.165271,0.135417,../nine-trials/summary.csv
+GPU,,,,,M5 archive,M5,384,GG,nine,mps,nine · rounded ratio,-53486.16,24,0,23.165271,0.043688,../nine-trials/summary.csv
+GPU,,,,,M5 archive,M5,384,GG,nine,six,nine · rounded ratio,-1766.1,24,0,23.165271,1.223146,../nine-trials/summary.csv
+GPU,,,,,Small blocks,M5,384,TG,Signed (20 products),21 paths,"Sweep (q=3, k=128)",-3.232574,16,2,0.2117709,0.2031667,block-comparison.csv
+GPU,,,,,Small blocks,M5,384,TG,Signed (20 products),MPS,"Sweep (q=3, k=128)",-18.493261,16,0,0.2117709,0.1806875,block-comparison.csv
+GPU,,,,,Small blocks,M5,384,TG,Signed (20 products),One Strassen level,"Sweep (q=3, k=128)",11.104337,16,15,0.2117709,0.2371458,block-comparison.csv
+GPU,,,,,Small blocks,M5,384,TU,Signed (13 products),14 paths,"Sweep (q=3, k=128)",-3.550648,16,5,0.1541667,0.1494167,block-comparison.csv
+GPU,,,,,Small blocks,M5,384,TU,Signed (13 products),MPS,"Sweep (q=3, k=128)",13.546001,16,14,0.1541667,0.17975,block-comparison.csv
+GPU,,,,,Small blocks,M5,384,TU,Signed (13 products),One Strassen level,"Sweep (q=3, k=128)",35.215803,16,16,0.1541667,0.237625,block-comparison.csv
+GPU,1,512,12.14565005,,Matched runs,A6000,512,GG,Shared signed 1,Direct,Control · one signed level,-28.671396,16,1,0.068608,0.052224,bridge/cuda/matched/summary.csv
+GPU,,,,,Small blocks,A6000,512,TG,Signed (36 products),40 paths,"Sweep (q=4, k=128)",3.306006,16,11,0.061952,0.062912,block-comparison.csv
+GPU,,,,,Small blocks,A6000,512,TG,Signed (36 products),One Strassen level,"Sweep (q=4, k=128)",16.966615,16,16,0.061952,0.074752,block-comparison.csv
+GPU,,,,,Small blocks,A6000,512,TG,Signed (36 products),cuBLAS,"Sweep (q=4, k=128)",-13.067786,16,3,0.061952,0.054272,block-comparison.csv
+GPU,,,,,Small blocks,A6000,512,TU,Signed (24 products),25 paths,"Sweep (q=4, k=128)",0.0,16,7,0.059392,0.059392,block-comparison.csv
+GPU,,,,,Small blocks,A6000,512,TU,Signed (24 products),One Strassen level,"Sweep (q=4, k=128)",19.744545,16,14,0.059392,0.073728,block-comparison.csv
+GPU,,,,,Small blocks,A6000,512,TU,Signed (24 products),cuBLAS,"Sweep (q=4, k=128)",-12.486127,16,1,0.059392,0.053248,block-comparison.csv
+GPU,1,512,12.14565005,,Matched runs,M5,512,GG,Shared signed 1,Direct,Control · one signed level,-8.845049,16,0,0.396604,0.363708,bridge/metal/summary.csv
+GPU,,,,,Small blocks,M5,512,TG,Signed (36 products),40 paths,"Sweep (q=4, k=128)",-1.795937,16,6,0.3652708,0.3520417,block-comparison.csv
+GPU,,,,,Small blocks,M5,512,TG,Signed (36 products),MPS,"Sweep (q=4, k=128)",-2.632742,16,3,0.3652708,0.3618958,block-comparison.csv
+GPU,,,,,Small blocks,M5,512,TG,Signed (36 products),One Strassen level,"Sweep (q=4, k=128)",20.221995,16,16,0.3652708,0.45775,block-comparison.csv
+GPU,,,,,Small blocks,M5,512,TU,Signed (24 products),25 paths,"Sweep (q=4, k=128)",-5.013114,16,2,0.2424167,0.230875,block-comparison.csv
+GPU,,,,,Small blocks,M5,512,TU,Signed (24 products),MPS,"Sweep (q=4, k=128)",32.848492,16,16,0.2424167,0.360875,block-comparison.csv
+GPU,,,,,Small blocks,M5,512,TU,Signed (24 products),One Strassen level,"Sweep (q=4, k=128)",46.670939,16,16,0.2424167,0.4545417,block-comparison.csv
+GPU,1,1024,12.32291158,,Matched runs,A6000,1024,GG,Shared signed 1,Direct,Control · one signed level,-31.58525,16,0,0.189376,0.144896,bridge/cuda/matched/summary.csv
+GPU,1,1024,12.32291158,,Matched runs,M5,1024,GG,Shared signed 1,Direct,Control · one signed level,-2.852215,16,6,2.629562,2.720521,bridge/metal/summary.csv
+GPU,,,0.0,,M5 archive,M5,1024,GG,c2,cyclic,basis · ternary,7.990959,8,8,1.749688,1.883938,../basis-trials/summary.csv
+GPU,,,14.405911,,M5 archive,M5,1024,GG,c2,rg2,basis · ternary,-61.574533,8,0,1.749688,1.079,../basis-trials/summary.csv
+GPU,,,14.579954,,M5 archive,M5,1024,GG,c2,rs,basis · ternary,-63.907332,8,0,1.749688,1.065458,../basis-trials/summary.csv
+GPU,,,14.579954,,M5 archive,M5,1024,GG,c2,rs2,basis · ternary,-60.57516,8,0,1.749688,1.082375,../basis-trials/summary.csv
+GPU,,,13.864785,,M5 archive,M5,1024,GG,c2,rsb,basis · ternary,-58.646434,8,0,1.749688,1.11275,../basis-trials/summary.csv
+GPU,,,0.0,,M5 archive,M5,1024,GG,cb,c2,basis · ternary,-1.185822,8,2,1.778229,1.749688,../basis-trials/summary.csv
+GPU,,,-1.421248,,M5 archive,M5,1024,GG,cb,cf,basis · ternary,-0.373464,8,3,1.778229,1.774896,../basis-trials/summary.csv
+GPU,,,0.0,,M5 archive,M5,1024,GG,cb,cyclic,basis · ternary,5.93013,8,8,1.778229,1.883938,../basis-trials/summary.csv
+GPU,,,14.405911,,M5 archive,M5,1024,GG,cb,rg2,basis · ternary,-63.191788,8,1,1.778229,1.079,../basis-trials/summary.csv
+GPU,,,14.579954,,M5 archive,M5,1024,GG,cb,rs,basis · ternary,-66.196351,8,1,1.778229,1.065458,../basis-trials/summary.csv
+GPU,,,14.579954,,M5 archive,M5,1024,GG,cb,rs2,basis · ternary,-62.849753,8,1,1.778229,1.082375,../basis-trials/summary.csv
+GPU,,,13.864785,,M5 archive,M5,1024,GG,cb,rsb,basis · ternary,-60.217702,8,1,1.778229,1.11275,../basis-trials/summary.csv
+GPU,,,1.401331,,M5 archive,M5,1024,GG,cf,c2,basis · ternary,-0.54492,8,3,1.774896,1.749688,../basis-trials/summary.csv
+GPU,,,1.401331,,M5 archive,M5,1024,GG,cf,cyclic,basis · ternary,6.481634,8,8,1.774896,1.883938,../basis-trials/summary.csv
+GPU,,,15.605368,,M5 archive,M5,1024,GG,cf,rg2,basis · ternary,-64.942957,8,1,1.774896,1.079,../basis-trials/summary.csv
+GPU,,,15.776972,,M5 archive,M5,1024,GG,cf,rs,basis · ternary,-65.753316,8,1,1.774896,1.065458,../basis-trials/summary.csv
+GPU,,,15.776972,,M5 archive,M5,1024,GG,cf,rs2,basis · ternary,-62.238846,8,1,1.774896,1.082375,../basis-trials/summary.csv
+GPU,,,15.071824,,M5 archive,M5,1024,GG,cf,rsb,basis · ternary,-58.819634,8,1,1.774896,1.11275,../basis-trials/summary.csv
+GPU,,,14.405911,,M5 archive,M5,1024,GG,cyclic,rg2,basis · ternary,-73.232336,8,0,1.883938,1.079,../basis-trials/summary.csv
+GPU,,,14.579954,,M5 archive,M5,1024,GG,cyclic,rs,basis · ternary,-76.673825,8,0,1.883938,1.065458,../basis-trials/summary.csv
+GPU,,,14.579954,,M5 archive,M5,1024,GG,cyclic,rs2,basis · ternary,-72.182595,8,0,1.883938,1.082375,../basis-trials/summary.csv
+GPU,,,13.864785,,M5 archive,M5,1024,GG,cyclic,rsb,basis · ternary,-70.779491,8,0,1.883938,1.11275,../basis-trials/summary.csv
+GPU,,,0.203336,,M5 archive,M5,1024,GG,rg2,rs,basis · ternary,-1.2278,8,3,1.079,1.065458,../basis-trials/summary.csv
+GPU,,,0.203336,,M5 archive,M5,1024,GG,rg2,rs2,basis · ternary,0.437759,8,5,1.079,1.082375,../basis-trials/summary.csv
+GPU,,,-0.632201,,M5 archive,M5,1024,GG,rg2,rsb,basis · ternary,1.609693,8,6,1.079,1.11275,../basis-trials/summary.csv
+GPU,,,0.0,,M5 archive,M5,1024,GG,rs2,rs,basis · ternary,-1.622943,8,1,1.082375,1.065458,../basis-trials/summary.csv
+GPU,,,0.830287,,M5 archive,M5,1024,GG,rsb,rs,basis · ternary,-3.546847,8,1,1.11275,1.065458,../basis-trials/summary.csv
+GPU,,,0.830287,,M5 archive,M5,1024,GG,rsb,rs2,basis · ternary,-1.159442,8,4,1.11275,1.082375,../basis-trials/summary.csv
+GPU,,,,,M5 archive,M5,1152,GG,wide_reg,fixed3,compact · integer,-44.22123984,4,1,3.76724987,2.61214562,../compact-trials/lift-1152-194965.json
+GPU,,,,,M5 archive,M5,1152,GG,wide_reg,mps,compact · integer,-84.97518688,4,0,3.76724987,2.0373126,../compact-trials/lift-1152-194965.json
+GPU,,,,,M5 archive,M5,1152,GG,wide_reg,wide,compact · integer,-3.84682764,4,0,3.76724987,3.64137511,../compact-trials/lift-1152-194965.json
+GPU,,,19.98292,,M5 archive,M5,1280,GG,c2,rg2,strip · ternary,-72.122008,8,0,4.901438,2.8445,../strip-trials/summary.csv
+GPU,,,14.421267,,M5 archive,M5,1280,GG,c2,rgq,strip · ternary,-47.229805,8,0,4.901438,3.381188,../strip-trials/summary.csv
+GPU,,,20.432925,,M5 archive,M5,1280,GG,c2,rs2,strip · ternary,-53.524227,8,0,4.901438,3.189062,../strip-trials/summary.csv
+GPU,,,14.813188,,M5 archive,M5,1280,GG,c2,rsq,strip · ternary,-28.960487,8,0,4.901438,3.874979,../strip-trials/summary.csv
+GPU,,,0.158619,,M5 archive,M5,1280,GG,cp,c2,strip · ternary,2.7719,8,5,4.903333,4.901438,../strip-trials/summary.csv
+GPU,,,-5.813969,,M5 archive,M5,1280,GG,cp,csq,strip · ternary,15.367051,8,8,4.903333,5.720229,../strip-trials/summary.csv
+GPU,,,-7.369916,,M5 archive,M5,1280,GG,cp,ctp,strip · ternary,4.308768,8,8,4.903333,5.181625,../strip-trials/summary.csv
+GPU,,,20.109842,,M5 archive,M5,1280,GG,cp,rg2,strip · ternary,-68.84522,8,0,4.903333,2.8445,../strip-trials/summary.csv
+GPU,,,14.55701,,M5 archive,M5,1280,GG,cp,rgq,strip · ternary,-43.624481,8,0,4.903333,3.381188,../strip-trials/summary.csv
+GPU,,,20.559133,,M5 archive,M5,1280,GG,cp,rs2,strip · ternary,-48.716188,8,0,4.903333,3.189062,../strip-trials/summary.csv
+GPU,,,14.94831,,M5 archive,M5,1280,GG,cp,rsq,strip · ternary,-25.425577,8,0,4.903333,3.874979,../strip-trials/summary.csv
+GPU,,,5.644422,,M5 archive,M5,1280,GG,csq,c2,strip · ternary,-15.65532,8,0,5.720229,4.901438,../strip-trials/summary.csv
+GPU,,,24.499422,,M5 archive,M5,1280,GG,csq,rg2,strip · ternary,-100.288163,8,0,5.720229,2.8445,../strip-trials/summary.csv
+GPU,,,19.251692,,M5 archive,M5,1280,GG,csq,rgq,strip · ternary,-69.328469,8,0,5.720229,3.381188,../strip-trials/summary.csv
+GPU,,,24.924027,,M5 archive,M5,1280,GG,csq,rs2,strip · ternary,-73.959127,8,0,5.720229,3.189062,../strip-trials/summary.csv
+GPU,,,19.621491,,M5 archive,M5,1280,GG,csq,rsq,strip · ternary,-48.042812,8,0,5.720229,3.874979,../strip-trials/summary.csv
+GPU,,,7.011773,,M5 archive,M5,1280,GG,ctp,c2,strip · ternary,-2.319951,8,1,5.181625,4.901438,../strip-trials/summary.csv
+GPU,,,1.449147,,M5 archive,M5,1280,GG,ctp,csq,strip · ternary,10.977037,8,8,5.181625,5.720229,../strip-trials/summary.csv
+GPU,,,25.593536,,M5 archive,M5,1280,GG,ctp,rg2,strip · ternary,-78.098885,8,0,5.181625,2.8445,../strip-trials/summary.csv
+GPU,,,20.421853,,M5 archive,M5,1280,GG,ctp,rgq,strip · ternary,-48.836591,8,0,5.181625,3.381188,../strip-trials/summary.csv
+GPU,,,26.011988,,M5 archive,M5,1280,GG,ctp,rs2,strip · ternary,-58.982455,8,0,5.181625,3.189062,../strip-trials/summary.csv
+GPU,,,20.786294,,M5 archive,M5,1280,GG,ctp,rsq,strip · ternary,-32.547783,8,0,5.181625,3.874979,../strip-trials/summary.csv
+GPU,,,20.703727,,M5 archive,M5,1280,GG,d2,hs2,half · ternary,-27.035421,8,0,3.231938,2.555562,../half-trials/summary.csv
+GPU,,,20.703727,,M5 archive,M5,1280,GG,d2,hs4,half · ternary,-31.517634,8,0,3.231938,2.438813,../half-trials/summary.csv
+GPU,,,20.255254,,M5 archive,M5,1280,GG,d2,rg2,direct · ternary,-37.068913,8,1,4.925063,3.891458,../direct-trials/summary.csv
+GPU,,,20.703727,,M5 archive,M5,1280,GG,d2,rs2,direct · ternary,-19.383459,8,0,4.925063,4.08725,../direct-trials/summary.csv
+GPU,,,15.103117,,M5 archive,M5,1280,GG,d2,rsq,direct · ternary,-0.228122,8,4,4.925063,5.226229,../direct-trials/summary.csv
+GPU,,,20.703727,,M5 archive,M5,1280,GG,d4,hs2,half · ternary,-17.605535,8,0,2.967479,2.555562,../half-trials/summary.csv
+GPU,,,20.703727,,M5 archive,M5,1280,GG,d4,hs4,half · ternary,-21.663561,8,0,2.967479,2.438813,../half-trials/summary.csv
+GPU,,,18.722162,,M5 archive,M5,1280,GG,q2,rg2,quadrant · ternary,-145.280498,8,0,7.847146,3.332563,../quadrant-trials/summary.csv
+GPU,,,19.179257,,M5 archive,M5,1280,GG,q2,rs2,quadrant · ternary,-118.735155,8,0,7.847146,3.6235,../quadrant-trials/summary.csv
+GPU,,,13.470975,,M5 archive,M5,1280,GG,q2,rsq,quadrant · ternary,-75.192919,8,0,7.847146,4.693771,../quadrant-trials/summary.csv
+GPU,,,0.562386,,M5 archive,M5,1280,GG,rg2,rs2,strip · ternary,11.777273,8,8,2.8445,3.189062,../strip-trials/summary.csv
+GPU,,,-6.460786,,M5 archive,M5,1280,GG,rg2,rsq,strip · ternary,27.057989,8,8,2.8445,3.874979,../strip-trials/summary.csv
+GPU,,,6.498874,,M5 archive,M5,1280,GG,rgq,rg2,strip · ternary,-17.681807,8,0,3.381188,2.8445,../strip-trials/summary.csv
+GPU,,,7.024711,,M5 archive,M5,1280,GG,rgq,rs2,strip · ternary,-4.277448,8,1,3.381188,3.189062,../strip-trials/summary.csv
+GPU,,,0.457966,,M5 archive,M5,1280,GG,rgq,rsq,strip · ternary,12.53948,8,8,3.381188,3.874979,../strip-trials/summary.csv
+GPU,,,6.596957,,M5 archive,M5,1280,GG,rsq,rs2,strip · ternary,-18.135349,8,0,3.874979,3.189062,../strip-trials/summary.csv
+GPU,,,,,M5 archive,M5,1280,GG,wide_reg,fixed3,compact · integer,-57.68224488,4,0,5.11747901,3.25212488,../compact-trials/lift-1280-195093.json
+GPU,,,,,M5 archive,M5,1280,GG,wide_reg,mps,compact · integer,-83.97640464,4,0,5.11747901,2.78225006,../compact-trials/lift-1280-195093.json
+GPU,,,,,M5 archive,M5,1280,GG,wide_reg,wide,compact · integer,-5.46702992,4,0,5.11747901,4.862417,../compact-trials/lift-1280-195093.json
+GPU,,,,,Small dense,A6000,1536,GG,BILR,One Strassen level,"Sweep (q=3, k=512)",-31.038498,16,0,0.632272,0.481792,block-comparison.csv
+GPU,,,,,Small dense,A6000,1536,GG,BILR,cuBLAS,"Sweep (q=3, k=512)",-87.098677,16,0,0.632272,0.33688,block-comparison.csv
+GPU,,,,,Small dense,A6000,1536,GG,Tetrahedron,One Strassen level,"Sweep (q=3, k=512)",-106.383007,16,0,0.994864,0.481792,block-comparison.csv
+GPU,,,,,Small dense,A6000,1536,GG,Tetrahedron,cuBLAS,"Sweep (q=3, k=512)",-195.312609,16,0,0.994864,0.33688,block-comparison.csv
+GPU,,,,,Small blocks,A6000,1536,TG,Signed (20 products),21 paths,"Sweep (q=3, k=512)",-4.309581,16,1,0.469952,0.451088,block-comparison.csv
+GPU,,,,,Small blocks,A6000,1536,TG,Signed (20 products),One Strassen level,"Sweep (q=3, k=512)",4.567611,16,16,0.469952,0.492512,block-comparison.csv
+GPU,,,,,Small blocks,A6000,1536,TG,Signed (20 products),cuBLAS,"Sweep (q=3, k=512)",-33.059403,16,0,0.469952,0.351712,block-comparison.csv
+GPU,,,,,Small blocks,A6000,1536,TU,Signed (13 products),14 paths,"Sweep (q=3, k=512)",-4.95089,16,1,0.349184,0.3328,block-comparison.csv
+GPU,,,,,Small blocks,A6000,1536,TU,Signed (13 products),One Strassen level,"Sweep (q=3, k=512)",28.975512,16,16,0.349184,0.49152,block-comparison.csv
+GPU,,,,,Small blocks,A6000,1536,TU,Signed (13 products),cuBLAS,"Sweep (q=3, k=512)",-1.038704,16,5,0.349184,0.3456,block-comparison.csv
+GPU,,,,,Small dense,M5,1536,GG,BILR,MPS,"Sweep (q=3, k=512)",-46.762649,16,0,4.231,2.6858125,block-comparison.csv
+GPU,,,,,Small dense,M5,1536,GG,BILR,One Strassen level,"Sweep (q=3, k=512)",-13.516046,16,0,4.231,3.5837083,block-comparison.csv
+GPU,,,,,Small dense,M5,1536,GG,Tetrahedron,MPS,"Sweep (q=3, k=512)",-129.267239,16,0,6.447625,2.6858125,block-comparison.csv
+GPU,,,,,Small dense,M5,1536,GG,Tetrahedron,One Strassen level,"Sweep (q=3, k=512)",-76.546434,16,0,6.447625,3.5837083,block-comparison.csv
+GPU,,,,,M5 archive,M5,1536,GG,nine,fixed3,nine · rounded ratio,-5539.13,24,0,326.237271,6.395208,../nine-trials/summary.csv
+GPU,,,,,M5 archive,M5,1536,GG,nine,mps,nine · rounded ratio,-7555.03,24,0,326.237271,4.274979,../nine-trials/summary.csv
+GPU,,,,,M5 archive,M5,1536,GG,nine,six,nine · rounded ratio,-952.23,24,0,326.237271,34.092042,../nine-trials/summary.csv
+GPU,,,,,Small blocks,M5,1536,TG,Signed (20 products),21 paths,"Sweep (q=3, k=512)",4.00703,16,11,3.4618333,3.6047292,block-comparison.csv
+GPU,,,,,Small blocks,M5,1536,TG,Signed (20 products),MPS,"Sweep (q=3, k=512)",-3.909656,16,7,3.4618333,3.4675,block-comparison.csv
+GPU,,,,,Small blocks,M5,1536,TG,Signed (20 products),One Strassen level,"Sweep (q=3, k=512)",15.496887,16,16,3.4618333,4.1303125,block-comparison.csv
+GPU,,,,,Small blocks,M5,1536,TU,Signed (13 products),14 paths,"Sweep (q=3, k=512)",6.570155,16,13,2.7225833,2.914125,block-comparison.csv
+GPU,,,,,Small blocks,M5,1536,TU,Signed (13 products),MPS,"Sweep (q=3, k=512)",31.456856,16,16,2.7225833,3.9081667,block-comparison.csv
+GPU,,,,,Small blocks,M5,1536,TU,Signed (13 products),One Strassen level,"Sweep (q=3, k=512)",44.718726,16,16,2.7225833,4.8137292,block-comparison.csv
+GPU,1,2048,23.40615424,,Carrier sweep,A6000,2048,GG,First-digit bands · weighted t=16,Fused signed 8,§20.10 · m=3 · leaf 4,-126.25517273,8,0,30.06464005,13.29152012,bridge/grid/pairedfusion-2048.json
+GPU,1,2048,23.40615424,,Carrier sweep,A6000,2048,GG,First-digit bands · weighted t=16,Original signed 8,§20.10 · m=3 · leaf 4,-28.55552026,8,0,30.27200031,23.53766441,bridge/grid/higher-2048.json
+GPU,1,2048,65.56098416,,Carrier sweep,A6000,2048,GG,Register joins · weighted t=16,Direct,§20.10 · m=3 · leaf 4,-2379.91453604,8,0,22.88486385,0.92359999,bridge/grid/fused-1-direct.json
+GPU,1,2048,23.40615424,,Carrier sweep,A6000,2048,GG,Register joins · weighted t=16,Fused signed 8,§20.10 · m=3 · leaf 4,-71.93652156,8,0,22.86182404,13.2991519,bridge/grid/both-1.json
+GPU,1,2048,23.40615424,,Carrier sweep,A6000,2048,GG,Register joins · weighted t=16,Original signed 8,§20.10 · m=3 · leaf 4,3.66291407,8,8,22.66316795,23.52016068,bridge/grid/fused-1-signed.json
+GPU,1,2048,12.41147741,,Matched runs,A6000,2048,GG,Shared signed 1,Direct,Control · one signed level,-23.475697,16,0,0.955392,0.77312,bridge/cuda/matched/summary.csv
+GPU,1,2048,65.56098416,,Matched runs,A6000,2048,GG,Weighted grid t=16,Direct,§20.10 · m=3 · leaf 4,-4087.07511523,8,0,38.08716774,0.91233602,bridge/grid/summary.csv
+GPU,1,2048,23.40615424,,Matched runs,A6000,2048,GG,Weighted grid t=16,Signed 8,§20.10 · m=3 · leaf 4,-61.69632235,8,0,38.07795334,23.50643253,bridge/grid/summary.csv
+GPU,,,,,Small blocks,A6000,2048,TG,Signed (36 products),40 paths,"Sweep (q=4, k=512)",-1.803203,16,0,0.865824,0.850368,block-comparison.csv
+GPU,,,,,Small blocks,A6000,2048,TG,Signed (36 products),One Strassen level,"Sweep (q=4, k=512)",19.763035,16,16,0.865824,1.08032,block-comparison.csv
+GPU,,,,,Small blocks,A6000,2048,TG,Signed (36 products),cuBLAS,"Sweep (q=4, k=512)",-8.235562,16,4,0.865824,0.799232,block-comparison.csv
+GPU,,,,,Small blocks,A6000,2048,TU,Signed (24 products),25 paths,"Sweep (q=4, k=512)",-3.096525,16,0,0.564224,0.546816,block-comparison.csv
+GPU,,,,,Small blocks,A6000,2048,TU,Signed (24 products),One Strassen level,"Sweep (q=4, k=512)",46.865958,16,16,0.564224,1.0624,block-comparison.csv
+GPU,,,,,Small blocks,A6000,2048,TU,Signed (24 products),cuBLAS,"Sweep (q=4, k=512)",26.304955,16,16,0.564224,0.767968,block-comparison.csv
+GPU,1,2048,65.56098416,,Carrier sweep,M5,2048,GG,SIMD shuffles · weighted t=16,Direct MPS,§20.10 · m=3 · leaf 4,-1872.62025186,8,0,95.06066666,4.82452083,bridge/grid/m5/shuffle.json
+GPU,1,2048,0.0,,Carrier sweep,M5,2048,GG,SIMD shuffles · weighted t=16,Original W16,§20.10 · m=3 · leaf 4,38.99512093,8,8,97.43552083,156.96364583,bridge/grid/m5/pair-shuffle.json
+GPU,1,2048,12.41147741,,Matched runs,M5,2048,GG,Shared signed 1,Direct,Control · one signed level,-9.202688,16,0,5.251313,4.690854,bridge/metal/summary.csv
+GPU,1,2048,65.56098416,,Matched runs,M5,2048,GG,Weighted grid t=16,Direct,§20.10 · m=3 · leaf 4,-2564.36194314,8,0,162.937,6.1483125,bridge/grid/m5/summary.csv
+GPU,,,,,M5 archive,M5,2048,GG,cycle,fixed3,cycle GPU,-599.067802,12,0,55.246604,8.244333,../cycle-gpu/summary.csv
+GPU,,,,,M5 archive,M5,2048,GG,cycle,mps,cycle GPU,-859.213303,12,0,55.246604,5.445208,../cycle-gpu/summary.csv
+GPU,,,2.537115,,M5 archive,M5,2048,GG,cycle,standard,cycle GPU,6.195843,12,11,55.246604,59.138021,../cycle-gpu/summary.csv
+GPU,,,,,Small blocks,M5,2048,TG,Signed (36 products),40 paths,"Sweep (q=4, k=512)",3.99858,16,12,5.1033958,5.3568542,block-comparison.csv
+GPU,,,,,Small blocks,M5,2048,TG,Signed (36 products),MPS,"Sweep (q=4, k=512)",11.451237,16,16,5.1033958,5.7474792,block-comparison.csv
+GPU,,,,,Small blocks,M5,2048,TG,Signed (36 products),One Strassen level,"Sweep (q=4, k=512)",26.480336,16,16,5.1033958,6.828875,block-comparison.csv
+GPU,,,,,Small blocks,M5,2048,TU,Signed (24 products),25 paths,"Sweep (q=4, k=512)",4.809346,16,11,3.19725,3.29075,block-comparison.csv
+GPU,,,,,Small blocks,M5,2048,TU,Signed (24 products),MPS,"Sweep (q=4, k=512)",43.892656,16,16,3.19725,5.7439375,block-comparison.csv
+GPU,,,,,Small blocks,M5,2048,TU,Signed (24 products),One Strassen level,"Sweep (q=4, k=512)",54.029931,16,16,3.19725,6.8621875,block-comparison.csv
+GPU,,,,,Small dense,A6000,3072,GG,BILR,One Strassen level,"Sweep (q=3, k=1024)",-15.492621,16,0,3.5927039,3.103744,block-comparison.csv
+GPU,,,,,Dense,A6000,3072,GG,BILR,One-level Strassen,Two-method,-16.241056,16,0,3.517952,3.046912,paired-products.csv
+GPU,,,,,Small dense,A6000,3072,GG,BILR,cuBLAS,"Sweep (q=3, k=1024)",-42.861929,16,0,3.5927039,2.515952,block-comparison.csv
+GPU,,,,,Small dense,A6000,3072,GG,Tetrahedron,One Strassen level,"Sweep (q=3, k=1024)",-69.269873,16,0,5.2679679,3.103744,block-comparison.csv
+GPU,,,,,Dense,A6000,3072,GG,Tetrahedron,One-level Strassen,Two-method,-71.53515,16,0,5.216256,3.057152,paired-products.csv
+GPU,,,,,Small dense,A6000,3072,GG,Tetrahedron,cuBLAS,"Sweep (q=3, k=1024)",-109.589499,16,0,5.2679679,2.515952,block-comparison.csv
+GPU,,,,,Small blocks,A6000,3072,TG,Signed (20 products),21 paths,"Sweep (q=3, k=1024)",-1.57369,16,0,2.8892161,2.8390399,block-comparison.csv
+GPU,,,,,Small blocks,A6000,3072,TG,Signed (20 products),One Strassen level,"Sweep (q=3, k=1024)",6.548706,16,16,2.8892161,3.083776,block-comparison.csv
+GPU,,,,,Small blocks,A6000,3072,TG,Signed (20 products),cuBLAS,"Sweep (q=3, k=1024)",-15.220005,16,0,2.8892161,2.500608,block-comparison.csv
+GPU,,,,,Small blocks,A6000,3072,TU,Equilateral (13 products),14 paths,"Triangle trial (q=3, k=1024)",-1.4694588,16,1,1.94252801,1.93535995,triangle-a6000.json
+GPU,,,,,Small blocks,A6000,3072,TU,Equilateral (13 products),Signed (13 products),"Triangle trial (q=3, k=1024)",-4.79999992,16,0,1.94252801,1.87545604,triangle-a6000.json
+GPU,,,,,Small blocks,A6000,3072,TU,Equilateral (13 products),cuBLAS,"Triangle trial (q=3, k=1024)",19.25749394,16,16,1.94252801,2.43860805,triangle-a6000.json
+GPU,,,,,Small blocks,A6000,3072,TU,Signed (13 products),14 paths,"Fresh inputs (q=3, k=1024)",3.4637849,24,22,1.89542401,1.93740803,thirteen-a6000.json
+GPU,,,,,Small blocks,A6000,3072,TU,Signed (13 products),14 paths,"Sweep (q=3, k=1024)",3.407327,16,16,1.892864,1.945088,block-comparison.csv
+GPU,,,,,Small blocks,A6000,3072,TU,Signed (13 products),14 paths,"Triangle trial (q=3, k=1024)",3.41411546,16,15,1.87545604,1.93535995,triangle-a6000.json
+GPU,,,,,Small blocks,A6000,3072,TU,Signed (13 products),One Strassen level,"Fresh inputs (q=3, k=1024)",38.5382123,24,24,1.89542401,3.08019209,thirteen-a6000.json
+GPU,,,,,Small blocks,A6000,3072,TU,Signed (13 products),One Strassen level,"Sweep (q=3, k=1024)",38.56079,16,16,1.892864,3.06224,block-comparison.csv
+GPU,,,,,Small blocks,A6000,3072,TU,Signed (13 products),cuBLAS,"Fresh inputs (q=3, k=1024)",22.452261,24,24,1.89542401,2.45503998,thirteen-a6000.json
+GPU,,,,,Small blocks,A6000,3072,TU,Signed (13 products),cuBLAS,"Sweep (q=3, k=1024)",22.605472,16,16,1.892864,2.4212481,block-comparison.csv
+GPU,,,,,Small blocks,A6000,3072,TU,Signed (13 products),cuBLAS,"Triangle trial (q=3, k=1024)",22.86651325,16,16,1.87545604,2.43860805,triangle-a6000.json
+GPU,,,,,Small dense,M5,3072,GG,BILR,MPS,"Sweep (q=3, k=1024)",-12.255416,16,1,31.0623958,27.456375,block-comparison.csv
+GPU,,,,,Small dense,M5,3072,GG,BILR,One Strassen level,"Sweep (q=3, k=1024)",-7.686807,16,2,31.0623958,29.4117917,block-comparison.csv
+GPU,,,,,Dense,M5,3072,GG,BILR,One-level Strassen,Two-method,-10.593675,16,1,22.856875,21.270521,paired-products.csv
+GPU,,,,,Small dense,M5,3072,GG,Tetrahedron,MPS,"Sweep (q=3, k=1024)",-50.791937,16,0,40.0185208,27.456375,block-comparison.csv
+GPU,,,,,Small dense,M5,3072,GG,Tetrahedron,One Strassen level,"Sweep (q=3, k=1024)",-40.211486,16,0,40.0185208,29.4117917,block-comparison.csv
+GPU,,,,,Dense,M5,3072,GG,Tetrahedron,One-level Strassen,Two-method,-54.006531,16,0,34.094792,21.798979,paired-products.csv
+GPU,,,,,M5 archive,M5,3072,GG,nine,fixed3,nine · rounded ratio,-4058.8,24,0,1676.39,39.9625,../nine-trials/summary.csv
+GPU,,,,,M5 archive,M5,3072,GG,nine,mps,nine · rounded ratio,-4190.27,24,0,1676.39,38.808688,../nine-trials/summary.csv
+GPU,,,,,M5 archive,M5,3072,GG,nine,six,nine · rounded ratio,-901.99,24,0,1676.39,166.049896,../nine-trials/summary.csv
+GPU,,,,,Small blocks,M5,3072,TG,Signed (20 products),21 paths,"Sweep (q=3, k=1024)",4.484415,16,12,22.374125,23.4168333,block-comparison.csv
+GPU,,,,,Small blocks,M5,3072,TG,Signed (20 products),MPS,"Sweep (q=3, k=1024)",5.553048,16,16,22.374125,24.2645,block-comparison.csv
+GPU,,,,,Small blocks,M5,3072,TG,Signed (20 products),One Strassen level,"Sweep (q=3, k=1024)",12.989613,16,16,22.374125,26.0285833,block-comparison.csv
+GPU,,,,,Small blocks,M5,3072,TU,Equilateral (13 products),14 paths,"Triangle trial (q=3, k=1024)",-0.04633509,16,8,14.44002084,14.53291666,triangle-m5.json
+GPU,,,,,Small blocks,M5,3072,TU,Equilateral (13 products),MPS,"Triangle trial (q=3, k=1024)",34.56374192,16,16,14.44002084,22.38866666,triangle-m5.json
+GPU,,,,,Small blocks,M5,3072,TU,Equilateral (13 products),Signed (13 products),"Triangle trial (q=3, k=1024)",-4.22365609,16,2,14.44002084,14.07620833,triangle-m5.json
+GPU,,,,,Small blocks,M5,3072,TU,Signed (13 products),14 paths,"Fresh inputs (q=3, k=1024)",1.98696523,24,17,14.43087499,14.394625,thirteen-m5.json
+GPU,,,,,Small blocks,M5,3072,TU,Signed (13 products),14 paths,"Sweep (q=3, k=1024)",2.606591,16,12,14.2564375,14.8461667,block-comparison.csv
+GPU,,,,,Small blocks,M5,3072,TU,Signed (13 products),14 paths,"Triangle trial (q=3, k=1024)",3.36273481,16,13,14.07620833,14.53291666,triangle-m5.json
+GPU,,,,,Small blocks,M5,3072,TU,Signed (13 products),MPS,"Fresh inputs (q=3, k=1024)",35.5572548,24,24,14.43087499,22.76277082,thirteen-m5.json
+GPU,,,,,Small blocks,M5,3072,TU,Signed (13 products),MPS,"Sweep (q=3, k=1024)",36.686039,16,16,14.2564375,23.2487917,block-comparison.csv
+GPU,,,,,Small blocks,M5,3072,TU,Signed (13 products),MPS,"Triangle trial (q=3, k=1024)",36.90134085,16,16,14.07620833,22.38866666,triangle-m5.json
+GPU,,,,,Small blocks,M5,3072,TU,Signed (13 products),One Strassen level,"Fresh inputs (q=3, k=1024)",41.74814336,24,24,14.43087499,24.42922916,thirteen-m5.json
+GPU,,,,,Small blocks,M5,3072,TU,Signed (13 products),One Strassen level,"Sweep (q=3, k=1024)",40.88864,16,16,14.2564375,24.747875,block-comparison.csv
+GPU,1,4096,12.45574411,,Matched runs,A6000,4096,GG,Shared signed 1,Direct,Control · one signed level,-11.505907,16,0,6.472192,5.824,bridge/cuda/matched/summary.csv
+GPU,,,,,Small blocks,A6000,4096,TG,Signed (36 products),40 paths,"Sweep (q=4, k=1024)",3.042127,16,16,5.3427041,5.5045121,block-comparison.csv
+GPU,,,,,Small blocks,A6000,4096,TG,Signed (36 products),One Strassen level,"Sweep (q=4, k=1024)",24.150968,16,16,5.3427041,7.0379519,block-comparison.csv
+GPU,,,,,Small blocks,A6000,4096,TG,Signed (36 products),cuBLAS,"Sweep (q=4, k=1024)",10.108946,16,16,5.3427041,5.935616,block-comparison.csv
+GPU,,,,,Small blocks,A6000,4096,TT,Signed (24 products),26 paths,"Two bands (q=4, k=1024)",0.59797607,16,14,3.57892799,3.59628797,band-a6000.json
+GPU,,,,,Small blocks,A6000,4096,TT,Signed (24 products),One Strassen level,"Two bands (q=4, k=1024)",48.60392741,16,16,3.57892799,6.97548795,band-a6000.json
+GPU,,,,,Small blocks,A6000,4096,TT,Signed (24 products),cuBLAS,"Two bands (q=4, k=1024)",38.90014445,16,16,3.57892799,5.83934402,band-a6000.json
+GPU,,,,,Small blocks,A6000,4096,TU,Signed (24 products),25 paths,"Sweep (q=4, k=1024)",1.486539,16,16,3.492864,3.537424,block-comparison.csv
+GPU,,,,,Small blocks,A6000,4096,TU,Signed (24 products),One Strassen level,"Sweep (q=4, k=1024)",50.043659,16,16,3.492864,6.9975042,block-comparison.csv
+GPU,,,,,Small blocks,A6000,4096,TU,Signed (24 products),cuBLAS,"Sweep (q=4, k=1024)",40.526285,16,16,3.492864,5.8869441,block-comparison.csv
+GPU,1,4096,12.45574411,,Matched runs,M5,4096,GG,Shared signed 1,Direct,Control · one signed level,4.427746,16,16,39.041542,40.478917,bridge/metal/summary.csv
+GPU,,,0.0,,M5 archive,M5,4096,GG,both,early,fragment · fragments,-1.566417,18,8,78.775833,73.957688,../fragment-trials/summary.csv
+GPU,,,24.379685,,M5 archive,M5,4096,GG,both,fixed3,fragment · fragments,-15.861496,18,0,78.775833,63.390354,../fragment-trials/summary.csv
+GPU,,,16.246474,,M5 archive,M5,4096,GG,both,gs22142,fragment · fragments,-18.370123,18,0,78.775833,64.888125,../fragment-trials/summary.csv
+GPU,,,0.0,,M5 archive,M5,4096,GG,both,late,fragment · fragments,0.653065,18,9,78.775833,77.193333,../fragment-trials/summary.csv
+GPU,,,17.562568,,M5 archive,M5,4096,GG,both,ss22142,fragment · fragments,-17.981195,18,0,78.775833,63.513833,../fragment-trials/summary.csv
+GPU,,,,,M5 archive,M5,4096,GG,cycle,fixed3,cycle GPU,-608.921814,12,0,493.720687,69.534562,../cycle-gpu/summary.csv
+GPU,,,,,M5 archive,M5,4096,GG,cycle,mps,cycle GPU,-553.337169,12,0,493.720687,73.547167,../cycle-gpu/summary.csv
+GPU,,,23.657643,,M5 archive,M5,4096,GG,cycle,standard,cycle GPU,17.563187,12,12,493.720687,613.922062,../cycle-gpu/summary.csv
+GPU,,,24.379685,,M5 archive,M5,4096,GG,early,fixed3,fragment · fragments,-14.379717,18,2,73.957688,63.390354,../fragment-trials/summary.csv
+GPU,,,16.246474,,M5 archive,M5,4096,GG,early,gs22142,fragment · fragments,-14.711661,18,0,73.957688,64.888125,../fragment-trials/summary.csv
+GPU,,,0.0,,M5 archive,M5,4096,GG,early,late,fragment · fragments,2.330494,18,12,73.957688,77.193333,../fragment-trials/summary.csv
+GPU,,,17.562568,,M5 archive,M5,4096,GG,early,ss22142,fragment · fragments,-16.134266,18,0,73.957688,63.513833,../fragment-trials/summary.csv
+GPU,,,-14.023309,,M5 archive,M5,4096,GG,fixed2,fixed3,cycle,-2.728428,18,5,68.659292,68.571625,../cycle-trials/summary.csv
+GPU,,,-14.023309,,M5 archive,M5,4096,GG,fixed2,fixed3,register,-6.244501,24,4,77.987,73.309375,../register-trials/summary.csv
+GPU,,,1.610209,,M5 archive,M5,4096,GG,g3,fixed3,register,1.505668,24,14,73.246958,73.309375,../register-trials/summary.csv
+GPU,,,-7.259561,,M5 archive,M5,4096,GG,g3,ss22142,register,0.43953,24,14,73.246958,74.268604,../register-trials/summary.csv
+GPU,,,20.815216,,M5 archive,M5,4096,GG,gs22142,fixed2,register,6.48521,24,20,74.506708,77.987,../register-trials/summary.csv
+GPU,,,9.710889,,M5 archive,M5,4096,GG,gs22142,fixed3,fragment · fragments,3.318243,18,12,64.888125,63.390354,../fragment-trials/summary.csv
+GPU,,,9.710889,,M5 archive,M5,4096,GG,gs22142,fixed3,register,1.664108,24,16,74.506708,73.309375,../register-trials/summary.csv
+GPU,,,8.233252,,M5 archive,M5,4096,GG,gs22142,g3,register,0.87272,24,14,74.506708,73.246958,../register-trials/summary.csv
+GPU,,,39.276721,,M5 archive,M5,4096,GG,gs22142,mps,register,9.056876,24,21,74.506708,82.436125,../register-trials/summary.csv
+GPU,,,-0.636475,,M5 archive,M5,4096,GG,gs22142,pair8,register,23.936161,24,24,74.506708,95.842771,../register-trials/summary.csv
+GPU,,,-2.703945,,M5 archive,M5,4096,GG,gs22142,s4,register,21.420144,24,24,74.506708,94.127875,../register-trials/summary.csv
+GPU,,,1.57139,,M5 archive,M5,4096,GG,gs22142,ss22142,fragment · fragments,1.218071,18,10,64.888125,63.513833,../fragment-trials/summary.csv
+GPU,,,1.57139,,M5 archive,M5,4096,GG,gs22142,ss22142,register,1.592461,24,15,74.506708,74.268604,../register-trials/summary.csv
+GPU,,,24.379685,,M5 archive,M5,4096,GG,late,fixed3,fragment · fragments,-15.397658,18,0,77.193333,63.390354,../fragment-trials/summary.csv
+GPU,,,16.246474,,M5 archive,M5,4096,GG,late,gs22142,fragment · fragments,-16.684393,18,0,77.193333,64.888125,../fragment-trials/summary.csv
+GPU,,,17.562568,,M5 archive,M5,4096,GG,late,ss22142,fragment · fragments,-16.134077,18,0,77.193333,63.513833,../fragment-trials/summary.csv
+GPU,,,-12.183354,,M5 archive,M5,4096,GG,pair4,fixed3,cycle,-27.351854,18,0,89.789125,68.571625,../cycle-trials/summary.csv
+GPU,,,10.281921,,M5 archive,M5,4096,GG,pair8,fixed3,cycle,-22.820408,18,0,82.511687,68.571625,../cycle-trials/summary.csv
+GPU,,,10.281921,,M5 archive,M5,4096,GG,pair8,fixed3,register,-29.614826,24,0,95.842771,73.309375,../register-trials/summary.csv
+GPU,,,39.660765,,M5 archive,M5,4096,GG,pair8,mps,cycle,-19.975434,18,3,82.511687,72.938437,../cycle-trials/summary.csv
+GPU,,,-2.054395,,M5 archive,M5,4096,GG,pair8,s4,cycle,-1.588012,18,7,82.511687,83.716417,../cycle-trials/summary.csv
+GPU,,,12.087981,,M5 archive,M5,4096,GG,s4,fixed3,cycle,-21.842084,18,0,83.716417,68.571625,../cycle-trials/summary.csv
+GPU,,,12.087981,,M5 archive,M5,4096,GG,s4,fixed3,register,-25.982079,24,0,94.127875,73.309375,../register-trials/summary.csv
+GPU,,,8.269444,,M5 archive,M5,4096,GG,ss22142,fixed3,fragment · fragments,2.625912,18,11,63.513833,63.390354,../fragment-trials/summary.csv
+GPU,,,8.269444,,M5 archive,M5,4096,GG,ss22142,fixed3,register,0.079118,24,13,74.268604,73.309375,../register-trials/summary.csv
+GPU,,,-4.34359,,M5 archive,M5,4096,GG,ss22142,s4,register,20.485406,24,24,74.268604,94.127875,../register-trials/summary.csv
+GPU,,,,,Small blocks,M5,4096,TG,Signed (36 products),40 paths,"Sweep (q=4, k=1024)",6.40369,16,12,59.699375,60.1131041,block-comparison.csv
+GPU,,,,,Small blocks,M5,4096,TG,Signed (36 products),MPS,"Sweep (q=4, k=1024)",31.722254,16,16,59.699375,87.4312917,block-comparison.csv
+GPU,,,,,Small blocks,M5,4096,TG,Signed (36 products),One Strassen level,"Sweep (q=4, k=1024)",30.313313,16,16,59.699375,81.1242917,block-comparison.csv
+GPU,,,,,Small blocks,M5,4096,TT,Signed (24 products),26 paths,"Two bands (q=4, k=1024)",3.49144228,16,12,38.60595833,40.47197915,band-m5.json
+GPU,,,,,Small blocks,M5,4096,TT,Signed (24 products),MPS,"Two bands (q=4, k=1024)",54.41823864,16,16,38.60595833,82.58418752,band-m5.json
+GPU,,,,,Small blocks,M5,4096,TT,Signed (24 products),One Strassen level,"Two bands (q=4, k=1024)",53.27587403,16,16,38.60595833,81.30929167,band-m5.json
+GPU,,,,,Small blocks,M5,4096,TU,Signed (24 products),25 paths,"Sweep (q=4, k=1024)",4.203137,16,12,38.5405625,40.8866875,block-comparison.csv
+GPU,,,,,Small blocks,M5,4096,TU,Signed (24 products),MPS,"Sweep (q=4, k=1024)",55.320331,16,16,38.5405625,84.0203125,block-comparison.csv
+GPU,,,,,Small blocks,M5,4096,TU,Signed (24 products),One Strassen level,"Sweep (q=4, k=1024)",55.603508,16,16,38.5405625,85.316625,block-comparison.csv
+GPU,,,24.68165252,,Dense,A6000,5120,GG,Overlapped D2,HS2,Locality,-5.34421321,16,0,15.45164824,14.69535971,locality/summary.csv
+GPU,,,24.68165252,,Dense,A6000,5120,GG,Overlapped D2,HS2 Lt,Locality,4.6232601,16,16,15.44704008,16.21759987,locality/summary.csv
+GPU,,,0.0,,Dense,A6000,5120,GG,Overlapped D2,Original D2,Locality,15.21335875,16,16,15.42963219,18.19689655,locality/summary.csv
+GPU,,,,,Small blocks,A6000,6144,TT,Signed (41 products),44 paths,"Two bands (q=6, k=1024)",0.83907478,16,10,6.21875191,6.23616004,band-a6000.json
+GPU,,,,,Small blocks,A6000,6144,TT,Signed (41 products),One Strassen level,"Two bands (q=6, k=1024)",70.74722083,16,16,6.21875191,21.22035217,band-a6000.json
+GPU,,,,,Small blocks,A6000,6144,TT,Signed (41 products),cuBLAS,"Two bands (q=6, k=1024)",66.94209773,16,16,6.21875191,18.84876823,band-a6000.json
+GPU,,,0.0,,M5 archive,M5,6144,GG,both,early,fragment · fragments,0.235038,18,10,193.481917,194.052125,../fragment-trials/summary.csv
+GPU,,,24.77962,,M5 archive,M5,6144,GG,both,fixed3,fragment · fragments,-4.16949,18,2,193.481917,186.837625,../fragment-trials/summary.csv
+GPU,,,16.459216,,M5 archive,M5,6144,GG,both,gs22142,fragment · fragments,-7.809921,18,1,193.481917,181.708792,../fragment-trials/summary.csv
+GPU,,,0.0,,M5 archive,M5,6144,GG,both,late,fragment · fragments,3.964163,18,14,193.481917,199.459813,../fragment-trials/summary.csv
+GPU,,,17.90205,,M5 archive,M5,6144,GG,both,ss22142,fragment · fragments,-4.41302,18,2,193.481917,184.107,../fragment-trials/summary.csv
+GPU,,,24.77962,,M5 archive,M5,6144,GG,early,fixed3,fragment · fragments,-3.682837,18,1,194.052125,186.837625,../fragment-trials/summary.csv
+GPU,,,16.459216,,M5 archive,M5,6144,GG,early,gs22142,fragment · fragments,-6.342418,18,2,194.052125,181.708792,../fragment-trials/summary.csv
+GPU,,,0.0,,M5 archive,M5,6144,GG,early,late,fragment · fragments,3.829431,18,15,194.052125,199.459813,../fragment-trials/summary.csv
+GPU,,,17.90205,,M5 archive,M5,6144,GG,early,ss22142,fragment · fragments,-5.067195,18,2,194.052125,184.107,../fragment-trials/summary.csv
+GPU,,,-14.110557,,M5 archive,M5,6144,GG,fixed2,fixed3,cycle,-8.739147,18,2,240.226375,217.860562,../cycle-trials/summary.csv
+GPU,,,-14.110557,,M5 archive,M5,6144,GG,fixed2,fixed3,register,-9.302227,24,3,263.460938,241.60875,../register-trials/summary.csv
+GPU,,,1.753383,,M5 archive,M5,6144,GG,g3,fixed3,register,1.317909,24,21,237.45075,241.60875,../register-trials/summary.csv
+GPU,,,-7.229528,,M5 archive,M5,6144,GG,g3,ss22142,register,-1.007267,24,8,237.45075,235.933209,../register-trials/summary.csv
+GPU,,,21.093797,,M5 archive,M5,6144,GG,gs22142,fixed2,register,12.197917,24,23,231.630834,263.460938,../register-trials/summary.csv
+GPU,,,9.959692,,M5 archive,M5,6144,GG,gs22142,fixed3,fragment · fragments,3.151114,18,14,181.708792,186.837625,../fragment-trials/summary.csv
+GPU,,,9.959692,,M5 archive,M5,6144,GG,gs22142,fixed3,register,4.375515,24,22,231.630834,241.60875,../register-trials/summary.csv
+GPU,,,8.352765,,M5 archive,M5,6144,GG,gs22142,g3,register,3.161002,24,20,231.630834,237.45075,../register-trials/summary.csv
+GPU,,,39.522717,,M5 archive,M5,6144,GG,gs22142,mps,register,28.669542,24,24,231.630834,326.275521,../register-trials/summary.csv
+GPU,,,-0.452282,,M5 archive,M5,6144,GG,gs22142,pair8,register,18.607281,24,23,231.630834,284.065542,../register-trials/summary.csv
+GPU,,,-2.580783,,M5 archive,M5,6144,GG,gs22142,s4,register,19.116484,24,24,231.630834,288.577854,../register-trials/summary.csv
+GPU,,,1.727102,,M5 archive,M5,6144,GG,gs22142,ss22142,fragment · fragments,1.48487,18,12,181.708792,184.107,../fragment-trials/summary.csv
+GPU,,,1.727102,,M5 archive,M5,6144,GG,gs22142,ss22142,register,2.070809,24,16,231.630834,235.933209,../register-trials/summary.csv
+GPU,,,24.77962,,M5 archive,M5,6144,GG,late,fixed3,fragment · fragments,-7.287251,18,1,199.459813,186.837625,../fragment-trials/summary.csv
+GPU,,,16.459216,,M5 archive,M5,6144,GG,late,gs22142,fragment · fragments,-11.323226,18,1,199.459813,181.708792,../fragment-trials/summary.csv
+GPU,,,17.90205,,M5 archive,M5,6144,GG,late,ss22142,fragment · fragments,-7.547025,18,1,199.459813,184.107,../fragment-trials/summary.csv
+GPU,,,-12.203817,,M5 archive,M5,6144,GG,pair4,fixed3,cycle,-23.358222,18,1,271.166125,217.860562,../cycle-trials/summary.csv
+GPU,,,10.365094,,M5 archive,M5,6144,GG,pair8,fixed3,cycle,-19.01684,18,1,268.475333,217.860562,../cycle-trials/summary.csv
+GPU,,,10.365094,,M5 archive,M5,6144,GG,pair8,fixed3,register,-17.107071,24,1,284.065542,241.60875,../register-trials/summary.csv
+GPU,,,39.795013,,M5 archive,M5,6144,GG,pair8,mps,cycle,12.266938,18,16,268.475333,313.483604,../cycle-trials/summary.csv
+GPU,,,-2.118918,,M5 archive,M5,6144,GG,pair8,s4,cycle,0.198253,18,9,268.475333,282.14375,../cycle-trials/summary.csv
+GPU,,,12.224975,,M5 archive,M5,6144,GG,s4,fixed3,cycle,-26.523615,18,0,282.14375,217.860562,../cycle-trials/summary.csv
+GPU,,,12.224975,,M5 archive,M5,6144,GG,s4,fixed3,register,-18.9498,24,0,288.577854,241.60875,../register-trials/summary.csv
+GPU,,,8.377274,,M5 archive,M5,6144,GG,ss22142,fixed3,fragment · fragments,0.871707,18,10,184.107,186.837625,../fragment-trials/summary.csv
+GPU,,,8.377274,,M5 archive,M5,6144,GG,ss22142,fixed3,register,2.672285,24,20,235.933209,241.60875,../register-trials/summary.csv
+GPU,,,-4.383595,,M5 archive,M5,6144,GG,ss22142,s4,register,18.583283,24,24,235.933209,288.577854,../register-trials/summary.csv
+GPU,,,,,Small blocks,M5,6144,TT,Signed (41 products),44 paths,"Two bands (q=6, k=1024)",2.90767374,16,15,59.18210417,60.15452085,band-m5.json
+GPU,,,,,Small blocks,M5,6144,TT,Signed (41 products),MPS,"Two bands (q=6, k=1024)",77.51743403,16,16,59.18210417,259.15856251,band-m5.json
+GPU,,,,,Small blocks,M5,6144,TT,Signed (41 products),One Strassen level,"Two bands (q=6, k=1024)",74.95903134,16,16,59.18210417,235.19629167,band-m5.json
+GPU,1,8192,27.49864862,,Carrier sweep,A6000,8192,GG,First-digit bands · weighted t=32,Fused signed 10,§16 · m=5 · leaf 4,-77.59934258,8,0,1189.25518799,669.7159729,bridge/grid/pairedfusion-8192.json
+GPU,1,8192,27.49864862,,Carrier sweep,A6000,8192,GG,First-digit bands · weighted t=32,Original signed 10,§16 · m=5 · leaf 4,-1.30225147,8,0,1186.36956787,1170.66955566,bridge/grid/higher-8192.json
+GPU,1,8192,12.47787341,,Matched runs,A6000,8192,GG,Shared signed 1,Direct,Control · one signed level,-13.068078,16,0,50.933762,45.022207,bridge/cuda/matched/summary.csv
+GPU,16,512,12.14268263,,Matched runs,A6000,8192,SS,Independent signed 1,Direct paths,Control · one signed level,-90.080353,16,0,1.701872,0.89344,bridge/cuda/matched/summary.csv
+GPU,,,0.0,1,Scalar CSR,A6000,8192,SS,"Reuse, build excluded",Fresh CuPy,Mask 81411,95.25422483,12,12,0.032768,0.68960002,sparse/csr-reuse.json
+Wall,,,0.0,1,Scalar CSR,A6000,8192,SS,"Reuse, build excluded",Fresh CuPy,Mask 81411,92.089742,12,12,0.05700497,0.71583001,sparse/csr-reuse.json
+GPU,,,0.0,1,Scalar CSR,A6000,8192,SS,"Reuse, build excluded",Fresh CuPy,Mask 81413,95.25903543,12,12,0.032752,0.69529602,sparse/csr-reuse.json
+Wall,,,0.0,1,Scalar CSR,A6000,8192,SS,"Reuse, build excluded",Fresh CuPy,Mask 81413,92.12037219,12,12,0.05615002,0.72543998,sparse/csr-reuse.json
+Wall,,,0.0,1,Scalar CSR,A6000,8192,SS,"Reuse, build included",Fresh CuPy,Mask 81411,-1737.22125087,6,0,15.33195446,0.83432504,sparse/csr-series.json
+Wall,,,0.0,12,Scalar CSR,A6000,8192,SS,"Reuse, build included",Fresh CuPy,Mask 81411,-137.00341917,6,0,15.30225447,6.40388898,sparse/csr-series.json
+Wall,,,0.0,32,Scalar CSR,A6000,8192,SS,"Reuse, build included",Fresh CuPy,Mask 81411,23.40416848,6,6,16.67937398,20.25449404,sparse/csr-series.json
+Wall,,,0.0,64,Scalar CSR,A6000,8192,SS,"Reuse, build included",Fresh CuPy,Mask 81411,55.87504272,6,6,18.131149,40.82144756,sparse/csr-series.json
+Wall,,,0.0,256,Scalar CSR,A6000,8192,SS,"Reuse, build included",Fresh CuPy,Mask 81411,82.98082015,6,6,29.25771906,170.43622548,sparse/csr-series.json
+Wall,,,0.0,1,Scalar CSR,A6000,8192,SS,"Reuse, build included",Fresh CuPy,Mask 81413,-1675.25400414,6,0,14.70629399,0.89836493,sparse/csr-series.json
+Wall,,,0.0,12,Scalar CSR,A6000,8192,SS,"Reuse, build included",Fresh CuPy,Mask 81413,-136.63238579,6,0,14.80287401,6.30430499,sparse/csr-series.json
+Wall,,,0.0,32,Scalar CSR,A6000,8192,SS,"Reuse, build included",Fresh CuPy,Mask 81413,24.68720293,6,6,16.2096995,20.39470401,sparse/csr-series.json
+Wall,,,0.0,64,Scalar CSR,A6000,8192,SS,"Reuse, build included",Fresh CuPy,Mask 81413,56.23578377,6,6,18.02183897,40.19944696,sparse/csr-series.json
+Wall,,,0.0,256,Scalar CSR,A6000,8192,SS,"Reuse, build included",Fresh CuPy,Mask 81413,81.40176814,6,6,30.217183,162.332476,sparse/csr-series.json
+GPU,16,512,12.29538236,,Matched runs,A6000,8192,SS,Shared signed 1,Direct paths,Control · one signed level,-52.945586,16,0,1.362432,0.891392,bridge/cuda/matched/summary.csv
+GPU,16,512,0.17380423,,Matched runs,A6000,8192,SS,Shared signed 1,Independent signed 1,Control · one signed level,19.690125,16,16,1.362944,1.69728,bridge/cuda/matched/summary.csv
+GPU,16,512,12.295382,,Block sparse,A6000,8192,SS,Signed 1,Direct paths,Depth study,-52.0751,16,0,1.3747,0.9047,sparse/variants-grid.json
+GPU,16,512,12.29538236,,Block sparse,A6000,8192,SS,Signed 1,Direct paths,Original,-53.344872,16,0,1.362944,0.888832,sparse/summary.csv
+GPU,16,512,22.866785,,Block sparse,A6000,8192,SS,Signed 2,Direct paths,Depth study,-124.1608,16,0,2.0193,0.8996,sparse/variants-grid.json
+GPU,1,8192,12.47787341,,Matched runs,M5,8192,GG,Shared signed 1,Direct,Control · one signed level,19.500875,16,16,354.76975,462.562167,bridge/metal/summary.csv
+GPU,,,18.234749,,M5 archive,M5,8192,GG,ahead,fixed3,seven · cyclic,2.131557,24,17,439.529333,448.514563,../seven-trials/summary.csv
+GPU,,,9.064516,,M5 archive,M5,8192,GG,ahead,gs22142,seven · cyclic,-2.291808,24,8,439.529333,430.504333,../seven-trials/summary.csv
+GPU,,,0.0,,M5 archive,M5,8192,GG,ahead,seven,seven · cyclic,1.398684,24,16,439.529333,452.907084,../seven-trials/summary.csv
+GPU,,,10.706123,,M5 archive,M5,8192,GG,ahead,ss22142,seven · cyclic,-2.312526,24,9,439.529333,433.605458,../seven-trials/summary.csv
+GPU,,,0.0,,M5 archive,M5,8192,GG,both,early,fragment · fragments,-0.686263,18,7,409.62175,407.016896,../fragment-trials/summary.csv
+GPU,,,24.979966,,M5 archive,M5,8192,GG,both,fixed3,fragment · fragments,4.113152,18,15,409.62175,429.173292,../fragment-trials/summary.csv
+GPU,,,16.56623,,M5 archive,M5,8192,GG,both,gs22142,fragment · fragments,-4.264793,18,4,409.62175,393.866312,../fragment-trials/summary.csv
+GPU,,,0.0,,M5 archive,M5,8192,GG,both,late,fragment · fragments,2.975665,18,14,409.62175,425.115792,../fragment-trials/summary.csv
+GPU,,,18.072413,,M5 archive,M5,8192,GG,both,ss22142,fragment · fragments,-0.147366,18,9,409.62175,412.377208,../fragment-trials/summary.csv
+GPU,,,0.0,,M5 archive,M5,8192,GG,c2,cyclic,basis · gaussian,2.090357,24,15,407.538313,413.641187,../basis-trials/summary.csv
+GPU,,,16.56623,,M5 archive,M5,8192,GG,c2,rg2,basis · gaussian,1.250942,24,13,407.538313,411.786813,../basis-trials/summary.csv
+GPU,,,18.072413,,M5 archive,M5,8192,GG,c2,rs,basis · gaussian,2.744196,24,20,407.538313,422.041542,../basis-trials/summary.csv
+GPU,,,18.072413,,M5 archive,M5,8192,GG,c2,rs2,basis · gaussian,2.926831,24,20,407.538313,420.547063,../basis-trials/summary.csv
+GPU,,,16.743053,,M5 archive,M5,8192,GG,c2,rsb,basis · gaussian,3.652114,24,22,407.538313,424.435646,../basis-trials/summary.csv
+GPU,,,1.480907,,M5 archive,M5,8192,GG,cb,c2,basis · gaussian,-2.135769,24,7,413.236167,407.538313,../basis-trials/summary.csv
+GPU,,,-0.190493,,M5 archive,M5,8192,GG,cb,cf,basis · gaussian,-1.016833,24,9,413.236167,410.412688,../basis-trials/summary.csv
+GPU,,,1.480907,,M5 archive,M5,8192,GG,cb,cyclic,basis · gaussian,0.522138,24,13,413.236167,413.641187,../basis-trials/summary.csv
+GPU,,,17.801807,,M5 archive,M5,8192,GG,cb,rg2,basis · gaussian,0.313612,24,12,413.236167,411.786813,../basis-trials/summary.csv
+GPU,,,19.285684,,M5 archive,M5,8192,GG,cb,rs,basis · gaussian,1.935178,24,15,413.236167,422.041542,../basis-trials/summary.csv
+GPU,,,19.285684,,M5 archive,M5,8192,GG,cb,rs2,basis · gaussian,2.029226,24,18,413.236167,420.547063,../basis-trials/summary.csv
+GPU,,,17.976011,,M5 archive,M5,8192,GG,cb,rsb,basis · gaussian,1.476743,24,19,413.236167,424.435646,../basis-trials/summary.csv
+GPU,,,1.668222,,M5 archive,M5,8192,GG,cf,c2,basis · gaussian,-1.376696,24,8,410.412688,407.538313,../basis-trials/summary.csv
+GPU,,,1.668222,,M5 archive,M5,8192,GG,cf,cyclic,basis · gaussian,0.145318,24,12,410.412688,413.641187,../basis-trials/summary.csv
+GPU,,,17.958091,,M5 archive,M5,8192,GG,cf,rg2,basis · gaussian,0.066076,24,13,410.412688,411.786813,../basis-trials/summary.csv
+GPU,,,19.439147,,M5 archive,M5,8192,GG,cf,rs,basis · gaussian,1.920714,24,17,410.412688,422.041542,../basis-trials/summary.csv
+GPU,,,19.439147,,M5 archive,M5,8192,GG,cf,rs2,basis · gaussian,2.663411,24,15,410.412688,420.547063,../basis-trials/summary.csv
+GPU,,,18.131964,,M5 archive,M5,8192,GG,cf,rsb,basis · gaussian,3.30654,24,19,410.412688,424.435646,../basis-trials/summary.csv
+GPU,,,10.706123,,M5 archive,M5,8192,GG,contiguous,ss22142,plane · layout,-7.27736,12,0,458.313125,436.129021,../plane-trials/summary.csv
+GPU,,,,,M5 archive,M5,8192,GG,cycle,fixed3,cycle GPU,-503.400892,12,0,2992.202187,497.281458,../cycle-gpu/summary.csv
+GPU,,,,,M5 archive,M5,8192,GG,cycle,mps,cycle GPU,-276.262913,12,0,2992.202187,816.124583,../cycle-gpu/summary.csv
+GPU,,,24.866444,,M5 archive,M5,8192,GG,cycle,standard,cycle,27.779163,12,12,3106.138958,4369.012479,../cycle-trials/summary.csv
+GPU,,,24.866444,,M5 archive,M5,8192,GG,cycle,standard,cycle GPU,27.94573,12,12,2992.202187,4163.119458,../cycle-gpu/summary.csv
+GPU,,,0.0,,M5 archive,M5,8192,GG,cycle_hw,cycle,cycle,42.823798,12,12,1718.813021,3106.138958,../cycle-trials/summary.csv
+GPU,,,24.866444,,M5 archive,M5,8192,GG,cycle_hw,standard_hw,cycle,19.34134,12,12,1718.813021,2175.727021,../cycle-trials/summary.csv
+GPU,,,16.56623,,M5 archive,M5,8192,GG,cyclic,rg2,basis · gaussian,-0.585006,24,10,413.641187,411.786813,../basis-trials/summary.csv
+GPU,,,18.072413,,M5 archive,M5,8192,GG,cyclic,rs,basis · gaussian,0.986276,24,15,413.641187,422.041542,../basis-trials/summary.csv
+GPU,,,18.072413,,M5 archive,M5,8192,GG,cyclic,rs2,basis · gaussian,1.378162,24,15,413.641187,420.547063,../basis-trials/summary.csv
+GPU,,,16.743053,,M5 archive,M5,8192,GG,cyclic,rsb,basis · gaussian,2.725026,24,19,413.641187,424.435646,../basis-trials/summary.csv
+GPU,,,18.234749,,M5 archive,M5,8192,GG,delayed,fixed3,seven · cyclic,2.433842,24,16,442.076,448.514563,../seven-trials/summary.csv
+GPU,,,9.064516,,M5 archive,M5,8192,GG,delayed,gs22142,seven · cyclic,-2.233883,24,5,442.076,430.504333,../seven-trials/summary.csv
+GPU,,,0.0,,M5 archive,M5,8192,GG,delayed,irregular,seven · cyclic,1.771405,24,15,442.076,445.900062,../seven-trials/summary.csv
+GPU,,,10.706123,,M5 archive,M5,8192,GG,delayed,ss22142,seven · cyclic,-2.470365,24,7,442.076,433.605458,../seven-trials/summary.csv
+GPU,,,24.979966,,M5 archive,M5,8192,GG,early,fixed3,fragment · fragments,5.234083,18,16,407.016896,429.173292,../fragment-trials/summary.csv
+GPU,,,16.56623,,M5 archive,M5,8192,GG,early,gs22142,fragment · fragments,-0.68963,18,8,407.016896,393.866312,../fragment-trials/summary.csv
+GPU,,,0.0,,M5 archive,M5,8192,GG,early,late,fragment · fragments,5.726808,18,13,407.016896,425.115792,../fragment-trials/summary.csv
+GPU,,,18.072413,,M5 archive,M5,8192,GG,early,ss22142,fragment · fragments,2.110031,18,10,407.016896,412.377208,../fragment-trials/summary.csv
+GPU,,,-14.154264,,M5 archive,M5,8192,GG,fixed2,fixed3,cycle,-8.124258,18,4,590.035541,538.110333,../cycle-trials/summary.csv
+GPU,,,-14.154264,,M5 archive,M5,8192,GG,fixed2,fixed3,register,-9.473381,24,1,617.647188,558.816188,../register-trials/summary.csv
+GPU,,,-0.237723,,M5 archive,M5,8192,GG,framed,incident,plane · layout,-6.944436,12,0,472.928771,444.496312,../plane-trials/summary.csv
+GPU,,,10.493851,,M5 archive,M5,8192,GG,framed,ss22142,plane · layout,-9.953215,12,0,472.928771,436.129021,../plane-trials/summary.csv
+GPU,,,1.825105,,M5 archive,M5,8192,GG,g3,fixed3,register,2.633148,24,15,540.834062,558.816188,../register-trials/summary.csv
+GPU,,,-7.214457,,M5 archive,M5,8192,GG,g3,ss22142,register,-0.922873,24,11,540.834062,536.761541,../register-trials/summary.csv
+GPU,,,21.23319,,M5 archive,M5,8192,GG,gs22142,fixed2,register,12.602983,24,23,530.944062,617.647188,../register-trials/summary.csv
+GPU,,,10.084329,,M5 archive,M5,8192,GG,gs22142,fixed3,fragment · fragments,7.336356,18,16,393.866312,429.173292,../fragment-trials/summary.csv
+GPU,,,10.084329,,M5 archive,M5,8192,GG,gs22142,fixed3,register,3.353177,24,18,530.944062,558.816188,../register-trials/summary.csv
+GPU,,,8.412765,,M5 archive,M5,8192,GG,gs22142,g3,register,-0.108345,24,11,530.944062,540.834062,../register-trials/summary.csv
+GPU,,,39.645707,,M5 archive,M5,8192,GG,gs22142,mps,register,35.862741,24,24,530.944062,848.518437,../register-trials/summary.csv
+GPU,,,-0.359883,,M5 archive,M5,8192,GG,gs22142,pair8,register,11.538327,24,24,530.944062,599.627563,../register-trials/summary.csv
+GPU,,,-2.518941,,M5 archive,M5,8192,GG,gs22142,s4,register,11.228913,24,23,530.944062,602.057417,../register-trials/summary.csv
+GPU,,,1.805243,,M5 archive,M5,8192,GG,gs22142,ss22142,fragment · fragments,5.189188,18,14,393.866312,412.377208,../fragment-trials/summary.csv
+GPU,,,1.805243,,M5 archive,M5,8192,GG,gs22142,ss22142,plane · main,2.124636,18,12,406.196937,412.723063,../plane-trials/summary.csv
+GPU,,,1.805243,,M5 archive,M5,8192,GG,gs22142,ss22142,register,1.233303,24,14,530.944062,536.761541,../register-trials/summary.csv
+GPU,,,1.805243,,M5 archive,M5,8192,GG,gs22142,ss22142,seven · cyclic,0.916778,24,13,430.504333,433.605458,../seven-trials/summary.csv
+GPU,,,0.0,,M5 archive,M5,8192,GG,incident,contiguous,plane · layout,2.493288,12,11,444.496312,458.313125,../plane-trials/summary.csv
+GPU,,,18.234749,,M5 archive,M5,8192,GG,incident,fixed3,plane · main,4.94625,18,12,423.893313,430.195792,../plane-trials/summary.csv
+GPU,,,18.234749,,M5 archive,M5,8192,GG,incident,fixed3,seven · cyclic,0.46643,24,14,449.801792,448.514563,../seven-trials/summary.csv
+GPU,,,9.064516,,M5 archive,M5,8192,GG,incident,gs22142,plane · main,-4.388623,18,5,423.893313,406.196937,../plane-trials/summary.csv
+GPU,,,9.064516,,M5 archive,M5,8192,GG,incident,gs22142,seven · cyclic,-4.021711,24,3,449.801792,430.504333,../seven-trials/summary.csv
+GPU,,,6.773904,,M5 archive,M5,8192,GG,incident,s4,plane · main,9.45286,18,17,423.893313,477.802854,../plane-trials/summary.csv
+GPU,,,10.706123,,M5 archive,M5,8192,GG,incident,ss22142,plane · layout,-3.809672,12,2,444.496312,436.129021,../plane-trials/summary.csv
+GPU,,,10.706123,,M5 archive,M5,8192,GG,incident,ss22142,plane · main,-2.170686,18,8,423.893313,412.723063,../plane-trials/summary.csv
+GPU,,,10.706123,,M5 archive,M5,8192,GG,incident,ss22142,seven · cyclic,-3.240353,24,5,449.801792,433.605458,../seven-trials/summary.csv
+GPU,,,0.0,,M5 archive,M5,8192,GG,irregular,ahead,seven · cyclic,-1.885804,24,11,445.900062,439.529333,../seven-trials/summary.csv
+GPU,,,18.234749,,M5 archive,M5,8192,GG,irregular,fixed3,seven · cyclic,0.091939,24,12,445.900062,448.514563,../seven-trials/summary.csv
+GPU,,,9.064516,,M5 archive,M5,8192,GG,irregular,gs22142,seven · cyclic,-4.270812,24,5,445.900062,430.504333,../seven-trials/summary.csv
+GPU,,,0.0,,M5 archive,M5,8192,GG,irregular,incident,seven · cyclic,-0.162421,24,11,445.900062,449.801792,../seven-trials/summary.csv
+GPU,,,10.706123,,M5 archive,M5,8192,GG,irregular,ss22142,seven · cyclic,-3.638579,24,4,445.900062,433.605458,../seven-trials/summary.csv
+GPU,,,24.979966,,M5 archive,M5,8192,GG,late,fixed3,fragment · fragments,-0.43483,18,8,425.115792,429.173292,../fragment-trials/summary.csv
+GPU,,,16.56623,,M5 archive,M5,8192,GG,late,gs22142,fragment · fragments,-7.765337,18,3,425.115792,393.866312,../fragment-trials/summary.csv
+GPU,,,18.072413,,M5 archive,M5,8192,GG,late,ss22142,fragment · fragments,-3.139871,18,4,425.115792,412.377208,../fragment-trials/summary.csv
+GPU,,,-12.214068,,M5 archive,M5,8192,GG,pair4,fixed3,cycle,-20.859975,18,2,649.481792,538.110333,../cycle-trials/summary.csv
+GPU,,,10.406759,,M5 archive,M5,8192,GG,pair8,fixed3,cycle,-10.558611,18,3,587.642959,538.110333,../cycle-trials/summary.csv
+GPU,,,10.406759,,M5 archive,M5,8192,GG,pair8,fixed3,register,-7.237572,24,1,599.627563,558.816188,../register-trials/summary.csv
+GPU,,,39.862133,,M5 archive,M5,8192,GG,pair8,mps,cycle,25.217621,18,16,587.642959,806.107854,../cycle-trials/summary.csv
+GPU,,,-2.151316,,M5 archive,M5,8192,GG,pair8,s4,cycle,0.301208,18,11,587.642959,591.49675,../cycle-trials/summary.csv
+GPU,,,24.979966,,M5 archive,M5,8192,GG,plane_reg,fixed3,plane · main,-2.758315,18,5,453.8695,430.195792,../plane-trials/summary.csv
+GPU,,,16.56623,,M5 archive,M5,8192,GG,plane_reg,gs22142,plane · main,-12.396095,18,1,453.8695,406.196937,../plane-trials/summary.csv
+GPU,,,8.249491,,M5 archive,M5,8192,GG,plane_reg,incident,plane · main,-7.290191,18,1,453.8695,423.893313,../plane-trials/summary.csv
+GPU,,,14.464583,,M5 archive,M5,8192,GG,plane_reg,s4,plane · main,5.940764,18,13,453.8695,477.802854,../plane-trials/summary.csv
+GPU,,,18.072413,,M5 archive,M5,8192,GG,plane_reg,ss22142,plane · main,-10.487863,18,2,453.8695,412.723063,../plane-trials/summary.csv
+GPU,,,1.805243,,M5 archive,M5,8192,GG,rg2,rs,basis · gaussian,1.992659,24,18,411.786813,422.041542,../basis-trials/summary.csv
+GPU,,,1.805243,,M5 archive,M5,8192,GG,rg2,rs2,basis · gaussian,2.369723,24,17,411.786813,420.547063,../basis-trials/summary.csv
+GPU,,,0.211932,,M5 archive,M5,8192,GG,rg2,rsb,basis · gaussian,3.307792,24,19,411.786813,424.435646,../basis-trials/summary.csv
+GPU,,,0.0,,M5 archive,M5,8192,GG,rs2,rs,basis · gaussian,-0.516727,24,10,420.547063,422.041542,../basis-trials/summary.csv
+GPU,,,1.596696,,M5 archive,M5,8192,GG,rsb,rs,basis · gaussian,-0.668714,24,10,424.435646,422.041542,../basis-trials/summary.csv
+GPU,,,1.596696,,M5 archive,M5,8192,GG,rsb,rs2,basis · gaussian,-1.117274,24,10,424.435646,420.547063,../basis-trials/summary.csv
+GPU,,,12.293601,,M5 archive,M5,8192,GG,s4,fixed3,cycle,-10.021957,18,3,591.49675,538.110333,../cycle-trials/summary.csv
+GPU,,,12.293601,,M5 archive,M5,8192,GG,s4,fixed3,register,-7.728035,24,3,602.057417,558.816188,../register-trials/summary.csv
+GPU,,,18.234749,,M5 archive,M5,8192,GG,seven,fixed3,seven · cyclic,-0.686463,24,11,452.907084,448.514563,../seven-trials/summary.csv
+GPU,,,9.064516,,M5 archive,M5,8192,GG,seven,gs22142,seven · cyclic,-5.2727,24,4,452.907084,430.504333,../seven-trials/summary.csv
+GPU,,,0.0,,M5 archive,M5,8192,GG,seven,incident,seven · cyclic,-0.313619,24,10,452.907084,449.801792,../seven-trials/summary.csv
+GPU,,,10.706123,,M5 archive,M5,8192,GG,seven,ss22142,seven · cyclic,-3.573098,24,7,452.907084,433.605458,../seven-trials/summary.csv
+GPU,,,8.43129,,M5 archive,M5,8192,GG,ss22142,fixed3,fragment · fragments,2.049668,18,14,412.377208,429.173292,../fragment-trials/summary.csv
+GPU,,,8.43129,,M5 archive,M5,8192,GG,ss22142,fixed3,plane · main,5.33739,18,16,412.723063,430.195792,../plane-trials/summary.csv
+GPU,,,8.43129,,M5 archive,M5,8192,GG,ss22142,fixed3,register,2.450464,24,16,536.761541,558.816188,../register-trials/summary.csv
+GPU,,,8.43129,,M5 archive,M5,8192,GG,ss22142,fixed3,seven · cyclic,4.383863,24,21,433.605458,448.514563,../seven-trials/summary.csv
+GPU,,,-4.403682,,M5 archive,M5,8192,GG,ss22142,s4,plane · main,15.320371,18,17,412.723063,477.802854,../plane-trials/summary.csv
+GPU,,,-4.403682,,M5 archive,M5,8192,GG,ss22142,s4,register,10.337133,24,24,536.761541,602.057417,../register-trials/summary.csv
+GPU,,,0.0,,M5 archive,M5,8192,GG,standard_hw,standard,cycle,49.342848,12,12,2175.727021,4369.012479,../cycle-trials/summary.csv
+GPU,16,512,12.14268263,,Matched runs,M5,8192,SS,Independent signed 1,Direct paths,Control · one signed level,-59.021872,16,0,9.929854,6.305667,bridge/metal/summary.csv
+GPU,16,512,12.29538236,,Matched runs,M5,8192,SS,Shared signed 1,Direct paths,Control · one signed level,-32.613194,16,0,9.028542,7.052333,bridge/metal/summary.csv
+GPU,16,512,0.17380423,,Matched runs,M5,8192,SS,Shared signed 1,Independent signed 1,Control · one signed level,17.392626,16,16,7.575688,9.740479,bridge/metal/summary.csv
+GPU,,,19.595902,,M5 archive,M5,9216,GG,deep,fixed3,wide,-3.376146,24,8,631.539229,627.802187,../wide-trials/summary.csv
+GPU,,,8.301911,,M5 archive,M5,9216,GG,deep,s4,wide,3.046538,24,16,631.539229,671.605396,../wide-trials/summary.csv
+GPU,,,12.175322,,M5 archive,M5,9216,GG,deep,ss22142,wide,-7.29169,24,4,631.539229,597.282937,../wide-trials/summary.csv
+GPU,,,1.831333,,M5 archive,M5,9216,GG,gs22142,ss22142,wide,0.560426,24,12,593.132375,597.282937,../wide-trials/summary.csv
+GPU,,,4.224091,,M5 archive,M5,9216,GG,s4,ss22142,wide,-13.001563,24,4,671.605396,597.282937,../wide-trials/summary.csv
+GPU,,,8.449311,,M5 archive,M5,9216,GG,ss22142,fixed3,wide,6.349724,24,17,597.282937,627.802187,../wide-trials/summary.csv
+GPU,,,3.17658,,M5 archive,M5,9216,GG,wide,deep,wide,7.700252,24,18,594.625792,631.539229,../wide-trials/summary.csv
+GPU,,,22.150003,,M5 archive,M5,9216,GG,wide,fixed3,wide,5.607615,24,17,594.625792,627.802187,../wide-trials/summary.csv
+GPU,,,13.378821,,M5 archive,M5,9216,GG,wide,gs22142,wide,1.88136,24,13,594.625792,593.132375,../wide-trials/summary.csv
+GPU,,,47.755911,,M5 archive,M5,9216,GG,wide,mps,wide,38.014905,24,24,594.625792,972.45275,../wide-trials/summary.csv
+GPU,,,11.214774,,M5 archive,M5,9216,GG,wide,s4,wide,12.731422,24,20,594.625792,671.605396,../wide-trials/summary.csv
+GPU,,,14.965143,,M5 archive,M5,9216,GG,wide,ss22142,wide,-1.575685,24,10,594.625792,597.282937,../wide-trials/summary.csv
+GPU,,,,,M5 archive,M5,9216,GG,wide_reg,deep,compact · Gaussian,13.19947006,8,7,570.68456244,647.63029176,../compact-trials/wide-9216-203029.json
+GPU,,,11.164324,,M5 archive,M5,9216,GG,wide_reg,deep,wide,11.62295,24,20,576.558854,631.539229,../wide-trials/summary.csv
+GPU,,,,,M5 archive,M5,9216,GG,wide_reg,fixed3,compact · Gaussian,9.20354441,8,7,570.68456244,629.79379157,../compact-trials/wide-9216-203029.json
+GPU,,,28.572476,,M5 archive,M5,9216,GG,wide_reg,fixed3,wide,8.018308,24,22,576.558854,627.802187,../wide-trials/summary.csv
+GPU,,,,,M5 archive,M5,9216,GG,wide_reg,gs22142,compact · Gaussian,5.69125879,8,6,570.68456244,606.87606269,../compact-trials/wide-9216-203029.json
+GPU,,,20.5249,,M5 archive,M5,9216,GG,wide_reg,gs22142,wide,2.643189,24,15,576.558854,593.132375,../wide-trials/summary.csv
+GPU,,,,,M5 archive,M5,9216,GG,wide_reg,mps,compact · Gaussian,41.21381967,8,8,570.68456244,970.77633347,../compact-trials/wide-9216-203029.json
+GPU,,,52.065947,,M5 archive,M5,9216,GG,wide_reg,mps,wide,40.250936,24,24,576.558854,972.45275,../wide-trials/summary.csv
+GPU,,,,,M5 archive,M5,9216,GG,wide_reg,s4,compact · Gaussian,11.43542976,8,7,570.68456244,655.4032499,../compact-trials/wide-9216-203029.json
+GPU,,,18.539383,,M5 archive,M5,9216,GG,wide_reg,s4,wide,12.409786,24,21,576.558854,671.605396,../wide-trials/summary.csv
+GPU,,,,,M5 archive,M5,9216,GG,wide_reg,ss22142,compact · Gaussian,7.56708646,8,6,570.68456244,609.73106232,../compact-trials/wide-9216-203029.json
+GPU,,,21.980354,,M5 archive,M5,9216,GG,wide_reg,ss22142,wide,3.583514,24,14,576.558854,597.282937,../wide-trials/summary.csv
+GPU,,,,,M5 archive,M5,9216,GG,wide_reg,wide,compact · Gaussian,7.06958733,8,6,570.68456244,608.31714584,../compact-trials/wide-9216-203029.json
+GPU,,,8.249806,,M5 archive,M5,9216,GG,wide_reg,wide,wide,3.376057,24,16,576.558854,594.625792,../wide-trials/summary.csv
+GPU,,,25.11567856,,Dense,A6000,10240,GG,D2,HS2,"Crossover, card 1",-5.55578643,16,0,93.87878418,88.2734108,crossover/d2-pairs-10240-a6000.json
+GPU,,,25.11567856,,Dense,A6000,10240,GG,D2,HS2,Package check,-5.928739,16,0,93.664768,87.659008,repro/runs/package.csv
+GPU,,,25.11567856,,Dense,A6000,10240,GG,D2,HS2,Package sweep,-5.761241,6,0,94.133762,89.005745,repro/runs/a6000-sweep/summary.csv
+GPU,,,25.11567856,,Dense,A6000,10240,GG,D2,HS2,Package warmup,-5.738941,8,0,93.608959,88.123901,repro/runs/a6000-warmup/summary.csv
+GPU,,,25.11567856,,Dense,A6000,10240,GG,D2,HS2,Repeat,-5.985372,16,0,93.345791,87.663616,repeat-hs2/summary.csv
+GPU,,,25.11567856,,Dense,A6000,10240,GG,D2,HS2,Six warm-ups,-5.907852,16,0,93.967358,88.36301,repeat-hs2/warmups.csv
+GPU,,,25.11567856,,Dense,A6000,10240,GG,D2,HS2,"Three-way original, card 0",-5.78198474,18,0,93.80961609,88.54706955,cuda-crossover.html
+GPU,,,25.11567856,,Dense,A6000,10240,GG,D2,HS2,"Three-way original, card 1",-5.589489,18,0,94.0159874,89.04702377,cuda-crossover.html
+GPU,,,25.11567856,,Dense,A6000,10240,GG,D2,HS2,"Three-way replay, card 0",-7.01815364,6,0,93.63199997,87.42808151,cuda-replay/n10240-20261227.json
+GPU,,,25.11567856,,Dense,A6000,10240,GG,D2,HS2,Two-method,-5.817848,16,0,94.018559,88.422398,paired-products.csv
+GPU,,,,,Dense,A6000,10240,GG,D2,cuBLAS,Package sweep,-3.634083,6,0,94.133762,90.655743,repro/runs/a6000-sweep/summary.csv
+GPU,,,,,Dense,A6000,10240,GG,D2,cuBLAS,"Three-way original, card 0",-4.37602735,18,0,93.80961609,90.40687943,cuda-crossover.html
+GPU,,,,,Dense,A6000,10240,GG,D2,cuBLAS,"Three-way original, card 1",-3.98486378,18,1,94.0159874,90.79039764,cuda-crossover.html
+GPU,,,,,Dense,A6000,10240,GG,D2,cuBLAS,"Three-way replay, card 0",-4.3923956,6,0,93.63199997,89.26515198,cuda-replay/n10240-20261227.json
+GPU,,,25.11567856,,Dense,A6000,10240,GG,D2 Lt,HS2 Lt,Library kernels,-7.86692592,16,0,86.42201614,79.80441666,leaf_tune/paired.json
+GPU,1,10240,28.35342962,,Carrier sweep,A6000,10240,GG,First-digit bands · weighted t=32,Fused signed 10,§16 · m=5 · leaf 5,-50.83737947,8,0,1640.64093018,1087.85559082,bridge/grid/pairedfusion-10240.json
+GPU,1,10240,28.35342962,,Carrier sweep,A6000,10240,GG,First-digit bands · weighted t=32,Original signed 10,§16 · m=5 · leaf 5,21.69092917,8,8,1638.39385986,2092.36730957,bridge/grid/higher-10240.json
+GPU,,,25.11567856,,Dense,A6000,10240,GG,Grouped D2,HS2,Scheduling,-3.25061616,16,0,91.02796936,88.20684814,grouped/grouped-hs2.json
+GPU,,,25.11567856,,Dense,A6000,10240,GG,Grouped D2 with combined recovery,HS2,Scheduling,-18.57806339,16,0,103.88889694,87.29037094,grouped/recovery-hs2.json
+GPU,,,25.11567856,,Dense,A6000,10240,GG,Interleaved D2,HS2,Schedule development,0.78217487,16,12,89.5098877,90.07974243,locality/native.json
+GPU,,,25.11567856,,Dense,A6000,10240,GG,Interleaved D2 Lt,HS2 Lt,Schedule development,-3.52913311,16,0,83.58707047,80.69068909,locality/lt.json
+GPU,,,25.11567856,,Dense,A6000,10240,GG,Overlapped D2,HS2,Locality,9.94049673,16,16,79.84384155,88.85964966,locality/summary.csv
+GPU,,,25.11567856,,Dense,A6000,10240,GG,Overlapped D2,HS2 Lt,Locality,0.0542303,16,8,79.98153687,80.11827087,locality/summary.csv
+GPU,,,25.11567856,,Dense,A6000,10240,GG,Overlapped D2,HS2 Lt,Schedule development,0.30671021,16,10,80.22577667,80.43305588,locality/weave.json
+GPU,,,0.0,,Dense,A6000,10240,GG,Overlapped D2,Original D2,Locality,14.59817477,16,16,79.81468582,93.67090988,locality/summary.csv
+GPU,,,25.11567856,,Dense,A6000,10240,GG,Pipelined D2,HS2,Scheduling,-3.7931497,16,0,91.50873566,88.0373764,grouped/pipeline-hs2.json
+GPU,1,10240,28.35342962,,Matched runs,A6000,10240,GG,Weighted grid t=32,Signed 10,§16 · m=5 · leaf 5,24.79487331,8,8,1573.46246338,2092.10571289,bridge/grid/selected-10240.csv
+GPU,,,8.8647225,,Masks,A6000,10240,TG,Signed circuit,Admissible paths,Four methods,3.42870304,8,8,37.45535851,38.67852783,hexagon-masks-cuda/10240-general-20261222.json
+GPU,,,8.8647225,,Masks,A6000,10240,TG,Signed circuit,Admissible paths,Two-method,3.266391,16,16,37.302271,38.598656,paired-products.csv
+GPU,,,49.2196203,,Masks,A6000,10240,TG,Signed circuit,D2,Four methods,60.04433392,8,8,37.45535851,93.51628876,hexagon-masks-cuda/10240-general-20261222.json
+GPU,,,61.97345723,,Masks,A6000,10240,TG,Signed circuit,HS2,Four methods,57.62275122,8,8,37.45535851,88.48892975,hexagon-masks-cuda/10240-general-20261222.json
+GPU,,,61.97345723,,Masks,A6000,10240,TG,Signed circuit,HS2,Package masks,57.904463,8,8,37.331968,88.357376,repro/runs/a6000-masks/summary.csv
+GPU,,,61.97345723,,Masks,A6000,10240,TG,Signed circuit,HS2,Repeat,57.75306,16,16,37.41184,88.466946,repeat-hs2/summary.csv
+GPU,,,61.97345723,,Masks,A6000,10240,TG,Signed circuit,HS2,Two-method,57.804352,16,16,37.501953,88.728577,paired-products.csv
+GPU,,,6.20589025,,Masks,A6000,10240,TT,Signed circuit,Admissible paths,Four methods,1.11773837,8,8,11.58604813,11.71865606,hexagon-masks-cuda/10240-tridiagonal-20261222.json
+GPU,,,6.20589025,,Masks,A6000,10240,TT,Signed circuit,Admissible paths,Two-method,1.048477,16,15,11.517408,11.625472,paired-products.csv
+GPU,,,85.069442,,Masks,A6000,10240,TT,Signed circuit,D2,Four methods,87.63679085,8,8,11.58604813,93.87007904,hexagon-masks-cuda/10240-tridiagonal-20261222.json
+GPU,,,88.81935295,,Masks,A6000,10240,TT,Signed circuit,HS2,Four methods,86.91279915,8,8,11.58604813,88.1162262,hexagon-masks-cuda/10240-tridiagonal-20261222.json
+GPU,,,88.81935295,,Masks,A6000,10240,TT,Signed circuit,HS2,Package masks,86.87975,8,8,11.63264,88.526848,repro/runs/a6000-masks/summary.csv
+GPU,,,88.81935295,,Masks,A6000,10240,TT,Signed circuit,HS2,Repeat,86.849842,16,16,11.654656,88.415234,repeat-hs2/summary.csv
+GPU,,,88.81935295,,Masks,A6000,10240,TT,Signed circuit,HS2,Two-method,86.842576,16,16,11.655168,88.476158,paired-products.csv
+GPU,,,6.44725492,,Masks,A6000,10240,TU,Signed circuit,Admissible paths,Four methods,2.53100002,8,8,21.13587189,21.8475523,hexagon-masks-cuda/10240-upper-20261222.json
+GPU,,,6.44725492,,Masks,A6000,10240,TU,Signed circuit,Admissible paths,Two-method,2.855258,16,16,21.115904,21.685247,paired-products.csv
+GPU,,,71.33075519,,Masks,A6000,10240,TU,Signed circuit,D2,Four methods,77.48980531,8,8,21.13587189,93.57875443,hexagon-masks-cuda/10240-upper-20261222.json
+GPU,,,78.53123056,,Masks,A6000,10240,TU,Signed circuit,HS2,Four methods,76.07248515,8,8,21.13587189,88.09267044,hexagon-masks-cuda/10240-upper-20261222.json
+GPU,,,78.53123056,,Masks,A6000,10240,TU,Signed circuit,HS2,Package masks,75.926778,8,8,21.23056,88.099842,repro/runs/a6000-masks/summary.csv
+GPU,,,78.53123056,,Masks,A6000,10240,TU,Signed circuit,HS2,Repeat,75.964428,16,16,21.207552,88.371712,repeat-hs2/summary.csv
+GPU,,,78.53123056,,Masks,A6000,10240,TU,Signed circuit,HS2,Two-method,76.055689,16,16,21.198848,88.602627,paired-products.csv
+GPU,,,24.9326741,,Dense,M5,10240,GG,D2,HS2,Confirmation,10.830262,24,23,962.506416,1079.119,../confirmation-trials/summary.csv
+GPU,,,24.9326741,,Dense,M5,10240,GG,D2,HS2,Confirmation replay,9.786458,24,23,745.693583,827.929229,paired-products.csv
+GPU,,,24.9326741,,Dense,M5,10240,GG,D2,HS2,Package check,8.615493,24,24,768.421312,823.743229,repro/runs/package.csv
+GPU,,,24.9326741,,Dense,M5,10240,GG,D2,HS2,Repeat,4.146014,24,17,671.139917,709.612625,repeat-hs2/summary.csv
+GPU,,,24.9326741,,Dense,M5,10240,GG,D2,HS2,Three-way,0.639509,18,9,700.735438,777.622187,m5-summary.csv
+GPU,,,,,Dense,M5,10240,GG,D2,MPS,Three-way,40.148227,18,18,700.735438,1198.901542,m5-summary.csv
+GPU,,,,,Dense,M5,10240,GG,HS2,MPS,Three-way,39.778493,18,18,777.622187,1198.901542,m5-summary.csv
+GPU,,,23.207918,,M5 archive,M5,10240,GG,c2,rg2,strip · gaussian,-10.031424,24,1,1243.209042,1123.715771,../strip-trials/summary.csv
+GPU,,,15.760763,,M5 archive,M5,10240,GG,c2,rgq,strip · gaussian,-7.951502,24,6,1243.209042,1166.671354,../strip-trials/summary.csv
+GPU,,,24.630277,,M5 archive,M5,10240,GG,c2,rs2,strip · gaussian,-9.738179,24,3,1243.209042,1132.058479,../strip-trials/summary.csv
+GPU,,,17.30562,,M5 archive,M5,10240,GG,c2,rsq,strip · gaussian,-4.185686,24,10,1243.209042,1226.345542,../strip-trials/summary.csv
+GPU,,,0.021361,,M5 archive,M5,10240,GG,cp,c2,strip · gaussian,0.879741,24,13,1247.908312,1243.209042,../strip-trials/summary.csv
+GPU,,,-9.479446,,M5 archive,M5,10240,GG,cp,csq,strip · gaussian,3.851988,24,16,1247.908312,1298.839604,../strip-trials/summary.csv
+GPU,,,-9.700645,,M5 archive,M5,10240,GG,cp,ctp,strip · gaussian,10.822927,24,21,1247.908312,1393.219292,../strip-trials/summary.csv
+GPU,,,23.224322,,M5 archive,M5,10240,GG,cp,rg2,strip · gaussian,-11.573501,24,2,1247.908312,1123.715771,../strip-trials/summary.csv
+GPU,,,15.778758,,M5 archive,M5,10240,GG,cp,rgq,strip · gaussian,-5.594452,24,7,1247.908312,1166.671354,../strip-trials/summary.csv
+GPU,,,24.646376,,M5 archive,M5,10240,GG,cp,rs2,strip · gaussian,-9.198834,24,4,1247.908312,1132.058479,../strip-trials/summary.csv
+GPU,,,17.323284,,M5 archive,M5,10240,GG,cp,rsq,strip · gaussian,-4.388265,24,6,1247.908312,1226.345542,../strip-trials/summary.csv
+GPU,,,8.678165,,M5 archive,M5,10240,GG,csq,c2,strip · gaussian,-3.581878,24,7,1298.839604,1243.209042,../strip-trials/summary.csv
+GPU,,,29.872062,,M5 archive,M5,10240,GG,csq,rg2,strip · gaussian,-16.792897,24,0,1298.839604,1123.715771,../strip-trials/summary.csv
+GPU,,,23.071183,,M5 archive,M5,10240,GG,csq,rgq,strip · gaussian,-9.150806,24,5,1298.839604,1166.671354,../strip-trials/summary.csv
+GPU,,,31.170986,,M5 archive,M5,10240,GG,csq,rs2,strip · gaussian,-14.45409,24,1,1298.839604,1132.058479,../strip-trials/summary.csv
+GPU,,,24.481974,,M5 archive,M5,10240,GG,csq,rsq,strip · gaussian,-8.910057,24,4,1298.839604,1226.345542,../strip-trials/summary.csv
+GPU,,,8.862305,,M5 archive,M5,10240,GG,ctp,c2,strip · gaussian,-11.190008,24,4,1393.219292,1243.209042,../strip-trials/summary.csv
+GPU,,,0.201639,,M5 archive,M5,10240,GG,ctp,csq,strip · gaussian,-8.943211,24,8,1393.219292,1298.839604,../strip-trials/summary.csv
+GPU,,,30.013467,,M5 archive,M5,10240,GG,ctp,rg2,strip · gaussian,-24.492819,24,0,1393.219292,1123.715771,../strip-trials/summary.csv
+GPU,,,23.226302,,M5 archive,M5,10240,GG,ctp,rgq,strip · gaussian,-16.815106,24,2,1393.219292,1166.671354,../strip-trials/summary.csv
+GPU,,,31.309772,,M5 archive,M5,10240,GG,ctp,rs2,strip · gaussian,-20.171338,24,2,1393.219292,1132.058479,../strip-trials/summary.csv
+GPU,,,24.634248,,M5 archive,M5,10240,GG,ctp,rsq,strip · gaussian,-17.471962,24,2,1393.219292,1226.345542,../strip-trials/summary.csv
+GPU,,,24.932674,,M5 archive,M5,10240,GG,d2,hs2,half · gaussian,8.811111,24,23,785.667083,856.650146,../half-trials/summary.csv
+GPU,,,24.932674,,M5 archive,M5,10240,GG,d2,hs4,half · gaussian,10.90169,24,23,785.667083,883.520812,../half-trials/summary.csv
+GPU,,,23.516023,,M5 archive,M5,10240,GG,d2,rg2,direct · gaussian,7.347567,24,22,942.657333,1007.719021,../direct-trials/summary.csv
+GPU,,,24.932674,,M5 archive,M5,10240,GG,d2,rs2,direct · gaussian,9.369666,24,23,942.657333,1027.14225,../direct-trials/summary.csv
+GPU,,,17.637405,,M5 archive,M5,10240,GG,d2,rsq,direct · gaussian,12.206227,24,23,942.657333,1076.715979,../direct-trials/summary.csv
+GPU,,,24.932674,,M5 archive,M5,10240,GG,d4,hs2,half · gaussian,5.634829,24,23,818.661979,856.650146,../half-trials/summary.csv
+GPU,,,24.932674,,M5 archive,M5,10240,GG,d4,hs4,half · gaussian,7.43144,24,23,818.661979,883.520812,../half-trials/summary.csv
+GPU,,,19.638201,,M5 archive,M5,10240,GG,deep,fixed3,wide,0.529949,24,12,844.53925,850.112688,../wide-trials/summary.csv
+GPU,,,8.330996,,M5 archive,M5,10240,GG,deep,s4,wide,5.425317,24,18,844.53925,888.176938,../wide-trials/summary.csv
+GPU,,,12.207695,,M5 archive,M5,10240,GG,deep,ss22142,wide,-5.17749,24,6,844.53925,814.077312,../wide-trials/summary.csv
+GPU,,,1.85222,,M5 archive,M5,10240,GG,gs22142,ss22142,wide,2.145213,24,14,776.253625,814.077312,../wide-trials/summary.csv
+GPU,,,23.317883,,M5 archive,M5,10240,GG,q2,rg2,quadrant · gaussian,-5.238988,24,3,1140.077937,1090.942458,../quadrant-trials/summary.csv
+GPU,,,24.738205,,M5 archive,M5,10240,GG,q2,rs2,quadrant · gaussian,-5.074572,24,6,1140.077937,1089.420708,../quadrant-trials/summary.csv
+GPU,,,17.424037,,M5 archive,M5,10240,GG,q2,rsq,quadrant · gaussian,-0.500663,24,10,1140.077937,1135.780938,../quadrant-trials/summary.csv
+GPU,,,1.85222,,M5 archive,M5,10240,GG,rg2,rs2,strip · gaussian,2.158086,24,14,1123.715771,1132.058479,../strip-trials/summary.csv
+GPU,,,-7.686077,,M5 archive,M5,10240,GG,rg2,rsq,strip · gaussian,8.79478,24,19,1123.715771,1226.345542,../strip-trials/summary.csv
+GPU,,,8.840482,,M5 archive,M5,10240,GG,rgq,rg2,strip · gaussian,-7.59244,24,7,1166.671354,1123.715771,../strip-trials/summary.csv
+GPU,,,10.528957,,M5 archive,M5,10240,GG,rgq,rs2,strip · gaussian,-3.971448,24,6,1166.671354,1132.058479,../strip-trials/summary.csv
+GPU,,,1.833892,,M5 archive,M5,10240,GG,rgq,rsq,strip · gaussian,3.349308,24,14,1166.671354,1226.345542,../strip-trials/summary.csv
+GPU,,,8.857503,,M5 archive,M5,10240,GG,rsq,rs2,strip · gaussian,-6.493805,24,5,1226.345542,1132.058479,../strip-trials/summary.csv
+GPU,,,4.229018,,M5 archive,M5,10240,GG,s4,ss22142,wide,-8.469301,24,1,888.176938,814.077312,../wide-trials/summary.csv
+GPU,,,8.463733,,M5 archive,M5,10240,GG,ss22142,fixed3,wide,6.85367,24,21,814.077312,850.112688,../wide-trials/summary.csv
+GPU,,,6.929222,,M5 archive,M5,10240,GG,wide,deep,wide,5.158826,24,16,784.385271,844.53925,../wide-trials/summary.csv
+GPU,,,25.206649,,M5 archive,M5,10240,GG,wide,fixed3,wide,7.609586,24,18,784.385271,850.112688,../wide-trials/summary.csv
+GPU,,,16.749027,,M5 archive,M5,10240,GG,wide,gs22142,wide,-1.955451,24,11,784.385271,776.253625,../wide-trials/summary.csv
+GPU,,,49.815897,,M5 archive,M5,10240,GG,wide,mps,wide,45.367277,24,24,784.385271,1460.84325,../wide-trials/summary.csv
+GPU,,,14.682945,,M5 archive,M5,10240,GG,wide,s4,wide,11.938379,24,21,784.385271,888.176938,../wide-trials/summary.csv
+GPU,,,18.291018,,M5 archive,M5,10240,GG,wide,ss22142,wide,1.886548,24,15,784.385271,814.077312,../wide-trials/summary.csv
+GPU,,,,,M5 archive,M5,10240,GG,wide_reg,deep,compact · Gaussian,15.19648737,8,8,722.61370835,836.22962493,../compact-trials/wide-10240-204053.json
+GPU,,,14.607614,,M5 archive,M5,10240,GG,wide_reg,deep,wide,11.626654,24,23,747.298,844.53925,../wide-trials/summary.csv
+GPU,,,,,M5 archive,M5,10240,GG,wide_reg,fixed3,compact · Gaussian,14.76338046,8,8,722.61370835,847.77433355,../compact-trials/wide-10240-204053.json
+GPU,,,31.377142,,M5 archive,M5,10240,GG,wide_reg,fixed3,wide,12.883242,24,22,747.298,850.112688,../wide-trials/summary.csv
+GPU,,,,,M5 archive,M5,10240,GG,wide_reg,gs22142,compact · Gaussian,8.07679838,8,7,722.61370835,786.24124988,../compact-trials/wide-10240-204053.json
+GPU,,,23.617279,,M5 archive,M5,10240,GG,wide_reg,gs22142,wide,4.849687,24,17,747.298,776.253625,../wide-trials/summary.csv
+GPU,,,,,M5 archive,M5,10240,GG,wide_reg,mps,compact · Gaussian,50.14603033,8,8,722.61370835,1455.21922922,../compact-trials/wide-10240-204053.json
+GPU,,,53.956114,,M5 archive,M5,10240,GG,wide_reg,mps,wide,48.721537,24,24,747.298,1460.84325,../wide-trials/summary.csv
+GPU,,,,,M5 archive,M5,10240,GG,wide_reg,s4,compact · Gaussian,19.4308636,8,7,722.61370835,897.2802083,../compact-trials/wide-10240-204053.json
+GPU,,,21.72165,,M5 archive,M5,10240,GG,wide_reg,s4,wide,16.935968,24,22,747.298,888.176938,../wide-trials/summary.csv
+GPU,,,,,M5 archive,M5,10240,GG,wide_reg,ss22142,compact · Gaussian,7.36492136,8,7,722.61370835,803.73737519,../compact-trials/wide-10240-204053.json
+GPU,,,25.032055,,M5 archive,M5,10240,GG,wide_reg,ss22142,wide,7.555918,24,21,747.298,814.077312,../wide-trials/summary.csv
+GPU,,,,,M5 archive,M5,10240,GG,wide_reg,wide,compact · Gaussian,9.85709934,8,7,722.61370835,785.07102071,../compact-trials/wide-10240-204053.json
+GPU,,,8.250056,,M5 archive,M5,10240,GG,wide_reg,wide,wide,5.189367,24,19,747.298,784.385271,../wide-trials/summary.csv
+GPU,,,8.8647225,,Masks,M5,10240,TG,Signed circuit,Admissible paths,Two-method,5.943037,16,14,385.850562,402.639167,paired-products.csv
+GPU,,,58.45740267,,Masks,M5,10240,TG,Signed circuit,HS2,Package masks,57.745545,16,16,357.38975,844.383229,repro/runs/m5-masks/summary.csv
+GPU,,,58.45740267,,Masks,M5,10240,TG,Signed circuit,HS2,Repeat,58.472671,16,16,396.255188,973.620771,repeat-hs2/summary.csv
+GPU,,,58.45740267,,Masks,M5,10240,TG,Signed circuit,HS2,Two-method,58.24289,16,16,344.393854,839.390958,paired-products.csv
+GPU,,,6.20589025,,Masks,M5,10240,TT,Signed circuit,Admissible paths,Two-method,7.116063,16,11,122.08925,131.730479,paired-products.csv
+GPU,,,87.78555492,,Masks,M5,10240,TT,Signed circuit,HS2,Package masks,87.20051,16,16,107.310854,831.086187,repro/runs/m5-masks/summary.csv
+GPU,,,87.78555492,,Masks,M5,10240,TT,Signed circuit,HS2,Repeat,88.15314,16,16,129.575542,1097.012187,repeat-hs2/summary.csv
+GPU,,,87.78555492,,Masks,M5,10240,TT,Signed circuit,HS2,Two-method,87.16172,16,16,105.073438,820.860833,paired-products.csv
+GPU,,,6.44725492,,Masks,M5,10240,TU,Signed circuit,Admissible paths,Two-method,2.302553,16,10,206.493646,209.442646,paired-products.csv
+GPU,,,76.54616015,,Masks,M5,10240,TU,Signed circuit,HS2,Package masks,76.366029,16,16,201.458688,846.251917,repro/runs/m5-masks/summary.csv
+GPU,,,76.54616015,,Masks,M5,10240,TU,Signed circuit,HS2,Repeat,76.736401,16,16,215.076854,940.969333,repeat-hs2/summary.csv
+GPU,,,76.54616015,,Masks,M5,10240,TU,Signed circuit,HS2,Two-method,76.105349,16,16,195.747271,815.617625,paired-products.csv
+GPU,,,25.16398479,,Dense,A6000,11520,GG,D2,HS2,"Crossover, card 1",-5.52997814,16,0,140.15129852,132.43494415,crossover/d2-pairs-11520-a6000.json
+GPU,1,12288,28.97222772,,Carrier sweep,A6000,12288,GG,First-digit bands · weighted t=32,Fused signed 10,§16 · m=5 · leaf 6,-55.63699505,8,0,2384.95898438,1532.08062744,bridge/grid/pairedfusion-12288.json
+GPU,1,12288,28.97222772,,Carrier sweep,A6000,12288,GG,First-digit bands · weighted t=32,Original signed 10,§16 · m=5 · leaf 6,13.07912512,8,8,2379.625,2738.04797363,bridge/grid/higher-12288.json
+GPU,,,25.20264148,,Dense,A6000,12800,GG,D2,HS2,"Crossover, card 1",11.63698011,16,16,164.73805237,185.93638611,crossover/d2-pairs-12800-a6000.json
+GPU,1,14336,29.44091285,,Carrier sweep,A6000,14336,GG,First-digit bands · weighted t=32,Fused signed 10,§16 · m=5 · leaf 7,-45.81798841,8,0,3100.36669922,2126.24487305,bridge/grid/pairedfusion-14336.json
+GPU,1,14336,29.44091285,,Carrier sweep,A6000,14336,GG,First-digit bands · weighted t=32,Original signed 10,§16 · m=5 · leaf 7,23.15493984,8,8,3099.40319824,4033.14941406,bridge/grid/higher-14336.json
+GPU,,,25.26064602,,Dense,A6000,15360,GG,D2,HS2,"Crossover, card 1",8.21554575,16,16,264.88986206,288.53144836,crossover/d2-pairs-15360-a6000.json
+GPU,1,16384,29.33041481,,Carrier sweep,A6000,16384,GG,First-digit bands · weighted t=32,Fused signed 11,§16 · m=5 · leaf 8,20.19650451,8,8,3764.13635254,4716.74414062,bridge/grid/pairedfusion-16384.json
+GPU,1,16384,29.33041481,,Carrier sweep,A6000,16384,GG,First-digit bands · weighted t=32,Original signed 11,§16 · m=5 · leaf 8,54.25389497,8,8,3763.60083008,8226.03759766,bridge/grid/higher-16384.json
+GPU,16,1024,12.397729,,Block sparse,A6000,16384,SS,Cyclic 1 NN,Direct paths,Layout study,-12.3111,16,0,7.4399,6.7133,sparse/compact/cyclic.json
+GPU,16,1024,12.397729,,Block sparse,A6000,16384,SS,Cyclic 1 TN,Direct paths,Layout study,-12.216,16,0,7.5412,6.7441,sparse/compact/cyclic.json
+GPU,16,1024,12.397729,,Block sparse,A6000,16384,SS,Cyclic 1 TN,Direct six NN,Layout study,4.6866,16,16,7.2806,7.637,sparse/compact/controls-small.json
+GPU,16,1024,12.397729,,Block sparse,A6000,16384,SS,Cyclic 1 TN,Direct six TN,Layout study,2.2802,16,14,7.2504,7.4275,sparse/compact/controls-small.json
+GPU,16,1024,23.152247,,Block sparse,A6000,16384,SS,Cyclic 2 NN,Direct paths,Layout study,-27.0794,16,0,8.4792,6.6683,sparse/compact/cyclic.json
+GPU,16,1024,23.152247,,Block sparse,A6000,16384,SS,Cyclic 2 TN,Direct paths,Layout study,-27.4216,16,0,8.5678,6.7292,sparse/compact/cyclic.json
+GPU,16,1024,12.32140677,,Matched runs,A6000,16384,SS,Independent signed 1,Direct paths,Control · one signed level,-44.313718,16,0,9.463248,6.560288,bridge/cuda/matched/summary.csv
+GPU,16,1024,12.397729,,Block sparse,A6000,16384,SS,Per path 1,Direct paths,Layout study,-50.781,16,0,9.5754,6.1937,sparse/compact/tuned.json
+GPU,16,1024,12.397729,,Block sparse,A6000,16384,SS,Per path 1,Direct per path,Layout study,25.7592,16,16,8.7946,11.8738,sparse/compact/tuned.json
+GPU,16,1024,23.152247,,Block sparse,A6000,16384,SS,Per path 2,Direct paths,Layout study,-87.1653,16,0,11.6378,6.1501,sparse/compact/tuned.json
+GPU,16,1024,23.152247,,Block sparse,A6000,16384,SS,Per path 2,Direct per path,Layout study,6.9478,16,16,11.0264,11.8646,sparse/compact/tuned.json
+GPU,16,1024,12.39772866,,Matched runs,A6000,16384,SS,Shared signed 1,Direct paths,Control · one signed level,-22.11824,16,0,8.178208,6.664192,bridge/cuda/matched/summary.csv
+GPU,16,1024,0.08704735,,Matched runs,A6000,16384,SS,Shared signed 1,Independent signed 1,Control · one signed level,14.927144,16,16,7.935488,9.349632,bridge/cuda/matched/summary.csv
+GPU,16,1024,12.397729,,Block sparse,A6000,16384,SS,Signed 1,Direct paths,Depth study,-22.7729,16,0,8.2616,6.718,sparse/variants-grid.json
+GPU,16,1024,23.152247,,Block sparse,A6000,16384,SS,Signed 2,Direct paths,Depth study,-28.6002,16,0,8.8018,6.8521,sparse/variants-grid.json
+GPU,16,1024,12.397729,,Block sparse,A6000,16384,SS,Transposed 1,Direct paths,Layout study,-23.3265,16,0,8.066,6.507,sparse/compact/transpose.json
+GPU,16,1024,23.152247,,Block sparse,A6000,16384,SS,Transposed 2,Direct paths,Layout study,-32.9392,16,0,8.8499,6.6488,sparse/compact/transpose.json
+GPU,16,1024,,,Block sparse,A6000,16384,SS,Vertex group 16,Direct paths,Layout study,-23.0344,16,0,8.1556,6.633,sparse/compact/vertex.json
+GPU,16,1024,,,Block sparse,A6000,16384,SS,Vertex group 2,Direct paths,Layout study,-28.8139,16,0,8.6349,6.6903,sparse/compact/vertex.json
+GPU,16,1024,,,Block sparse,A6000,16384,SS,Vertex group 4,Direct paths,Layout study,-27.1515,16,0,8.5811,6.7681,sparse/compact/vertex.json
+GPU,16,1024,12.32140677,,Matched runs,M5,16384,SS,Independent signed 1,Direct paths,Control · one signed level,-35.842892,16,0,52.273208,38.212167,bridge/metal/summary.csv
+GPU,16,1024,12.39772866,,Matched runs,M5,16384,SS,Shared signed 1,Direct paths,Control · one signed level,-15.710149,16,0,44.451083,38.178063,bridge/metal/summary.csv
+GPU,16,1024,0.08704735,,Matched runs,M5,16384,SS,Shared signed 1,Independent signed 1,Control · one signed level,13.881331,16,16,44.38425,51.484771,bridge/metal/summary.csv
+GPU,,,25.30209217,,Dense,A6000,17920,GG,D2,HS2,"Crossover, card 1",11.47810042,16,16,399.737854,450.21644592,crossover/d2-pairs-17920-a6000.json
+GPU,,,25.33318464,,Dense,A6000,20480,GG,D2,HS2,Package check,9.939721,16,16,565.022736,626.297363,repro/runs/package.csv
+GPU,,,25.33318464,,Dense,A6000,20480,GG,D2,HS2,Repeat,9.852148,16,16,564.441589,625.595398,repeat-hs2/summary.csv
+GPU,,,25.33318464,,Dense,A6000,20480,GG,D2,HS2,"Three-way original, card 0",10.05348301,6,6,563.60498047,626.87796021,../cuda-scaling/n20480-20261222.json
+GPU,,,25.33318464,,Dense,A6000,20480,GG,D2,HS2,"Three-way original, card 1",9.89758825,6,6,568.16998291,629.6652832,../cuda-scaling/n20480-20261223.json
+GPU,,,25.33318464,,Dense,A6000,20480,GG,D2,HS2,"Three-way replay, card 0",9.81368086,6,6,564.71090698,626.75375366,cuda-replay/n20480-20261227.json
+GPU,,,25.33318464,,Dense,A6000,20480,GG,D2,HS2,Two-method,9.828207,16,16,567.858704,629.713898,paired-products.csv
+GPU,,,,,Dense,A6000,20480,GG,D2,cuBLAS,"Three-way original, card 0",23.37773175,6,6,563.60498047,736.56625366,../cuda-scaling/n20480-20261222.json
+GPU,,,,,Dense,A6000,20480,GG,D2,cuBLAS,"Three-way original, card 1",23.61860667,6,6,568.16998291,743.56515503,../cuda-scaling/n20480-20261223.json
+GPU,,,,,Dense,A6000,20480,GG,D2,cuBLAS,"Three-way replay, card 0",23.28572762,6,6,564.71090698,735.55712891,cuda-replay/n20480-20261227.json
+GPU,1,20480,28.35568451,,Carrier sweep,A6000,20480,GG,First-digit bands · weighted t=32,Fused signed 11,§16 · m=5 · leaf 10,7.98547376,8,8,7047.59399414,7659.15869141,bridge/grid/pairedfusion-20480.json
+GPU,1,20480,28.35568451,,Carrier sweep,A6000,20480,GG,First-digit bands · weighted t=32,Original signed 11,§16 · m=5 · leaf 10,52.01205054,8,8,7046.95947266,14683.76269531,bridge/grid/higher-20480.json
+GPU,,,,,Dense,A6000,20480,GG,Fused D2,HS2,Two-method,6.623962,16,16,588.050415,631.474152,paired-products.csv
+GPU,,,8.89664975,,Masks,A6000,20480,TG,Signed circuit,Admissible paths,Two-method,5.818367,16,16,254.629379,270.073868,paired-products.csv
+GPU,,,61.95467288,,Masks,A6000,20480,TG,Signed circuit,HS2,Repeat,59.653968,16,16,254.717445,630.724091,repeat-hs2/summary.csv
+GPU,,,61.95467288,,Masks,A6000,20480,TG,Signed circuit,HS2,Two-method,59.577826,16,16,255.044609,632.858124,paired-products.csv
+GPU,,,6.22794809,,Masks,A6000,20480,TT,Signed circuit,Admissible paths,Two-method,3.894117,16,16,75.473408,78.626305,paired-products.csv
+GPU,,,88.8120144,,Masks,A6000,20480,TT,Signed circuit,HS2,Repeat,87.899701,16,16,76.333569,630.571533,repeat-hs2/summary.csv
+GPU,,,88.8120144,,Masks,A6000,20480,TT,Signed circuit,HS2,Two-method,87.932194,16,16,76.523006,632.552948,paired-products.csv
+GPU,,,6.47038305,,Masks,A6000,20480,TU,Signed circuit,Admissible paths,Two-method,4.041543,16,16,143.43782,149.838333,paired-products.csv
+GPU,,,78.51810336,,Masks,A6000,20480,TU,Signed circuit,HS2,Repeat,77.214608,16,16,143.647743,629.435913,repeat-hs2/summary.csv
+GPU,,,78.51810336,,Masks,A6000,20480,TU,Signed circuit,HS2,Two-method,77.189973,16,16,143.819778,630.676971,paired-products.csv
+GPU,16,1536,12.431827,,Block sparse,A6000,24576,SS,Signed 1,Direct paths,Depth study,-11.5913,16,0,24.7388,22.1757,sparse/variants-grid.json
+GPU,16,1536,23.247354,,Block sparse,A6000,24576,SS,Signed 2,Direct paths,Depth study,-12.2173,16,0,25.0312,22.3616,sparse/variants-grid.json
+GPU,16,1792,12.441568,,Block sparse,A6000,28672,SS,Signed 1,Direct paths,Depth study,-7.6866,16,0,38.1865,35.3751,sparse/variants-grid.json
+GPU,16,1792,23.274524,,Block sparse,A6000,28672,SS,Signed 2,Direct paths,Depth study,-29.9046,16,0,45.6617,35.2312,sparse/variants-grid.json
+GPU,,,25.40575989,,Dense,A6000,30720,GG,D2,HS2,"Three-way original, card 0",15.41388219,6,6,1760.49304199,2083.03051758,../cuda-scaling/n30720-20261222.json
+GPU,,,25.40575989,,Dense,A6000,30720,GG,D2,HS2,"Three-way original, card 1",15.8983144,6,6,1768.36865234,2102.06677246,../cuda-scaling/n30720-20261226.json
+GPU,,,,,Dense,A6000,30720,GG,D2,cuBLAS,"Three-way original, card 0",31.14625223,6,6,1760.49304199,2560.87756348,../cuda-scaling/n30720-20261222.json
+GPU,,,,,Dense,A6000,30720,GG,D2,cuBLAS,"Three-way original, card 1",31.42141108,6,6,1768.36865234,2578.01831055,../cuda-scaling/n30720-20261226.json
+GPU,16,2048,69.98699054,,Carrier sweep,A6000,32768,SS,Cache-tiled · weighted t=16,Direct paths,§20.10 · m=3 · leaf 4 · cache tiling,-604.73920816,8,0,357.94892883,50.99367905,bridge/grid/traffic/tiled-events.json
+GPU,16,2048,25.97149005,,Carrier sweep,A6000,32768,SS,Cache-tiled · weighted t=16,Fused signed 8,§20.10 · m=3 · leaf 4 · cache tiling,32.68737647,8,8,356.61619568,529.72647095,bridge/grid/traffic/tiled-events.json
+GPU,16,2048,0.0,,Carrier sweep,A6000,32768,SS,Cache-tiled · weighted t=16,Shared projection · weighted t=16,§20.10 · m=3 · leaf 4 · cache tiling,25.99723718,8,8,357.43283081,482.772995,bridge/grid/traffic/tiled-events.json
+GPU,16,2048,12.448874,,Block sparse,A6000,32768,SS,Cyclic 1 NN,Direct paths,Layout study,9.4416,16,16,48.0123,53.1261,sparse/compact/cyclic.json
+GPU,16,2048,12.448874,,Block sparse,A6000,32768,SS,Cyclic 1 TN,Direct paths,Layout study,10.6091,16,16,47.4373,52.801,sparse/compact/cyclic.json
+GPU,16,2048,12.448874,,Block sparse,A6000,32768,SS,Cyclic 1 TN,Direct preordered NN,Free layout test,-5.6246,16,0,47.0902,44.523,sparse/compact/controls.json
+GPU,16,2048,12.448874,,Block sparse,A6000,32768,SS,Cyclic 1 TN,Direct preordered TN,Free layout test,-8.8838,16,0,47.1316,43.2374,sparse/compact/controls.json
+GPU,16,2048,12.448874,,Block sparse,A6000,32768,SS,Cyclic 1 TN,Direct six NN,Layout study,6.7624,16,16,46.8035,50.2067,sparse/compact/controls.json
+GPU,16,2048,12.448874,,Block sparse,A6000,32768,SS,Cyclic 1 TN,Direct six TN,Layout study,4.7432,16,16,46.9263,49.2743,sparse/compact/controls.json
+GPU,16,2048,23.2949,,Block sparse,A6000,32768,SS,Cyclic 2 NN,Direct paths,Layout study,8.1385,16,16,48.6886,53.1323,sparse/compact/cyclic.json
+GPU,16,2048,23.2949,,Block sparse,A6000,32768,SS,Cyclic 2 TN,Direct paths,Layout study,8.3921,16,16,48.6661,53.141,sparse/compact/cyclic.json
+GPU,16,2048,12.41071974,,Matched runs,A6000,32768,SS,Independent signed 1,Direct paths,Control · one signed level,-13.861568,16,0,60.460033,53.106176,bridge/cuda/matched/summary.csv
+GPU,16,2048,12.448874,,Block sparse,A6000,32768,SS,Per path 1,Direct paths,Layout study,-1.0948,16,1,53.4528,51.5922,sparse/compact/tuned.json
+GPU,16,2048,12.448874,,Block sparse,A6000,32768,SS,Per path 1,Direct per path,Layout study,4.5197,16,16,51.1452,54.0113,sparse/compact/tuned.json
+GPU,16,2048,23.2949,,Block sparse,A6000,32768,SS,Per path 2,Direct paths,Layout study,-1.3934,16,0,53.4108,51.8139,sparse/compact/tuned.json
+GPU,16,2048,23.2949,,Block sparse,A6000,32768,SS,Per path 2,Direct per path,Layout study,3.96,16,16,51.1324,54.2372,sparse/compact/tuned.json
+GPU,16,2048,69.98699054,,Carrier sweep,A6000,32768,SS,Register joins · weighted t=16,Direct paths,§20.10 · m=3 · leaf 4,-1824.70665087,8,0,1010.74279785,52.49126434,bridge/grid/fused-16-direct.json
+GPU,16,2048,25.97149005,,Carrier sweep,A6000,32768,SS,Register joins · weighted t=16,Fused signed 8,§20.10 · m=3 · leaf 4,-90.33033284,8,0,1007.94369507,529.60452271,bridge/grid/both-16.json
+GPU,16,2048,25.97149005,,Carrier sweep,A6000,32768,SS,Register joins · weighted t=16,Original signed 8,§20.10 · m=3 · leaf 4,3.34296401,8,8,1008.47665405,1043.25579834,bridge/grid/fused-16-signed.json
+GPU,16,2048,69.98699054,,Carrier sweep,A6000,32768,SS,Shared projection · weighted t=16,Direct paths,§20.10 · m=3 · leaf 4 · input copies removed,-814.47341543,8,0,483.27882385,52.9279995,bridge/grid/traffic/cycle-events.json
+GPU,16,2048,25.97149005,,Carrier sweep,A6000,32768,SS,Shared projection · weighted t=16,Fused signed 8,§20.10 · m=3 · leaf 4 · input copies removed,8.75946478,8,8,483.34382629,529.63226318,bridge/grid/traffic/cycle-events.json
+GPU,16,2048,0.0,,Carrier sweep,A6000,32768,SS,Shared projection · weighted t=16,Register joins · weighted t=16,§20.10 · m=3 · leaf 4 · input copies removed,52.06963715,8,8,483.19282532,1007.95547485,bridge/grid/traffic/cycle-events.json
+GPU,16,2048,12.4488737,,Matched runs,A6000,32768,SS,Shared signed 1,Direct paths,Control · one signed level,-4.230844,16,0,55.518208,53.164049,bridge/cuda/matched/summary.csv
+GPU,16,2048,0.04356008,,Matched runs,A6000,32768,SS,Shared signed 1,Independent signed 1,Control · one signed level,8.394008,16,16,55.484417,60.608511,bridge/cuda/matched/summary.csv
+GPU,16,2048,12.448874,,Block sparse,A6000,32768,SS,Signed 1,Direct paths,Depth study,-4.2126,16,0,55.5448,53.2941,sparse/variants-2048.json
+GPU,16,2048,12.4488737,,Block sparse,A6000,32768,SS,Signed 1,Direct paths,Original,-4.619738,16,0,55.107073,52.603392,sparse/summary.csv
+GPU,16,2048,12.448874,,Block sparse,A6000,32768,SS,"Signed 1, views",Direct paths,Depth study,-5.0313,16,0,55.8382,53.1435,sparse/variants-2048.json
+GPU,16,2048,23.2949,,Block sparse,A6000,32768,SS,Signed 2,Direct paths,Depth study,-3.2452,16,0,55.253,53.5158,sparse/variants-2048.json
+GPU,16,2048,12.448874,,Block sparse,A6000,32768,SS,Transposed 1,Direct paths,Layout study,-3.8024,16,0,54.7763,52.9434,sparse/compact/transpose.json
+GPU,16,2048,23.2949,,Block sparse,A6000,32768,SS,Transposed 2,Direct paths,Layout study,-3.5292,16,0,54.5992,52.6428,sparse/compact/transpose.json
+GPU,16,2048,,,Block sparse,A6000,32768,SS,Vertex group 16,Direct paths,Layout study,-4.7931,16,0,55.5633,52.8696,sparse/compact/vertex.json
+GPU,16,2048,,,Block sparse,A6000,32768,SS,Vertex group 2,Direct paths,Layout study,-6.3727,16,0,55.8833,52.3965,sparse/compact/vertex.json
+GPU,16,2048,,,Block sparse,A6000,32768,SS,Vertex group 4,Direct paths,Layout study,-4.7975,16,0,55.3871,52.4227,sparse/compact/vertex.json
+GPU,16,2048,69.98699054,,Matched runs,A6000,32768,SS,Weighted grid t=16,Direct paths,§20.10 · m=3 · leaf 4,-2803.90784336,8,0,1515.36279297,52.08064079,bridge/grid/summary.csv
+GPU,16,2048,25.97149005,,Matched runs,A6000,32768,SS,Weighted grid t=16,Signed 8,§20.10 · m=3 · leaf 4,-44.96359058,8,0,1512.53302002,1043.45141602,bridge/grid/summary.csv
+GPU,16,2048,12.41071974,,Matched runs,M5,32768,SS,Independent signed 1,Direct paths,Control · one signed level,7.005294,16,13,606.506229,656.971771,bridge/metal/summary-wide.csv
+GPU,16,2048,12.4488737,,Matched runs,M5,32768,SS,Shared signed 1,Direct paths,Control · one signed level,7.367973,16,15,567.056583,629.449479,bridge/metal/summary-wide.csv
+GPU,16,2048,0.04356008,,Matched runs,M5,32768,SS,Shared signed 1,Independent signed 1,Control · one signed level,2.273974,16,11,606.002167,614.01275,bridge/metal/summary-wide.csv
+GPU,16,2176,12.451882,,Block sparse,A6000,34816,SS,Signed 1,Direct paths,Depth study,-12.1914,16,0,71.9365,63.9099,sparse/variants-grid.json
+GPU,16,2176,23.303289,,Block sparse,A6000,34816,SS,Signed 2,Direct paths,Depth study,-27.872,16,0,81.5355,63.808,sparse/variants-grid.json
+GPU,16,2304,12.454555,,Block sparse,A6000,36864,SS,Signed 1,Direct paths,Depth study,-2.313,16,0,77.5716,75.6588,sparse/variants-mid.json
+GPU,16,2304,23.310747,,Block sparse,A6000,36864,SS,Signed 2,Direct paths,Depth study,-16.3658,16,0,87.358,75.0812,sparse/variants-mid.json
+GPU,16,2432,12.456948,,Block sparse,A6000,38912,SS,Signed 1,Direct paths,Depth study,-10.0371,16,0,98.0879,88.8888,sparse/variants-grid.json
+GPU,16,2432,23.317419,,Block sparse,A6000,38912,SS,Signed 2,Direct paths,Depth study,-7.1533,16,0,95.5361,88.9528,sparse/variants-grid.json
+GPU,,,25.44206126,,Dense,A6000,40960,GG,D2,HS2,"Three-way original, card 0",19.46944316,6,6,4014.36474609,4992.82421875,../cuda-scaling/n40960-20261225.json
+GPU,,,25.44206126,,Dense,A6000,40960,GG,D2,HS2,"Three-way replay, card 0",19.31510315,6,6,4009.47802734,4974.00830078,cuda-replay/n40960-20261227.json
+GPU,,,,,Dense,A6000,40960,GG,D2,cuBLAS,"Three-way original, card 0",35.05306711,6,6,4014.36474609,6180.99438477,../cuda-scaling/n40960-20261225.json
+GPU,,,,,Dense,A6000,40960,GG,D2,cuBLAS,"Three-way replay, card 0",34.87679911,6,6,4009.47802734,6158.72412109,cuda-replay/n40960-20261227.json
+GPU,16,2560,12.4591,,Block sparse,A6000,40960,SS,Signed 1,Direct paths,Depth study,-0.7628,16,2,104.6328,103.5402,sparse/variants-mid.json
+GPU,16,2560,23.323424,,Block sparse,A6000,40960,SS,Signed 2,Direct paths,Depth study,0.9403,16,15,102.7338,103.4066,sparse/variants-mid.json
+GPU,16,2688,12.461048,,Block sparse,A6000,43008,SS,Signed 1,Direct paths,Depth study,-7.7578,16,0,129.2309,119.8858,sparse/variants-grid.json
+GPU,16,2688,23.328857,,Block sparse,A6000,43008,SS,Signed 2,Direct paths,Depth study,-18.3142,16,0,141.4866,119.4701,sparse/variants-grid.json
+GPU,16,2816,12.462819,,Block sparse,A6000,45056,SS,Signed 1,Direct paths,Depth study,0.8865,16,14,137.9113,138.729,sparse/variants-grid.json
+GPU,16,2816,23.333796,,Block sparse,A6000,45056,SS,Signed 2,Direct paths,Depth study,-8.4769,16,0,150.4814,138.7986,sparse/variants-grid.json
+GPU,16,2944,12.464436,,Block sparse,A6000,47104,SS,Signed 1,Direct paths,Depth study,-5.0627,16,0,167.9437,159.8838,sparse/variants-grid.json
+GPU,16,2944,23.338305,,Block sparse,A6000,47104,SS,Signed 2,Direct paths,Depth study,-1.5083,16,0,161.4203,158.7533,sparse/variants-grid.json
+GPU,16,3072,12.465918,,Block sparse,A6000,49152,SS,Signed 1,Direct paths,Depth study,1.5383,16,15,177.0127,179.67,sparse/variants-mid.json
+GPU,16,3072,23.342439,,Block sparse,A6000,49152,SS,Signed 2,Direct paths,Depth study,5.2453,16,16,170.3332,180.0187,sparse/variants-mid.json
+GPU,16,4096,12.47443919,,Block sparse,A6000,65536,SS,Signed 1,Direct paths,Original,5.31206,16,16,410.006012,431.647751,sparse/summary.csv
+GPU,32,2048,12.4488737,,Block sparse,A6000,65536,SS,Signed 1,Direct paths,Original,-4.618589,16,0,111.021057,105.845745,sparse/summary.csv
+GPU,128,512,12.29538236,,Block sparse,A6000,65536,SS,Signed 1,Direct paths,Original,-54.842818,16,0,10.627072,6.865408,sparse/summary.csv
+GPU,16,4096,23.366206,,Block sparse,A6000,65536,SS,Signed 2,Direct paths,Depth study,12.049,16,16,382.1788,433.8125,sparse/variants-4096.json
+GPU,24,4096,12.47443919,,Block sparse,A6000,98304,SS,Signed 1,Direct paths,Original,5.782631,16,16,617.511932,656.341492,sparse/summary.csv

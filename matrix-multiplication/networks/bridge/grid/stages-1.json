@@ -1,0 +1,265 @@
+{
+  "start": "2026-12-25T23:20:35.674420+00:00",
+  "source_sha256": {
+    "networks/bridge/grid/run.py": "e10f15c9dde5a557bbebefc7c0c28c0263b00045d7050550f1015a73a0a40388",
+    "networks/bridge/grid/audit_grid.py": "5e52046ff86ad5dabff7172ed56f2c3e5489fb46b5672da1fe44780f9618cf85",
+    "networks/bridge/grid/stream.py": "f31ccc3ba726fd2d05515e8c97de37a4a901e72afdf3184002fabd1bda4e6344",
+    "networks/bridge/grid/signed.py": "dd3fdfbd1eaf1eb145766c72a417bf58682e7c7a58e4164f9418e98b35bd9b23",
+    "networks/bridge/cuda/schedule.py": "5d8f2514449c91bdee307b4c59ffec65376363243d32b6bfa7e53ca17e9a58a9",
+    "networks/sparse/bsr_cuda.py": "9fecba1a79869665a1443f8120b9bc8f97ca1b0bd3a97badbd404b7b0cf808de",
+    "networks/sparse/weighted_cycle.py": "02e66b03ad70dffe2386a55cdf455f7ce6edacaa9932e9a68117bb47d05a68d3",
+    "networks/heavy.py": "798ed55d4bd68c5fde310af2148b15b71cfa3fe304e2b1112af9be20b2f169fb",
+    "networks/gauge_search.py": "da91b298f9a12b3ce6138527bceefd66a16ef9b3716e93ae3acf6b2a020cb493",
+    "centered.py": "af94bf05354b6bb78f3e7f893aeb72846b970d15b57135e0e95788b002ce3893",
+    "paired_six.py": "16a38ab33dd982484d0e35381f891f1d11ba32901fb1688c3ec3c1ed507f3e27",
+    "shortened.py": "28951690e86e832bf5ecd82e45fd8208d925afbf696c4d94fca584c9821029a4",
+    "sparse_grid.py": "7ca1ebdac11b78df98541a42e12b8600a8ebf73bda1dbada69d893129ada6577",
+    "projected_grid.py": "5cc3b1f448602afa10f11866b54dd36a56f429c1b1f3dadb413b2e79cd3700f2",
+    "weighted_sections.py": "41aa485a43ada8ee7e4244f767daba7351649328e93ca2639292d06867c138bc",
+    "cycle_eight.py": "d4b534e2129076db22e28f5c48c02b453a6b5ce4b68b6d1bb239fda9448fbc48",
+    "cycle_shift.py": "6f06763ad6bcebacd7045b8b4fd28cb61bcc52b82e63250dc4b626126359977f",
+    "cycle_projection.py": "a68249247b574854915f1f99504fbef971e6ed6850560c190c24798f4d52c7bd",
+    "cycle_alias.py": "04d8aeebe970ca9ef7adf7f607277cda7556533a823977873a1062d47b80867d",
+    "cycle_prune.py": "7ba9d47e1fbbf30f27a958f24cf6dcba1e32988313af0be0f2e5a79ce75fe9d5",
+    "partial_lanes.py": "1653361cf7f90ccc0af6553e5f59ea9688c7b0d2e996ee2abc9bb1d57314bef5",
+    "cycle_weights.py": "b5a20d137e03771f1b4951be14370468826ac622af1ebfcd348122cd6df3b480",
+    "selected.py": "1d729476fb2598aefaecd18fc20004503d11fb55ced14e7e3b4777bb2c8bb6e2",
+    "shared_bound.py": "b2ff912ab3ac977ae092b5b0d9853b4f5f585cdbd6c39bb57891a5a4d5cbd26b",
+    "weighted_bound.py": "a70eb81c2c271e5e467fe86ac6d85b0503cf6e4f8010c22d43f39809e0362168",
+    "cycle_bound.py": "ca499f4d8a1104897a05088d51c12252fc58dc5d6ab1720d28872c5bd3272359",
+    "dense.py": "dc0d3a4cac354da6288f56f347638ec4ae62e5d573d67195330c7dfa35ff00b6",
+    "shared_pair.py": "b3bf16c4912120890bdf78a385a59dba2c31133a8d9383f92bab2e6628fbfac7",
+    "signed_fused.py": "fcb1a705e512178ff721aa19b8a99bb900cef637b4dcf00623dcd5398881e75c",
+    "sparse_control.py": "2a01b78b8e1a7870350ef2ea4f07da87a04f836a2bb841008e6bf5785f6ae524",
+    "sparse_join.py": "488ce409df52e2eedde5e2896aa04991c4385cd23f52718c4323fc98a32267d2",
+    "sparse_fused.py": "2d14b183a55fa42445e834ac749397eb84896072a46808b6302ba455e8e0662b",
+    "stages.py": "65b304e6ff0da608f2081afcb136326e5310e32fff821ec1df590c978a1ada2e"
+  },
+  "q": 1,
+  "tf32": false,
+  "device": "NVIDIA RTX A6000",
+  "card": "1",
+  "cases": [
+    {
+      "seed": 20261222,
+      "inputs": {
+        "a": "e95a8353ce97a6375c46c7f97640e47484b34d4eeb73f70291e797e134732981",
+        "b": "0d9457298aad0ed094e3a44bc4540ef7bc864c4a066c27eb2e25b47f1e6ce467"
+      },
+      "checks": {
+        "signed": {
+          "relative_frobenius": 1.8191296439014312e-05,
+          "max_absolute": 0.01624893075585021,
+          "sha256": "ff49983da0a331047989fff5eb978f91ef0bf22fd449b77a4a193cefb8b045b5"
+        },
+        "weighted": {
+          "relative_frobenius": 4.049015069077984e-06,
+          "max_absolute": 0.0011066303935773902,
+          "sha256": "6bbe456a8525d4b029a0e7f5ada56b40e9f62904eb112b678cad7714e2e38a8e"
+        }
+      },
+      "calls": {
+        "signed": {
+          "inputs": 28,
+          "last": 7,
+          "outer": 28
+        },
+        "weighted": {
+          "inputs": 22,
+          "last": 321,
+          "project": 321,
+          "outer": 8
+        }
+      },
+      "rounds": [
+        {
+          "signed": {
+            "stages_ms": {
+              "inputs": 6.149120032787323,
+              "last": 4.221952021121979,
+              "outer": 2.937855988740921
+            },
+            "total_ms": 13.308927536010742
+          },
+          "weighted": {
+            "stages_ms": {
+              "inputs": 4.00486421585083,
+              "last": 11.311936238780618,
+              "project": 6.485183930024505,
+              "outer": 2.4289278984069824
+            },
+            "total_ms": 24.230911254882812
+          }
+        },
+        {
+          "weighted": {
+            "stages_ms": {
+              "inputs": 3.99564790725708,
+              "last": 11.325888242572546,
+              "project": 6.479423932731152,
+              "outer": 2.4268798828125
+            },
+            "total_ms": 24.227840423583984
+          },
+          "signed": {
+            "stages_ms": {
+              "inputs": 6.191104054450989,
+              "last": 4.232192039489746,
+              "outer": 2.9388800263404846
+            },
+            "total_ms": 13.362175941467285
+          }
+        },
+        {
+          "weighted": {
+            "stages_ms": {
+              "inputs": 3.965951919555664,
+              "last": 11.04032021202147,
+              "project": 6.586815956048667,
+              "outer": 2.427903890609741
+            },
+            "total_ms": 24.020992279052734
+          },
+          "signed": {
+            "stages_ms": {
+              "inputs": 6.144063949584961,
+              "last": 4.23008006811142,
+              "outer": 2.9399039447307587
+            },
+            "total_ms": 13.314047813415527
+          }
+        },
+        {
+          "signed": {
+            "stages_ms": {
+              "inputs": 6.163423955440521,
+              "last": 4.234240114688873,
+              "outer": 2.9378560185432434
+            },
+            "total_ms": 13.335519790649414
+          },
+          "weighted": {
+            "stages_ms": {
+              "inputs": 3.9536640644073486,
+              "last": 11.035552216693759,
+              "project": 6.7738559525460005,
+              "outer": 2.4268798828125
+            },
+            "total_ms": 24.189952850341797
+          }
+        }
+      ]
+    },
+    {
+      "seed": 20261223,
+      "inputs": {
+        "a": "2b2698d582443946e36b69bd2d59ceaf7cbf83d6da64e1e495c868b1f0c8d1c9",
+        "b": "9aaa9da9dbc4a6501bf15b0547f663970c527637c51bd47c13ecd9088d84b1c8"
+      },
+      "checks": {
+        "signed": {
+          "relative_frobenius": 1.813395185444159e-05,
+          "max_absolute": 0.016213110902207006,
+          "sha256": "ce7cebbd30fff9879385ffdfff3ad9d0e6fd13aad41b48b6705be01b97211d62"
+        },
+        "weighted": {
+          "relative_frobenius": 4.045039856028939e-06,
+          "max_absolute": 0.0011411607088973597,
+          "sha256": "57f6246c4399aac397f464352771354c5ba5ff0e672700bd4e280a609913bfda"
+        }
+      },
+      "calls": {
+        "signed": {
+          "inputs": 28,
+          "last": 7,
+          "outer": 28
+        },
+        "weighted": {
+          "inputs": 22,
+          "last": 321,
+          "project": 321,
+          "outer": 8
+        }
+      },
+      "rounds": [
+        {
+          "weighted": {
+            "stages_ms": {
+              "inputs": 3.965951919555664,
+              "last": 11.150784250348806,
+              "project": 6.466111922636628,
+              "outer": 2.4289278984069824
+            },
+            "total_ms": 24.011775970458984
+          },
+          "signed": {
+            "stages_ms": {
+              "inputs": 6.1521599888801575,
+              "last": 4.226080060005188,
+              "outer": 2.9409279823303223
+            },
+            "total_ms": 13.319168090820312
+          }
+        },
+        {
+          "signed": {
+            "stages_ms": {
+              "inputs": 6.142975986003876,
+              "last": 4.240320026874542,
+              "outer": 2.93996798992157
+            },
+            "total_ms": 13.323264122009277
+          },
+          "weighted": {
+            "stages_ms": {
+              "inputs": 3.9679999351501465,
+              "last": 11.34345624409616,
+              "project": 6.4720959309488535,
+              "outer": 2.431999921798706
+            },
+            "total_ms": 24.215551376342773
+          }
+        },
+        {
+          "weighted": {
+            "stages_ms": {
+              "inputs": 3.9577600955963135,
+              "last": 11.14342425018549,
+              "project": 6.476543929427862,
+              "outer": 2.4289278984069824
+            },
+            "total_ms": 24.006656646728516
+          },
+          "signed": {
+            "stages_ms": {
+              "inputs": 6.157312035560608,
+              "last": 4.229119956493378,
+              "outer": 2.9358080327510834
+            },
+            "total_ms": 13.322239875793457
+          }
+        },
+        {
+          "signed": {
+            "stages_ms": {
+              "inputs": 6.145024001598358,
+              "last": 4.2301440834999084,
+              "outer": 2.933760017156601
+            },
+            "total_ms": 13.308927536010742
+          },
+          "weighted": {
+            "stages_ms": {
+              "inputs": 3.9536640644073486,
+              "last": 11.13225624524057,
+              "project": 6.465183927677572,
+              "outer": 2.4299519062042236
+            },
+            "total_ms": 23.981056213378906
+          }
+        }
+      ]
+    }
+  ],
+  "end": "2026-12-25T23:21:18.153633+00:00"
+}

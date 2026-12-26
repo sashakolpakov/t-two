@@ -1,0 +1,160 @@
+{
+  "device": "NVIDIA RTX A6000",
+  "gpu": "0",
+  "driver": 13000,
+  "runtime": 12090,
+  "cublas": 120902,
+  "free_start": 47411953664,
+  "limit_gib": 9,
+  "cupy": "14.3.0",
+  "numpy": "2.4.4",
+  "tf32": false,
+  "sources": {
+    "cuda_trials.py": "d6f664c54699950f4a9259ce44c06ff7a23a6b5d6aad40d08c992c5f28c26fc5",
+    "d2.cu": "4dfc282beaf0b9ffedc95bec453ad65c8f1f5f361f9193c55fd7ebe918b1d28e",
+    "hs2.cu": "b7cb74b082b365685244f27863532c928341e4951da8d9e9800997bbd1ca78ef",
+    "plan.json": "c8e07cd41e60f9ab6a170a77d78777e3cf5073056cd4fb35050385e8509bc8aa"
+  },
+  "pair_sources": {
+    "structured_cuda.py": "8b5dd91032ecac392e0e3d1642e0898ea54f6c9b419467960b40c1b86c78c475",
+    "structured_metal.py": "5c50eebfdc6cf02a90467ac02bc70dd541a4b5bae6353005bfa38c221f8dff96",
+    "structured_cubes.py": "9c64f6f2215ea67635ac977327d4765dc322a4545ade49e4c84f73a7a5a22b66",
+    "order_three_cubature.py": "b2cde23b2ef401a14256ba8ed3194906f95e7304d799945ba16d10a3b38fd536",
+    "check.py": "2fdd0be7149b2b668e551d96e9392a1f657a6c8f1ca94e343648eece0c1bb093",
+    "timing.py": "0644db5b421c783698314afa6cd7ce3f6b5cb45a8152ccf5f53fe1bcfc750166",
+    "dense_pairs_cuda.py": "8b134ffc9d2ff10de0ef8afe43578fed85be6ade8398c99e679e65c85ea2f7ce",
+    "masked_pairs_cuda.py": "bb58ee4986f0e48c7b1bf2db21e90de3f246b09ac79709c61f506bc290003326",
+    "d2_pairs_cuda.py": "71287d677a5a55ed58d0f37e0fc66e722473f23f1f0ec2f9ed9f929a7bc3803f"
+  },
+  "n": 10240,
+  "relative_error_limit": 0.0002,
+  "cases": [
+    {
+      "seed": 20261222,
+      "norm": 1036140.089700387,
+      "errors": {
+        "hs2": {
+          "relative": 5.13771622780357e-06,
+          "max_abs": 0.005966501645758626
+        },
+        "d2": {
+          "relative": 2.476090041510675e-05,
+          "max_abs": 0.0582474597703353
+        }
+      },
+      "replay": {
+        "hs2": {
+          "relative": 5.13771622780357e-06,
+          "max_abs": 0.005966501645758626
+        },
+        "d2": {
+          "relative": 2.476090041510675e-05,
+          "max_abs": 0.0582474597703353
+        }
+      },
+      "order": [
+        [
+          "d2",
+          "hs2"
+        ],
+        [
+          "hs2",
+          "d2"
+        ],
+        [
+          "hs2",
+          "d2"
+        ],
+        [
+          "d2",
+          "hs2"
+        ],
+        [
+          "d2",
+          "hs2"
+        ],
+        [
+          "hs2",
+          "d2"
+        ],
+        [
+          "d2",
+          "hs2"
+        ],
+        [
+          "hs2",
+          "d2"
+        ]
+      ],
+      "warmups": 1,
+      "gpu_ms": {
+        "hs2": [
+          87.75679779052734,
+          88.60671997070312,
+          86.97958374023438,
+          87.62982177734375,
+          88.49100494384766,
+          89.00812530517578,
+          87.31238555908203,
+          88.52889251708984
+        ],
+        "d2": [
+          92.40678405761719,
+          93.67244720458984,
+          93.76870727539062,
+          92.31053161621094,
+          93.96121978759766,
+          93.54547119140625,
+          92.34226989746094,
+          93.7492446899414
+        ]
+      },
+      "wall_ms": {
+        "hs2": [
+          87.80069800559431,
+          88.65373698063195,
+          87.02455705497414,
+          87.6762280240655,
+          88.53631804231554,
+          89.04982695821673,
+          87.36045798286796,
+          88.57859706040472
+        ],
+        "d2": [
+          92.452556011267,
+          93.71876693330705,
+          93.82450708653778,
+          92.36010606400669,
+          94.06853595282882,
+          93.58924604021013,
+          92.38825703505427,
+          93.79206597805023
+        ]
+      },
+      "pool_bytes": 3851681792,
+      "hashes": {
+        "a": "442fc972953e28a4399a7bba59593466bcf382d5e4234b625c3b8a3121e9999a",
+        "b": "f6aca405280ac437cc456c43b068f84d1acceacd7005dc39a2284f422f72f9a3"
+      },
+      "additional_untimed_calls": [
+        "hs2",
+        "d2",
+        "hs2",
+        "d2",
+        "hs2",
+        "d2",
+        "hs2",
+        "d2",
+        "hs2",
+        "d2"
+      ],
+      "total_warmups_per_method": 6
+    }
+  ],
+  "diagnostic": {
+    "script_sha256": "eaed1b770c7faf1929990a69a44e6e5a7e92ac4143ac0a4cf7b53d9ee17fd196",
+    "extra_warmups_per_method": 5,
+    "synchronize_after_each": true,
+    "placement": "after checked warm-ups, before paired rounds"
+  }
+}

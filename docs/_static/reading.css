@@ -11,3 +11,20 @@ div.math, .center { overflow-x: auto; }
 article table { font-variant-numeric: tabular-nums; }
 article td, article th { white-space: nowrap; }
 article code { overflow-wrap: anywhere; }
+
+/* Keep circuit comparisons usable offline and with the keyboard. */
+.block-trials { min-inline-size: 0; margin: 1rem 0; padding: 0; border: 0; }
+.block-trials legend { font-weight: 600; }
+.block-trials label { padding: .3rem .9rem .3rem .3rem; cursor: pointer; }
+.block-trials input { accent-color: var(--color-brand-primary); }
+.block-trials input[value="gpu"]:checked ~ details .wall,
+.block-trials input[value="wall"]:checked ~ details .gpu { display: none; }
+.block-trials details { border-block-end: 1px solid var(--color-background-border); }
+.block-trials summary { padding: .55rem .2rem; cursor: pointer; }
+.block-trials details[open] > summary { font-weight: 600; }
+.block-scroll { overflow-x: auto; }
+.block-scroll table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+.block-scroll td, .block-scroll th { padding: .24rem .35rem; text-align: right; }
+.block-trials[data-group="cycle-clock"] th:first-child { text-align: left; }
+.block-scroll tbody:nth-child(even) { background: var(--color-background-secondary); }
+.block-scroll .faster { color: var(--color-brand-content); font-weight: 600; }

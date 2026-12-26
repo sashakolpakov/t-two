@@ -1,0 +1,378 @@
+{
+  "start": "2026-12-25T23:08:31.439749+00:00",
+  "q": 1,
+  "t": 16,
+  "leaf": 4,
+  "control": "original",
+  "candidate": "weighted",
+  "rounds": 4,
+  "seeds": [
+    20261222,
+    20261223
+  ],
+  "counts": {
+    "width": 2048,
+    "n": 2048,
+    "active_a": 1,
+    "active_b": 1,
+    "outputs": 1,
+    "paths": 1,
+    "depth": 8,
+    "direct": {
+      "ops": 17175674880,
+      "products": 8589934592,
+      "additions_and_scales": 8585740288,
+      "gates_per_path": 1,
+      "leaf": 2048
+    },
+    "signed": {
+      "ops": 7722726720,
+      "products": 2951578112,
+      "additions_and_scales": 4771148608,
+      "gates_per_path": 5764801,
+      "leaf": 8
+    },
+    "weighted": {
+      "ops": 5915133392,
+      "products": 2046071104,
+      "additions_and_scales": 3869062288,
+      "gates_per_path": 31969861,
+      "leaf": 4
+    },
+    "m": 3,
+    "alpha": 37839563,
+    "beta": 38193927,
+    "gamma": 69873320,
+    "original": {
+      "ops": 5915133392,
+      "products": 2046071104,
+      "additions_and_scales": 3869062288,
+      "gates_per_path": 31969861,
+      "leaf": 4
+    }
+  },
+  "source_sha256": {
+    "networks/bridge/grid/run.py": "e10f15c9dde5a557bbebefc7c0c28c0263b00045d7050550f1015a73a0a40388",
+    "networks/bridge/grid/audit_grid.py": "5e52046ff86ad5dabff7172ed56f2c3e5489fb46b5672da1fe44780f9618cf85",
+    "networks/bridge/grid/stream.py": "f31ccc3ba726fd2d05515e8c97de37a4a901e72afdf3184002fabd1bda4e6344",
+    "networks/bridge/cuda/schedule.py": "5d8f2514449c91bdee307b4c59ffec65376363243d32b6bfa7e53ca17e9a58a9",
+    "networks/sparse/bsr_cuda.py": "9fecba1a79869665a1443f8120b9bc8f97ca1b0bd3a97badbd404b7b0cf808de",
+    "networks/sparse/weighted_cycle.py": "02e66b03ad70dffe2386a55cdf455f7ce6edacaa9932e9a68117bb47d05a68d3",
+    "networks/heavy.py": "798ed55d4bd68c5fde310af2148b15b71cfa3fe304e2b1112af9be20b2f169fb",
+    "networks/gauge_search.py": "da91b298f9a12b3ce6138527bceefd66a16ef9b3716e93ae3acf6b2a020cb493",
+    "centered.py": "af94bf05354b6bb78f3e7f893aeb72846b970d15b57135e0e95788b002ce3893",
+    "paired_six.py": "16a38ab33dd982484d0e35381f891f1d11ba32901fb1688c3ec3c1ed507f3e27",
+    "shortened.py": "28951690e86e832bf5ecd82e45fd8208d925afbf696c4d94fca584c9821029a4",
+    "sparse_grid.py": "7ca1ebdac11b78df98541a42e12b8600a8ebf73bda1dbada69d893129ada6577",
+    "projected_grid.py": "5cc3b1f448602afa10f11866b54dd36a56f429c1b1f3dadb413b2e79cd3700f2",
+    "weighted_sections.py": "41aa485a43ada8ee7e4244f767daba7351649328e93ca2639292d06867c138bc",
+    "cycle_eight.py": "d4b534e2129076db22e28f5c48c02b453a6b5ce4b68b6d1bb239fda9448fbc48",
+    "cycle_shift.py": "6f06763ad6bcebacd7045b8b4fd28cb61bcc52b82e63250dc4b626126359977f",
+    "cycle_projection.py": "a68249247b574854915f1f99504fbef971e6ed6850560c190c24798f4d52c7bd",
+    "cycle_alias.py": "04d8aeebe970ca9ef7adf7f607277cda7556533a823977873a1062d47b80867d",
+    "cycle_prune.py": "7ba9d47e1fbbf30f27a958f24cf6dcba1e32988313af0be0f2e5a79ce75fe9d5",
+    "partial_lanes.py": "1653361cf7f90ccc0af6553e5f59ea9688c7b0d2e996ee2abc9bb1d57314bef5",
+    "cycle_weights.py": "b5a20d137e03771f1b4951be14370468826ac622af1ebfcd348122cd6df3b480",
+    "networks/bridge/grid/m5/measure_w16.py": "a961548c006365904be0cde059d3f2a9908ccd335ebffa12ad3195b3a12a11e3",
+    "networks/bridge/grid/m5/weighted.metal": "afbf37cdba43e0b7987bbb90197ba11729cbd766bdaf6870f3b9f9c88645547f",
+    "networks/bridge/metal/plans.py": "ce433c462cde1efc0e4ac500d72555e281febfa7ebbb984ae2ee4b5b7115e347",
+    "networks/bridge/metal/measure.py": "2950c1980faefc2d93620dd9041c2ad7a8ebdb7dc8c68fe0a2d1446717384ee2",
+    "deferred_validation.py": "a68f4b3cc021098eff8d0ca9a65ff0f76534902ba98f1e7bde215945812c5d15",
+    "native_runner.mm": "84fa52018fc645a956f1e7492bc25359ae9a0c806433dc2efd5029dec174b34a",
+    "compiled.mm": "45f9124e627c37329891916fb6454ab5acc8aa13a9ee5fdb9c662cf01c95e8a9",
+    "networks/bridge/grid/m5/measure_shuffle.py": "e4815674f115693b85c72fa31d78604517b3f2fd5b415be5a4e16d981cab6672",
+    "networks/bridge/grid/m5/shuffle.metal": "3c1219b0d6e1583515f6c58b35e550a40957d58cf0e928bc0e36961892fc9464",
+    "networks/bridge/grid/m5/pair_shuffle.py": "c95677f5ef9c3c91b0d03cd20ca5e8a46be7ba4d6b8f9aa5ba45d16f9a0df81e"
+  },
+  "numpy": "2.4.4",
+  "tolerance": 3e-05,
+  "cases": [
+    {
+      "seed": 20261222,
+      "inputs": {
+        "a": "5b0acf2fd2b80d94152d78cd274c6b5a36ba77f27e53cc2f71a88b0604e85160",
+        "b": "3aac6fb8c6c765950502b54af41f5abfb272396222624f51c06a580a4757a995"
+      },
+      "entries": 4194304,
+      "errors": {
+        "original": {
+          "relative_frobenius": 4.046649789816334e-06,
+          "max_absolute": 0.0011333332744367652,
+          "sha256": "c97a43255f308f901fd740106b59a002be4a9e6d1381829483d155e0c32904d2"
+        },
+        "weighted": {
+          "relative_frobenius": 4.046649789816334e-06,
+          "max_absolute": 0.0011333332744367652,
+          "sha256": "c97a43255f308f901fd740106b59a002be4a9e6d1381829483d155e0c32904d2"
+        }
+      },
+      "plan_sha256": "fefa782fe062a680f25d856bb47f003e85aca7ee44c512be70b17ac2c475e4f5",
+      "free_pct_before": 75,
+      "workspace_bytes": {
+        "original": 1824982224,
+        "weighted": 1811940944
+      },
+      "order": [
+        [
+          "original",
+          "weighted"
+        ],
+        [
+          "weighted",
+          "original"
+        ],
+        [
+          "weighted",
+          "original"
+        ],
+        [
+          "original",
+          "weighted"
+        ]
+      ],
+      "gpu_ms": {
+        "original": [
+          174.80208331835456,
+          176.02975000045262,
+          156.39087499585003,
+          153.72687502531335
+        ],
+        "weighted": [
+          107.08395834080875,
+          105.36087499349378,
+          95.19645833643153,
+          92.09620833280496
+        ]
+      },
+      "wall_ms": {
+        "original": [
+          176.807458,
+          177.296959,
+          157.55075,
+          154.949167
+        ],
+        "weighted": [
+          108.077792,
+          106.302041,
+          96.185917,
+          94.250167
+        ]
+      },
+      "native": {
+        "buffer_bytes": {
+          "a": 16777216,
+          "A": 218925184,
+          "b": 16777216,
+          "B": 218925184,
+          "C": 218925184,
+          "out": 16777216,
+          "p0": 54861184,
+          "p1": 54861184,
+          "table": 1038922384,
+          "x": 6520640,
+          "y": 6520640,
+          "z": 6520640
+        },
+        "device": "Apple M5",
+        "max_threadgroup_memory_bytes": 32768,
+        "measured_end_unix": 1798240120.705769,
+        "measured_start_unix": 1798240119.634226,
+        "metal_fast_math": false,
+        "mps_allow_reduced_precision": false,
+        "os": "Version 26.4.1 (Build 25E253)",
+        "recommended_max_working_set_bytes": 19069665280,
+        "replay_nocache": {
+          "original": true,
+          "weighted": true
+        },
+        "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+        "threads_per_threadgroup": 256,
+        "timing": "GPU command buffer end minus start time, milliseconds",
+        "warmup_hashes": {
+          "original": "c97a43255f308f901fd740106b59a002be4a9e6d1381829483d155e0c32904d2",
+          "weighted": "c97a43255f308f901fd740106b59a002be4a9e6d1381829483d155e0c32904d2"
+        },
+        "warmup_order": [
+          "original",
+          "weighted"
+        ],
+        "warmups": 2
+      }
+    },
+    {
+      "seed": 20261223,
+      "inputs": {
+        "a": "08fb7ef24dc09100c8b035eb3e78ac7f61a072ba50dadb058588bcbcd8cd66e9",
+        "b": "120e9cebcb2815469a5b0ebc40618523893cb0ca5076c486735447d04d07f6ab"
+      },
+      "entries": 4194304,
+      "errors": {
+        "original": {
+          "relative_frobenius": 4.038439932157023e-06,
+          "max_absolute": 0.0011624285936164824,
+          "sha256": "4d553845cdbda8110a9317400b38ac6d937545f9c6d25428277dbf08aea45a5e"
+        },
+        "weighted": {
+          "relative_frobenius": 4.038439932157023e-06,
+          "max_absolute": 0.0011624285936164824,
+          "sha256": "4d553845cdbda8110a9317400b38ac6d937545f9c6d25428277dbf08aea45a5e"
+        }
+      },
+      "plan_sha256": "8220c58ad5784a95e05bebac4488e137598e4f80b5ca0eb65e4234546cdac29d",
+      "free_pct_before": 75,
+      "workspace_bytes": {
+        "original": 1824982224,
+        "weighted": 1811940944
+      },
+      "order": [
+        [
+          "weighted",
+          "original"
+        ],
+        [
+          "original",
+          "weighted"
+        ],
+        [
+          "weighted",
+          "original"
+        ],
+        [
+          "original",
+          "weighted"
+        ]
+      ],
+      "gpu_ms": {
+        "original": [
+          157.53641666378826,
+          155.47291666734964,
+          163.3798333350569,
+          153.2747083401773
+        ],
+        "weighted": [
+          96.31604165770113,
+          98.90258335508406,
+          98.55500000412576,
+          93.78704166738316
+        ]
+      },
+      "wall_ms": {
+        "original": [
+          158.895958,
+          156.718208,
+          164.622416,
+          154.4865
+        ],
+        "weighted": [
+          97.535125,
+          99.94825,
+          99.671584,
+          94.843709
+        ]
+      },
+      "native": {
+        "buffer_bytes": {
+          "a": 16777216,
+          "A": 218925184,
+          "b": 16777216,
+          "B": 218925184,
+          "C": 218925184,
+          "out": 16777216,
+          "p0": 54861184,
+          "p1": 54861184,
+          "table": 1038922384,
+          "x": 6520640,
+          "y": 6520640,
+          "z": 6520640
+        },
+        "device": "Apple M5",
+        "max_threadgroup_memory_bytes": 32768,
+        "measured_end_unix": 1798240122.952472,
+        "measured_start_unix": 1798240121.925641,
+        "metal_fast_math": false,
+        "mps_allow_reduced_precision": false,
+        "os": "Version 26.4.1 (Build 25E253)",
+        "recommended_max_working_set_bytes": 19069665280,
+        "replay_nocache": {
+          "original": true,
+          "weighted": true
+        },
+        "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+        "threads_per_threadgroup": 256,
+        "timing": "GPU command buffer end minus start time, milliseconds",
+        "warmup_hashes": {
+          "original": "4d553845cdbda8110a9317400b38ac6d937545f9c6d25428277dbf08aea45a5e",
+          "weighted": "4d553845cdbda8110a9317400b38ac6d937545f9c6d25428277dbf08aea45a5e"
+        },
+        "warmup_order": [
+          "original",
+          "weighted"
+        ],
+        "warmups": 2
+      }
+    }
+  ],
+  "build": [
+    "clang++",
+    "-std=c++17",
+    "-O2",
+    "-fobjc-arc",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "Metal",
+    "-framework",
+    "MetalPerformanceShaders",
+    "native.mm",
+    "-o",
+    "driver"
+  ],
+  "prepare_ms": 6522.087459015893,
+  "sizes": {
+    "a": 16777216,
+    "b": 16777216,
+    "out": 16777216,
+    "p0": 54861184,
+    "p1": 54861184,
+    "x": 6520640,
+    "y": 6520640,
+    "z": 6520640,
+    "A": 218925184,
+    "B": 218925184,
+    "C": 218925184,
+    "table": 1038922384
+  },
+  "table_sha256": "5d17b8808da94d61301b387e393556d37ff1aa8681ddb9ddd61365ade6ecbe70",
+  "slabs": 321,
+  "end": "2026-12-25T23:08:43.513460+00:00",
+  "summary": {
+    "q": 1,
+    "width": 2048,
+    "n": 2048,
+    "t": 16,
+    "leaf": 4,
+    "control": "original",
+    "candidate": "weighted",
+    "depth": 0,
+    "seeds": 2,
+    "rounds": 8,
+    "control_ops": 5915133392,
+    "candidate_ops": 5915133392,
+    "ops_saved_pct": 0.0,
+    "control_products": 2046071104,
+    "candidate_products": 2046071104,
+    "products_saved_pct": 0.0,
+    "control_workspace": 1824982224,
+    "control_max_relative": 4.046649789816334e-06,
+    "candidate_workspace": 1811940944,
+    "candidate_max_relative": 4.046649789816334e-06,
+    "gpu_control_ms": 156.96364582981914,
+    "gpu_candidate_ms": 97.43552083091345,
+    "gpu_saved_pct": 38.99512092506968,
+    "gpu_wins": 8,
+    "wall_control_ms": 158.223354,
+    "wall_candidate_ms": 98.6033545,
+    "wall_saved_pct": 38.9109270593704,
+    "wall_wins": 8
+  }
+}

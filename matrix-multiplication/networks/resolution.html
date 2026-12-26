@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When does seven win? · t-two</title>
+<style>
+:root{--ink:#192d34;--soft:#485e64;--rule:#d5dcd9;--paper:#f7f6f1;--a:#006963;--b:#ad4819;--c:#514291}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1150px,100%);margin:auto;padding:24px clamp(14px,4vw,44px) 38px}
+nav,.summary,.slider,.sectionhead,.links{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+nav{padding-bottom:14px;border-bottom:1px solid var(--rule);font-size:14px}
+nav b{letter-spacing:.1em;color:var(--a)}
+a,.link{color:var(--a);text-decoration:underline;text-underline-offset:3px}
+h1,h2,h3,p{margin:0}
+h1,h2,.math,output{font-family:Georgia,"Times New Roman",serif;font-weight:400}
+h1{font-size:clamp(34px,5vw,56px);letter-spacing:-.032em;line-height:1.13;margin:23px 0 8px}
+h2{font-size:26px;line-height:1.18;letter-spacing:-.016em}
+h3,.cap{font-size:12px;text-transform:uppercase;letter-spacing:.11em;font-weight:700;color:var(--soft)}
+p{color:var(--soft);max-width:78ch}
+header p{max-width:94ch;font-size:17px}
+.math{font-size:1.14em;color:var(--ink)}
+sup,sub{font-size:.74em;line-height:0}
+.board{display:grid;grid-template-columns:1.66fr 1fr;background:white;border:1px solid var(--rule);border-radius:17px;margin:24px 0 16px}
+.chart,aside{min-width:0;padding:clamp(16px,2vw,24px)}
+aside{border-left:1px solid var(--rule);background:#fcfcf9;border-radius:0 17px 17px 0}
+.summary .math{font-size:22px}
+.score{font:32px Georgia,serif}
+button,input{font:inherit;cursor:pointer}
+button{background:white;color:inherit;border:1px solid var(--rule);border-radius:8px;padding:9px 12px}
+button:hover{background:#f1f5f4;border-color:currentColor}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #2074bc;outline-offset:4px}
+.link{background:transparent;border:0;padding:4px 0}
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.presets button{color:var(--color);padding:7px 4px;line-height:1.25;position:relative}
+.presets button[aria-pressed=true]{box-shadow:inset 0 0 0 1px;border-color:currentColor;background:var(--wash)}
+.presets b{font-size:14px;display:block}
+.presets small{font-size:14px}
+.presets button:nth-child(1){--color:var(--a);--wash:#edf8f5}
+.presets button:nth-child(2){--color:var(--b);--wash:#fdf3ec}
+.presets button:nth-child(3){--color:var(--c);--wash:#f5f3ff}
+.dot{display:inline-block;width:.58em;height:.58em;background:currentColor;border-radius:50%;margin-right:6px}
+svg{display:block;width:100%;color:var(--soft);font:14px system-ui,sans-serif}
+svg text{fill:currentColor}
+#plot{margin-top:6px;height:276px}
+.slider label{font-size:14px;font-weight:550}
+.slider output{font-size:22px}
+input{display:block;width:calc(100% - 26px);margin:-1px 0 2px 20px;height:28px;accent-color:var(--ink)}
+.hint{font-size:13px;margin-top:6px}
+.sketch{max-width:370px;margin:8px auto 12px}
+aside h2{margin:8px 0 4px;min-height:2.36em}
+aside p{font-size:15px}
+.sum{color:var(--branch);font:23px Georgia,serif;border-top:1px solid var(--rule);margin-top:14px;padding-top:12px}
+#tie{font-size:14px;color:var(--ink);margin-top:8px}
+.breaks{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.breaks button{text-align:left;background:transparent;padding:12px 16px;font-size:14px;color:var(--soft)}
+.breaks button:hover,.breaks button[aria-pressed=true]{border-color:var(--a);background:#eff7f4}
+.breaks .math{display:block;font-size:20px}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:26px;border-top:1px solid var(--rule);padding-top:20px}
+.notes p{font-size:15px;margin-top:9px}
+.equation{font:19px/1.5 Georgia,serif;margin-top:10px}
+.links{font-size:14px;color:var(--soft);margin-top:20px}
+.sr{clip-path:inset(50%);position:absolute;width:1px;height:1px;overflow:hidden;white-space:nowrap}
+@media(max-width:850px){
+ .board{grid-template-columns:1fr}
+ aside{border:0;border-top:1px solid var(--rule);border-radius:0 0 17px 17px}
+ aside h2{min-height:0}
+ .sketch{max-width:320px}
+}
+@media(max-width:600px){
+ main{padding-top:15px}.breaks,.notes{grid-template-columns:1fr;gap:12px}
+ header p{font-size:16px}nav{font-size:13px}
+ .summary .math{font-size:19px}.score{font-size:26px}
+ .presets{gap:5px}.presets b,.presets small{font-size:13px}
+ #plot{height:252px}.slider output{font-size:20px}
+}
+@media(max-width:380px){
+ .dot{display:none}.presets small span{display:block}
+ .sectionhead .cap{font-size:10px}.summary .math{font-size:17px}.score{font-size:22px}
+}
+</style>
+</head>
+<body>
+<main>
+<nav><span><b>t-two</b> &nbsp; / &nbsp; Matrix multiplication</span><a href="continuum.md">Research notes</a></nav>
+<header>
+<h1>When does seven win?</h1>
+<p>For real 2 × 2 matrix multiplication, a coarse measurement can group many terms together.
+As the resolution radius <i>ε</i> and the cost exponent <i>p</i> both go to zero, their relative rate
+<span class="math"><i>r</i> = lim <i>ε</i><sup>−<i>p</i></sup></span> determines the least possible limiting cost.</p>
+</header>
+<noscript>Enable JavaScript to move the slider. The limiting cost is the least of 2r³, 2r² + 2 and 7. The two transition points are given below.</noscript>
+<div class="board">
+<section class="chart" aria-label="Explore the minimum cost">
+<h3>Limiting cost</h3>
+<div class="summary"><span class="math">min { 2<i>r</i>³, 2<i>r</i>² + 2, 7 }</span><output id="cost" for="rate" class="score"></output></div>
+<div class="presets" role="group" aria-label="Select a sample rate in each regime">
+<button id="demo0" type="button"><b><span class="dot"></span>Cubic</b><small>2<i>r</i>³ = <span id="v0"></span></small></button>
+<button id="demo1" type="button"><b><span class="dot"></span>Quadratic</b><small>2<i>r</i>² + 2 = <span id="v1"></span></small></button>
+<button id="demo2" type="button"><b><span class="dot"></span>Seven</b><small>7</small></button>
+</div>
+<svg id="plot" role="img" aria-label="The solid minimum follows the cubic, then the quadratic, then stays at seven. Dashed paths show higher costs." xmlns="http://www.w3.org/2000/svg"></svg>
+<input id="rate" type="range" min="1" max="1.9" step="any" value="1.52" aria-describedby="hint">
+<div class="slider"><label for="rate">Relative rate <i>r</i></label><output for="rate" id="value"></output></div>
+<p class="hint" id="hint">Drag the slider, try a regime above or select a crossing below. The solid curve follows the minimum. Dashed curves continue beyond the plot.</p>
+<p id="announce" class="sr" role="status"></p>
+</section>
+<aside id="story" aria-labelledby="title">
+<div class="sectionhead"><span class="cap" id="kind"></span><span class="cap" id="index"></span></div>
+<h2 id="title"></h2>
+<svg class="sketch" id="sketch" viewBox="0 0 340 206" role="img" xmlns="http://www.w3.org/2000/svg"></svg>
+<p id="caption"></p>
+<div class="sum" id="sum"></div>
+<div id="tie" hidden><span id="tietext"></span> <button class="link" id="swap" type="button">Show the other construction</button></div>
+</aside>
+</div>
+<div class="breaks" role="group" aria-label="Select a crossing exactly">
+<button type="button" id="first"><span class="math"><i>r</i>₁ ≈ 1.46557 &nbsp; · &nbsp; <i>r</i>₁³ = <i>r</i>₁² + 1</span>Cubic and quadratic costs tie. Select the first crossing.</button>
+<button type="button" id="second"><span class="math"><i>r</i>₂ = √(5/2) ≈ 1.58114</span>Quadratic and seven tie. Select the second crossing.</button>
+</div>
+<div class="notes">
+<section>
+<h2>What gets measured?</h2>
+<p>Represent the multiplication tensor <i>T</i> by a positive measure <i>μ</i> on unit simple tensors <i>u</i> = <i>a</i> ⊗ <i>b</i> ⊗ <i>c</i>, allowing both signs. Each product contributes an atom whose mass is the product of the three factor norms. Exactness means <span class="math">∫ <i>u</i> d<i>μ</i>(<i>u</i>) = <i>T</i></span>.</p>
+<div class="equation"><i>E</i><sub><i>p</i>,<i>ε</i></sub>(<i>μ</i>) = ∫ <i>μ</i>(<i>B</i><sub><i>ε</i></sub>(<i>x</i>))<sup><i>p</i></sup> d<i>x</i> / vol(<i>B</i><sub><i>ε</i></sub>)</div>
+<p>Move an open ball of radius <i>ε</i> through ℝ<sup>64</sup>. At each center, raise the mass inside to the power <i>p</i>. Integrate and divide by one ball’s volume. Call the minimum over exact representations <i>M</i><sub><i>p</i>,<i>ε</i></sub>. The graph shows its limit.</p>
+</section>
+<section>
+<h2>Why does the rate matter?</h2>
+<p>For fixed <i>r</i> &gt; 1, take <i>p</i> = log(<i>r</i>) / log(1/<i>ε</i>). At <i>r</i> = 1, let <i>p</i> go to zero faster than 1 / log(1/<i>ε</i>). An isolated atom of fixed mass costs one in the limit. An isolated cluster of mass <i>ε</i><sup>−<i>k</i> + o(1)</sup> and diameter much smaller than <i>ε</i> costs <i>r</i><sup><i>k</i></sup>.</p>
+<p>Group atoms when their balls overlap, including chains of overlaps. Since 0 &lt; <i>p</i> &lt; 1, overlapping balls reduce the cost. The first two sketches show constructions attaining the limiting costs. The dots are schematic. Their number gives no product count, and other constructions may attain the same limit.</p>
+</section>
+</div>
+<div class="links"><span>Alexander Kolpakov · t-two</span><a href="resolution-limit.md">Proof of the limiting cost</a></div>
+</main>
+<script>
+'use strict'
+const el=id=>document.getElementById(id)
+let lo=1, hi=1.5
+for(let j=0;j<55;j++){
+  const mid=(lo+hi)/2
+  if(mid*mid*(mid-1)<1)lo=mid
+  else hi=mid
+}
+const a=(lo+hi)/2, b=Math.sqrt(2.5)
+const f=[r=>2*r**3,r=>2*r**2+2,r=>7]
+const colors=['#006963','#ad4819','#514291']
+const names=['Cubic','Quadratic','Seven']
+const plot=el('plot'), slider=el('rate')
+let rate=1.52, branch=1
+function label(x,y,s,anchor='middle'){
+  return '<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+s+'</text>'
+}
+function graph(){
+  const w=Math.max(225,plot.clientWidth), h=plot.clientHeight
+  const left=29, right=w-15, top=25, bottom=h-24
+  const X=t=>left+(right-left)*(t-1)/.9
+  const Y=v=>bottom-(bottom-top)*(v-1.5)/7
+  const path=(k,l,r,solid)=>{
+    const points=Array.from({length:101},(_,i)=>{
+      const t=l+(r-l)*i/100
+      return X(t).toFixed(2)+','+Y(f[k](t)).toFixed(2)
+    }).join(' ')
+    return '<polyline points="'+points+'" stroke="'+colors[k]+'" stroke-width="'+(solid?4:1.8)+'" '+
+      (solid?'stroke-linecap="round"':'stroke-dasharray="5 5" opacity=".7"')+' fill="none"/>'
+  }
+  let out='<defs><clipPath id="bounds"><rect x="'+(left-4)+'" y="'+top+'" width="'+(right-left+8)+'" height="'+(bottom-top)+'"/></clipPath></defs>'
+  for(const v of [2,4,6,7,8]){
+    out+='<path d="M'+left+' '+Y(v)+'H'+right+'" stroke="#dce4e1"/>'+label(left-9,Y(v)+5,v,'end')
+  }
+  out+='<path d="M'+left+' '+top+'V'+bottom+'H'+right+'" stroke="#acbbb7" fill="none"/>'
+  for(let i=0;i<=9;i+=w<405?3:1){
+    const t=1+i/10
+    out+=label(X(t),h-5,t)
+  }
+  for(const [v,s] of [[a,'r₁'],[b,'r₂']]){
+    out+='<path d="M'+X(v)+' '+top+'V'+bottom+'" stroke="#879991" stroke-dasharray="2 4"/>'+label(X(v),17,s)
+  }
+  out+='<g clip-path="url(#bounds)">'+path(0,a,1.9,false)+path(1,1,a,false)+path(1,b,1.9,false)+path(2,1,b,false)
+  out+=path(0,1,a,true)+path(1,a,b,true)+path(2,b,1.9,true)+'</g>'
+  for(const v of [a,b])out+='<circle cx="'+X(v)+'" cy="'+Y(f[1](v))+'" r="4" fill="white" stroke="#192d34" stroke-width="1.6"/>'
+  const dx=X(rate), dy=Y(f[branch](rate))
+  out+='<path d="M'+dx+' '+dy+'V'+bottom+'" stroke="#192d34" stroke-width="1.5"/>'
+  out+='<circle cx="'+dx+'" cy="'+dy+'" r="7" fill="'+colors[branch]+'" stroke="white" stroke-width="2.5"/>'
+  plot.innerHTML=out
+}
+function groups(withTerms){
+  let draw='<circle cx="170" cy="103" r="92" fill="none" stroke="#c3cfcb" stroke-dasharray="4 5"/>'+
+    '<path d="M78 103H262" stroke="#849791"/><circle cx="170" cy="103" r="3" fill="#485e64"/>'
+  for(const side of [-1,1]){
+    const x=170+92*side
+    draw+='<g transform="translate('+x+' 103)"><circle r="32" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-dasharray="3 3"/>'
+    for(const [dx,dy] of [[-15,-4],[-7,13],[1,-13],[4,1],[10,15],[17,-5]]){
+      draw+='<circle cx="'+dx*side+'" cy="'+dy+'" r="4" fill="currentColor"/>'
+    }
+    draw+='</g>'+label(x,59,side<0?'near −u':'near u')
+  }
+  if(withTerms)draw+='<g fill="#192d34"><circle cx="162" cy="12" r="5"/><circle cx="199" cy="190" r="5"/></g>'+
+    label(178,17,'ordinary','start')+label(214,195,'ordinary','start')
+  return draw
+}
+function triangles(){
+  const pts=[[170,26],[170,84],[170,176]]
+  let draw=''
+  for(const [x,y] of pts){
+    draw+='<path d="M33 118L'+x+' '+y+'L307 118" stroke="currentColor" stroke-width="2.4" fill="none"/>'
+  }
+  draw+='<path d="M33 118H307" stroke="currentColor" stroke-width="6"/>'
+  for(const [x,y] of [[33,118],[307,118],...pts])draw+='<circle cx="'+x+'" cy="'+y+'" r="5.6" fill="currentColor" stroke="white" stroke-width="1.5"/>'
+  return draw+label(15,123,'0')+label(325,123,'b')+label(170,15,'v₁')+label(170,71,'v₂')+label(170,198,'v₃')+label(170,141,'shared edge')
+}
+function story(){
+  const k=branch
+  el('story').style.setProperty('--branch',colors[k])
+  el('kind').textContent=k===2?'Recovered network':'Upper bound construction'
+  el('index').textContent=names[k]
+  el('title').textContent=['Two opposite clusters','Two clusters and two ordinary terms','Three triangles share one edge'][k]
+  el('sketch').style.color=colors[k]
+  el('sketch').setAttribute('aria-label',[
+    'Two groups of atoms near opposite points on a unit sphere.',
+    'Two groups of atoms near opposite points, plus two separate ordinary atoms.',
+    'Vertices 0 and b are joined directly and by three paths through v₁, v₂ and v₃.'
+  ][k])
+  el('sketch').innerHTML=k===2?triangles():groups(k===1)
+  if(k===2){
+    el('caption').innerHTML='In one slot of a balanced Strassen decomposition, the seven measurement directions reveal three pairs. Each pair can be scaled to <i>v</i>ᵢ and <i>b</i> − <i>v</i>ᵢ. Their sum gives the common measurement <i>b</i>. These relations recover the graph from the decomposition.'
+    el('sum').textContent='7 ordinary terms → 7'
+  }else{
+    const degree=3-k
+    el('caption').innerHTML='Each cluster carries mass of order <i>ε</i><sup>−'+degree+' + o(1)</sup>. Their large tensor contributions nearly cancel. '+(k===0?'The small difference gives the exact product.':'Two ordinary terms complete the product. Each costs one in the limit.')
+    el('sum').innerHTML=k===0?'2 × <i>r</i>³':'2 × <i>r</i>² + 2 × 1'
+  }
+}
+function selectRate(r,choice){
+  rate=r
+  const tie=r===a?0:r===b?1:-1
+  branch=choice??(r<=a?0:r<=b?1:2)
+  const cost=Math.min(...f.map(g=>g(r)))
+  slider.value=r
+  const display=tie<0?r.toFixed(4):(tie===0?'r₁ ≈ ':'r₂ ≈ ')+r.toFixed(5)
+  slider.setAttribute('aria-valuetext',display)
+  el('value').textContent=display
+  el('cost').textContent=cost===7?'= 7':'≈ '+cost.toFixed(4)
+  for(let k=0;k<3;k++){
+    el('demo'+k).setAttribute('aria-pressed',String(k===branch))
+    if(k<2)el('v'+k).textContent=f[k](r).toFixed(3)
+  }
+  el('first').setAttribute('aria-pressed',String(tie===0))
+  el('second').setAttribute('aria-pressed',String(tie===1))
+  el('tie').hidden=tie<0
+  el('tietext').textContent=tie===0?'The cubic and quadratic constructions have equal limiting cost.':'The quadratic and seven-term constructions have equal limiting cost.'
+  el('announce').textContent='Limiting cost '+cost.toFixed(4)+'. '+(tie<0?'':el('tietext').textContent+' ')+names[branch]+' construction shown.'
+  story()
+  graph()
+}
+slider.oninput=()=>selectRate(Number(slider.value))
+el('first').onclick=()=>selectRate(a)
+el('second').onclick=()=>selectRate(b)
+el('swap').onclick=()=>selectRate(rate,(rate===a?1:3)-branch)
+for(const [k,r] of [1.25,1.52,1.75].entries())el('demo'+k).onclick=()=>selectRate(r)
+window.addEventListener('resize',graph)
+selectRate(rate)
+</script>
+</body>
+</html>

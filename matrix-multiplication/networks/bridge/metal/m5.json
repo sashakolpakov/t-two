@@ -1,0 +1,3431 @@
+{
+  "source_sha256": {
+    "measure.py": "2950c1980faefc2d93620dd9041c2ad7a8ebdb7dc8c68fe0a2d1446717384ee2",
+    "plans.py": "ce433c462cde1efc0e4ac500d72555e281febfa7ebbb984ae2ee4b5b7115e347",
+    "bsr_cuda.py": "9fecba1a79869665a1443f8120b9bc8f97ca1b0bd3a97badbd404b7b0cf808de",
+    "native_runner.mm": "84fa52018fc645a956f1e7492bc25359ae9a0c806433dc2efd5029dec174b34a",
+    "deferred_validation.py": "a68f4b3cc021098eff8d0ca9a65ff0f76534902ba98f1e7bde215945812c5d15",
+    "generated.mm": "59f0ed5192fcadcfc7f114fa3b5f6c3c95013c921e1345407f135330280e3cc2"
+  },
+  "device": "Apple M5",
+  "build": [
+    "clang++",
+    "-std=c++17",
+    "-O2",
+    "-fobjc-arc",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "Metal",
+    "-framework",
+    "MetalPerformanceShaders",
+    "native.mm",
+    "-o",
+    "driver"
+  ],
+  "numpy": "2.4.4",
+  "tolerance": 3e-05,
+  "start": "2026-12-25T22:41:35.375748+00:00",
+  "dense": [
+    512,
+    1024,
+    2048,
+    4096,
+    8192
+  ],
+  "cycle": [
+    512,
+    1024
+  ],
+  "cases": [
+    {
+      "q": 16,
+      "width": 512,
+      "n": 8192,
+      "seed": 20261222,
+      "control": "direct",
+      "candidate": "shared",
+      "inputs": {
+        "a": "59c091762ddb110d91773c1f886fca3ca2bab20253641bc3f0571eb9a1b3617f",
+        "b": "ada19d2fa50f11b827dd8e7e2826842bb10e15c096fbf993895347045d84af24"
+      },
+      "counts": {
+        "direct": {
+          "products": 8589934592,
+          "additions": 8577351680,
+          "ops": 17167286272,
+          "workspace_bytes": 0
+        },
+        "shared": {
+          "products": 7516192768,
+          "additions": 7540310016,
+          "ops": 15056502784,
+          "workspace_bytes": 205520896
+        }
+      },
+      "entries": 12582912,
+      "errors": {
+        "direct": {
+          "relative_frobenius": 4.0587342935611406e-07,
+          "max_absolute": 0.00013413498572845128,
+          "sha256": "8ab80aac82de15e591da8fca7886598fa58e36448bbaee547f97ea99cfd0d2f6"
+        },
+        "shared": {
+          "relative_frobenius": 5.80316130522497e-07,
+          "max_absolute": 0.0001833838246696473,
+          "sha256": "935d9fea464d43759317f369813176884425c27bbebb5ac3192708606509537b"
+        }
+      },
+      "plan_sha256": "97f72d40e40d17c397bfcb98043f730325756422d6aefa03f1b954a5043b1737",
+      "metal_sha256": "f6b42b97edd5307d52d45e3ad8ab41ff22deb3433a5d64425369026571ef2bf5",
+      "free_pct_before": 77,
+      "order": [
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ]
+      ],
+      "gpu_ms": {
+        "direct": [
+          6.1887500050943345,
+          6.567875010659918,
+          6.289166660280898,
+          6.17637499817647,
+          6.397916644345969,
+          6.154999980935827,
+          6.194875022629276,
+          6.173999980092049
+        ],
+        "shared": [
+          8.529374987119809,
+          8.056624996243045,
+          8.216208341764286,
+          8.327541669132188,
+          8.121999999275431,
+          8.321291650645435,
+          8.05420833057724,
+          8.228833350585774
+        ]
+      },
+      "wall_ms": {
+        "direct": [
+          7.456333,
+          7.860792,
+          7.484167,
+          7.473208,
+          7.534333,
+          7.259709,
+          7.259291,
+          7.376209
+        ],
+        "shared": [
+          9.749,
+          9.277709,
+          9.461625,
+          9.570334,
+          9.402375,
+          9.403458,
+          9.101292,
+          9.399875
+        ]
+      },
+      "native": {
+        "buffer_bytes": {
+          "a": 33554432,
+          "b": 33554432,
+          "out": 50331648,
+          "x": 58720256,
+          "y": 58720256,
+          "z": 88080384
+        },
+        "device": "Apple M5",
+        "max_threadgroup_memory_bytes": 32768,
+        "measured_end_unix": 1798238496.734778,
+        "measured_start_unix": 1798238496.599513,
+        "metal_fast_math": false,
+        "mps_allow_reduced_precision": false,
+        "os": "Version 26.4.1 (Build 25E253)",
+        "recommended_max_working_set_bytes": 19069665280,
+        "replay_nocache": {
+          "direct": true,
+          "shared": true
+        },
+        "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+        "threads_per_threadgroup": 256,
+        "timing": "GPU command buffer end minus start time, milliseconds",
+        "warmup_hashes": {
+          "direct": "8ab80aac82de15e591da8fca7886598fa58e36448bbaee547f97ea99cfd0d2f6",
+          "shared": "935d9fea464d43759317f369813176884425c27bbebb5ac3192708606509537b"
+        },
+        "warmup_order": [
+          "direct",
+          "shared"
+        ],
+        "warmups": 2
+      }
+    },
+    {
+      "q": 16,
+      "width": 512,
+      "n": 8192,
+      "seed": 20261222,
+      "control": "independent",
+      "candidate": "shared",
+      "inputs": {
+        "a": "59c091762ddb110d91773c1f886fca3ca2bab20253641bc3f0571eb9a1b3617f",
+        "b": "ada19d2fa50f11b827dd8e7e2826842bb10e15c096fbf993895347045d84af24"
+      },
+      "counts": {
+        "independent": {
+          "products": 7516192768,
+          "additions": 7566524416,
+          "ops": 15082717184,
+          "workspace_bytes": 352321536
+        },
+        "shared": {
+          "products": 7516192768,
+          "additions": 7540310016,
+          "ops": 15056502784,
+          "workspace_bytes": 205520896
+        }
+      },
+      "entries": 12582912,
+      "errors": {
+        "independent": {
+          "relative_frobenius": 5.793403602764379e-07,
+          "max_absolute": 0.0001858667614911269,
+          "sha256": "4d0121c30892fe851e6abb517c6474accb10aa471e161b04f7bee31331f80aa4"
+        },
+        "shared": {
+          "relative_frobenius": 5.80316130522497e-07,
+          "max_absolute": 0.0001833838246696473,
+          "sha256": "935d9fea464d43759317f369813176884425c27bbebb5ac3192708606509537b"
+        }
+      },
+      "plan_sha256": "81ab0cfed9c7d1ed24a6a388754d8ce550b3b8e19f9c0acb25edec5856d29e31",
+      "metal_sha256": "f6b42b97edd5307d52d45e3ad8ab41ff22deb3433a5d64425369026571ef2bf5",
+      "free_pct_before": 78,
+      "order": [
+        [
+          "independent",
+          "shared"
+        ],
+        [
+          "shared",
+          "independent"
+        ],
+        [
+          "shared",
+          "independent"
+        ],
+        [
+          "independent",
+          "shared"
+        ],
+        [
+          "shared",
+          "independent"
+        ],
+        [
+          "independent",
+          "shared"
+        ],
+        [
+          "shared",
+          "independent"
+        ],
+        [
+          "independent",
+          "shared"
+        ]
+      ],
+      "gpu_ms": {
+        "independent": [
+          15.91262497822754,
+          10.323083348339424,
+          14.346958341775462,
+          13.302833336638287,
+          12.996041652513668,
+          12.666124996030703,
+          11.826750007458031,
+          11.63349999114871
+        ],
+        "shared": [
+          13.383499986957759,
+          7.564625004306436,
+          7.74708334938623,
+          12.279000016860664,
+          12.07649998832494,
+          10.862499999348074,
+          10.959208331769332,
+          10.233874985715374
+        ]
+      },
+      "wall_ms": {
+        "independent": [
+          17.161708,
+          11.57375,
+          15.414292,
+          14.503416,
+          14.12475,
+          13.891083,
+          13.144209,
+          12.702208
+        ],
+        "shared": [
+          14.582708,
+          8.859541,
+          9.121041,
+          13.4985,
+          13.234291,
+          12.030792,
+          12.100208,
+          11.347417
+        ]
+      },
+      "native": {
+        "buffer_bytes": {
+          "a": 33554432,
+          "b": 33554432,
+          "out": 50331648,
+          "x": 117440512,
+          "y": 117440512,
+          "z": 117440512
+        },
+        "device": "Apple M5",
+        "max_threadgroup_memory_bytes": 32768,
+        "measured_end_unix": 1798238497.505207,
+        "measured_start_unix": 1798238497.297725,
+        "metal_fast_math": false,
+        "mps_allow_reduced_precision": false,
+        "os": "Version 26.4.1 (Build 25E253)",
+        "recommended_max_working_set_bytes": 19069665280,
+        "replay_nocache": {
+          "independent": true,
+          "shared": true
+        },
+        "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+        "threads_per_threadgroup": 256,
+        "timing": "GPU command buffer end minus start time, milliseconds",
+        "warmup_hashes": {
+          "independent": "4d0121c30892fe851e6abb517c6474accb10aa471e161b04f7bee31331f80aa4",
+          "shared": "935d9fea464d43759317f369813176884425c27bbebb5ac3192708606509537b"
+        },
+        "warmup_order": [
+          "independent",
+          "shared"
+        ],
+        "warmups": 2
+      }
+    },
+    {
+      "q": 16,
+      "width": 512,
+      "n": 8192,
+      "seed": 20261222,
+      "control": "direct",
+      "candidate": "independent",
+      "inputs": {
+        "a": "59c091762ddb110d91773c1f886fca3ca2bab20253641bc3f0571eb9a1b3617f",
+        "b": "ada19d2fa50f11b827dd8e7e2826842bb10e15c096fbf993895347045d84af24"
+      },
+      "counts": {
+        "direct": {
+          "products": 8589934592,
+          "additions": 8577351680,
+          "ops": 17167286272,
+          "workspace_bytes": 0
+        },
+        "independent": {
+          "products": 7516192768,
+          "additions": 7566524416,
+          "ops": 15082717184,
+          "workspace_bytes": 352321536
+        }
+      },
+      "entries": 12582912,
+      "errors": {
+        "direct": {
+          "relative_frobenius": 4.0587342935611406e-07,
+          "max_absolute": 0.00013413498572845128,
+          "sha256": "8ab80aac82de15e591da8fca7886598fa58e36448bbaee547f97ea99cfd0d2f6"
+        },
+        "independent": {
+          "relative_frobenius": 5.793403602764379e-07,
+          "max_absolute": 0.0001858667614911269,
+          "sha256": "4d0121c30892fe851e6abb517c6474accb10aa471e161b04f7bee31331f80aa4"
+        }
+      },
+      "plan_sha256": "f67d7869cf1f9f9941b28bf9197c87c14f6ce7390529c395f11459a52f9bae7b",
+      "metal_sha256": "f6b42b97edd5307d52d45e3ad8ab41ff22deb3433a5d64425369026571ef2bf5",
+      "free_pct_before": 78,
+      "order": [
+        [
+          "direct",
+          "independent"
+        ],
+        [
+          "independent",
+          "direct"
+        ],
+        [
+          "independent",
+          "direct"
+        ],
+        [
+          "direct",
+          "independent"
+        ],
+        [
+          "independent",
+          "direct"
+        ],
+        [
+          "direct",
+          "independent"
+        ],
+        [
+          "independent",
+          "direct"
+        ],
+        [
+          "direct",
+          "independent"
+        ]
+      ],
+      "gpu_ms": {
+        "direct": [
+          5.226499983109534,
+          5.078124988358468,
+          5.1441249961499125,
+          5.790124996565282,
+          6.8098749907221645,
+          7.344916666625068,
+          11.267041671089828,
+          11.034124996513128
+        ],
+        "independent": [
+          16.717250022338703,
+          9.962000011000782,
+          9.393750020535663,
+          9.659874980570748,
+          9.962916665244848,
+          13.25933335465379,
+          16.438958351500332,
+          14.92762498673983
+        ]
+      },
+      "wall_ms": {
+        "direct": [
+          6.480334,
+          6.245333,
+          6.415125,
+          7.109875,
+          8.263792,
+          8.701583,
+          12.669125,
+          12.521834
+        ],
+        "independent": [
+          17.845709,
+          11.137916,
+          10.535625,
+          10.911708,
+          11.108792,
+          14.673,
+          18.0715,
+          16.415625
+        ]
+      },
+      "native": {
+        "buffer_bytes": {
+          "a": 33554432,
+          "b": 33554432,
+          "out": 50331648,
+          "x": 117440512,
+          "y": 117440512,
+          "z": 117440512
+        },
+        "device": "Apple M5",
+        "max_threadgroup_memory_bytes": 32768,
+        "measured_end_unix": 1798238498.212661,
+        "measured_start_unix": 1798238498.033405,
+        "metal_fast_math": false,
+        "mps_allow_reduced_precision": false,
+        "os": "Version 26.4.1 (Build 25E253)",
+        "recommended_max_working_set_bytes": 19069665280,
+        "replay_nocache": {
+          "direct": true,
+          "independent": true
+        },
+        "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+        "threads_per_threadgroup": 256,
+        "timing": "GPU command buffer end minus start time, milliseconds",
+        "warmup_hashes": {
+          "direct": "8ab80aac82de15e591da8fca7886598fa58e36448bbaee547f97ea99cfd0d2f6",
+          "independent": "4d0121c30892fe851e6abb517c6474accb10aa471e161b04f7bee31331f80aa4"
+        },
+        "warmup_order": [
+          "direct",
+          "independent"
+        ],
+        "warmups": 2
+      }
+    },
+    {
+      "q": 16,
+      "width": 512,
+      "n": 8192,
+      "seed": 20261223,
+      "control": "direct",
+      "candidate": "independent",
+      "inputs": {
+        "a": "d00649285e5f165fdae7ad162135c8a8048c39381c14c989b0b495d056993f06",
+        "b": "5ff3eeab86bffa8e2fdc36add742acbf24ac2ddf0a786daa220da2f3145bfbb4"
+      },
+      "counts": {
+        "direct": {
+          "products": 8589934592,
+          "additions": 8577351680,
+          "ops": 17167286272,
+          "workspace_bytes": 0
+        },
+        "independent": {
+          "products": 7516192768,
+          "additions": 7566524416,
+          "ops": 15082717184,
+          "workspace_bytes": 352321536
+        }
+      },
+      "entries": 12582912,
+      "errors": {
+        "direct": {
+          "relative_frobenius": 4.061155773729239e-07,
+          "max_absolute": 0.00018748822273551013,
+          "sha256": "585fbd652e5c19d568950626ac895abb756fec804d53984c9f4013da53ef8613"
+        },
+        "independent": {
+          "relative_frobenius": 5.798040086818845e-07,
+          "max_absolute": 0.00016662871169614846,
+          "sha256": "106807297f118ee6ce2222ba083f096493dcf56047ef6499c44f84a067442a99"
+        }
+      },
+      "plan_sha256": "4c40961db211d656c2c7ea8662d592adada5ed5ee1693970ea958a4640bc06b7",
+      "metal_sha256": "55a45eea449a6ebc158d83050964bc833890242d527e80e7464382aae0ba6fb3",
+      "free_pct_before": 78,
+      "order": [
+        [
+          "independent",
+          "direct"
+        ],
+        [
+          "direct",
+          "independent"
+        ],
+        [
+          "independent",
+          "direct"
+        ],
+        [
+          "direct",
+          "independent"
+        ],
+        [
+          "independent",
+          "direct"
+        ],
+        [
+          "direct",
+          "independent"
+        ],
+        [
+          "independent",
+          "direct"
+        ],
+        [
+          "direct",
+          "independent"
+        ]
+      ],
+      "gpu_ms": {
+        "direct": [
+          6.157625000923872,
+          6.606458337046206,
+          6.3584999879822135,
+          6.389874994056299,
+          6.589291675481945,
+          6.161499972222373,
+          6.206541671417654,
+          6.2528333510272205
+        ],
+        "independent": [
+          9.897708310745656,
+          9.33195833931677,
+          9.570958325639367,
+          9.50954167637974,
+          9.456333325942978,
+          10.080250009195879,
+          10.762166668428108,
+          9.835999982897192
+        ]
+      },
+      "wall_ms": {
+        "direct": [
+          7.72025,
+          7.918,
+          7.784458,
+          7.490292,
+          7.861875,
+          7.424792,
+          7.630042,
+          7.599916
+        ],
+        "independent": [
+          11.151792,
+          10.570666,
+          10.648709,
+          10.720209,
+          10.665583,
+          11.293417,
+          12.070625,
+          10.958167
+        ]
+      },
+      "native": {
+        "buffer_bytes": {
+          "a": 33554432,
+          "b": 33554432,
+          "out": 50331648,
+          "x": 117440512,
+          "y": 117440512,
+          "z": 117440512
+        },
+        "device": "Apple M5",
+        "max_threadgroup_memory_bytes": 32768,
+        "measured_end_unix": 1798238498.972415,
+        "measured_start_unix": 1798238498.822723,
+        "metal_fast_math": false,
+        "mps_allow_reduced_precision": false,
+        "os": "Version 26.4.1 (Build 25E253)",
+        "recommended_max_working_set_bytes": 19069665280,
+        "replay_nocache": {
+          "direct": true,
+          "independent": true
+        },
+        "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+        "threads_per_threadgroup": 256,
+        "timing": "GPU command buffer end minus start time, milliseconds",
+        "warmup_hashes": {
+          "direct": "585fbd652e5c19d568950626ac895abb756fec804d53984c9f4013da53ef8613",
+          "independent": "106807297f118ee6ce2222ba083f096493dcf56047ef6499c44f84a067442a99"
+        },
+        "warmup_order": [
+          "direct",
+          "independent"
+        ],
+        "warmups": 2
+      }
+    },
+    {
+      "q": 16,
+      "width": 512,
+      "n": 8192,
+      "seed": 20261223,
+      "control": "independent",
+      "candidate": "shared",
+      "inputs": {
+        "a": "d00649285e5f165fdae7ad162135c8a8048c39381c14c989b0b495d056993f06",
+        "b": "5ff3eeab86bffa8e2fdc36add742acbf24ac2ddf0a786daa220da2f3145bfbb4"
+      },
+      "counts": {
+        "independent": {
+          "products": 7516192768,
+          "additions": 7566524416,
+          "ops": 15082717184,
+          "workspace_bytes": 352321536
+        },
+        "shared": {
+          "products": 7516192768,
+          "additions": 7540310016,
+          "ops": 15056502784,
+          "workspace_bytes": 205520896
+        }
+      },
+      "entries": 12582912,
+      "errors": {
+        "independent": {
+          "relative_frobenius": 5.798040086818845e-07,
+          "max_absolute": 0.00016662871169614846,
+          "sha256": "106807297f118ee6ce2222ba083f096493dcf56047ef6499c44f84a067442a99"
+        },
+        "shared": {
+          "relative_frobenius": 5.807448302653791e-07,
+          "max_absolute": 0.00017425810622739846,
+          "sha256": "a507c6d5b0e7551fdd45eee039b04487d801b49bb2032327cc0a099864e74c8a"
+        }
+      },
+      "plan_sha256": "4238231e389377a483a98829ab24e89f2d79fda833551ad567830f73052e5f4e",
+      "metal_sha256": "55a45eea449a6ebc158d83050964bc833890242d527e80e7464382aae0ba6fb3",
+      "free_pct_before": 78,
+      "order": [
+        [
+          "shared",
+          "independent"
+        ],
+        [
+          "independent",
+          "shared"
+        ],
+        [
+          "shared",
+          "independent"
+        ],
+        [
+          "independent",
+          "shared"
+        ],
+        [
+          "shared",
+          "independent"
+        ],
+        [
+          "independent",
+          "shared"
+        ],
+        [
+          "shared",
+          "independent"
+        ],
+        [
+          "independent",
+          "shared"
+        ]
+      ],
+      "gpu_ms": {
+        "independent": [
+          9.063125005923212,
+          9.007374988868833,
+          8.798083319561556,
+          9.157874999800697,
+          8.902916655642912,
+          9.013624978251755,
+          8.848624973325059,
+          8.845708332955837
+        ],
+        "shared": [
+          7.071666681440547,
+          7.579249999253079,
+          7.136000000173226,
+          7.188666670117527,
+          7.215124991489574,
+          7.236291654407978,
+          7.109625003067777,
+          7.572125003207475
+        ]
+      },
+      "wall_ms": {
+        "independent": [
+          10.092958,
+          10.219417,
+          9.980417,
+          10.324125,
+          10.065375,
+          10.061583,
+          10.1305,
+          10.050333
+        ],
+        "shared": [
+          8.375083,
+          8.847209,
+          8.363709,
+          8.454292,
+          8.247666,
+          8.428,
+          8.347167,
+          8.869542
+        ]
+      },
+      "native": {
+        "buffer_bytes": {
+          "a": 33554432,
+          "b": 33554432,
+          "out": 50331648,
+          "x": 117440512,
+          "y": 117440512,
+          "z": 117440512
+        },
+        "device": "Apple M5",
+        "max_threadgroup_memory_bytes": 32768,
+        "measured_end_unix": 1798238499.684558,
+        "measured_start_unix": 1798238499.535587,
+        "metal_fast_math": false,
+        "mps_allow_reduced_precision": false,
+        "os": "Version 26.4.1 (Build 25E253)",
+        "recommended_max_working_set_bytes": 19069665280,
+        "replay_nocache": {
+          "independent": true,
+          "shared": true
+        },
+        "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+        "threads_per_threadgroup": 256,
+        "timing": "GPU command buffer end minus start time, milliseconds",
+        "warmup_hashes": {
+          "independent": "106807297f118ee6ce2222ba083f096493dcf56047ef6499c44f84a067442a99",
+          "shared": "a507c6d5b0e7551fdd45eee039b04487d801b49bb2032327cc0a099864e74c8a"
+        },
+        "warmup_order": [
+          "independent",
+          "shared"
+        ],
+        "warmups": 2
+      }
+    },
+    {
+      "q": 16,
+      "width": 512,
+      "n": 8192,
+      "seed": 20261223,
+      "control": "direct",
+      "candidate": "shared",
+      "inputs": {
+        "a": "d00649285e5f165fdae7ad162135c8a8048c39381c14c989b0b495d056993f06",
+        "b": "5ff3eeab86bffa8e2fdc36add742acbf24ac2ddf0a786daa220da2f3145bfbb4"
+      },
+      "counts": {
+        "direct": {
+          "products": 8589934592,
+          "additions": 8577351680,
+          "ops": 17167286272,
+          "workspace_bytes": 0
+        },
+        "shared": {
+          "products": 7516192768,
+          "additions": 7540310016,
+          "ops": 15056502784,
+          "workspace_bytes": 205520896
+        }
+      },
+      "entries": 12582912,
+      "errors": {
+        "direct": {
+          "relative_frobenius": 4.061155773729239e-07,
+          "max_absolute": 0.00018748822273551013,
+          "sha256": "585fbd652e5c19d568950626ac895abb756fec804d53984c9f4013da53ef8613"
+        },
+        "shared": {
+          "relative_frobenius": 5.807448302653791e-07,
+          "max_absolute": 0.00017425810622739846,
+          "sha256": "a507c6d5b0e7551fdd45eee039b04487d801b49bb2032327cc0a099864e74c8a"
+        }
+      },
+      "plan_sha256": "318fdfad69e810cfc78a76c8ab83ff17c6a7b338b9f4b669ab909db3a2876c06",
+      "metal_sha256": "55a45eea449a6ebc158d83050964bc833890242d527e80e7464382aae0ba6fb3",
+      "free_pct_before": 78,
+      "order": [
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ]
+      ],
+      "gpu_ms": {
+        "direct": [
+          8.014874998480082,
+          8.129791676765308,
+          8.037416642764583,
+          7.905291655333713,
+          7.6174166752025485,
+          7.53679167246446,
+          7.567958324216306,
+          7.676458335481584
+        ],
+        "shared": [
+          11.591625021537766,
+          11.1555416660849,
+          10.604916664306074,
+          10.593625018373132,
+          9.527708316454664,
+          10.299708344973624,
+          9.900500008370727,
+          9.616875002393499
+        ]
+      },
+      "wall_ms": {
+        "direct": [
+          9.315042,
+          9.4485,
+          9.321584,
+          9.197917,
+          8.957167,
+          8.865291,
+          9.288666,
+          9.107208
+        ],
+        "shared": [
+          12.833542,
+          12.577875,
+          11.890708,
+          11.934792,
+          10.830208,
+          11.6865,
+          11.453542,
+          11.088958
+        ]
+      },
+      "native": {
+        "buffer_bytes": {
+          "a": 33554432,
+          "b": 33554432,
+          "out": 50331648,
+          "x": 58720256,
+          "y": 58720256,
+          "z": 88080384
+        },
+        "device": "Apple M5",
+        "max_threadgroup_memory_bytes": 32768,
+        "measured_end_unix": 1798238500.309184,
+        "measured_start_unix": 1798238500.141218,
+        "metal_fast_math": false,
+        "mps_allow_reduced_precision": false,
+        "os": "Version 26.4.1 (Build 25E253)",
+        "recommended_max_working_set_bytes": 19069665280,
+        "replay_nocache": {
+          "direct": true,
+          "shared": true
+        },
+        "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+        "threads_per_threadgroup": 256,
+        "timing": "GPU command buffer end minus start time, milliseconds",
+        "warmup_hashes": {
+          "direct": "585fbd652e5c19d568950626ac895abb756fec804d53984c9f4013da53ef8613",
+          "shared": "a507c6d5b0e7551fdd45eee039b04487d801b49bb2032327cc0a099864e74c8a"
+        },
+        "warmup_order": [
+          "direct",
+          "shared"
+        ],
+        "warmups": 2
+      }
+    },
+    {
+      "q": 16,
+      "width": 1024,
+      "n": 16384,
+      "seed": 20261222,
+      "control": "direct",
+      "candidate": "shared",
+      "inputs": {
+        "a": "de0c45d71168a239f9435d73650fe15467c1446c8dfffefcaa2966586b542717",
+        "b": "552484de8dd77fc9f098734024254518e7962966f3588807d3ebf0c9d737f59a"
+      },
+      "counts": {
+        "direct": {
+          "products": 68719476736,
+          "additions": 68669145088,
+          "ops": 137388621824,
+          "workspace_bytes": 0
+        },
+        "shared": {
+          "products": 60129542144,
+          "additions": 60226011136,
+          "ops": 120355553280,
+          "workspace_bytes": 822083584
+        }
+      },
+      "entries": 50331648,
+      "errors": {
+        "direct": {
+          "relative_frobenius": 5.731467330056629e-07,
+          "max_absolute": 0.0002858155818614705,
+          "sha256": "3b1a2fa644ebaa8d8a72a7cedcb476118b2b5b60ff0d7d798211fd44631f0e10"
+        },
+        "shared": {
+          "relative_frobenius": 8.154949689172945e-07,
+          "max_absolute": 0.00036924269500104856,
+          "sha256": "3285da8fe74bee0990ccfac5a5e121ff347e76bc2d63e3590949901cbf4dd3f4"
+        }
+      },
+      "plan_sha256": "c02ed82ec845f9ef2a5b5ab4785e72b1beeabbc50b8d95ce2ae2107f17fbff79",
+      "metal_sha256": "7346a0c30e3c9a040064ac2760b2dc9f7fe524fdd7a28acc3cd31d2f4e11481f",
+      "free_pct_before": 77,
+      "order": [
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ]
+      ],
+      "gpu_ms": {
+        "direct": [
+          38.1154999777209,
+          37.90387499611825,
+          37.888083315920085,
+          38.06925000390038,
+          38.2157500134781,
+          38.00912498263642,
+          38.14037499250844,
+          38.30474999267608
+        ],
+        "shared": [
+          43.79837500164285,
+          44.39491668017581,
+          44.191958353621885,
+          44.54516666010022,
+          44.65525000705384,
+          44.24499999731779,
+          44.00475000147708,
+          43.868750013643876
+        ]
+      },
+      "wall_ms": {
+        "direct": [
+          39.485375,
+          39.223,
+          39.35025,
+          39.749125,
+          39.362791,
+          39.129416,
+          39.335708,
+          39.517208
+        ],
+        "shared": [
+          44.9785,
+          45.73525,
+          45.914792,
+          46.213459,
+          46.06125,
+          45.356875,
+          45.120292,
+          45.17725
+        ]
+      },
+      "native": {
+        "buffer_bytes": {
+          "a": 134217728,
+          "b": 134217728,
+          "out": 201326592,
+          "x": 234881024,
+          "y": 234881024,
+          "z": 352321536
+        },
+        "device": "Apple M5",
+        "max_threadgroup_memory_bytes": 32768,
+        "measured_end_unix": 1798238502.350637,
+        "measured_start_unix": 1798238501.670695,
+        "metal_fast_math": false,
+        "mps_allow_reduced_precision": false,
+        "os": "Version 26.4.1 (Build 25E253)",
+        "recommended_max_working_set_bytes": 19069665280,
+        "replay_nocache": {
+          "direct": true,
+          "shared": true
+        },
+        "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+        "threads_per_threadgroup": 256,
+        "timing": "GPU command buffer end minus start time, milliseconds",
+        "warmup_hashes": {
+          "direct": "3b1a2fa644ebaa8d8a72a7cedcb476118b2b5b60ff0d7d798211fd44631f0e10",
+          "shared": "3285da8fe74bee0990ccfac5a5e121ff347e76bc2d63e3590949901cbf4dd3f4"
+        },
+        "warmup_order": [
+          "direct",
+          "shared"
+        ],
+        "warmups": 2
+      }
+    },
+    {
+      "q": 16,
+      "width": 1024,
+      "n": 16384,
+      "seed": 20261222,
+      "control": "independent",
+      "candidate": "shared",
+      "inputs": {
+        "a": "de0c45d71168a239f9435d73650fe15467c1446c8dfffefcaa2966586b542717",
+        "b": "552484de8dd77fc9f098734024254518e7962966f3588807d3ebf0c9d737f59a"
+      },
+      "counts": {
+        "independent": {
+          "products": 60129542144,
+          "additions": 60330868736,
+          "ops": 120460410880,
+          "workspace_bytes": 1409286144
+        },
+        "shared": {
+          "products": 60129542144,
+          "additions": 60226011136,
+          "ops": 120355553280,
+          "workspace_bytes": 822083584
+        }
+      },
+      "entries": 50331648,
+      "errors": {
+        "independent": {
+          "relative_frobenius": 8.147904789266279e-07,
+          "max_absolute": 0.0003714474145795066,
+          "sha256": "1d493fb8cdd0e32dc991e5086df10acc0d7addb81fd2906d9640f1a15e13b2d2"
+        },
+        "shared": {
+          "relative_frobenius": 8.154949689172945e-07,
+          "max_absolute": 0.00036924269500104856,
+          "sha256": "3285da8fe74bee0990ccfac5a5e121ff347e76bc2d63e3590949901cbf4dd3f4"
+        }
+      },
+      "plan_sha256": "739d13b1fe8e063bb4c0cf8f37ad4077d40b98927c3e7fbb4fa3ee639ebb3b0f",
+      "metal_sha256": "7346a0c30e3c9a040064ac2760b2dc9f7fe524fdd7a28acc3cd31d2f4e11481f",
+      "free_pct_before": 78,
+      "order": [
+        [
+          "independent",
+          "shared"
+        ],
+        [
+          "shared",
+          "independent"
+        ],
+        [
+          "shared",
+          "independent"
+        ],
+        [
+          "independent",
+          "shared"
+        ],
+        [
+          "shared",
+          "independent"
+        ],
+        [
+          "independent",
+          "shared"
+        ],
+        [
+          "shared",
+          "independent"
+        ],
+        [
+          "independent",
+          "shared"
+        ]
+      ],
+      "gpu_ms": {
+        "independent": [
+          50.909875018987805,
+          50.7319166790694,
+          51.80975000257604,
+          51.39937499188818,
+          51.54524999670684,
+          51.12320830812678,
+          51.739791641011834,
+          51.590083341579884
+        ],
+        "shared": [
+          43.826291657751426,
+          43.70620832196437,
+          44.568916666321456,
+          44.22004165826365,
+          44.29237500880845,
+          44.72737500327639,
+          44.603208341868594,
+          44.652125012362376
+        ]
+      },
+      "wall_ms": {
+        "independent": [
+          52.143,
+          52.118208,
+          53.668084,
+          53.132542,
+          53.323458,
+          53.023458,
+          53.740291,
+          53.368167
+        ],
+        "shared": [
+          45.092375,
+          45.113292,
+          46.429833,
+          46.379375,
+          46.691041,
+          46.837959,
+          47.112084,
+          46.802917
+        ]
+      },
+      "native": {
+        "buffer_bytes": {
+          "a": 134217728,
+          "b": 134217728,
+          "out": 201326592,
+          "x": 469762048,
+          "y": 469762048,
+          "z": 469762048
+        },
+        "device": "Apple M5",
+        "max_threadgroup_memory_bytes": 32768,
+        "measured_end_unix": 1798238505.277141,
+        "measured_start_unix": 1798238504.481916,
+        "metal_fast_math": false,
+        "mps_allow_reduced_precision": false,
+        "os": "Version 26.4.1 (Build 25E253)",
+        "recommended_max_working_set_bytes": 19069665280,
+        "replay_nocache": {
+          "independent": true,
+          "shared": true
+        },
+        "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+        "threads_per_threadgroup": 256,
+        "timing": "GPU command buffer end minus start time, milliseconds",
+        "warmup_hashes": {
+          "independent": "1d493fb8cdd0e32dc991e5086df10acc0d7addb81fd2906d9640f1a15e13b2d2",
+          "shared": "3285da8fe74bee0990ccfac5a5e121ff347e76bc2d63e3590949901cbf4dd3f4"
+        },
+        "warmup_order": [
+          "independent",
+          "shared"
+        ],
+        "warmups": 2
+      }
+    },
+    {
+      "q": 16,
+      "width": 1024,
+      "n": 16384,
+      "seed": 20261222,
+      "control": "direct",
+      "candidate": "independent",
+      "inputs": {
+        "a": "de0c45d71168a239f9435d73650fe15467c1446c8dfffefcaa2966586b542717",
+        "b": "552484de8dd77fc9f098734024254518e7962966f3588807d3ebf0c9d737f59a"
+      },
+      "counts": {
+        "direct": {
+          "products": 68719476736,
+          "additions": 68669145088,
+          "ops": 137388621824,
+          "workspace_bytes": 0
+        },
+        "independent": {
+          "products": 60129542144,
+          "additions": 60330868736,
+          "ops": 120460410880,
+          "workspace_bytes": 1409286144
+        }
+      },
+      "entries": 50331648,
+      "errors": {
+        "direct": {
+          "relative_frobenius": 5.731467330056629e-07,
+          "max_absolute": 0.0002858155818614705,
+          "sha256": "3b1a2fa644ebaa8d8a72a7cedcb476118b2b5b60ff0d7d798211fd44631f0e10"
+        },
+        "independent": {
+          "relative_frobenius": 8.147904789266279e-07,
+          "max_absolute": 0.0003714474145795066,
+          "sha256": "1d493fb8cdd0e32dc991e5086df10acc0d7addb81fd2906d9640f1a15e13b2d2"
+        }
+      },
+      "plan_sha256": "537daa7088509940892237a13cf121cb658172077e941c8576feb7e8df15982f",
+      "metal_sha256": "7346a0c30e3c9a040064ac2760b2dc9f7fe524fdd7a28acc3cd31d2f4e11481f",
+      "free_pct_before": 78,
+      "order": [
+        [
+          "direct",
+          "independent"
+        ],
+        [
+          "independent",
+          "direct"
+        ],
+        [
+          "independent",
+          "direct"
+        ],
+        [
+          "direct",
+          "independent"
+        ],
+        [
+          "independent",
+          "direct"
+        ],
+        [
+          "direct",
+          "independent"
+        ],
+        [
+          "independent",
+          "direct"
+        ],
+        [
+          "direct",
+          "independent"
+        ]
+      ],
+      "gpu_ms": {
+        "direct": [
+          38.1431250134483,
+          37.9607499926351,
+          38.364958338206634,
+          38.044124987209216,
+          38.1702083395794,
+          38.08525000931695,
+          39.25570833962411,
+          40.11533333687112
+        ],
+        "independent": [
+          53.24312500306405,
+          51.578833343228325,
+          51.37800000375137,
+          52.85337500390597,
+          52.02974998974241,
+          51.738708338234574,
+          52.132291661109775,
+          53.36000001989305
+        ]
+      },
+      "wall_ms": {
+        "direct": [
+          39.508875,
+          39.302333,
+          40.221416,
+          39.796041,
+          39.345208,
+          39.292708,
+          40.40725,
+          41.26875
+        ],
+        "independent": [
+          54.590666,
+          52.72675,
+          52.791291,
+          54.645083,
+          53.202042,
+          52.931708,
+          54.562542,
+          54.61325
+        ]
+      },
+      "native": {
+        "buffer_bytes": {
+          "a": 134217728,
+          "b": 134217728,
+          "out": 201326592,
+          "x": 469762048,
+          "y": 469762048,
+          "z": 469762048
+        },
+        "device": "Apple M5",
+        "max_threadgroup_memory_bytes": 32768,
+        "measured_end_unix": 1798238508.097866,
+        "measured_start_unix": 1798238507.348409,
+        "metal_fast_math": false,
+        "mps_allow_reduced_precision": false,
+        "os": "Version 26.4.1 (Build 25E253)",
+        "recommended_max_working_set_bytes": 19069665280,
+        "replay_nocache": {
+          "direct": true,
+          "independent": true
+        },
+        "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+        "threads_per_threadgroup": 256,
+        "timing": "GPU command buffer end minus start time, milliseconds",
+        "warmup_hashes": {
+          "direct": "3b1a2fa644ebaa8d8a72a7cedcb476118b2b5b60ff0d7d798211fd44631f0e10",
+          "independent": "1d493fb8cdd0e32dc991e5086df10acc0d7addb81fd2906d9640f1a15e13b2d2"
+        },
+        "warmup_order": [
+          "direct",
+          "independent"
+        ],
+        "warmups": 2
+      }
+    },
+    {
+      "q": 16,
+      "width": 1024,
+      "n": 16384,
+      "seed": 20261223,
+      "control": "direct",
+      "candidate": "independent",
+      "inputs": {
+        "a": "e0f8698bfbcc100d9a9521b214f8f914c3b168f02d0f0582a92e034b9a7775f2",
+        "b": "f198fcce42f47c587da61e077bfe2717b741424ac3112631693f8f51a3d99750"
+      },
+      "counts": {
+        "direct": {
+          "products": 68719476736,
+          "additions": 68669145088,
+          "ops": 137388621824,
+          "workspace_bytes": 0
+        },
+        "independent": {
+          "products": 60129542144,
+          "additions": 60330868736,
+          "ops": 120460410880,
+          "workspace_bytes": 1409286144
+        }
+      },
+      "entries": 50331648,
+      "errors": {
+        "direct": {
+          "relative_frobenius": 5.731675016286398e-07,
+          "max_absolute": 0.0002799120842098546,
+          "sha256": "1c4a937e4cefc1f040b113207c58410c62b7eceddb51287bd47423f773b456c8"
+        },
+        "independent": {
+          "relative_frobenius": 8.151189690651746e-07,
+          "max_absolute": 0.0003702306568209579,
+          "sha256": "302c949b208c3d6195ef7df276228be302f6e91fef1c02088934fde0efb524d1"
+        }
+      },
+      "plan_sha256": "4254fd71acde4c82d4885ba076abfe4c4325f37581d29afa4e3b4c3d532130d0",
+      "metal_sha256": "2559a5343dac394e927dd2994c469c0faa65f3caef01b1246a9c2002be4abd0c",
+      "free_pct_before": 78,
+      "order": [
+        [
+          "independent",
+          "direct"
+        ],
+        [
+          "direct",
+          "independent"
+        ],
+        [
+          "independent",
+          "direct"
+        ],
+        [
+          "direct",
+          "independent"
+        ],
+        [
+          "independent",
+          "direct"
+        ],
+        [
+          "direct",
+          "independent"
+        ],
+        [
+          "independent",
+          "direct"
+        ],
+        [
+          "direct",
+          "independent"
+        ]
+      ],
+      "gpu_ms": {
+        "direct": [
+          37.96683333348483,
+          38.20595834986307,
+          38.218374975258484,
+          38.16387499682605,
+          38.43899999628775,
+          38.42937501030974,
+          38.89175000949763,
+          39.44349999073893
+        ],
+        "independent": [
+          52.43420830811374,
+          51.23570834985003,
+          51.91433333675377,
+          52.899375004926696,
+          52.414124977076426,
+          51.62250000284985,
+          52.422458335058764,
+          52.41800000658259
+        ]
+      },
+      "wall_ms": {
+        "direct": [
+          39.1155,
+          39.397792,
+          39.715667,
+          39.860417,
+          40.325459,
+          40.256708,
+          40.792584,
+          40.70925
+        ],
+        "independent": [
+          53.691667,
+          52.40625,
+          53.265291,
+          54.850708,
+          54.205667,
+          53.406708,
+          54.181291,
+          53.524583
+        ]
+      },
+      "native": {
+        "buffer_bytes": {
+          "a": 134217728,
+          "b": 134217728,
+          "out": 201326592,
+          "x": 469762048,
+          "y": 469762048,
+          "z": 469762048
+        },
+        "device": "Apple M5",
+        "max_threadgroup_memory_bytes": 32768,
+        "measured_end_unix": 1798238511.108913,
+        "measured_start_unix": 1798238510.358974,
+        "metal_fast_math": false,
+        "mps_allow_reduced_precision": false,
+        "os": "Version 26.4.1 (Build 25E253)",
+        "recommended_max_working_set_bytes": 19069665280,
+        "replay_nocache": {
+          "direct": true,
+          "independent": true
+        },
+        "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+        "threads_per_threadgroup": 256,
+        "timing": "GPU command buffer end minus start time, milliseconds",
+        "warmup_hashes": {
+          "direct": "1c4a937e4cefc1f040b113207c58410c62b7eceddb51287bd47423f773b456c8",
+          "independent": "302c949b208c3d6195ef7df276228be302f6e91fef1c02088934fde0efb524d1"
+        },
+        "warmup_order": [
+          "direct",
+          "independent"
+        ],
+        "warmups": 2
+      }
+    },
+    {
+      "q": 16,
+      "width": 1024,
+      "n": 16384,
+      "seed": 20261223,
+      "control": "independent",
+      "candidate": "shared",
+      "inputs": {
+        "a": "e0f8698bfbcc100d9a9521b214f8f914c3b168f02d0f0582a92e034b9a7775f2",
+        "b": "f198fcce42f47c587da61e077bfe2717b741424ac3112631693f8f51a3d99750"
+      },
+      "counts": {
+        "independent": {
+          "products": 60129542144,
+          "additions": 60330868736,
+          "ops": 120460410880,
+          "workspace_bytes": 1409286144
+        },
+        "shared": {
+          "products": 60129542144,
+          "additions": 60226011136,
+          "ops": 120355553280,
+          "workspace_bytes": 822083584
+        }
+      },
+      "entries": 50331648,
+      "errors": {
+        "independent": {
+          "relative_frobenius": 8.151189690651746e-07,
+          "max_absolute": 0.0003702306568209579,
+          "sha256": "302c949b208c3d6195ef7df276228be302f6e91fef1c02088934fde0efb524d1"
+        },
+        "shared": {
+          "relative_frobenius": 8.158570669622405e-07,
+          "max_absolute": 0.0003702306568209579,
+          "sha256": "1ec1ea699b70fd4a962f4253bfe1176584d0efc245e4ef07d2c1cc95d9ba85d2"
+        }
+      },
+      "plan_sha256": "c9285b3d7fdeeb5fe2ee00bd83af06fb23d032c60a3b78ec536ca371c72b83ec",
+      "metal_sha256": "2559a5343dac394e927dd2994c469c0faa65f3caef01b1246a9c2002be4abd0c",
+      "free_pct_before": 78,
+      "order": [
+        [
+          "shared",
+          "independent"
+        ],
+        [
+          "independent",
+          "shared"
+        ],
+        [
+          "shared",
+          "independent"
+        ],
+        [
+          "independent",
+          "shared"
+        ],
+        [
+          "shared",
+          "independent"
+        ],
+        [
+          "independent",
+          "shared"
+        ],
+        [
+          "shared",
+          "independent"
+        ],
+        [
+          "independent",
+          "shared"
+        ]
+      ],
+      "gpu_ms": {
+        "independent": [
+          50.59308331692591,
+          51.456791668897495,
+          51.88750001252629,
+          52.58849999518134,
+          50.845874997321516,
+          51.655625022249296,
+          51.28449999028817,
+          51.51275001117028
+        ],
+        "shared": [
+          44.148541666800156,
+          43.55683331959881,
+          43.912500026635826,
+          44.86212498159148,
+          44.476125010987744,
+          43.89649999211542,
+          44.64791665668599,
+          45.01224998966791
+        ]
+      },
+      "wall_ms": {
+        "independent": [
+          51.706292,
+          52.758708,
+          53.689916,
+          54.20875,
+          51.972958,
+          52.778708,
+          52.743875,
+          52.939292
+        ],
+        "shared": [
+          45.458834,
+          45.000834,
+          45.677958,
+          46.273834,
+          45.735125,
+          45.26875,
+          46.128209,
+          46.747875
+        ]
+      },
+      "native": {
+        "buffer_bytes": {
+          "a": 134217728,
+          "b": 134217728,
+          "out": 201326592,
+          "x": 469762048,
+          "y": 469762048,
+          "z": 469762048
+        },
+        "device": "Apple M5",
+        "max_threadgroup_memory_bytes": 32768,
+        "measured_end_unix": 1798238513.85622,
+        "measured_start_unix": 1798238513.066894,
+        "metal_fast_math": false,
+        "mps_allow_reduced_precision": false,
+        "os": "Version 26.4.1 (Build 25E253)",
+        "recommended_max_working_set_bytes": 19069665280,
+        "replay_nocache": {
+          "independent": true,
+          "shared": true
+        },
+        "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+        "threads_per_threadgroup": 256,
+        "timing": "GPU command buffer end minus start time, milliseconds",
+        "warmup_hashes": {
+          "independent": "302c949b208c3d6195ef7df276228be302f6e91fef1c02088934fde0efb524d1",
+          "shared": "1ec1ea699b70fd4a962f4253bfe1176584d0efc245e4ef07d2c1cc95d9ba85d2"
+        },
+        "warmup_order": [
+          "independent",
+          "shared"
+        ],
+        "warmups": 2
+      }
+    },
+    {
+      "q": 16,
+      "width": 1024,
+      "n": 16384,
+      "seed": 20261223,
+      "control": "direct",
+      "candidate": "shared",
+      "inputs": {
+        "a": "e0f8698bfbcc100d9a9521b214f8f914c3b168f02d0f0582a92e034b9a7775f2",
+        "b": "f198fcce42f47c587da61e077bfe2717b741424ac3112631693f8f51a3d99750"
+      },
+      "counts": {
+        "direct": {
+          "products": 68719476736,
+          "additions": 68669145088,
+          "ops": 137388621824,
+          "workspace_bytes": 0
+        },
+        "shared": {
+          "products": 60129542144,
+          "additions": 60226011136,
+          "ops": 120355553280,
+          "workspace_bytes": 822083584
+        }
+      },
+      "entries": 50331648,
+      "errors": {
+        "direct": {
+          "relative_frobenius": 5.731675016286398e-07,
+          "max_absolute": 0.0002799120842098546,
+          "sha256": "1c4a937e4cefc1f040b113207c58410c62b7eceddb51287bd47423f773b456c8"
+        },
+        "shared": {
+          "relative_frobenius": 8.158570669622405e-07,
+          "max_absolute": 0.0003702306568209579,
+          "sha256": "1ec1ea699b70fd4a962f4253bfe1176584d0efc245e4ef07d2c1cc95d9ba85d2"
+        }
+      },
+      "plan_sha256": "6b7b43dcc34a1323e3e769193ef04d57edb8b239f1099ebc9f096572c560d0d7",
+      "metal_sha256": "2559a5343dac394e927dd2994c469c0faa65f3caef01b1246a9c2002be4abd0c",
+      "free_pct_before": 78,
+      "order": [
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ]
+      ],
+      "gpu_ms": {
+        "direct": [
+          38.115749979624525,
+          37.9687916720286,
+          38.42337499372661,
+          38.351124996552244,
+          39.28075000294484,
+          39.56279167323373,
+          39.79366665589623,
+          40.3176250110846
+        ],
+        "shared": [
+          44.44237501593307,
+          44.80562498793006,
+          44.047291681636125,
+          44.45979165029712,
+          44.61762501159683,
+          45.69187498418614,
+          45.66354167764075,
+          45.74591666460037
+        ]
+      },
+      "wall_ms": {
+        "direct": [
+          39.337334,
+          39.414333,
+          39.601625,
+          39.59725,
+          41.125875,
+          41.503833,
+          41.009125,
+          41.535166
+        ],
+        "shared": [
+          45.86425,
+          46.493917,
+          45.312708,
+          45.782291,
+          46.381959,
+          47.798541,
+          47.556625,
+          46.983833
+        ]
+      },
+      "native": {
+        "buffer_bytes": {
+          "a": 134217728,
+          "b": 134217728,
+          "out": 201326592,
+          "x": 234881024,
+          "y": 234881024,
+          "z": 352321536
+        },
+        "device": "Apple M5",
+        "max_threadgroup_memory_bytes": 32768,
+        "measured_end_unix": 1798238516.637475,
+        "measured_start_unix": 1798238515.941942,
+        "metal_fast_math": false,
+        "mps_allow_reduced_precision": false,
+        "os": "Version 26.4.1 (Build 25E253)",
+        "recommended_max_working_set_bytes": 19069665280,
+        "replay_nocache": {
+          "direct": true,
+          "shared": true
+        },
+        "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+        "threads_per_threadgroup": 256,
+        "timing": "GPU command buffer end minus start time, milliseconds",
+        "warmup_hashes": {
+          "direct": "1c4a937e4cefc1f040b113207c58410c62b7eceddb51287bd47423f773b456c8",
+          "shared": "1ec1ea699b70fd4a962f4253bfe1176584d0efc245e4ef07d2c1cc95d9ba85d2"
+        },
+        "warmup_order": [
+          "direct",
+          "shared"
+        ],
+        "warmups": 2
+      }
+    },
+    {
+      "q": 1,
+      "width": 512,
+      "n": 512,
+      "seed": 20261222,
+      "control": "direct",
+      "candidate": "shared",
+      "inputs": {
+        "a": "c8fabdd4acbaa2f0755ec3c18f2cfc56980e4bef6fbef305a2b70ec8bdfb120b",
+        "b": "d50ce2a7cb6a2832bef955624782118d1c2c01917ffb1a9e5849a4cee513708c"
+      },
+      "counts": {
+        "direct": {
+          "products": 134217728,
+          "additions": 133955584,
+          "ops": 268173312,
+          "workspace_bytes": 0
+        },
+        "shared": {
+          "products": 117440512,
+          "additions": 118161408,
+          "ops": 235601920,
+          "workspace_bytes": 5505024
+        }
+      },
+      "entries": 262144,
+      "errors": {
+        "direct": {
+          "relative_frobenius": 4.047757037186936e-07,
+          "max_absolute": 9.708732122248875e-05,
+          "sha256": "60ea17bfc5cb15c52e6422256856053dc1160b1e4610a352c9cedc462b31003e"
+        },
+        "shared": {
+          "relative_frobenius": 5.782073969300542e-07,
+          "max_absolute": 0.00011451310960808314,
+          "sha256": "1f064ccee4463cce40180bb1c1c366d897fe28dc8a3ea5e1941997ea7e0b7ae7"
+        }
+      },
+      "plan_sha256": "5dd08b821a3ef75ecd9fc14af54f413fdfd14fb19e67141f1efcdf02b9d56e5b",
+      "metal_sha256": "d1f6d59ba91f358dfa9c44b91f15b2d1fe0400e992a69a076ad3ed62a82a9198",
+      "free_pct_before": 78,
+      "order": [
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ]
+      ],
+      "gpu_ms": {
+        "direct": [
+          0.3613749868236482,
+          0.35875002504326403,
+          0.36366668064147234,
+          0.36137501592747867,
+          0.3642499796114862,
+          0.36375000490806997,
+          0.3646249824669212,
+          0.3624583187047392
+        ],
+        "shared": [
+          0.4003333451692015,
+          0.4009166732430458,
+          0.39824997656978667,
+          0.39520833524875343,
+          0.3885833139065653,
+          0.387291656807065,
+          0.4557916836347431,
+          0.4010416741948575
+        ]
+      },
+      "wall_ms": {
+        "direct": [
+          0.721667,
+          0.752209,
+          0.899,
+          0.884708,
+          0.923709,
+          0.802084,
+          0.95425,
+          0.887792
+        ],
+        "shared": [
+          1.016,
+          1.002625,
+          1.023375,
+          0.975375,
+          0.869792,
+          0.852833,
+          0.972417,
+          1.00375
+        ]
+      },
+      "native": {
+        "buffer_bytes": {
+          "a": 1048576,
+          "b": 1048576,
+          "out": 1048576,
+          "x": 1835008,
+          "y": 1835008,
+          "z": 1835008
+        },
+        "device": "Apple M5",
+        "max_threadgroup_memory_bytes": 32768,
+        "measured_end_unix": 1798238518.249382,
+        "measured_start_unix": 1798238518.234746,
+        "metal_fast_math": false,
+        "mps_allow_reduced_precision": false,
+        "os": "Version 26.4.1 (Build 25E253)",
+        "recommended_max_working_set_bytes": 19069665280,
+        "replay_nocache": {
+          "direct": true,
+          "shared": true
+        },
+        "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+        "threads_per_threadgroup": 256,
+        "timing": "GPU command buffer end minus start time, milliseconds",
+        "warmup_hashes": {
+          "direct": "60ea17bfc5cb15c52e6422256856053dc1160b1e4610a352c9cedc462b31003e",
+          "shared": "1f064ccee4463cce40180bb1c1c366d897fe28dc8a3ea5e1941997ea7e0b7ae7"
+        },
+        "warmup_order": [
+          "direct",
+          "shared"
+        ],
+        "warmups": 2
+      }
+    },
+    {
+      "q": 1,
+      "width": 512,
+      "n": 512,
+      "seed": 20261223,
+      "control": "direct",
+      "candidate": "shared",
+      "inputs": {
+        "a": "baaa16581caaa68039dae2440dc3163923affcd02383bab5161218da190247bc",
+        "b": "da8aeb9c051d00cc24267e434a1fbf3d6fd24feb845343f58f5ccadf0d54a3e0"
+      },
+      "counts": {
+        "direct": {
+          "products": 134217728,
+          "additions": 133955584,
+          "ops": 268173312,
+          "workspace_bytes": 0
+        },
+        "shared": {
+          "products": 117440512,
+          "additions": 118161408,
+          "ops": 235601920,
+          "workspace_bytes": 5505024
+        }
+      },
+      "entries": 262144,
+      "errors": {
+        "direct": {
+          "relative_frobenius": 4.054365870824892e-07,
+          "max_absolute": 0.00010342307996324962,
+          "sha256": "6c6f245e5ef58f50504420dac16331e6f09822de3c08d603b16a7fe68fbd8ced"
+        },
+        "shared": {
+          "relative_frobenius": 5.80729409997854e-07,
+          "max_absolute": 0.00011544033545263233,
+          "sha256": "40dbc2c976190eecdd04a635eff3af1e2eb7ed878e6209df221940415beb789d"
+        }
+      },
+      "plan_sha256": "3658dcbdef0b6aec9aa4fc93dca13394f774e7dfc179eda556812f67d2be1dde",
+      "metal_sha256": "d1f6d59ba91f358dfa9c44b91f15b2d1fe0400e992a69a076ad3ed62a82a9198",
+      "free_pct_before": 78,
+      "order": [
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ]
+      ],
+      "gpu_ms": {
+        "direct": [
+          0.36524998722597957,
+          0.3616666654124856,
+          0.36525001632981,
+          0.3622499934863299,
+          0.37024999619461596,
+          0.3613749868236482,
+          0.3654999891296029,
+          0.364125007763505
+        ],
+        "shared": [
+          0.386583327781409,
+          0.4030000127386302,
+          0.395249982830137,
+          0.3892499953508377,
+          0.4010833508800715,
+          0.39795832708477974,
+          0.39204166387207806,
+          0.38870834396220744
+        ]
+      },
+      "wall_ms": {
+        "direct": [
+          0.972708,
+          0.903834,
+          0.997333,
+          0.706583,
+          1.063291,
+          0.919875,
+          1.014375,
+          0.908541
+        ],
+        "shared": [
+          0.735166,
+          0.999541,
+          0.781792,
+          0.944709,
+          1.019625,
+          0.892334,
+          0.938166,
+          0.983083
+        ]
+      },
+      "native": {
+        "buffer_bytes": {
+          "a": 1048576,
+          "b": 1048576,
+          "out": 1048576,
+          "x": 1835008,
+          "y": 1835008,
+          "z": 1835008
+        },
+        "device": "Apple M5",
+        "max_threadgroup_memory_bytes": 32768,
+        "measured_end_unix": 1798238518.360554,
+        "measured_start_unix": 1798238518.345664,
+        "metal_fast_math": false,
+        "mps_allow_reduced_precision": false,
+        "os": "Version 26.4.1 (Build 25E253)",
+        "recommended_max_working_set_bytes": 19069665280,
+        "replay_nocache": {
+          "direct": true,
+          "shared": true
+        },
+        "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+        "threads_per_threadgroup": 256,
+        "timing": "GPU command buffer end minus start time, milliseconds",
+        "warmup_hashes": {
+          "direct": "6c6f245e5ef58f50504420dac16331e6f09822de3c08d603b16a7fe68fbd8ced",
+          "shared": "40dbc2c976190eecdd04a635eff3af1e2eb7ed878e6209df221940415beb789d"
+        },
+        "warmup_order": [
+          "direct",
+          "shared"
+        ],
+        "warmups": 2
+      }
+    },
+    {
+      "q": 1,
+      "width": 1024,
+      "n": 1024,
+      "seed": 20261222,
+      "control": "direct",
+      "candidate": "shared",
+      "inputs": {
+        "a": "b7fef85069d0bdd0f4513b128ff09ef9783b504d2cb03eaff5e8115c0e44a1df",
+        "b": "7cd76ada4266d0116cba167b1e9267bff5d5b0a8d35f9b64e7a220f38e4c9891"
+      },
+      "counts": {
+        "direct": {
+          "products": 1073741824,
+          "additions": 1072693248,
+          "ops": 2146435072,
+          "workspace_bytes": 0
+        },
+        "shared": {
+          "products": 939524096,
+          "additions": 942407680,
+          "ops": 1881931776,
+          "workspace_bytes": 22020096
+        }
+      },
+      "entries": 1048576,
+      "errors": {
+        "direct": {
+          "relative_frobenius": 5.714512882877143e-07,
+          "max_absolute": 0.000207616234703778,
+          "sha256": "3f6c1bdb0f3b420b74ae462b8b81d639ef5b4eb6c02a0c69ee4442ae05ae5639"
+        },
+        "shared": {
+          "relative_frobenius": 8.142607073120684e-07,
+          "max_absolute": 0.0002550028465542198,
+          "sha256": "0ccc7e573cbb9bf742931d650a60ff91215e160beade873a2a20c4d7214530d5"
+        }
+      },
+      "plan_sha256": "b32f97698d31ae10b4d95eb7627c1ea0633b9bf020bad88ca3f0e1f30a4e2a13",
+      "metal_sha256": "b91b0b7bf0ec8d620b7c79583e607bf9f8e2a23d09764e0e028d9fe634857f6f",
+      "free_pct_before": 78,
+      "order": [
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ]
+      ],
+      "gpu_ms": {
+        "direct": [
+          2.7314999897498637,
+          1.5115000132936984,
+          1.160499989055097,
+          1.1595000105444342,
+          1.1591666843742132,
+          1.1619166762102395,
+          1.0898333275690675,
+          1.045666664140299
+        ],
+        "shared": [
+          2.9121249972376972,
+          2.6261666498612612,
+          1.2062499881722033,
+          1.1769166740123183,
+          1.2275000044610351,
+          1.2018750130664557,
+          1.2499166768975556,
+          1.0842499905265868
+        ]
+      },
+      "wall_ms": {
+        "direct": [
+          3.157583,
+          2.004333,
+          1.592417,
+          1.554667,
+          1.384667,
+          1.60025,
+          1.499041,
+          1.271542
+        ],
+        "shared": [
+          3.472708,
+          3.203458,
+          1.645917,
+          1.587667,
+          1.630583,
+          1.650083,
+          1.679875,
+          1.31825
+        ]
+      },
+      "native": {
+        "buffer_bytes": {
+          "a": 4194304,
+          "b": 4194304,
+          "out": 4194304,
+          "x": 7340032,
+          "y": 7340032,
+          "z": 7340032
+        },
+        "device": "Apple M5",
+        "max_threadgroup_memory_bytes": 32768,
+        "measured_end_unix": 1798238518.513587,
+        "measured_start_unix": 1798238518.483226,
+        "metal_fast_math": false,
+        "mps_allow_reduced_precision": false,
+        "os": "Version 26.4.1 (Build 25E253)",
+        "recommended_max_working_set_bytes": 19069665280,
+        "replay_nocache": {
+          "direct": true,
+          "shared": true
+        },
+        "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+        "threads_per_threadgroup": 256,
+        "timing": "GPU command buffer end minus start time, milliseconds",
+        "warmup_hashes": {
+          "direct": "3f6c1bdb0f3b420b74ae462b8b81d639ef5b4eb6c02a0c69ee4442ae05ae5639",
+          "shared": "0ccc7e573cbb9bf742931d650a60ff91215e160beade873a2a20c4d7214530d5"
+        },
+        "warmup_order": [
+          "direct",
+          "shared"
+        ],
+        "warmups": 2
+      }
+    },
+    {
+      "q": 1,
+      "width": 1024,
+      "n": 1024,
+      "seed": 20261223,
+      "control": "direct",
+      "candidate": "shared",
+      "inputs": {
+        "a": "13011f234c286c6190a9e3194b52d4a53df39a5c7b0f699ab6bb3893ed2bfd36",
+        "b": "44701131a6b1c80ff5e7146623055c280757c4b4a2c803786d57a09037a07671"
+      },
+      "counts": {
+        "direct": {
+          "products": 1073741824,
+          "additions": 1072693248,
+          "ops": 2146435072,
+          "workspace_bytes": 0
+        },
+        "shared": {
+          "products": 939524096,
+          "additions": 942407680,
+          "ops": 1881931776,
+          "workspace_bytes": 22020096
+        }
+      },
+      "entries": 1048576,
+      "errors": {
+        "direct": {
+          "relative_frobenius": 5.733481500505742e-07,
+          "max_absolute": 0.00020906356917294033,
+          "sha256": "a5950c01b66ca3c2bcb8350e9d01c35cb3ca6f81fbe4b92b3e4a29b5ba4c897f"
+        },
+        "shared": {
+          "relative_frobenius": 8.151591319833036e-07,
+          "max_absolute": 0.00026086808905034786,
+          "sha256": "62fd193a6ddb869619b205e76778d01f1bc4510dd2fb1ee67b4baaa360372ace"
+        }
+      },
+      "plan_sha256": "9531542050750f12072000b9c5db1623123a5f0c2bdcf734834809caab36b1d9",
+      "metal_sha256": "b91b0b7bf0ec8d620b7c79583e607bf9f8e2a23d09764e0e028d9fe634857f6f",
+      "free_pct_before": 78,
+      "order": [
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ]
+      ],
+      "gpu_ms": {
+        "direct": [
+          2.7171249967068434,
+          2.7512499946169555,
+          2.7272916631773114,
+          2.7239166665822268,
+          2.726500009885058,
+          2.7342500106897205,
+          2.7243749937042594,
+          2.727250015595928
+        ],
+        "shared": [
+          2.6312916597817093,
+          3.0948749918024987,
+          2.6337083254475147,
+          2.7856250235345215,
+          2.6294999988749623,
+          2.640499995322898,
+          2.650833339430392,
+          2.629624999826774
+        ]
+      },
+      "wall_ms": {
+        "direct": [
+          3.209708,
+          3.245208,
+          3.216708,
+          3.256791,
+          3.215,
+          3.248291,
+          3.007291,
+          3.24325
+        ],
+        "shared": [
+          3.069959,
+          3.633833,
+          3.131917,
+          3.128667,
+          2.908417,
+          3.161416,
+          2.96475,
+          3.165792
+        ]
+      },
+      "native": {
+        "buffer_bytes": {
+          "a": 4194304,
+          "b": 4194304,
+          "out": 4194304,
+          "x": 7340032,
+          "y": 7340032,
+          "z": 7340032
+        },
+        "device": "Apple M5",
+        "max_threadgroup_memory_bytes": 32768,
+        "measured_end_unix": 1798238518.672921,
+        "measured_start_unix": 1798238518.621983,
+        "metal_fast_math": false,
+        "mps_allow_reduced_precision": false,
+        "os": "Version 26.4.1 (Build 25E253)",
+        "recommended_max_working_set_bytes": 19069665280,
+        "replay_nocache": {
+          "direct": true,
+          "shared": true
+        },
+        "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+        "threads_per_threadgroup": 256,
+        "timing": "GPU command buffer end minus start time, milliseconds",
+        "warmup_hashes": {
+          "direct": "a5950c01b66ca3c2bcb8350e9d01c35cb3ca6f81fbe4b92b3e4a29b5ba4c897f",
+          "shared": "62fd193a6ddb869619b205e76778d01f1bc4510dd2fb1ee67b4baaa360372ace"
+        },
+        "warmup_order": [
+          "direct",
+          "shared"
+        ],
+        "warmups": 2
+      }
+    },
+    {
+      "q": 1,
+      "width": 2048,
+      "n": 2048,
+      "seed": 20261222,
+      "control": "direct",
+      "candidate": "shared",
+      "inputs": {
+        "a": "5b0acf2fd2b80d94152d78cd274c6b5a36ba77f27e53cc2f71a88b0604e85160",
+        "b": "3aac6fb8c6c765950502b54af41f5abfb272396222624f51c06a580a4757a995"
+      },
+      "counts": {
+        "direct": {
+          "products": 8589934592,
+          "additions": 8585740288,
+          "ops": 17175674880,
+          "workspace_bytes": 0
+        },
+        "shared": {
+          "products": 7516192768,
+          "additions": 7527727104,
+          "ops": 15043919872,
+          "workspace_bytes": 88080384
+        }
+      },
+      "entries": 4194304,
+      "errors": {
+        "direct": {
+          "relative_frobenius": 8.104181441031936e-07,
+          "max_absolute": 0.0004516052700438422,
+          "sha256": "ef980518b10640fe6e934b6c9ebb3262283b464f675cd77e97aff165fd5c4cbb"
+        },
+        "shared": {
+          "relative_frobenius": 1.1476041713708992e-06,
+          "max_absolute": 0.0006084693435326471,
+          "sha256": "e2ffd693ab40e3ed23172b04cc07432860d4831c1f883b557258ee2eae281f30"
+        }
+      },
+      "plan_sha256": "ec5196e176f78318cc449efb066d4362d135ef5fc21ee4f216183ad5161713f8",
+      "metal_sha256": "4697fb8900d88186c9acc0d6afc76b84dd45a6704b34e27e493e991213e3aa36",
+      "free_pct_before": 78,
+      "order": [
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ]
+      ],
+      "gpu_ms": {
+        "direct": [
+          5.981875001452863,
+          5.325375008396804,
+          4.63675000355579,
+          4.656208329834044,
+          4.640000028302893,
+          4.851166653679684,
+          5.050541658420116,
+          4.961625003488734
+        ],
+        "shared": [
+          6.068624992622063,
+          5.666041688527912,
+          5.660208349581808,
+          5.116208340041339,
+          5.0822499906644225,
+          5.961000017123297,
+          5.346583348000422,
+          5.334750021575019
+        ]
+      },
+      "wall_ms": {
+        "direct": [
+          6.388,
+          5.751792,
+          4.869,
+          5.092875,
+          4.879709,
+          5.022458,
+          5.236083,
+          5.149708
+        ],
+        "shared": [
+          6.274958,
+          5.925709,
+          6.118875,
+          5.328791,
+          5.310083,
+          6.2085,
+          5.666166,
+          5.550458
+        ]
+      },
+      "native": {
+        "buffer_bytes": {
+          "a": 16777216,
+          "b": 16777216,
+          "out": 16777216,
+          "x": 29360128,
+          "y": 29360128,
+          "z": 29360128
+        },
+        "device": "Apple M5",
+        "max_threadgroup_memory_bytes": 32768,
+        "measured_end_unix": 1798238518.989586,
+        "measured_start_unix": 1798238518.900666,
+        "metal_fast_math": false,
+        "mps_allow_reduced_precision": false,
+        "os": "Version 26.4.1 (Build 25E253)",
+        "recommended_max_working_set_bytes": 19069665280,
+        "replay_nocache": {
+          "direct": true,
+          "shared": true
+        },
+        "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+        "threads_per_threadgroup": 256,
+        "timing": "GPU command buffer end minus start time, milliseconds",
+        "warmup_hashes": {
+          "direct": "ef980518b10640fe6e934b6c9ebb3262283b464f675cd77e97aff165fd5c4cbb",
+          "shared": "e2ffd693ab40e3ed23172b04cc07432860d4831c1f883b557258ee2eae281f30"
+        },
+        "warmup_order": [
+          "direct",
+          "shared"
+        ],
+        "warmups": 2
+      }
+    },
+    {
+      "q": 1,
+      "width": 2048,
+      "n": 2048,
+      "seed": 20261223,
+      "control": "direct",
+      "candidate": "shared",
+      "inputs": {
+        "a": "08fb7ef24dc09100c8b035eb3e78ac7f61a072ba50dadb058588bcbcd8cd66e9",
+        "b": "120e9cebcb2815469a5b0ebc40618523893cb0ca5076c486735447d04d07f6ab"
+      },
+      "counts": {
+        "direct": {
+          "products": 8589934592,
+          "additions": 8585740288,
+          "ops": 17175674880,
+          "workspace_bytes": 0
+        },
+        "shared": {
+          "products": 7516192768,
+          "additions": 7527727104,
+          "ops": 15043919872,
+          "workspace_bytes": 88080384
+        }
+      },
+      "entries": 4194304,
+      "errors": {
+        "direct": {
+          "relative_frobenius": 8.114984800065915e-07,
+          "max_absolute": 0.0005089025981988016,
+          "sha256": "4225a2993737d3c9865ab4073305aefbd629ffc35af09366157de53f8ba657a2"
+        },
+        "shared": {
+          "relative_frobenius": 1.1487774255008657e-06,
+          "max_absolute": 0.0005703108354424558,
+          "sha256": "a035b780739855e9b6af06496ccdf682fddb763278a80aefb2781528271e20a9"
+        }
+      },
+      "plan_sha256": "06530aba21975ed3db375895e721d479874eba010c70eb1ba7062f2eb5ad7f1c",
+      "metal_sha256": "4697fb8900d88186c9acc0d6afc76b84dd45a6704b34e27e493e991213e3aa36",
+      "free_pct_before": 78,
+      "order": [
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ]
+      ],
+      "gpu_ms": {
+        "direct": [
+          4.6399583225138485,
+          4.645208333386108,
+          4.657416662666947,
+          4.696666670497507,
+          4.69016665010713,
+          4.7601250116713345,
+          4.691541660577059,
+          4.652250005165115
+        ],
+        "shared": [
+          5.367625009967014,
+          5.103333329316229,
+          5.701000016415492,
+          5.11075000395067,
+          5.095250002341345,
+          5.108208337333053,
+          5.107874982059002,
+          5.167875002371147
+        ]
+      },
+      "wall_ms": {
+        "direct": [
+          5.0715,
+          5.0675,
+          5.097083,
+          5.090166,
+          4.858375,
+          4.966583,
+          4.921167,
+          4.863375
+        ],
+        "shared": [
+          5.744083,
+          5.526125,
+          5.929416,
+          5.296084,
+          5.510042,
+          5.344834,
+          5.347875,
+          5.415708
+        ]
+      },
+      "native": {
+        "buffer_bytes": {
+          "a": 16777216,
+          "b": 16777216,
+          "out": 16777216,
+          "x": 29360128,
+          "y": 29360128,
+          "z": 29360128
+        },
+        "device": "Apple M5",
+        "max_threadgroup_memory_bytes": 32768,
+        "measured_end_unix": 1798238519.342672,
+        "measured_start_unix": 1798238519.258513,
+        "metal_fast_math": false,
+        "mps_allow_reduced_precision": false,
+        "os": "Version 26.4.1 (Build 25E253)",
+        "recommended_max_working_set_bytes": 19069665280,
+        "replay_nocache": {
+          "direct": true,
+          "shared": true
+        },
+        "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+        "threads_per_threadgroup": 256,
+        "timing": "GPU command buffer end minus start time, milliseconds",
+        "warmup_hashes": {
+          "direct": "4225a2993737d3c9865ab4073305aefbd629ffc35af09366157de53f8ba657a2",
+          "shared": "a035b780739855e9b6af06496ccdf682fddb763278a80aefb2781528271e20a9"
+        },
+        "warmup_order": [
+          "direct",
+          "shared"
+        ],
+        "warmups": 2
+      }
+    },
+    {
+      "q": 1,
+      "width": 4096,
+      "n": 4096,
+      "seed": 20261222,
+      "control": "direct",
+      "candidate": "shared",
+      "inputs": {
+        "a": "d9f6345a4ac79d640b7071a6bb982931776b5d02b8e5a95e52873daca1831414",
+        "b": "f1520de9960385181ba79a68e46cdf0f81b22ef56540e53e75b87f2f1658eed9"
+      },
+      "counts": {
+        "direct": {
+          "products": 68719476736,
+          "additions": 68702699520,
+          "ops": 137422176256,
+          "workspace_bytes": 0
+        },
+        "shared": {
+          "products": 60129542144,
+          "additions": 60175679488,
+          "ops": 120305221632,
+          "workspace_bytes": 352321536
+        }
+      },
+      "entries": 16777216,
+      "errors": {
+        "direct": {
+          "relative_frobenius": 1.14507533012494e-06,
+          "max_absolute": 0.0010880622783417948,
+          "sha256": "18955d7b63d3fc01f66883ffeae89b8a34aee51e289d7fa40764ad0ae1253def"
+        },
+        "shared": {
+          "relative_frobenius": 1.6219761068741999e-06,
+          "max_absolute": 0.001368432676372322,
+          "sha256": "d9306f6cc1187434be5055915cd7c0877998f5127668b836d7930203a2739396"
+        }
+      },
+      "plan_sha256": "82ff5d84fb2a3c2731aa6bb18b0f8982908079b4d529fce0b4e8cf7bbceaf4d5",
+      "metal_sha256": "89b8f0398be9624c5f67672e54e4ff4789effc13ce98eb9d84544430542502e6",
+      "free_pct_before": 78,
+      "order": [
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ]
+      ],
+      "gpu_ms": {
+        "direct": [
+          39.546416694065556,
+          39.555625000502914,
+          39.93154168711044,
+          40.33650000928901,
+          40.60649999883026,
+          40.351333329454064,
+          40.9127916500438,
+          41.0836249939166
+        ],
+        "shared": [
+          37.3554999823682,
+          37.04049999942072,
+          37.440791667904705,
+          38.36987502290867,
+          39.056124980561435,
+          39.04179166420363,
+          39.04129166039638,
+          39.210124989040196
+        ]
+      },
+      "wall_ms": {
+        "direct": [
+          39.820917,
+          39.866417,
+          40.202084,
+          40.695208,
+          40.924542,
+          40.644125,
+          41.229583,
+          41.3615
+        ],
+        "shared": [
+          37.64625,
+          37.313083,
+          37.754083,
+          38.691042,
+          39.372625,
+          39.364625,
+          39.323,
+          39.489125
+        ]
+      },
+      "native": {
+        "buffer_bytes": {
+          "a": 67108864,
+          "b": 67108864,
+          "out": 67108864,
+          "x": 117440512,
+          "y": 117440512,
+          "z": 117440512
+        },
+        "device": "Apple M5",
+        "max_threadgroup_memory_bytes": 32768,
+        "measured_end_unix": 1798238520.65356,
+        "measured_start_unix": 1798238520.019599,
+        "metal_fast_math": false,
+        "mps_allow_reduced_precision": false,
+        "os": "Version 26.4.1 (Build 25E253)",
+        "recommended_max_working_set_bytes": 19069665280,
+        "replay_nocache": {
+          "direct": true,
+          "shared": true
+        },
+        "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+        "threads_per_threadgroup": 256,
+        "timing": "GPU command buffer end minus start time, milliseconds",
+        "warmup_hashes": {
+          "direct": "18955d7b63d3fc01f66883ffeae89b8a34aee51e289d7fa40764ad0ae1253def",
+          "shared": "d9306f6cc1187434be5055915cd7c0877998f5127668b836d7930203a2739396"
+        },
+        "warmup_order": [
+          "direct",
+          "shared"
+        ],
+        "warmups": 2
+      }
+    },
+    {
+      "q": 1,
+      "width": 4096,
+      "n": 4096,
+      "seed": 20261223,
+      "control": "direct",
+      "candidate": "shared",
+      "inputs": {
+        "a": "354f84bbe8e537dca8ae9137ef91336a074d49f6699b0b86eec2839114ac3b15",
+        "b": "4dfe807914a345b4f9482ace8e1a22fd258f48b142d315c45289b393e14a98bb"
+      },
+      "counts": {
+        "direct": {
+          "products": 68719476736,
+          "additions": 68702699520,
+          "ops": 137422176256,
+          "workspace_bytes": 0
+        },
+        "shared": {
+          "products": 60129542144,
+          "additions": 60175679488,
+          "ops": 120305221632,
+          "workspace_bytes": 352321536
+        }
+      },
+      "entries": 16777216,
+      "errors": {
+        "direct": {
+          "relative_frobenius": 1.1459881483200566e-06,
+          "max_absolute": 0.000973479230481189,
+          "sha256": "d9f37840a892c96a1f7911c55c5b19f0a5867b9ef6bc0f319af15c3944620cb1"
+        },
+        "shared": {
+          "relative_frobenius": 1.6232964670296171e-06,
+          "max_absolute": 0.0012852263860485547,
+          "sha256": "01d50a2ab7011e788d57cce684bbf78ca682dcdcee58d6c2859e0f4d2fb7c4b6"
+        }
+      },
+      "plan_sha256": "7aabe9e60bc4e6b6a451130a4b9da17ecfb7911f636b446fb593789a2edc83c4",
+      "metal_sha256": "89b8f0398be9624c5f67672e54e4ff4789effc13ce98eb9d84544430542502e6",
+      "free_pct_before": 77,
+      "order": [
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ]
+      ],
+      "gpu_ms": {
+        "direct": [
+          38.86837500613183,
+          39.09670832217671,
+          40.32320831902325,
+          40.88350001256913,
+          41.555291652912274,
+          41.54808333260007,
+          41.487625014269724,
+          42.12950001237914
+        ],
+        "shared": [
+          36.96762499748729,
+          38.12404166092165,
+          38.91683334950358,
+          39.41549998125993,
+          39.77037500590086,
+          39.92275000200607,
+          40.01291666645557,
+          39.74000000744127
+        ]
+      },
+      "wall_ms": {
+        "direct": [
+          39.14025,
+          39.37275,
+          40.597833,
+          41.183959,
+          41.835042,
+          41.811292,
+          41.779875,
+          42.450375
+        ],
+        "shared": [
+          37.234125,
+          38.46625,
+          39.250125,
+          39.679667,
+          40.079375,
+          40.234417,
+          40.28575,
+          40.049667
+        ]
+      },
+      "native": {
+        "buffer_bytes": {
+          "a": 67108864,
+          "b": 67108864,
+          "out": 67108864,
+          "x": 117440512,
+          "y": 117440512,
+          "z": 117440512
+        },
+        "device": "Apple M5",
+        "max_threadgroup_memory_bytes": 32768,
+        "measured_end_unix": 1798238522.539835,
+        "measured_start_unix": 1798238521.896164,
+        "metal_fast_math": false,
+        "mps_allow_reduced_precision": false,
+        "os": "Version 26.4.1 (Build 25E253)",
+        "recommended_max_working_set_bytes": 19069665280,
+        "replay_nocache": {
+          "direct": true,
+          "shared": true
+        },
+        "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+        "threads_per_threadgroup": 256,
+        "timing": "GPU command buffer end minus start time, milliseconds",
+        "warmup_hashes": {
+          "direct": "d9f37840a892c96a1f7911c55c5b19f0a5867b9ef6bc0f319af15c3944620cb1",
+          "shared": "01d50a2ab7011e788d57cce684bbf78ca682dcdcee58d6c2859e0f4d2fb7c4b6"
+        },
+        "warmup_order": [
+          "direct",
+          "shared"
+        ],
+        "warmups": 2
+      }
+    },
+    {
+      "q": 1,
+      "width": 8192,
+      "n": 8192,
+      "seed": 20261222,
+      "control": "direct",
+      "candidate": "shared",
+      "inputs": {
+        "a": "51ad8e05f8cc693ba38448adb50d85d097e9a27330515ef871553821c157e9a4",
+        "b": "ce59326d1b34f16b3cc4302aa3372fd97770afce832bc65fe20bfc2c441c4990"
+      },
+      "counts": {
+        "direct": {
+          "products": 549755813888,
+          "additions": 549688705024,
+          "ops": 1099444518912,
+          "workspace_bytes": 0
+        },
+        "shared": {
+          "products": 481036337152,
+          "additions": 481220886528,
+          "ops": 962257223680,
+          "workspace_bytes": 1409286144
+        }
+      },
+      "entries": 67108864,
+      "errors": {
+        "direct": {
+          "relative_frobenius": 1.620290697604316e-06,
+          "max_absolute": 0.0021403405121986907,
+          "sha256": "be4af1a11c61b7e29f99c80b412f1b7f40e9adeeb997dff0b2185050c282ab39"
+        },
+        "shared": {
+          "relative_frobenius": 2.2928949790442704e-06,
+          "max_absolute": 0.0026446662674839416,
+          "sha256": "7ab5ba7693e668b8fec20ee8f479ccbea5dedec7bbd8b537f6a0dae250bc9c99"
+        }
+      },
+      "plan_sha256": "ca801865342c6a55e2ca2973cdcec0dbeb1a18b0b6eb10459def323f76971395",
+      "metal_sha256": "cd333a4ee7a3e149f68ee6c0b556321937c862dc1308a61b561be48530f2915e",
+      "free_pct_before": 77,
+      "order": [
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ]
+      ],
+      "gpu_ms": {
+        "direct": [
+          402.45887500350364,
+          416.9417500088457,
+          420.0659583439119,
+          424.5705000066664,
+          432.6537083252333,
+          434.7388750175014,
+          435.19170832587406,
+          434.59941665059887
+        ],
+        "shared": [
+          315.8747499983292,
+          322.5685416837223,
+          329.8787500243634,
+          340.7418333517853,
+          341.3838333217427,
+          348.2442916429136,
+          352.80200000852346,
+          344.49224997661076
+        ]
+      },
+      "wall_ms": {
+        "direct": [
+          402.881375,
+          417.190167,
+          420.331542,
+          424.876083,
+          432.91475,
+          435.053,
+          435.453291,
+          434.899875
+        ],
+        "shared": [
+          316.22425,
+          322.853375,
+          330.159958,
+          341.024208,
+          341.702208,
+          348.567917,
+          353.158625,
+          344.8505
+        ]
+      },
+      "native": {
+        "buffer_bytes": {
+          "a": 268435456,
+          "b": 268435456,
+          "out": 268435456,
+          "x": 469762048,
+          "y": 469762048,
+          "z": 469762048
+        },
+        "device": "Apple M5",
+        "max_threadgroup_memory_bytes": 32768,
+        "measured_end_unix": 1798238532.409731,
+        "measured_start_unix": 1798238526.307253,
+        "metal_fast_math": false,
+        "mps_allow_reduced_precision": false,
+        "os": "Version 26.4.1 (Build 25E253)",
+        "recommended_max_working_set_bytes": 19069665280,
+        "replay_nocache": {
+          "direct": true,
+          "shared": true
+        },
+        "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+        "threads_per_threadgroup": 256,
+        "timing": "GPU command buffer end minus start time, milliseconds",
+        "warmup_hashes": {
+          "direct": "be4af1a11c61b7e29f99c80b412f1b7f40e9adeeb997dff0b2185050c282ab39",
+          "shared": "7ab5ba7693e668b8fec20ee8f479ccbea5dedec7bbd8b537f6a0dae250bc9c99"
+        },
+        "warmup_order": [
+          "direct",
+          "shared"
+        ],
+        "warmups": 2
+      }
+    },
+    {
+      "q": 1,
+      "width": 8192,
+      "n": 8192,
+      "seed": 20261223,
+      "control": "direct",
+      "candidate": "shared",
+      "inputs": {
+        "a": "d31673060e0ffd65556fc029dd7c8d6eae9f973a68e46f2ec8b12dde74608a3c",
+        "b": "ba9cb57fda7686511e8ed0dfc420ad09388873ba8bd06fd564dd3ae3b850f8ea"
+      },
+      "counts": {
+        "direct": {
+          "products": 549755813888,
+          "additions": 549688705024,
+          "ops": 1099444518912,
+          "workspace_bytes": 0
+        },
+        "shared": {
+          "products": 481036337152,
+          "additions": 481220886528,
+          "ops": 962257223680,
+          "workspace_bytes": 1409286144
+        }
+      },
+      "entries": 67108864,
+      "errors": {
+        "direct": {
+          "relative_frobenius": 1.6205153168346636e-06,
+          "max_absolute": 0.002384616297888442,
+          "sha256": "8ae0e0f23de4068a8294bd24df172d772c9304b62677d8e3004dd76c81bb9af4"
+        },
+        "shared": {
+          "relative_frobenius": 2.2910539639574678e-06,
+          "max_absolute": 0.0026069341840830873,
+          "sha256": "b5564175211110f28b245733c952e42a62a27e2a4868c4452d07059c70bc7c77"
+        }
+      },
+      "plan_sha256": "4241a62d0cd1cf4f55fe0293e1a5c4a4d96b193f2df07b0c70022d7798b31b5e",
+      "metal_sha256": "cd333a4ee7a3e149f68ee6c0b556321937c862dc1308a61b561be48530f2915e",
+      "free_pct_before": 77,
+      "order": [
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ],
+        [
+          "shared",
+          "direct"
+        ],
+        [
+          "direct",
+          "shared"
+        ]
+      ],
+      "gpu_ms": {
+        "direct": [
+          491.3588333292864,
+          492.98933331738226,
+          489.93262500152923,
+          496.58479166100733,
+          508.1371249980293,
+          502.85870835068636,
+          524.7442499967292,
+          506.995374977123
+        ],
+        "shared": [
+          356.73749999841675,
+          399.2912500107195,
+          403.2069166714791,
+          414.231375005329,
+          418.0750000232365,
+          412.374291656306,
+          423.6921250121668,
+          411.44466667901725
+        ]
+      },
+      "wall_ms": {
+        "direct": [
+          491.666667,
+          493.309625,
+          490.219292,
+          496.903458,
+          508.451833,
+          503.245209,
+          525.132541,
+          507.395667
+        ],
+        "shared": [
+          357.309875,
+          399.644833,
+          403.534208,
+          414.618167,
+          418.435334,
+          412.744833,
+          424.212083,
+          411.870583
+        ]
+      },
+      "native": {
+        "buffer_bytes": {
+          "a": 268435456,
+          "b": 268435456,
+          "out": 268435456,
+          "x": 469762048,
+          "y": 469762048,
+          "z": 469762048
+        },
+        "device": "Apple M5",
+        "max_threadgroup_memory_bytes": 32768,
+        "measured_end_unix": 1798238548.23332,
+        "measured_start_unix": 1798238540.974221,
+        "metal_fast_math": false,
+        "mps_allow_reduced_precision": false,
+        "os": "Version 26.4.1 (Build 25E253)",
+        "recommended_max_working_set_bytes": 19069665280,
+        "replay_nocache": {
+          "direct": true,
+          "shared": true
+        },
+        "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+        "threads_per_threadgroup": 256,
+        "timing": "GPU command buffer end minus start time, milliseconds",
+        "warmup_hashes": {
+          "direct": "8ae0e0f23de4068a8294bd24df172d772c9304b62677d8e3004dd76c81bb9af4",
+          "shared": "b5564175211110f28b245733c952e42a62a27e2a4868c4452d07059c70bc7c77"
+        },
+        "warmup_order": [
+          "direct",
+          "shared"
+        ],
+        "warmups": 2
+      }
+    }
+  ],
+  "end": "2026-12-25T22:42:33.640445+00:00"
+}

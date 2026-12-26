@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paired matrix products on Metal and CUDA</title>
+<style>
+:root{color-scheme:light;--ink:#153b56;--gain:#006b66;--loss:#a34222;--rule:#c1d2d8}
+*{box-sizing:border-box}body{margin:0;background:#f5f8f8;color:var(--ink);font:16px/1.48 system-ui,sans-serif}
+main{max-width:1050px;margin:auto;padding:2.3rem 4%}h1,h2{font-family:Georgia,serif;line-height:1.12;letter-spacing:-.02em}
+h1{font-size:clamp(2rem,5vw,3rem);margin:.6rem 0}h2{font-size:1.65rem;margin:0 0 .6rem}
+p{max-width:80ch;margin:.65rem 0 1rem}.kicker{color:var(--gain);font-size:.8rem;font-weight:750;letter-spacing:.12em}
+fieldset{display:flex;gap:.75rem;flex-wrap:wrap;padding:1rem 0;border:none;margin:0}
+label{display:flex;flex-direction:column;font-weight:600;font-size:.85rem;gap:.22rem}
+select{font:inherit;font-size:1rem;padding:.6rem .45rem;background:white;border:1px solid #7e9aa6;border-radius:.3rem;color:var(--ink)}
+.wrap{overflow-x:auto}table{border-spacing:0;width:100%;font-variant-numeric:tabular-nums;font-size:.9rem;white-space:nowrap}
+td,th{padding:.46rem .6rem;text-align:right;border-bottom:1px solid var(--rule)}
+th{font-weight:600}th:first-child,td:first-child{text-align:left}
+button{font:inherit;background:none;color:inherit;border:none;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:0}
+tr:has(button[aria-pressed=true]){background:#d8ecea}
+button:hover{color:var(--gain)}:focus-visible{outline:3px solid #af5416;outline-offset:2px}
+.gain{color:var(--gain)}.loss{color:var(--loss)}.gain,.loss{font-weight:700}
+.card{margin:1.6rem 0;padding:1.25rem 1.5rem;background:white;border-top:3px solid var(--gain)}
+.note{font-size:.88rem;color:#35546a}.series{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:1.3rem}
+h3{font-size:.98rem;margin:.5rem 0}.series td,.series th{font-size:.82rem;padding:.38rem .27rem}
+.chart{min-width:75px;position:relative}.chart i{position:absolute;height:52%;top:24%}.chart b{position:absolute;width:1px;background:#8fa7ad;height:100%;top:0;left:50%}
+footer{border-top:1px solid var(--rule);margin:1rem 0;font-size:.88rem}
+@media(max-width:580px){main{padding:1.2rem 3%}.card{padding:1rem .5rem}th,td{padding:.4rem}select{max-width:90vw}}
+</style>
+<main>
+<div class="kicker">MATRIX MULTIPLICATION &nbsp; / &nbsp; METAL AND CUDA</div>
+<h1>Which products saved time?</h1>
+<p>Each trial compares two programs on the same resident FP32 inputs. Pick a row to see every round. For a block tridiagonal left factor, compare with both dense Strassen and a control that already skips forbidden products.</p>
+<fieldset aria-label="Comparison settings">
+<label>GPU and matrix order<select id="platform">
+<option value="M5-10240">Apple M5 · 10,240</option><option value="A6000-10240">RTX A6000 · 10,240</option>
+<option value="A6000-20480">RTX A6000 · 20,480</option><option value="M5-3072">Apple M5 · 3,072</option>
+<option value="A6000-3072">RTX A6000 · 3,072</option></select></label>
+<label>Clock<select id="clock"><option value="gpu">GPU time</option><option value="wall">Wall time</option></select></label></fieldset>
+<div class="wrap" tabindex="0" aria-label="Paired comparisons"><table>
+<thead><tr><th>Product and candidate</th><th>Control</th><th>Candidate ms</th><th>Control ms</th><th>Saved</th><th>Wins</th></tr></thead>
+<tbody id="summary"></tbody></table></div>
+<p class="note">G means general, T block tridiagonal and U block upper triangular. Times are medians. Savings use the median of 100 × (1 − candidate time / control time) within matched rounds. Negative values indicate a loss.</p>
+<section class="card" id="details" aria-live="polite"></section>
+<footer><p>The masked programs use ten blocks per side. Signed packing replaces eight allowed paths with seven products on each selected cube. The paths control evaluates every allowed product once. HS2 runs three Strassen levels on two horizontal strips, with a further register split on Metal. S1 runs a single level. D2 uses the cyclic order-20 formula. Fused D2 changes its two means to improve accuracy on centered inputs.</p>
+<p>Times include forming the arguments and reconstructing the answer. They exclude allocation, transfers, compilation, initial coordinate recovery and validation. Wall time covers submission through completion. Repeated rounds on an input share its data. The 26 separate comparisons cover 424 rounds and 848 timed products. No connection is needed to inspect this file.</p></footer>
+</main>
+<script>
+"use strict";
+const data=/*RESULTS*/;
+const names={d2:"D2",fused:"Fused D2",hs2:"HS2",masked_classical:"Paths",structured:"Signed packing",dense_strassen:"S1",tetrahedron:"Tetrahedron",bilr:"BILR"};
+const byId=id=>document.getElementById(id);
+const title=r=>r.product.split("").join(" × ")+" · "+names[r.candidate];
+const pct=x=>'<span class="'+(x>=0?'gain':'loss')+'">'+(x>=0?'+':'−')+Math.abs(x).toFixed(2)+'%</span>';
+let selected;
+function render(reset) {
+ const clock=byId("clock").value, platform=byId("platform").value;
+ const rows=data.filter(([r])=>r.device+"-"+r.order===platform);
+ if(reset || !rows.includes(selected)) selected=rows.find(([r])=>r.product==="TU"&&r.control==="masked_classical")||rows[0];
+ const tbody=byId("summary");
+ tbody.innerHTML=rows.map(item=>{
+  const r=item[0], val=k=>r[clock+"_"+k];
+  return '<tr><td><button type="button" aria-pressed="'+(item===selected)+'">'+title(r)+'</button></td><td>'+names[r.control]+'</td><td>'+val("candidate_ms").toFixed(3)+'</td><td>'+val("control_ms").toFixed(3)+'</td><td>'+pct(val("saved_pct"))+'</td><td>'+val("wins")+'/'+r.rounds+'</td></tr>';
+ }).join("");
+ tbody.querySelectorAll("button").forEach((button,i)=>button.onclick=()=>{
+  selected=rows[i];render(false);tbody.querySelectorAll("button")[i].focus({preventScroll:true});
+ });
+ const [r,inputs]=selected, savings=row=>row[clock][0].map((x,i)=>100*(1-x/row[clock][1][i]));
+ const scale=Math.max(1,Math.ceil(Math.max(...inputs.flatMap(savings).map(Math.abs))));
+ function series(row){
+  const body=savings(row).map((s,i)=>{
+   const width=49*Math.abs(s)/scale;
+   const bar='<i style="left:'+(s<0?50-width:50)+'%;width:'+width+'%;background:var('+(s<0?'--loss':'--gain')+')"></i>';
+   return '<tr><th scope="row">'+(i+1)+'</th><td>'+(row.first[i]?'A':'B')+'</td><td>'+row[clock][0][i].toFixed(3)+'</td><td>'+row[clock][1][i].toFixed(3)+'</td><td class="chart" aria-hidden="true"><b></b>'+bar+'</td><td>'+pct(s)+'</td></tr>';
+  }).join("");
+  return '<div><h3>Seed '+row.seed+'</h3><div class="wrap"><table><thead><tr><th>Round</th><th>First</th><th>A ms</th><th>B ms</th><th></th><th>Saved</th></tr></thead><tbody>'+body+'</tbody></table></div><p class="note">Relative error &nbsp; A '+row.error[0].toExponential(3)+' &nbsp; B '+row.error[1].toExponential(3)+'</p></div>';
+ }
+ byId("details").innerHTML='<h2>'+title(r)+' vs '+names[r.control]+'</h2><p class="note">A is '+names[r.candidate]+'. B is '+names[r.control]+'. Each pair of rounds reverses who goes first. Bars share a scale from −'+scale+'% to +'+scale+'% across these inputs. Errors are relative Frobenius norms against FP64.</p><div class="series">'+inputs.map(series).join("")+'</div>';
+}
+byId("platform").onchange=()=>render(true);
+byId("clock").onchange=()=>render(false);
+render(true);
+</script>
+</html>

@@ -1,28 +1,473 @@
 # t-two research archive
 
-[Read the 19-page paper](manuscript/labels.pdf) ·
-[TeX source](manuscript/labels.tex) ·
+[From continuous potentials to matrix multiplication · 93 pages](manuscript/harmonic.pdf) ·
+[Companion TeX](manuscript/harmonic.tex) ·
+[Tensor–torsor paper](manuscript/labels.pdf) ·
+[Short paper TeX](manuscript/labels.tex) ·
 [53-page technical reference](manuscript/balanced-products.pdf) ·
 [Reproduce the experiments](REPRODUCING.md)
 
 ## A Tensor–Torsor Approach to Matrix Multiplication
 
-A tensor decomposition tells us which sums to multiply. Cyclic
-translations let us arrange the sums so that several products can
-use them together. The paper follows two uses of that idea.
+[Hexagon 2612.05811v3](https://hexagonmath.org/2612.05811v3) is the
+reference for the dense experiments. The [submitted source](manuscript/labels.tex)
+has SHA-256 `bc0f4b50ef5f682d1e37cfc580ecb9757593c1bba8b7814d499f38cb1f6104c8`.
+The short paper uses two constructions.
 
 * **Arithmetic.** For every integer order from 8,192 onward, a family
   built from six cyclic torsors and a rank-48 outer step saves at least
   **24.17%** against the specified standard Strassen trees, even when
   children can stop independently.
-* **GPU time.** A cyclic schedule for a different tensor, the order-20
-  LITA lift, saved **10.83%** against two-strip Strassen at order
-  10,240 on an Apple M5. Both programs use Strassen in registers.
+* **Apple M5.** The cyclic schedule for the order-20 LITA lift (D2)
+  saved **10.83% of GPU time** against two-strip Strassen (HS2) at
+  order 10,240. D2 needed 1,975 MiB. The shared pool for the
+  [original comparison](matrix-multiplication/confirmation-trials/summary.csv)
+  took 1,993.25 MiB.
+* **NVIDIA RTX A6000.** The [CUDA port](matrix-multiplication/cuda-trials.md)
+  lost at 10,240 and saved 9.90–10.05% against HS2 at 20,480. At 40,960
+  D2 saved **19.47% against HS2 and 35.05% against direct cuBLAS**.
+  The shared pool at the largest order took 31.14 GiB. Validation and
+  library allocations are additional.
 
 The distinction matters. At 8,192 the six-torsor program beat deep
 Strassen by 27.95% yet took 6.03 times as long as three levels with
 MPS leaves. The [measurements](matrix-multiplication/cycle-gpu.md)
 explain why we looked for a schedule with larger products.
+
+## Arithmetic in the CUDA programs
+
+[Proposition 25](manuscript/harmonic.pdf#page=65) counts both timed
+outer schedules with classical dot products. For m = n/20 and h = n/8,
+D2 costs (7980m + 30121)m² and HS2 costs (686h + 1331)h².
+The [source counter](matrix-multiplication/networks/repro/counts.py)
+charges every occurrence of a map, including accumulation and scaling.
+The resulting savings increase from 25.12% at 10,240 to 25.44% at
+40,960. These figures describe D2 and HS2 alone. The [selection audit](matrix-multiplication/networks/bridge/README.md)
+checks which measurements actually execute the weighted choices in
+Sections 16 and 20 of the paper.
+
+At dense order 10,240 the [uncut grid of digit length 32](matrix-multiplication/networks/bridge/grid/selected-10240.csv)
+used 28.35% fewer operations and saved 24.79% of CUDA time against
+the depth-ten signed tree. All eight paired rounds favored the grid.
+The saved time is specific to that control. The much shallower HS2
+timing was lower in a separate study. A different prefix over seven
+smaller grids was [excluded](matrix-multiplication/networks/bridge/grid/excluded/README.md) because it
+changed the selection.
+
+The [dense sweep](matrix-multiplication/networks/bridge/grid/sweep.md) holds the selected grid at
+digit length 32 and weight 5 from 8,192 through 20,480. At 10,240,
+the first-digit bands saved 21.69% against the original depth-ten
+schedule and took 50.84% longer against the version with its final
+split fused. This separates the choice of a tree from the implementation
+of its leaves. At 16,384 the arithmetic advantage was 29.33% against
+eleven levels, with 54.25% of GPU time saved against the original and
+20.20% saved against the fused implementation. At 20,480 these
+time savings were 52.01% and 7.99%, respectively. On [Apple M5](matrix-multiplication/networks/bridge/grid/m5/shuffle.md) fusing the
+width-2,048 grid saved 39.00% against the same grid before fusion.
+
+The [Gaussian profile](matrix-multiplication/networks/repeat-hs2/stages.csv)
+measured the additional time D2 spends on maps and the time it saves
+in products. At 10,240 those figures were 23.35 and 17.87 ms. At
+20,480 they were 89.88 and 151.64 ms. The independent whole-call
+repeat gave −5.99% and +9.85% savings over HS2, respectively.
+The [packaged run](matrix-multiplication/networks/repro/runs/package.csv)
+matched the inputs and errors of that repeat. On the A6000 it gave
+−5.93% at 10,240 and +9.94% at 20,480. The M5 session gave +8.62% at
+10,240. [Reproduce these tables or run the programs](matrix-multiplication/networks/repro/README.md).
+
+## Reducing the cost per product
+
+At a fixed order, [interleaving operand maps and overlapping recovery](matrix-multiplication/networks/locality/README.md)
+saved 14.60% against original D2 at 10,240 and 15.21% at 5,120. At
+10,240 the change saved 9.94% against original HS2. Applying the
+[same FP32 choice](matrix-multiplication/networks/leaf_tune/README.md) to HS2
+reduced the margin to 0.05%, with eight GPU wins each. At 5,120
+original HS2 beat both. D2 needed extra buffers for the 3,990 products.
+
+[Six strided batches](matrix-multiplication/networks/sparse/compact/README.md)
+use the input maps to reorder the cycle. At width 2,048 one level saved
+4.74% against a matched direct program on the original data layout.
+When the direct program could start and end with its preferred layout
+it won every round. These tests distinguish the value of combining
+the maps and layout changes from the arithmetic savings alone.
+
+## How block width changes the GPU result
+
+A [finer CUDA sweep](matrix-multiplication/networks/crossover/README.md)
+found that D2 lost to HS2 in 16/16 rounds at 11,520 and won 16/16 at
+12,800, saving 11.64%. At 10,240, [changing the schedule](matrix-multiplication/networks/grouped/README.md)
+preserved the exact D2 output. Grouping the input maps reduced the
+penalty to 3.25% in a separate trial.
+
+With [two sparse inputs](matrix-multiplication/networks/sparse/diagnostics.md),
+the control skips absent paths. Applying two signed levels to the stored
+blocks saved 23.37% of arithmetic and 12.05% of GPU time at width 4,096.
+The [exact counts](matrix-multiplication/networks/sparse/depths.md)
+also cover D2 on arbitrary block supports. The GPU trials of signed
+levels use a different circuit from D2. The [table by order](matrix-multiplication/networks/orders/README.md)
+also counts D2 on the leading square of each block with direct
+evaluation of the rest. At width 2,048 this saves 48.50% of direct
+sparse arithmetic. D2 costs 27.03% more than eight shared signed levels.
+The [weighted circuit](matrix-multiplication/networks/sparse/depths.md#when-both-methods-share-the-maps)
+saves 25.97% against those eight levels. Theorem 26 gives a uniform
+23.24% saving for arbitrary supports and power-of-two block sides from
+2,048 against any common signed depth. The [calculation](matrix-multiplication/networks/sparse/weighted-cycle.csv)
+charges each map once per block. The [CUDA measurement](matrix-multiplication/networks/bridge/grid/summary.csv)
+of that weighted choice took 1,512.53 ms against 1,043.45 ms for eight
+signed levels. [Fusing the joins](matrix-multiplication/networks/bridge/grid/sweep.csv) reduced the
+weighted time to 1,008.48 ms and won eight rounds against that control.
+The register-join grid lost all eight against fused depth eight. On this cycle,
+the [data access count](matrix-multiplication/networks/bridge/grid/access.csv) gives 648.02 GiB versus
+325.64 GiB of FP32 array references. The break-even price of about 0.3344
+operations per logical byte follows from
+the linear sensitivity test on [page 78](manuscript/harmonic.pdf#page=78).
+These references depend on the schedule.
+
+The [counter study](matrix-multiplication/networks/bridge/grid/traffic/README.md)
+measures the same complete programs. On the cycle, the two fused programs
+move 632.67 and 334.62 GiB through DRAM, giving a break-even price of
+0.3617 operations per DRAM byte. The [timing fits](matrix-multiplication/networks/bridge/grid/traffic/scores.csv)
+estimate nonnegative prices on 27 schedules and withhold whole orders.
+The DRAM fit gives 1.506 ps/byte and zero incremental arithmetic weight.
+Its held-order relative RMS error is 7.40%. [Predicting traffic from source counts](matrix-multiplication/networks/bridge/grid/traffic/deployment.csv)
+gives 11.90% timing error with a conversion per schedule family.
+At dense order 2,048 the banded grid has lower arithmetic and DRAM
+traffic but takes longer than the staged signed tree. No positive
+price on these two resources can order that pair correctly.
+The [shared projection](matrix-multiplication/networks/bridge/grid/traffic/README.md#shared-projection-on-the-cycle)
+retains every point and signed reduction. Folding the first test map into
+the product kernel and skipping signed copies cuts logical traffic to
+361.62 GiB. It beat the fused tree in all eight pairs, saving 8.76%
+at the same 25.97% arithmetic advantage. [Grouping neighboring prefixes](matrix-multiplication/networks/bridge/grid/traffic/README.md#cache-tiling-on-the-same-cycle)
+raised this saving to 32.69% while preserving all output bytes. The
+two grids differ by 1.73% in logical references and 37.41% in measured
+DRAM traffic. At this order, the unchanged two-counter fit predicted
+30.41% saved against the tree. Direct paths took 50.99 ms against
+357.95 ms for the tiled grid in a separate pair. Sparse D2 remains
+an arithmetic estimate. For the two irregular scalar
+supports, a [rank bound](matrix-multiplication/networks/sparse/theory.md#a-sharper-obstruction-for-the-two-measured-scalar-supports)
+proves all 294,912 products necessary on each mask. Reusing index data
+saved time after repeated calls on those supports.
+
+## Repeating the two-method comparison
+
+[Inspect every round offline](matrix-multiplication/networks/paired-products.html) ·
+[All 26 paired results](matrix-multiplication/networks/paired-products.csv)
+
+The [second M5 session](matrix-multiplication/networks/hexagon-replay/)
+repeats the original D2 and HS2 calls at 10,240 with the same inputs,
+sources, shaders, memory budget, output bytes and randomized execution
+order. Each input gives four pairs of rounds. Within each pair the
+programs exchange places. Across the 24 paired GPU measurements,
+D2 again won 23, saving **9.79% GPU and 9.65% wall time**. The
+[per-input GPU savings](matrix-multiplication/networks/hexagon-replay/summary.csv)
+were 10.23%, 11.60% and 6.80%. The two sessions share all three inputs,
+so the repetition measures session variation. The
+[three-way MPS test](#adding-direct-mps-on-the-same-input-pairs)
+also changes the method order. A
+[further two-way session](matrix-multiplication/networks/repeat-hs2/inputs.csv)
+saved 4.15% overall on M5, with per-input savings of −3.17%, 6.69% and 6.38%.
+
+The two-method CUDA trials used RTX A6000 card 0 for the dense
+comparisons and card 1 for the masked products. At
+[10,240 on CUDA](matrix-multiplication/networks/d2-pairs-10240-a6000.json),
+D2 lost all 16 rounds against HS2 on both clocks, taking 5.82% longer
+by paired GPU medians. At [20,480](matrix-multiplication/networks/d2-pairs-20480-a6000.json)
+the programs took 567.86 and 629.71 ms respectively. D2 won all 16
+rounds, saving 9.83% on each clock and 61.83 ms in paired GPU time.
+Its maximum relative error was 3.49 × 10⁻⁵.
+
+In a [separate two-method CUDA session](matrix-multiplication/networks/fused-pairs-a6000.json)
+at 20,480, the fused harmonic change of means took 588.05 ms against
+631.47 ms for HS2. It saved 6.62% and won 16 of 16 rounds on each clock.
+The two inputs gave GPU savings of 6.72% and 6.47%, respectively.
+The largest relative error was 2.33 × 10⁻⁵ against 7.26 × 10⁻⁶ for HS2.
+This comparison uses the same input seeds and execution order as the
+two-method D2 test. On those inputs the fused version cut D2's error by
+33.33% and 33.24%. Both results passed the illustrative 3 × 10⁻⁵ limit.
+The two extra FP32 inputs require 3.125 GiB for this order. The separate
+five-method experiment below compares the fused and unmodified programs
+in the same rounds.
+
+### Matching the original orders on masked inputs
+
+Keep the two-method timing order and the shared pool size from
+Hexagon. Split each side into ten blocks and use a tridiagonal left
+factor. The masks retain the same allowed dense blocks within each
+round. Seeds 20261222 and 20261223 each give eight paired rounds.
+Each batch owns two full output block rows. Three temporary arrays
+of at most 60 blocks take 720 MiB at width 1,024 or 2,880 MiB at
+width 2,048, reusing the shared buffer pool.
+
+The dense HS2 comparison charges Strassen for every zero block. For
+a second control we use one product per admissible path, with the
+same batching and output layout as the packed circuit. Compare the
+[Metal HS2](matrix-multiplication/networks/hexagon-masks/) and
+[Metal path](matrix-multiplication/networks/hexagon-paths/) sessions
+or the [CUDA tests](matrix-multiplication/networks/masked-pairs-cuda/).
+The [pooled table](matrix-multiplication/networks/masked-pairs.csv)
+keeps each two-method comparison separate. The
+[checker](matrix-multiplication/networks/check_masked_pairs.py)
+also checks the input and error records from an earlier
+[four-method CUDA comparison](matrix-multiplication/networks/hexagon-masks-cuda/).
+That preliminary session contributes no times to the table.
+
+| Device | Order | Right factor | GPU saved vs HS2 | GPU saved vs paths | Wall saved vs paths | GPU wins vs paths |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| M5 | 10,240 | Dense | 58.24% | 5.94% | 5.55% | 14/16 |
+| M5 | 10,240 | Upper triangular | 76.11% | 2.30% | 2.58% | 10/16 |
+| M5 | 10,240 | Tridiagonal | 87.16% | 7.12% | 8.16% | 11/16 |
+| A6000 | 10,240 | Dense | 57.80% | 3.27% | 3.29% | 16/16 |
+| A6000 | 10,240 | Upper triangular | 76.06% | 2.86% | 2.84% | 16/16 |
+| A6000 | 10,240 | Tridiagonal | 86.84% | 1.05% | 1.10% | 15/16 |
+| A6000 | 20,480 | Dense | 59.58% | 5.82% | 5.82% | 16/16 |
+| A6000 | 20,480 | Upper triangular | 77.19% | 4.04% | 4.04% | 16/16 |
+| A6000 | 20,480 | Tridiagonal | 87.93% | 3.89% | 3.89% | 16/16 |
+
+For example, with the upper triangular right factor on the M5 the
+GPU medians were 195.75 ms and 815.62 ms in the HS2 test, compared
+with 206.49 ms and 209.44 ms in the path test. The packed program
+produced matching output hashes in both sessions. The discrepancy
+between those two packed timings is larger than the marginal gain
+from reducing the product count. Comparing within each round is
+essential.
+
+At 20,480 on the A6000 the packed circuit saved a paired median
+15.71, 6.07 and 3.07 ms against the paths on the GPU, respectively.
+It won all 48 comparisons against the paths on both clocks. Across
+these three masks the largest relative Frobenius errors were
+1.44 × 10⁻⁶ for the circuit, 8.11 × 10⁻⁷ for the paths and
+1.19 × 10⁻⁵ for HS2. Only two input pairs underlie each row.
+
+### Testing the two dense formulas separately
+
+With no structural zeros at 3,072, the [Apple M5](matrix-multiplication/networks/dense-pairs-m5.json)
+and [RTX A6000](matrix-multiplication/networks/dense-pairs-a6000.json)
+ran one Strassen level against each candidate separately. The dense
+sweep supplied the inputs and maps. Each session used two inputs, one
+warmup per method and four pairs of reversed rounds per input. Each
+control median belongs to its own comparison.
+
+| Device | Candidate | GPU ms | Strassen ms | GPU saved | Wall saved | GPU wins |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| M5 | Tetrahedron (25) | 34.095 | 21.799 | −54.01% | −53.11% | 0/16 |
+| M5 | BILR (23) | 22.857 | 21.271 | −10.59% | −10.25% | 1/16 |
+| A6000 | Tetrahedron (25) | 5.216 | 3.057 | −71.54% | −71.05% | 0/16 |
+| A6000 | BILR (23) | 3.518 | 3.047 | −16.24% | −16.09% | 0/16 |
+
+The largest relative errors on each device were 1.16 × 10⁻⁶ for
+the tetrahedron, 1.41 × 10⁻⁶ for Strassen and 1.57 × 10⁻⁶ for BILR.
+The tetrahedron reduced error on these inputs at a substantial cost.
+
+## Inferring the block sizes and sparsity graph
+
+The [structural inverse](matrix-multiplication/networks/structure.md) derives the possible uniform matrix factors of a trilinear tensor from its three transfer algebras. For independent entry masks the [exact solver](matrix-multiplication/networks/structure_inverse.py) recovers the graph up to relabeling and splitting disconnected links. At order four, changing the right input of a tridiagonal product from dense to upper triangular cuts the number of coordinate paths from 40 to 25 and the number of role-preserving permutations from 48 to one. [Graph comparison](matrix-multiplication/networks/structure.png) · [Constructed circuits](matrix-multiplication/networks/structured-cubes.md)
+
+## From continuous potentials to matrix multiplication
+
+The [companion paper](manuscript/harmonic.pdf) derives the graph inverse,
+concentration results, multiscale selection and the reconstruction of finite
+product lists from spatial scans. It applies the theory to weighted filters
+and the order-20 schedule. The [research directory](matrix-multiplication/networks/)
+includes the exact checks and the individual Metal and CUDA records.
+
+The [continuous inverse at order three](matrix-multiplication/networks/order-three-inverse.md) derives the tetrahedron and its 25 products from a distance potential. In the unrestricted model the [coarse logarithmic limit](matrix-multiplication/networks/order-three-resolution.md) identifies two antipodal packets and the third-order fluctuation they must carry. A separate [finite dictionary inverse](matrix-multiplication/networks/order-three-dictionary.md) certifies recovery of all 23 published triples after their pairings and signs are erased.
+
+### A stronger uniform arithmetic guarantee
+
+The [weighted grid certificate](matrix-multiplication/networks/weighted-bound.json)
+improves the original 24.17% saving to **24.73%** against standard
+Strassen trees at every integer order from 8,192. The
+[checker](matrix-multiplication/networks/weighted_bound.py) tries
+weighted cores of side $2t^2b$ with $20 \le t \le 48$ and
+$4 \le b \le 16$. The weight parameter is five for even $t$ and
+four for odd $t$. For an order inside the finite interval
+8,192–32,764 it considers eight nearby core sizes and pays for padding
+or the remaining boxes. If the rounded-up half has already been
+evaluated, one standard Strassen step with seven such children is
+also eligible. The selected plans use this split at 12,564 of the
+24,573 orders.
+
+| Comparator additions per split | Limiting order in the finite interval | Uniform arithmetic saving |
+| --- | ---: | ---: |
+| Standard, 18 | 11,916 | 24.73% |
+| Winograd, 15 | 8,239 | 21.09% |
+| Discounted, 12 | 11,916 | 16.93% |
+
+The upper bound comes from the same plans for all three comparisons.
+A separate shifted cost check pays for rounding and the printed
+rank-48 step beyond the finite interval.
+
+### Composing the arithmetic bounds
+
+At full order 40,960 we can use the [rank-48 formula](matrix-multiplication/check_printed.py)
+with 48 [weighted inner circuits](matrix-multiplication/networks/heavy.py)
+of order 10,240. Including 410 additions of blocks of that order gives
+24,307,414,446,800 operations. The reference lower bound is
+34,593,151,672,900. This proves an order-specific saving of at least
+**29.73%** in arithmetic. The weighted guarantee over all orders
+from 8,192 is 24.73%.
+
+The [cost table](matrix-multiplication/networks/hexagon-bounds.csv)
+also composes ten-block packings with inner six-coordinate circuits.
+Each permissible path in the control uses its own standard Strassen
+tree. Both methods pay for merging contributions at each output.
+Replacing eight products by seven adds 14 block additions. At tile
+width 2,048, with tridiagonal left input, the guaranteed savings are
+30.16%, 28.32% and 28.13% for dense, upper and tridiagonal right
+factors. Applying the uniform bound inside all blocks of width at
+least 8,192 gives 31.42%, 29.59% and 29.41% respectively. The timed
+programs use library leaves. The [arithmetic checker](matrix-multiplication/networks/hexagon_bounds.py)
+rounds down to hundredths of a percentage point.
+
+### Isolating the benefit of the recovered circuit
+
+The [block comparison](matrix-multiplication/networks/block-comparison.csv)
+uses four tile widths (64, 128, 512 and 1,024), five shapes and seeds
+29511 and 29513 on each of two devices. Each shape and width has 16
+paired rounds per device. A clock includes the signed input forms, batch
+products and full output recovery. Across the 40 cases per device, the
+four-method design gives 640 rounds and 2,560 measured products.
+
+For the tridiagonal times upper triangular example at outer order three,
+the direct library call performs dense multiplication. A second control
+packs only the 14 paths allowed by the masks. It separates the saving
+from sparsity from the extra saving of encoding eight paths as seven
+signed products. Dense Strassen uses a single level in this test.
+
+| Device, tile width 1,024 | Method | GPU median | Wall median | Max. relative Frobenius error |
+| --- | --- | ---: | ---: | ---: |
+| M5 | 13 products | 14.256 ms | 14.721 ms | 9.48 × 10⁻⁷ |
+| M5 | 14 paths | 14.846 ms | 15.250 ms | 5.74 × 10⁻⁷ |
+| M5 | One dense Strassen level | 24.748 ms | 25.110 ms | 1.52 × 10⁻⁶ |
+| M5 | Direct MPS | 23.249 ms | 23.606 ms | 8.10 × 10⁻⁷ |
+| RTX A6000 | 13 products | 1.893 ms | 1.913 ms | 9.48 × 10⁻⁷ |
+| RTX A6000 | 14 paths | 1.945 ms | 1.983 ms | 5.74 × 10⁻⁷ |
+| RTX A6000 | One dense Strassen level | 3.062 ms | 3.084 ms | 1.52 × 10⁻⁶ |
+| RTX A6000 | Direct cuBLAS | 2.421 ms | 2.442 ms | 6.32 × 10⁻⁷ |
+
+The paired savings against the 14 paths at width 1,024 were **2.61% on
+the M5 and 3.41% on the RTX A6000**. At width 512 they were 6.57% and
+−4.95%. In the order-four upper triangular case at width 1,024, the
+reduction from 25 paths to 24 products saved 4.20% and 1.49% against
+the respective path controls. Savings of 55.32% against MPS and 40.53%
+against cuBLAS include the benefit of exploiting the masks.
+
+In the dense order-three tests both decompositions lost to the direct
+library call by paired GPU medians at every measured width on both
+devices. The comparisons use matching seeds across devices. The two
+[FP32 streams](matrix-multiplication/networks/block-streams.json) had
+35 and 53 single-step differences in 33,554,432 samples per seed.
+The comparisons pair calls on the same device and input.
+
+[Small M5 tiles](matrix-multiplication/networks/structured-m5.json) ·
+[Large M5 tiles](matrix-multiplication/networks/structured-m5-large.json) ·
+[RTX A6000](matrix-multiplication/networks/structured-a6000.json) ·
+[Check the table](matrix-multiplication/networks/check_blocks.py)
+
+### Fresh inputs for the 13-product circuit
+
+After the width sweep we fixed outer order three, an upper triangular
+right operand and tile width 1,024. The follow-up used seeds 29601,
+29602 and 29603 with eight rounds per pair. The
+[confirmation checker](matrix-multiplication/networks/confirm_thirteen.py)
+reports the results separately from the initial 16 rounds on each device.
+
+| Device | GPU saved vs 14 paths by seed | Median GPU saved | GPU wins | Median wall saved | Wall wins |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [M5](matrix-multiplication/networks/thirteen-m5.json) | 2.17%, 1.53%, 1.12% | 1.99% | 17/24 | 2.58% | 15/24 |
+| [RTX A6000](matrix-multiplication/networks/thirteen-a6000.json) | 3.39%, 3.51%, 3.40% | 3.46% | 22/24 | 3.42% | 22/24 |
+
+The M5 medians taken separately are 14.431 ms for the circuit and
+14.395 ms for the paths. Pairing the observations gives a median time
+saving of 0.277 ms. Wall savings against paths on the M5 varied from
+−0.16% to 5.34% across seeds. Both devices favored the circuit over
+the dense controls in all 24 GPU rounds.
+
+### Holding the product count fixed
+
+For $N$ allowed paths and $m$ path-disjoint cubes, seven-product substitutions
+leave $N-m$ products. With $D$ occupied output blocks, signed Strassen uses
+$N-D+14m$ block additions when each input and output form is evaluated
+separately. The [mask checker](matrix-multiplication/networks/mask_tradeoffs.py)
+compares the packing formulas with a dynamic program. With a tridiagonal left mask and nested
+right neighborhoods in nonincreasing order, the maximum is the sum
+of the even rows’ widths divided by two and rounded down individually. The [counts](matrix-multiplication/networks/mask-tradeoffs.csv)
+also cover the case with two tridiagonal factors.
+
+The squared coefficient cost $\Phi$ is $N+24m$ for the signed rule.
+Using an equilateral triangle for every selected cube gives $N+128m/9$,
+the minimum for these independent seven-product substitutions. The
+[exact expansion](matrix-multiplication/networks/triangle.py) checks
+$\Phi=254/9$ for the 13-product example, compared with 38 for signed
+Strassen. This coefficient model concerns independent product noise.
+
+The [M5](matrix-multiplication/networks/triangle-m5.json) and
+[A6000](matrix-multiplication/networks/triangle-a6000.json) comparisons
+reused both original pairs at order 3,072 with the same masks. The
+equilateral circuit reduced measured relative error by 13.57% and
+13.65% against the signed circuit on both platforms. Its paired GPU
+overhead was 4.22% on the M5 and 4.80% on the A6000. The 14-path
+control still gave smaller errors and the triangle took 0.05% and
+1.47% longer, respectively, by paired GPU medians.
+
+### Two tridiagonal factors
+
+The [Metal](matrix-multiplication/networks/band-m5.json) and
+[CUDA](matrix-multiplication/networks/band-a6000.json) extensions use
+two seeds, eight rounds each, and tile width 1,024. The right operand
+is now block tridiagonal too. The same path and dense controls isolate
+the savings from the seven-product substitutions and from using the masks.
+
+| Device | Order | Products vs paths | GPU ms vs paths | GPU saved vs paths | Wall saved vs paths | GPU saved vs direct library |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| M5 | 4,096 | 24 vs 26 | 38.606 vs 40.472 | 3.49% | −0.48% | 54.42% |
+| A6000 | 4,096 | 24 vs 26 | 3.579 vs 3.596 | 0.60% | 0.66% | 38.90% |
+| M5 | 6,144 | 41 vs 44 | 59.182 vs 60.155 | 2.91% | 3.48% | 77.52% |
+| A6000 | 6,144 | 41 vs 44 | 6.219 vs 6.236 | 0.84% | 0.52% | 66.94% |
+
+The M5 GPU saving at 4,096 disappeared on the wall clock. At 6,144 the
+packed method beat paths on both clocks in 15 of 16 rounds on the M5
+and 10 of 16 on the A6000. The largest relative errors at 6,144 were
+9.33 × 10⁻⁷ for the packed circuit and 5.74 × 10⁻⁷ for the path batch
+on each device. The [offline check](matrix-multiplication/networks/band_cuda.py)
+summarizes both devices and the two dense controls.
+
+### Original dense CUDA comparison and replay
+
+The [original CUDA tests](matrix-multiplication/cuda-trials.md) port the
+order-20 D2 schedule and three-level two-strip Strassen (HS2) to row-major
+FP32 maps and batched cuBLAS with TF32 disabled. At 10,240 D2 saved
+about 17 ms in multiplication and spent about 23 ms extra on the maps
+in a separate stage profile. The full Gaussian trials confirm the loss
+against HS2 in all 36 rounds. At 20,480, 30,720 and 40,960 D2 finished
+ahead of HS2 and direct cuBLAS in all 30 rounds on both clocks. At 40,960
+the largest common buffer pool took about 31 GiB and D2 saved 19.47%
+over HS2 and 35.05% over direct cuBLAS. Each larger size used one
+input pair per card. The largest size ran on one card.
+
+The [new CUDA replay](matrix-multiplication/networks/cuda-replay/) uses
+seed 20261227 with the original plans. The [interactive timings](matrix-multiplication/networks/cuda-crossover.html)
+keep its six rounds at each tested order separate from the original sweep.
+At 10,240 D2 took 7.02% longer than HS2 and 4.39% longer than cuBLAS.
+At 20,480 it saved 9.81% and 23.29%, respectively. On the [new 40,960
+pair](matrix-multiplication/networks/cuda-replay/n40960-20261227.json)
+GPU medians were 4.009 s for D2, 4.974 s for HS2 and 6.159 s for cuBLAS.
+D2 saved **19.32% against HS2 and 34.88% against cuBLAS**, winning all
+six rounds against both controls. Its largest relative Frobenius error
+was 4.92 × 10⁻⁵, compared with 1.03 × 10⁻⁵ for HS2 and 2.56 × 10⁻⁶ for cuBLAS.
+
+The [accuracy study](matrix-multiplication/networks/results/) uses its own
+38 records. At 20,480 the fused change of means reduced the median relative
+Frobenius error from 3.484 × 10⁻⁵ to 2.324 × 10⁻⁵ across three centered
+Gaussian input pairs. It added 3.66% to D2’s GPU time, leaving 6.69%
+saved over HS2. Apply an illustrative relative error limit of 3 × 10⁻⁵
+after the experiment. The fused change was the fastest eligible method
+in each of 15 rounds on both clocks. D2 alone missed that limit, while
+HS2 and cuBLAS achieved smaller errors. The
+[accuracy explorer](matrix-multiplication/networks/cuda-accuracy.html)
+lets the reader vary that limit. The shifted and opposed-scale
+inputs in that study test where the centered error model breaks down.
 
 ## A one-pass schedule at 10,240
 
@@ -49,6 +494,28 @@ medians. Memory pressure rose during two of the three trials. The
 [per-input results](matrix-multiplication/confirmation-trials/summary.csv)
 describe this device, order and implementation. At 1,280 Strassen
 won the small check.
+
+### Adding direct MPS on the same input pairs
+
+The [three-way replay](matrix-multiplication/networks/live-m5.json)
+retains the same D2 and HS2 kernels and 1,993.25 MiB buffer pool.
+It runs all six permutations of D2, HS2 and MPS for each of the three
+original inputs. D2 finished ahead of MPS in 18 of 18 rounds, with
+paired savings of **40.15% GPU and 40.08% wall time**. HS2 and D2 each
+won nine GPU rounds against each other. D2 saved 0.64% by paired GPU
+ratios and 0.62% by wall ratios. The GPU savings by seed were −1.70%,
+4.84% and 6.44% against HS2. Times rose across seeds in execution order,
+so this experiment cannot distinguish input variation from changes
+during the session.
+
+| Method | GPU median | Wall median | Largest relative Frobenius error |
+| --- | ---: | ---: | ---: |
+| D2 | 700.74 ms | 704.96 ms | 3.53 × 10⁻⁵ |
+| HS2 | 777.62 ms | 780.92 ms | 7.29 × 10⁻⁶ |
+| MPS | 1,198.90 ms | 1,204.56 ms | 1.81 × 10⁻⁶ |
+
+The [M5 protocol](matrix-multiplication/networks/structured-metal.md)
+defines the clocks and full-output validation for each experiment.
 
 The repository also studies arithmetic counts for arbitrary orders,
 [uniform savings](#what-can-be-proved-without-an-upper-cutoff) and
@@ -403,15 +870,19 @@ For every integer order from 4,096 a single balanced step over
 optimally stopped children saves at least **1.62% of real arithmetic**
 against the standard split, stop and pad family.
 
-**For every real order from 8,192 on, the cycle construction with
-its rank-48 extension saves at least 24.17% in arithmetic** against
+**For real matrices of every integer order from 8,192 on, the original
+cycle construction with its rank-48 extension saves at least 24.17%
+in arithmetic** against
 the defined 18-addition standard Strassen family, allowing
 rectangular tiling, padding and arbitrary stopping. The
 [cycle verifier](matrix-multiplication/cycle_bound.py) covers 24,573
 consecutive orders. The balanced order-four extension contracts a
 shifted cost ratio by **48/49** per fourfold scale. Against Winograd
 the uniform saving is 20.41%. The broader circuit collection gives
-20.80% for complex data against standard Strassen.
+20.80% for complex data against standard Strassen. The
+[new weighted certificate](#a-stronger-uniform-arithmetic-guarantee)
+raises the real guarantees to 24.73% and 21.09%, respectively, against
+standard Strassen and Winograd.
 [Reference family and all-order proof](matrix-multiplication/strassen-bound.md)
 
 ### Earlier comparison with classical blocking
@@ -1123,7 +1594,7 @@ For the bilinear column, size 2 uses Strassen's seven products. At sizes 3 throu
 - **Shared corrections across blocks.** At size 16, two exact linear relations among the outer tensor's 48 right-factor squares remove 12 scalar products. All 256 outputs agree with ordinary multiplication using **2,196** products. At size 25, changing four pairs of outer summands and sharing corrections on either input gives **7,825**, down from 7,905 for independent leaves. A published size-25 scheme already uses 7,507. [Construction, comparisons and verification](matrix-multiplication/shared-corrections.md)
 
 - **Local replacements in the scalar formula.** At size 3, any improvement of the 21-product circuit must change at least eight contributions. This follows from testing all subsets through seven gates while keeping the other contributions fixed. At sizes 4 and 5 we ruled out every replacement of up to four gates by fewer. At arbitrary sizes from 3 up, the two- and three-gate exclusions have uniform proofs. [Proof and counts](matrix-multiplication/local-obstruction.md) · [Larger subsets at size 3](matrix-multiplication/five_gate.py)
-- **Size 3, bilinear.** The 23-term formula has seven cyclic triples and two cubes. Hold six triples fixed and try to replace all five remaining terms with four arbitrary rank-one terms. For each of the seven choices, the remaining tensor has matrix rank five when its last two indices are grouped. Four rank-one terms would give rank at most four. Freeing two triples instead leaves a seven-term budget. Twelve of the 21 choices have matrix rank eight. The other nine pass this necessary test and remain candidates. [Exact ranks and candidate pairs](matrix-multiplication/check.py)
+- **Size 3, bilinear.** The 23-term formula has seven cyclic triples and two cubes. Hold six triples fixed and try to replace all five remaining terms with four arbitrary rank-one terms. For each of the seven choices, the remaining tensor has matrix rank five when its last two indices are grouped. Four rank-one terms would give rank at most four. Freeing two triples instead leaves a seven-term budget. Twelve of the 21 choices have matrix rank eight. Exterior flattenings and singular-slice arguments settle the other nine. All 21 remainders have exact rank eight, so each replacement requires at least eight products. [Ordinary flattenings](matrix-multiplication/check.py) · [Complete proof and certificate](matrix-multiplication/networks/two-orbit-residuals.md)
 - **Sizes 4 and 5, bilinear.** We grouped terms sharing a proportional factor and factored the matrix in the other two slots. The 48-term formula has distinct factors in each slot. In the 93-term formula, we tried both orderings and both unit signs for every eligible pair, giving 48 changes of basis. After each change we tested each slot for compression. The best counts remained 48 and 93. [Search](matrix-multiplication/reductions.py)
 - **Restricting a size-5 formula to size 4.** We deleted one coordinate from each of the three index spaces in all 125 ways. The fewest surviving terms was 53. Compressing shared factors in all six slot orders brought that down to **50**. Deleting the third coordinate in each space was the unique winning restriction. Its 50-term formula passed all 4,096 coefficient checks. The independently verified 48-term construction gives the stronger size-4 bound. [Restriction and compression](matrix-multiplication/restrict.py)
 

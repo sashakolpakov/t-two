@@ -1,0 +1,193 @@
+"""10,240 dense FP32, one shared signed split above seven routed grids.
+
+A single host plan serves every seed. Each comparison is timed separately.
+The signed control uses ten levels, reaching the identical 10-wide leaves.
+D2 and HS2 are the unchanged production plans from the frozen archive.
+"""
+import argparse
+import csv
+from datetime import datetime, timezone
+from hashlib import sha256
+import io
+import json
+from pathlib import Path
+from time import perf_counter
+from zipfile import ZipFile
+
+import audit_grid as ag
+import run
+import signed
+
+ROOT = Path(__file__).resolve().parent
+ARCHIVE = ROOT.parents[1]/'t-two-repro.pyz'
+N, H, LEAF = 10240, 5120, 10
+PAIRS = [('signed','weighted'),('hs2','d2'),('hs2','weighted')]
+SEEDS = ag.schedule.SEEDS
+ROUNDS = 4
+
+
+def prices():
+    sub = ag.counts(1,16,LEAF)['weighted']
+    d2,hs2 = N//20,N//8
+    prices = {'weighted': 7*sub['ops']+18*H**2, 'signed': ag.counts(1,16,20)['signed']['ops'],
+              'd2':(7980*d2+30121)*d2*d2, 'hs2':(686*hs2+1331)*hs2*hs2}
+    assert prices == dict(weighted=527805777500, signed=705558976900,
+                          d2=1078953508864, hs2=1440826982400)
+    assert 10000*prices['weighted'] < 7527*prices['signed']
+    return prices
+
+
+def source():
+    return ag.pins('signed') | {p.name:sha256(p.read_bytes()).hexdigest() for p in (Path(__file__),ARCHIVE)}
+
+
+def weighted(cp,np,stream,a,b,c,plan):
+    """Reuse the point and map buffers between the seven calls."""
+    x,y,z = [cp.empty((1,H,H),dtype='f') for _ in range(3)]
+    inner,amount = stream.build(cp,np,x,y,z,[[(0,0,0)]],plan)
+    mod = cp.RawModule(code=signed.maps(0,H,1,(1,1,1)))
+    front = mod.get_function(f'pack_0_{H}')
+    back = mod.get_function(f'recover_0_{H}')
+    gates = [(a,b,x,y,np.int32(i)) for i in range(7)]
+    finish = [(z,c,np.int32(i)) for i in range(7)]
+    launch = (H*H//256,), (256,)
+    def execute():
+        for tile,output in zip(gates,finish):
+            front(*launch,tile)
+            inner()
+            back(*launch,output)
+    return execute,amount+12*H*H
+
+
+def frozen(cp,np,a,b,c):
+    """Load the same maps, shape-specific buffers and CUDA calls as plans/10240."""
+    calls = {}
+    with ZipFile(ARCHIVE) as z:
+        config=json.loads(z.read('plans/10240/plan.json'))
+        pool=dict(a=a.ravel(),b=b.ravel(),out=c.ravel())
+        for name,size in config['buffers'].items():
+            if name not in pool:
+                pool[name]=cp.empty(size//4,dtype='f')
+            assert pool[name].nbytes == size
+        for which in ('hs2','d2'):
+            code=z.read(f'plans/10240/{which}.cu').decode()
+            mod=cp.RawModule(code=code,options=('--fmad=false',))
+            tasks=[]
+            for op in config['methods'][which]:
+                args=[pool[k] for k in op['buffers']]
+                if 'gemm' in op:
+                    g,h,k=op['gemm']
+                    x,y,out=args
+                    tasks.append((cp.matmul,(x[:g*h*k].reshape(g,h,k), y[:g*k*k].reshape(g,k,k)),
+                                  dict(out=out[:g*h*k].reshape(g,h,k))))
+                else:
+                    assert op['threads']%128==0
+                    args.extend(map(np.uint32,op.get('params',())))
+                    tasks.append((mod.get_function(op['name']),((op['threads']//128,),(128,),tuple(args)),{}))
+            def execute(tasks=tasks):
+                for fn,args,kw in tasks:
+                    fn(*args,**kw)
+            calls[which]=execute
+    return calls,sum(v.nbytes for k,v in pool.items() if k not in ('a','b','out'))
+
+
+def summarize(data):
+    result=[]
+    for control,candidate in PAIRS:
+        cases=[r for r in data['cases'] if r['control']==control and r['candidate']==candidate]
+        row=dict(control=control,candidate=candidate,n=N,rounds=ROUNDS*len(cases))
+        for role, m in [('control',control),('candidate',candidate)]:
+            row[role+'_ops']=data['ops'][m]
+            row[role+'_workspace']=data['workspace_bytes'][m]
+            row[role+'_max_relative']=max(c['errors'][m]['relative_frobenius'] for c in cases)
+        row['ops_saved_pct']=100*(1-row['candidate_ops']/row['control_ops'])
+        for clock in ('gpu','wall'):
+            a,b=([v for r in cases for v in r[clock+'_ms'][m]] for m in (control,candidate))
+            row[clock+'_control_ms']=ag.median(a)
+            row[clock+'_candidate_ms']=ag.median(b)
+            row[clock+'_saved_pct']=100*ag.median(1-y/x for x,y in zip(a,b,strict=True))
+            row[clock+'_wins']=sum(y<x for x,y in zip(a,b,strict=True))
+        result.append(row)
+    return result
+
+
+def verify(data):
+    assert data['source']==source() and data['ops']==prices() and not data['tf32']
+    assert data['start'] < data['end'] and data['rounds']==ROUNDS
+    expected=[(seed,*pair) for seed in SEEDS for pair in PAIRS]
+    observed={}
+    for (seed,left,right),r in zip(expected,data['cases'],strict=True):
+        assert (r['seed'],r['control'],r['candidate']) == (seed,left,right)
+        assert r['replay']==r['errors'] and r['warmups']==2
+        assert r['order']==ag.schedule.orders(seed,(left,right))[:ROUNDS]
+        assert observed.setdefault((seed,'inputs'),r['inputs'])==r['inputs']
+        for m in (left,right):
+            e=r['errors'][m]
+            assert 0<=e['relative_frobenius']<ag.TOLERANCE and len(e['sha256'])==64
+            assert observed.setdefault((seed,m),e)==e
+            for clock in ('gpu_ms','wall_ms'):
+                samples=r[clock][m]
+                assert len(samples)==ROUNDS and all(0<s<float('inf') for s in samples)
+    table=summarize(data)
+    assert data['summary']==table
+    text=io.StringIO()
+    out=csv.DictWriter(text,fieldnames=table[0],lineterminator='\n')
+    out.writeheader()
+    out.writerows(table)
+    return text.getvalue()
+
+
+def measure(path):
+    import cupy as cp
+    import numpy as np
+    import stream
+    rt=cp.cuda.runtime
+    data=dict(start=datetime.now(timezone.utc).isoformat(),source=source(),ops=prices(),
+              device=rt.getDeviceProperties(0)['name'].decode(),card=run.os.environ['CUDA_VISIBLE_DEVICES'],
+              driver=rt.driverGetVersion(),runtime=rt.runtimeGetVersion(),cupy=cp.__version__,
+              numpy=np.__version__,tf32=False,rounds=ROUNDS,cases=[])
+    assert run.os.environ['NVIDIA_TF32_OVERRIDE']==run.os.environ['CUPY_TF32']=='0'
+    before=perf_counter()
+    plan=stream.plan(16)
+    data['plan_ms']=1000*(perf_counter()-before)
+    a,b,c=[cp.empty((1,N,N),dtype='f') for _ in range(3)]
+    methods,pool=frozen(cp,np,a,b,c)
+    methods['weighted'],w=weighted(cp,np,stream,a,b,c,plan)
+    methods['signed'],s=signed.build(cp,np,a,b,c,[[(0,0,0)]],10)
+    data['workspace_bytes']=dict(d2=pool,hs2=pool,weighted=w,signed=s)
+    print(data['workspace_bytes'],flush=True)
+    for seed in SEEDS:
+        hashes={}
+        for name,buf,host in zip('ab',(a,b),ag.schedule.inputs(np,1,N,seed),strict=True):
+            hashes[name]=ag.schedule.digest(host)
+            buf.set(host)
+            del host
+        ref,norm=ag.bsr.reference(cp,a,b,c,[[(0,0,0)]])
+        def check(fn):
+            return run.validate(cp,fn,c,ref,norm)
+        for control,candidate in PAIRS:
+            order=ag.schedule.orders(seed,(control,candidate))[:ROUNDS]
+            result=run.time_pair(cp,{k:methods[k] for k in (control,candidate)},order,check)
+            row=dict(seed=seed,control=control,candidate=candidate,inputs=hashes,**result)
+            data['cases'].append(row)
+            print(seed,control,candidate,result['gpu_ms'],flush=True)
+        del ref
+    data.update(end=datetime.now(timezone.utc).isoformat(),summary=summarize(data))
+    print(verify(data))
+    with path.open('x') as f:
+        json.dump(data,f,indent=2,allow_nan=False)
+        f.write('\n')
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    mode=parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--output',type=Path)
+    mode.add_argument('--check',type=Path)
+    args=parser.parse_args()
+    if not __debug__ or (args.output and args.output.exists()):
+        parser.error('Enable assertions and choose a new output path.')
+    if args.check:
+        print(verify(json.loads(args.check.read_bytes())),end='')
+    else:
+        measure(args.output)

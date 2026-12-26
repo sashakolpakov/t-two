@@ -1,0 +1,30 @@
+{
+  "limit": "S/t^6 as a Laurent polynomial in lambda = lim m^2/t",
+  "coefficients": {
+    "cycle_eight": {
+      "-2": 216,
+      "-1": 1656,
+      "0": 5116,
+      "1": 4440,
+      "2": 956
+    },
+    "cycle_alias": {
+      "-2": 216,
+      "-1": 1656,
+      "0": 5116,
+      "1": 4440,
+      "2": 956
+    }
+  },
+  "minimum": {
+    "lambda_rational_bracket": [
+      "641226643104337/1000000000000000",
+      "320613321552169/500000000000000"
+    ],
+    "lambda_approx": 0.6412266431043375,
+    "m_over_sqrt_t": 0.8007662849448255,
+    "energy_approx": 11464.004660831053,
+    "rms_factor": 37.854994156701196,
+    "rms_factor_at_lambda_one": 39.344631145812
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "sources": {
+    "execute.py": "828abaacb44be5f8bca01e64c8a23e1dc05ca9a7cdbeed0e313ea8d8cc92cd9e",
+    "exercise.py": "0a59abd2b7865055e092ebe7619a364afcd909b4d2abb94006159d3762ec33ef",
+    "fixed.py": "6f11886846a3a41077415355113523c2f10f6516ce66684a85ece645285149bc",
+    "tiles.py": "c1b6f1596c15cf8f5140640db379faa0f9459910bc70de3132ebca0c8fbac3de",
+    "overlap.py": "020f37cb9514de5d2901355abef80125b4a60def971e64228aa62d4e7a744084",
+    "pairs.py": "cdefd0f2e65b28f2540c93d9522fbf6f304212f1d15eaeb9785232743f21b733",
+    "weave.py": "ec16fce79ea7bad6147faf78bee5e78c466a5bcf66c4e1d29e8b512b14d08eeb",
+    "../t-two-repro.pyz": "aa166aed3e10a7421bbbb9fe72b39ab46085d34c7167960c80e7887cb7dec4dc",
+    "../leaf_tune/paired.py": "854f58c54f33c91fb64463c0fc1ccade82792e0853ca5b78eccfd4884aa0d337",
+    "../leaf_tune/screen.py": "710aeb26d109470a05b6a528db198c5b1cc8ac8e6ce402ea2f5c2ababdea61fe",
+    "../leaf_tune/sweep.py": "ff1d295f31f6cf4270c4d2fd4dd87ce8797c300501c667ea722c2f10e7c8e2f7",
+    "../sparse/bsr_cuda.py": "9fecba1a79869665a1443f8120b9bc8f97ca1b0bd3a97badbd404b7b0cf808de",
+    "../sparse/compact/cyclic.py": "afbb29fa2c3b2cfa5944d3fddfe6a5246dbf4412b657a1889eb3e25fef2fa912",
+    "../sparse/compact/tuned.py": "97c87d02f2d6b4fd6af00f60ac11f9cbdd92047c39ab288eb1683905761bc8c1",
+    "../sparse/compact/transpose.py": "a64ca5c20770a7da6aafdbc5c971f6895c0e819cb40050538066dfaf5615cd7f",
+    "../sparse/variants.py": "d97b4ac4c7433e403f9318d0387627309cb27f4f7a9921329b465bff7cd4e67f",
+    "../structured_cubes.py": "9c64f6f2215ea67635ac977327d4765dc322a4545ade49e4c84f73a7a5a22b66"
+  },
+  "driver": 13000,
+  "cupy": "14.3.0",
+  "device": "NVIDIA RTX A6000",
+  "checks": {
+    "5120": [
+      1.7757638876797053e-05,
+      1.775498037343552e-05
+    ],
+    "10240": [
+      2.4790033618235753e-05,
+      2.4796664837682213e-05
+    ],
+    "1024": [
+      8.192812703171789e-07,
+      8.191275050419432e-07
+    ],
+    "2048": [
+      1.1517279288219097e-06,
+      1.1517455549871716e-06
+    ]
+  }
+}

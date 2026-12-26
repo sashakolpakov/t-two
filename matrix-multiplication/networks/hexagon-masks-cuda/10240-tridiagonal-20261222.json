@@ -1,0 +1,200 @@
+{
+  "common": "0644db5b421c783698314afa6cd7ce3f6b5cb45a8152ccf5f53fe1bcfc750166",
+  "cublas": 120902,
+  "cupy": "14.3.0",
+  "device": "NVIDIA RTX A6000",
+  "driver": 13000,
+  "errors": {
+    "d2": {
+      "max_abs": 0.05154419978880842,
+      "relative": 5.2330914553283265e-05
+    },
+    "hs2": {
+      "max_abs": 0.004116083303529194,
+      "relative": 8.434704666916685e-06
+    },
+    "masked_classical": {
+      "max_abs": 0.0002955628653751319,
+      "relative": 5.735880428645026e-07
+    },
+    "structured": {
+      "max_abs": 0.0007042719912107032,
+      "relative": 9.081887190578995e-07
+    }
+  },
+  "free_start": 47411953664,
+  "gpu": "1",
+  "gpu_ms": {
+    "d2": [
+      93.72057342529297,
+      93.70726776123047,
+      94.13836669921875,
+      93.47789001464844,
+      94.15167999267578,
+      94.01958465576172,
+      92.73442840576172,
+      94.10355377197266
+    ],
+    "hs2": [
+      87.6042251586914,
+      87.75679779052734,
+      87.7475814819336,
+      89.3521957397461,
+      88.28518676757812,
+      87.947265625,
+      88.34355163574219,
+      88.80435180664062
+    ],
+    "masked_classical": [
+      11.797504425048828,
+      11.723775863647461,
+      11.713536262512207,
+      11.808768272399902,
+      11.437055587768555,
+      11.427840232849121,
+      11.424768447875977,
+      11.859968185424805
+    ],
+    "structured": [
+      11.588607788085938,
+      11.583488464355469,
+      11.66540813446045,
+      11.653120040893555,
+      11.356160163879395,
+      11.310079574584961,
+      11.306079864501953,
+      11.662336349487305
+    ]
+  },
+  "hashes": {
+    "a": "3defd2d61f49d3521b893cac12ab22fb5cebcf86db49da195a2e4cc426f6e1f3",
+    "b": "1d11a6a094241668b5b63072753e4fe3cf8a90318e9ab5f3e5e36665da522fc7"
+  },
+  "kind": "normal",
+  "limit_gib": 9,
+  "mask": "tridiagonal",
+  "n": 10240,
+  "norm": 293011.2191911394,
+  "numpy": "2.4.4",
+  "order": [
+    [
+      "structured",
+      "d2",
+      "hs2",
+      "masked_classical"
+    ],
+    [
+      "d2",
+      "hs2",
+      "masked_classical",
+      "structured"
+    ],
+    [
+      "masked_classical",
+      "structured",
+      "d2",
+      "hs2"
+    ],
+    [
+      "hs2",
+      "masked_classical",
+      "structured",
+      "d2"
+    ],
+    [
+      "structured",
+      "hs2",
+      "d2",
+      "masked_classical"
+    ],
+    [
+      "hs2",
+      "d2",
+      "masked_classical",
+      "structured"
+    ],
+    [
+      "d2",
+      "masked_classical",
+      "structured",
+      "hs2"
+    ],
+    [
+      "masked_classical",
+      "structured",
+      "hs2",
+      "d2"
+    ]
+  ],
+  "original": {
+    "cuda_trials.py": "d6f664c54699950f4a9259ce44c06ff7a23a6b5d6aad40d08c992c5f28c26fc5",
+    "d2.cu": "4dfc282beaf0b9ffedc95bec453ad65c8f1f5f361f9193c55fd7ebe918b1d28e",
+    "hs2.cu": "b7cb74b082b365685244f27863532c928341e4951da8d9e9800997bbd1ca78ef",
+    "plan.json": "c8e07cd41e60f9ab6a170a77d78777e3cf5073056cd4fb35050385e8509bc8aa"
+  },
+  "plan_bytes": 2090074112,
+  "pool_bytes": 3851681792,
+  "runtime": 12090,
+  "seed": 20261222,
+  "sources": {
+    "hexagon_masks.py": "0c278d73dbdbbba95ae9a838fbaea6c16257f907e9d9bc3587cc1aa1c6ba41dc",
+    "hexagon_masks_cuda.py": "104d335750d71929d54335e663ee2ff1d5478cfa755c545622901c954e87ab2c",
+    "masked_classical-0": "e1c28990b7354f9b1fee018d0218363d9c1c98bf95aa9ee0561fae561938eac6",
+    "masked_classical-1": "1646eba99c03f7ccd6014df4e316be97bd4e7bc9db3ed759ae78c51556f1d85d",
+    "masked_classical-2": "593c50e427d4e122acd993b0b5d13bed076d0b445608e2b255c78618b9f343ed",
+    "masked_classical-3": "679ecfeda08a498cfe44e4e5c77dba3362aee0ca83188219c23b779354750ba3",
+    "masked_classical-4": "7bc347a5d3f97f1807a40e5adc389674cac25936c52270803db6ea7c1e89c495",
+    "structured-0": "10b276041b0b0ff2094d0ad6b5b053699bf9844594cba56b9615d1a53337d1b9",
+    "structured-1": "bdca58ae991c5ee392417a51fa7d9036f4d8a27fa8bbc7d7897308957bb72976",
+    "structured-2": "9726299cd2fdd993d6930588cf1b1277e9499c083aa0b7e94d1ec8e975bb623c",
+    "structured-3": "9491851ccacfda8fef1a90dde6df154b46762a3106fffdcfbcbf5aa11ebae797",
+    "structured-4": "0921854bce1e0d8b6c309981f608dbd29e7762fbfc8521f142148168e247eb76",
+    "structured_cubes.py": "9c64f6f2215ea67635ac977327d4765dc322a4545ade49e4c84f73a7a5a22b66",
+    "structured_cuda.py": "8b5dd91032ecac392e0e3d1642e0898ea54f6c9b419467960b40c1b86c78c475",
+    "structured_metal.py": "5c50eebfdc6cf02a90467ac02bc70dd541a4b5bae6353005bfa38c221f8dff96",
+    "timing.py": "0644db5b421c783698314afa6cd7ce3f6b5cb45a8152ccf5f53fe1bcfc750166"
+  },
+  "tf32": false,
+  "wall_ms": {
+    "d2": [
+      93.76328508369625,
+      93.7493439996615,
+      94.17871409095824,
+      93.52445392869413,
+      94.20235501602292,
+      94.07014399766922,
+      92.77123399078846,
+      94.15701508987695
+    ],
+    "hs2": [
+      87.64807798434049,
+      87.80368801672012,
+      87.80016796663404,
+      89.39436008222401,
+      88.32163899205625,
+      87.9892089869827,
+      88.39336805976927,
+      88.8455689419061
+    ],
+    "masked_classical": [
+      11.84169203042984,
+      11.76364195998758,
+      11.757561936974525,
+      11.851552058942616,
+      11.485281051136553,
+      11.472761980257928,
+      11.469391058199108,
+      11.908711981959641
+    ],
+    "structured": [
+      11.666651000268757,
+      11.621371959336102,
+      11.707031982950866,
+      11.68534206226468,
+      11.404881021007895,
+      11.344561004079878,
+      11.344330967403948,
+      11.696542031131685
+    ]
+  }
+}

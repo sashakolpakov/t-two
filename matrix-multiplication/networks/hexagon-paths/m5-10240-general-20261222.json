@@ -1,0 +1,516 @@
+{
+  "buffer_bytes": {
+    "a": 419430400,
+    "b": 419430400,
+    "out": 419430400,
+    "tmp0": 328466432,
+    "tmp1": 251658240,
+    "tmp2": 251658240
+  },
+  "build": [
+    "clang++",
+    "-std=c++17",
+    "-O2",
+    "-fobjc-arc",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "Metal",
+    "-framework",
+    "MetalPerformanceShaders",
+    "native.mm"
+  ],
+  "cohort": "general",
+  "device": "Apple M5",
+  "driver_sha256": "45f9124e627c37329891916fb6454ab5acc8aa13a9ee5fdb9c662cf01c95e8a9",
+  "end": "2026-12-25T19:42:36.838478+00:00",
+  "errors": {
+    "masked_classical": {
+      "entries": 104857600,
+      "max_abs": 0.0003478527313234281,
+      "passed": true,
+      "relative_frobenius": 5.739518044099101e-07,
+      "sha256": "d90f943d153e3d7777a7c79eff8a47edf1c47595a72bc07dc57aa690274a8326"
+    },
+    "structured": {
+      "entries": 104857600,
+      "max_abs": 0.0007042719912107032,
+      "passed": true,
+      "relative_frobenius": 1.0186340566160218e-06,
+      "sha256": "e46174089126189799b53194711b97a91a04e3c8c9cafc98757e656d85ab2c5f"
+    }
+  },
+  "free_pct_before": 72,
+  "inputs": {
+    "a": "a1b5e905ca824083f341024ee012c0069cbd0ac8f20157d1fc01d2f966fdf155",
+    "b": "62e85013195ccc31e621e93c7e91c2e16c1e5c82c7638d4637f494024e374261"
+  },
+  "integer": false,
+  "labels": [
+    "masked_classical",
+    "structured"
+  ],
+  "limit": 0.0002,
+  "max_threadgroup_memory_bytes": 32768,
+  "measured_end_unix": 1798227755.214218,
+  "measured_start_unix": 1798227748.868191,
+  "metal_fast_math": false,
+  "mps_allow_reduced_precision": false,
+  "n": 10240,
+  "numpy": "2.4.4",
+  "order": [
+    [
+      "structured",
+      "masked_classical"
+    ],
+    [
+      "masked_classical",
+      "structured"
+    ],
+    [
+      "masked_classical",
+      "structured"
+    ],
+    [
+      "structured",
+      "masked_classical"
+    ],
+    [
+      "structured",
+      "masked_classical"
+    ],
+    [
+      "masked_classical",
+      "structured"
+    ],
+    [
+      "structured",
+      "masked_classical"
+    ],
+    [
+      "masked_classical",
+      "structured"
+    ]
+  ],
+  "os": "Version 26.4.1 (Build 25E253)",
+  "pair_positions": [
+    0,
+    1,
+    4,
+    5,
+    8,
+    9,
+    12,
+    13,
+    2,
+    3,
+    6,
+    7,
+    10,
+    11,
+    14,
+    15,
+    16,
+    17,
+    20,
+    21,
+    24,
+    25,
+    28,
+    29,
+    18,
+    19,
+    22,
+    23,
+    26,
+    27,
+    30,
+    31
+  ],
+  "plan_sha256": "dd83dfe73710fc80f46578ca1b8a6b47046542247bd2c17a01a5b2605d946c43",
+  "profile": null,
+  "recommended_max_working_set_bytes": 19069665280,
+  "replay_nocache": {
+    "masked_classical": true,
+    "structured": true
+  },
+  "samples_ms": {
+    "masked_classical": [
+      458.22287499322556,
+      515.774291678099,
+      395.90541666257195,
+      374.46416667080484,
+      394.521916663507,
+      398.6330000043381,
+      398.64500000840053,
+      402.5030833145138
+    ],
+    "structured": [
+      330.4094583436381,
+      419.8311249783728,
+      357.92341668275185,
+      351.9187916535884,
+      367.3795000067912,
+      378.3852500200737,
+      382.68812498426996,
+      389.01300000725314
+    ]
+  },
+  "seed": 20261222,
+  "shaders": {
+    "masked_classical-0.metal": "01923800959e2574b8476ae762b199ed26b097bdacfe3b121f9fc962fea6b13a",
+    "masked_classical-1.metal": "52c70110d1316538c4bfa5c7865fa6922f111b7b75819a884d27a1198c3e3ed8",
+    "masked_classical-2.metal": "cb03c7e691c786e1db1c5118e955f13624c4aee41a93db21237293476f561c23",
+    "masked_classical-3.metal": "a23bb487a104095a5da57485ca14cb4f0857ce3b6098bf0e4e37aef7946d0f6b",
+    "masked_classical-4.metal": "be4e6d8aad3bfd6cf9e3f1b33e07cae5f0d67965ca830d2cdad5fa69f931c972",
+    "structured-0.metal": "ccc71dd7f139becfe2d7403aeeec37f520563daae633474f4d2b3927bdd2ec56",
+    "structured-1.metal": "aa34452127632a0ed06d6ca2c5d370d97610d62451449e0bff0f0fac1e8d4357",
+    "structured-2.metal": "ecc0d323b3abea72bc61be4428087dff7ac2731072eae6ebf746db6012ec20d4",
+    "structured-3.metal": "68647711d5980be71d28682e8781beec23239ead13230c116e87421a191de6c0",
+    "structured-4.metal": "94bd761c34446acbf6df708096573d948591d6c917ec9b33f48ae65e9e06bd5d"
+  },
+  "sources": {
+    "affine_planes.py": "deba7366431d643811f308a7e83ee3cb3292b03ba88fe53f159f824cd43f93d4",
+    "balanced_duel.py": "ad980a5eacfef67deeee8273f5cd08edf58999d548f4bfd13fa15d269ce70598",
+    "basis_trials.py": "b7dd3c66e84f79f07c6f58bd5494489fe20d1170fb65b52799601bb9328426b8",
+    "blocked_bench.py": "62c88c697d9733d6adc42048b049b095b187bafe685d5a0f9d3f121737d5ccb3",
+    "center_origin.py": "870c73869e1c64563ca73b03d49b25f109fc8713bebcee695b662dfff6f24ded",
+    "check_printed.py": "67b830ae19f8f1a2a5d8aed0e4f43a5014666f1b3c8087449bb5859195eb89f8",
+    "circuits": "4649bc07f1ee3f1484097aba127ab51bc55f597e346cf7f2683c8dabef5c3778",
+    "compact_trials.py": "d67a73346be2c3fc9ae228fb66f50b00f998d924a75a3495041cf72a7b96dc53",
+    "compact_wide.py": "4e1d6c4edfe1f750b0357073a1338a9c05fe43af4afe789c143ea835a001d9fd",
+    "confirmation_trials.py": "2a232e1b85c3e162d64fa044aebdd75da7544cb49f8b3ef9f6f3adb1dc2bec7f",
+    "cycle_control.py": "37569ca1e35c0276f4f13d05b75f3abceee6b92bc873eb361d1b61c088fad6a9",
+    "cycle_eight.py": "d4b534e2129076db22e28f5c48c02b453a6b5ce4b68b6d1bb239fda9448fbc48",
+    "cycle_gpu.py": "ee32acbbdc7ea0d45b0aba821d10373eb2eec2ac813d062588b70a89562c1fd7",
+    "cycle_metal.py": "36792420d3c1a58d5a2a48bd430809c49f813fb3262c0aa8f5da83036b173d6b",
+    "cycle_native.py": "4f903cc9b4c98c03a3686e982c72d51a3a0bd47451dfcdcb9ef5232b43fd716d",
+    "cycle_patch.py": "b9b929071314cd38220b55ba9094ce102fd6d969ec20d14820bb4e4d4ec683a6",
+    "cycle_trials.py": "293bdb156ff5b5e2330d2e220b521439b321298a097d8a4d4af199b2923333df",
+    "deferred_trials.py": "7b17ee0db5bf92afa67e5d48374e96446a18a1d2e368b59d7652eb12d23b8845",
+    "deferred_validation.py": "a68f4b3cc021098eff8d0ca9a65ff0f76534902ba98f1e7bde215945812c5d15",
+    "direct_cyclic.py": "e5e30440a180574d8abea0b159cfb2c30a125ffb21482dcb0ae9689ab6b545e3",
+    "direct_trials.py": "abf9f595ef02126a071ff4971cc63b243c00918d67ee8332342a3b146f1a74e6",
+    "face_metal.py": "b58b920de659947f85143e7f58ec8346f528b95b8b7d544adb64c8e7ca8c0964",
+    "fragment_cut.py": "5c88a4aa7ee782ef5524b29d79b7bdba1d9f92a17b600d204c896c247b878367",
+    "half_trials.py": "37b967a66447a60f4136a424cf5cd9a1519ec2aedf29d504d118442c5f9313c6",
+    "irregular_cut.py": "f4456808a074eb1ac7901aa2d68c21ffe3392d2600b909beb1dde392d3874255",
+    "larger_groups.py": "1babce7540ccdf6bcc1f2309053d4bbd91641d2330e1dc2bfbaa26725d25cc3e",
+    "lift_moments.py": "c32fe70aaf0e3736070c99985a90914750372ea26441995ef468456df1f8ae5c",
+    "live_maps.py": "263a910986084c644d964c7ad12b6111797e7fdab8ac73f6fcb148d62b41e51a",
+    "native_runner.mm": "84fa52018fc645a956f1e7492bc25359ae9a0c806433dc2efd5029dec174b34a",
+    "networks/hexagon_masks.py": "0c278d73dbdbbba95ae9a838fbaea6c16257f907e9d9bc3587cc1aa1c6ba41dc",
+    "networks/hexagon_masks_cuda.py": "104d335750d71929d54335e663ee2ff1d5478cfa755c545622901c954e87ab2c",
+    "networks/hexagon_masks_metal.py": "06dfb88228856f1ab80648989d297e772ed418364702a6cad80d56b2e045e88d",
+    "networks/hexagon_paths_metal.py": "1eacf6db24ac31e97bc183d7740bbaa4e86c522a8ce0d8f77285a469d3d5bc2c",
+    "networks/live_metal.py": "6e19ae1f44cc1f077e6c77209ef8d412f584391c235b36509887c302a329bcc9",
+    "networks/structured_cubes.py": "9c64f6f2215ea67635ac977327d4765dc322a4545ade49e4c84f73a7a5a22b66",
+    "networks/structured_metal.py": "5c50eebfdc6cf02a90467ac02bc70dd541a4b5bae6353005bfa38c221f8dff96",
+    "orbit_maps.py": "d741f990e72521a88de742ee70704946e16056402d24c97e9081fc6e99e4bcff",
+    "path_coalescing.py": "03ae666374f2280a789f4337e6bdec47505f05badc617780dd826a206d7a582b",
+    "path_metal.py": "6f2bb4def27e725ef6fe7a16aaacde0a4441cc7aa570519008af4e8d5faa9959",
+    "path_shear.py": "c94957625f64c7c63efdd8b22585b87cbb586e0f85430bcdc6566d96e9bf7db5",
+    "plane_incidence.py": "567264f8dab2364fd8715ade3c32d8bf31221bc2f37c0a417dfba919e096547b",
+    "plane_metal.py": "d6a453453216ce3939b66f9bfc262e1c0472106275b0ec53fec19fe9a880f0b5",
+    "plane_trials.py": "3dccfd023c762c98d69fca42b82884cb07e63595d8eb8a83cbdb323c602ea2e6",
+    "practical_bases.py": "3561d06c683321dde50fff999453d86dcc2a00def89428adaf75eb899091255f",
+    "preweighted_boundary.py": "0be89e5429f9ac5142e9db728a549d9de44f27b8c000dbb4d38aa20683eba76c",
+    "quad_metal.py": "a43b3c50ed20d1b516250adadf26dfee61bfb97001486c1c8be171c62691573b",
+    "quad_trials.py": "7c4c5b3aecc1db9879d039732c1d935a05fb7c80acd476aa3084b15e6f3da8d4",
+    "rank_duel.py": "bc70bb8b8d1f7f9f3531fd69c725cbb64a82da96ac92aa1ace333aa4645601a0",
+    "real_tiles.py": "994f076bdfef6c522e0983b5adb39c06e6f284a07bf57c7b1e65f6bf1b56961e",
+    "register_basis.py": "7509388f1349556cbb58cc0c1d25d7fc21e7d98f5e577c57212399becef28ac2",
+    "register_leaf.py": "d71b8234a2605d9f9bd1b7af0b68cb4bd884fca1a27d79ce17f83590dd3645ff",
+    "register_trials.py": "f8b6807f589475a8b0fead3cff2b9e0ad3253847f4a0b3394dbb8c6ac54ce3cb",
+    "seven_trials.py": "3e132b3e05e9bcae3c2d020a4e957c0d367cfbe5c85422cde4322c30304e1056",
+    "shared_lift.py": "0ff6d3a2acaa200920b8fad31b53a87ebf5ba001f08e1c415fecaeec3ef78d9c",
+    "shear_potential.py": "88a0f07c57186029e182c29a91c5c777215b40f4c2cc88e78729af014886d306",
+    "square_digit.py": "7de0a2ddbc46b694afaee00972587502693022343010dba16e53c04dd5998c9c",
+    "stream_gemm.py": "d243c1bc377985de3c8dd3cdc4fe56690103ccdbd478983b2ffe53ba4e1c18fb",
+    "strip_control.py": "2fe1e6b9bf6d042a46bbc5fab3774d112be364f8861229d1ecf8da19596bb72d",
+    "strip_cyclic.py": "afae5c6dd8b7290fda58e4e94ba2eac836ac252c5fd8a92de55d9b471fc8a254",
+    "strip_trials.py": "97b6c3d7f9a1fb0be429ef6432b5bf4082e9e76360b32cc79e45bb257d10415a",
+    "tile_bench.py": "e372b3c18e60bc2edff1aa0a848e26ca2906db262cdaadf27734f60b2276b7bb",
+    "tile_maps.py": "dcd0d7ec3fc528d51549a6d9e6fdfccd422ed84b95d08667068405d1cc45a65a",
+    "two_pass_digit.py": "8c3d7e98c490d8d7c6abed1dabfee9b582afb856665ae702a0fa9023dd60cc91",
+    "vendor_gemm.py": "69f0d7b991a6b90de851f4d3ce3d0855b24cc7eba34147e664c3cae56ef2917d",
+    "weighted_lita.py": "9189fbb0ea9b68b846b0d7c611f0557fa78e9fe52affef296f41fa0534d56c50",
+    "wide_control.py": "5ba5b226b688cdbfdd7cbd1e24c816892828eceed15da5ae366535bb17ef0dc0",
+    "wide_metal.py": "13c6c248710f58eed0dbbd09cc36a7b35160758cf8e6e106ca7cf4bd0acd33cf",
+    "wide_trials.py": "de9b9f443cdf4807c3e4ed8274c462d4ce4990c33b91848eaced35224c8fb4b3",
+    "zero_section.py": "b8b4d9155488627deeee02241ba5b4ccbf59047f3e147d3fa763ce5ddde7693d"
+  },
+  "start": "2026-12-25T19:42:27.372750+00:00",
+  "stats": {
+    "masked_classical": {
+      "batches": [
+        50,
+        60,
+        60,
+        60,
+        50
+      ],
+      "leaf": 1024,
+      "products": 300647710720
+    },
+    "structured": {
+      "batches": [
+        45,
+        55,
+        55,
+        55,
+        45
+      ],
+      "leaf": 1024,
+      "products": 273804165120
+    }
+  },
+  "submit_ms": {
+    "masked_classical": [
+      461.064792,
+      518.032417,
+      396.949875,
+      375.65275,
+      395.576,
+      399.647541,
+      402.344167,
+      405.757875
+    ],
+    "structured": [
+      331.642041,
+      420.818917,
+      358.893334,
+      352.9555,
+      368.481709,
+      379.470125,
+      383.93425,
+      394.190334
+    ]
+  },
+  "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+  "threads_per_threadgroup": 256,
+  "timing": "GPU command buffer end minus start time, milliseconds",
+  "vm_samples": [
+    [
+      1798227745.340757,
+      1
+    ],
+    [
+      1798227745.846019,
+      1
+    ],
+    [
+      1798227746.351088,
+      1
+    ],
+    [
+      1798227746.856129,
+      1
+    ],
+    [
+      1798227747.361174,
+      1
+    ],
+    [
+      1798227747.8663921,
+      1
+    ],
+    [
+      1798227748.3714812,
+      1
+    ],
+    [
+      1798227748.876603,
+      1
+    ],
+    [
+      1798227749.381707,
+      1
+    ],
+    [
+      1798227749.8857129,
+      1
+    ],
+    [
+      1798227750.3877702,
+      1
+    ],
+    [
+      1798227750.8897789,
+      1
+    ],
+    [
+      1798227751.391973,
+      1
+    ],
+    [
+      1798227751.8962271,
+      1
+    ],
+    [
+      1798227752.4016562,
+      1
+    ],
+    [
+      1798227752.902358,
+      1
+    ],
+    [
+      1798227753.4056818,
+      1
+    ],
+    [
+      1798227753.9085162,
+      1
+    ],
+    [
+      1798227754.409569,
+      1
+    ],
+    [
+      1798227754.9155478,
+      1
+    ],
+    [
+      1798227755.4188,
+      1
+    ],
+    [
+      1798227755.923902,
+      1
+    ],
+    [
+      1798227756.4258208,
+      1
+    ],
+    [
+      1798227756.930967,
+      1
+    ],
+    [
+      1798227757.4360268,
+      1
+    ],
+    [
+      1798227757.937655,
+      1
+    ],
+    [
+      1798227758.442743,
+      1
+    ],
+    [
+      1798227758.945717,
+      1
+    ],
+    [
+      1798227759.4507892,
+      1
+    ],
+    [
+      1798227759.955876,
+      1
+    ],
+    [
+      1798227760.460949,
+      1
+    ],
+    [
+      1798227760.966016,
+      1
+    ],
+    [
+      1798227761.468985,
+      1
+    ],
+    [
+      1798227761.974049,
+      1
+    ],
+    [
+      1798227762.477269,
+      1
+    ],
+    [
+      1798227762.982332,
+      1
+    ],
+    [
+      1798227763.487424,
+      1
+    ],
+    [
+      1798227763.990426,
+      1
+    ],
+    [
+      1798227764.49548,
+      1
+    ],
+    [
+      1798227765.000563,
+      1
+    ],
+    [
+      1798227765.505619,
+      1
+    ],
+    [
+      1798227766.006538,
+      1
+    ],
+    [
+      1798227766.508105,
+      1
+    ],
+    [
+      1798227767.0131671,
+      1
+    ],
+    [
+      1798227767.518233,
+      1
+    ],
+    [
+      1798227768.023293,
+      1
+    ],
+    [
+      1798227768.5283751,
+      1
+    ],
+    [
+      1798227769.033431,
+      1
+    ],
+    [
+      1798227769.538503,
+      1
+    ],
+    [
+      1798227770.043572,
+      1
+    ],
+    [
+      1798227770.548643,
+      1
+    ],
+    [
+      1798227771.053704,
+      1
+    ],
+    [
+      1798227771.38908,
+      1
+    ]
+  ],
+  "warmup_hashes": {
+    "masked_classical": "d90f943d153e3d7777a7c79eff8a47edf1c47595a72bc07dc57aa690274a8326",
+    "structured": "e46174089126189799b53194711b97a91a04e3c8c9cafc98757e656d85ab2c5f"
+  },
+  "warmup_order": [
+    "masked_classical",
+    "structured"
+  ],
+  "warmups": 1
+}

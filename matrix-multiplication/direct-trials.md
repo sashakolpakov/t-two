@@ -21,6 +21,25 @@ Its [full records](direct-trials/) and [paired summary](direct-trials/summary.cs
 use a new interleaved run. VM pressure samples stayed normal throughout
 this experiment.
 
+## Repeating the comparison with two methods
+
+The later [Hexagon confirmation](confirmation-trials/summary.csv) fixed
+**two** horizontal strips for Strassen, giving the faster control HS2.
+D2 won 23 of 24 rounds against HS2 at 10,240 and saved 10.83% of GPU
+time. In an [independent replay](networks/hexagon-replay/summary.csv)
+the same pair of programs returned all six original output digests.
+The count stayed at 23 of 24, with 9.79% saved on the GPU and 9.65%
+from submission to completion. A separate [three-method trial](networks/live-m5.json)
+with MPS had a different order design and a 0.64% median lead over HS2.
+Keep the rounds of these experiments separate.
+
+The [two-method viewer](networks/paired-products.html) also covers
+tridiagonal left factors. Choose HS2 to include the value of the mask
+or paths to isolate replacing groups of eight products by seven.
+[Raw masked timings](networks/hexagon-masks/) ·
+[Path control](networks/hexagon-paths/) ·
+[All two-method results](networks/paired-products.csv)
+
 ## Which values are worth storing?
 
 D2 uses the [cyclic LITA schedule](wide-trials.md) with ten ordinary

@@ -1,0 +1,147 @@
+{
+  "build": [
+    "clang++",
+    "-std=c++17",
+    "-O2",
+    "-fobjc-arc",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "Metal",
+    "-framework",
+    "IOKit"
+  ],
+  "source_sha256": {
+    "counters.mm": "6a3b378cb1c6e6335314144cfaf785f056bb33ec95a9d248ea849f255e259037",
+    "compute.mm": "fecea328e7604386f37c697b0514d04adfe6565a1f28e0cbe1458389a9b65662",
+    "probe.py": "82fff9b04f4bbf74048d06405a8c87c7e7970ca085f6fc9194c21294ed290866"
+  },
+  "start": "2026-12-26T00:42:39.689288+00:00",
+  "counters": {
+    "counter_sets": [
+      {
+        "counters": [
+          "GPUTimestamp"
+        ],
+        "name": "timestamp"
+      }
+    ],
+    "device": "Apple M5",
+    "matching_registry_service": true,
+    "os": "Version 26.4.1 (Build 25E253)",
+    "performance_statistics": {
+      "available": true,
+      "numeric": [
+        "Alloc system memory",
+        "Allocated PB Size",
+        "Device Utilization %",
+        "In use system memory",
+        "In use system memory (driver)",
+        "Renderer Utilization %",
+        "SplitSceneCount",
+        "TiledSceneBytes",
+        "Tiler Utilization %",
+        "lastRecoveryTime",
+        "recoveryCount"
+      ],
+      "other": []
+    },
+    "sampling_points": {
+      "blit": false,
+      "dispatch": false,
+      "draw": false,
+      "stage": true,
+      "tile_dispatch": false
+    }
+  },
+  "compute": {
+    "cases": [
+      {
+        "gpu_ms": 1.0605833085719496,
+        "logical_read_bytes": 67108864,
+        "logical_write_bytes": 67108864,
+        "passes": 1,
+        "stage_timestamp_deltas": [
+          1060542
+        ],
+        "TiledSceneBytes": [
+          688128,
+          0,
+          688128
+        ],
+        "words_verified": 16777216
+      },
+      {
+        "gpu_ms": 8.402250008657575,
+        "logical_read_bytes": 536870912,
+        "logical_write_bytes": 536870912,
+        "passes": 8,
+        "stage_timestamp_deltas": [
+          1071334,
+          1048083,
+          1041000,
+          1040250,
+          1052334,
+          1056708,
+          1052083,
+          1034583
+        ],
+        "TiledSceneBytes": [
+          0,
+          0,
+          294912
+        ],
+        "words_verified": 16777216
+      },
+      {
+        "gpu_ms": 33.60599998268299,
+        "logical_read_bytes": 2147483648,
+        "logical_write_bytes": 2147483648,
+        "passes": 32,
+        "stage_timestamp_deltas": [
+          1045709,
+          1090000,
+          1085625,
+          1155042,
+          1066417,
+          1056792,
+          1046125,
+          1064416,
+          1045958,
+          1040958,
+          1040875,
+          1073875,
+          1036917,
+          1028917,
+          1014042,
+          1009458,
+          1016541,
+          1027000,
+          1027625,
+          1041917,
+          1016875,
+          1038916,
+          1176334,
+          1139708,
+          1077375,
+          1011000,
+          1011041,
+          1016625,
+          1007208,
+          1013584,
+          1009708,
+          1050916
+        ],
+        "TiledSceneBytes": [
+          0,
+          294912,
+          294912
+        ],
+        "words_verified": 16777216
+      }
+    ],
+    "counter_set": "timestamp",
+    "device": "Apple M5"
+  },
+  "end": "2026-12-26T00:42:41.459492+00:00"
+}

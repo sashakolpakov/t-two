@@ -1,0 +1,1205 @@
+{
+  "started_utc": "2026-12-25T19:34:20.580730+00:00",
+  "os": "macOS-26.4.1-arm64-arm-64bit-Mach-O",
+  "numpy": "2.4.4",
+  "source_sha256": {
+    "structured_metal.py": "5c50eebfdc6cf02a90467ac02bc70dd541a4b5bae6353005bfa38c221f8dff96",
+    "structured_cubes.py": "9c64f6f2215ea67635ac977327d4765dc322a4545ade49e4c84f73a7a5a22b66",
+    "order_three_cubature.py": "b2cde23b2ef401a14256ba8ed3194906f95e7304d799945ba16d10a3b38fd536",
+    "check.py": "2fdd0be7149b2b668e551d96e9392a1f657a6c8f1ca94e343648eece0c1bb093",
+    "native_runner.mm": "84fa52018fc645a956f1e7492bc25359ae9a0c806433dc2efd5029dec174b34a"
+  },
+  "cycles": 2,
+  "relative_error_limit": 3e-05,
+  "cases": [
+    {
+      "suite": "structured",
+      "outer": 3,
+      "tile": 1024,
+      "order": 3072,
+      "upper": true,
+      "seed": 29601,
+      "input_sha256": {
+        "a": "d31b25fd014430eb28b5ab7a08e6fc806f5c14a424804e9d3e92551c8f1ca627",
+        "b": "b71367c522fb934cb1fa06e04498d633ba639d56dab21c0043dcd0e660bf4205"
+      },
+      "maps": {
+        "structured": {
+          "block_products": 13,
+          "tile": 1024,
+          "msl_sha256": "f48bd7b715e9126d7853613f09e2d7eed381ee706f88ec115963482819bf6dc1"
+        },
+        "masked_classical": {
+          "block_products": 14,
+          "tile": 1024,
+          "msl_sha256": "1d69a57c1d351b5eb4543d0d2429735c1d041ea781293350b1deaf9d86fb159d"
+        },
+        "dense_strassen": {
+          "block_products": 7,
+          "tile": 1536,
+          "msl_sha256": "5cec55dc36f76ea0135cc217ec6be2a6c30c0b51f8687fd0fba78c0869b8c2d0"
+        }
+      },
+      "cpu_replay": {
+        "structured": {
+          "relative_frobenius": 9.458501443218454e-07,
+          "max_absolute": 0.0005359986692781149
+        },
+        "masked_classical": {
+          "relative_frobenius": 5.736135447927305e-07,
+          "max_absolute": 0.000259799281081996
+        },
+        "dense_strassen": {
+          "relative_frobenius": 1.5245627455155646e-06,
+          "max_absolute": 0.0008707814034636385
+        },
+        "dense_mps": {
+          "relative_frobenius": 8.097147008824686e-07,
+          "max_absolute": 0.000822536696489351
+        }
+      },
+      "plan_sha256": "fd8eeeecf86dec3dc7305b81da8e4f2ea85cabebaec23f6370c8e6c08a4f9a0f",
+      "gpu_error": {
+        "structured": {
+          "relative_frobenius": 9.458501443218454e-07,
+          "max_absolute": 0.0005359986692781149
+        },
+        "masked_classical": {
+          "relative_frobenius": 5.736135447927305e-07,
+          "max_absolute": 0.000259799281081996
+        },
+        "dense_strassen": {
+          "relative_frobenius": 1.5245627455155646e-06,
+          "max_absolute": 0.0008707814034636385
+        },
+        "dense_mps": {
+          "relative_frobenius": 8.097147008824686e-07,
+          "max_absolute": 0.000822536696489351
+        }
+      },
+      "gpu_raw": {
+        "buffer_bytes": {
+          "a": 37748736,
+          "b": 37748736,
+          "out": 37748736,
+          "x": 66060288,
+          "y": 66060288,
+          "z": 66060288
+        },
+        "device": "Apple M5",
+        "max_threadgroup_memory_bytes": 32768,
+        "metal_fast_math": false,
+        "methods": {
+          "dense_mps": [
+            {
+              "buffers": [
+                "a",
+                "b",
+                "out"
+              ],
+              "gemm": [
+                3072,
+                3072,
+                3072,
+                1
+              ]
+            }
+          ],
+          "dense_strassen": [
+            {
+              "buffers": [
+                "a",
+                "b",
+                "x",
+                "y"
+              ],
+              "name": "pack",
+              "source": "dense_strassen.metal",
+              "threads": 16515072
+            },
+            {
+              "buffers": [
+                "x",
+                "y",
+                "z"
+              ],
+              "gemm": [
+                1536,
+                1536,
+                1536,
+                7
+              ]
+            },
+            {
+              "buffers": [
+                "z",
+                "out"
+              ],
+              "name": "unpack",
+              "source": "dense_strassen.metal",
+              "threads": 9437184
+            }
+          ],
+          "masked_classical": [
+            {
+              "buffers": [
+                "a",
+                "b",
+                "x",
+                "y"
+              ],
+              "name": "pack",
+              "source": "masked_classical.metal",
+              "threads": 14680064
+            },
+            {
+              "buffers": [
+                "x",
+                "y",
+                "z"
+              ],
+              "gemm": [
+                1024,
+                1024,
+                1024,
+                14
+              ]
+            },
+            {
+              "buffers": [
+                "z",
+                "out"
+              ],
+              "name": "unpack",
+              "source": "masked_classical.metal",
+              "threads": 9437184
+            }
+          ],
+          "structured": [
+            {
+              "buffers": [
+                "a",
+                "b",
+                "x",
+                "y"
+              ],
+              "name": "pack",
+              "source": "structured.metal",
+              "threads": 13631488
+            },
+            {
+              "buffers": [
+                "x",
+                "y",
+                "z"
+              ],
+              "gemm": [
+                1024,
+                1024,
+                1024,
+                13
+              ]
+            },
+            {
+              "buffers": [
+                "z",
+                "out"
+              ],
+              "name": "unpack",
+              "source": "structured.metal",
+              "threads": 9437184
+            }
+          ]
+        },
+        "mps_allow_reduced_precision": false,
+        "order": [
+          [
+            "dense_mps",
+            "dense_strassen",
+            "structured",
+            "masked_classical"
+          ],
+          [
+            "dense_strassen",
+            "masked_classical",
+            "dense_mps",
+            "structured"
+          ],
+          [
+            "structured",
+            "dense_mps",
+            "masked_classical",
+            "dense_strassen"
+          ],
+          [
+            "masked_classical",
+            "structured",
+            "dense_strassen",
+            "dense_mps"
+          ],
+          [
+            "structured",
+            "dense_strassen",
+            "dense_mps",
+            "masked_classical"
+          ],
+          [
+            "masked_classical",
+            "dense_mps",
+            "dense_strassen",
+            "structured"
+          ],
+          [
+            "dense_strassen",
+            "masked_classical",
+            "structured",
+            "dense_mps"
+          ],
+          [
+            "dense_mps",
+            "structured",
+            "masked_classical",
+            "dense_strassen"
+          ]
+        ],
+        "os": "Version 26.4.1 (Build 25E253)",
+        "recommended_max_working_set_bytes": 19069665280,
+        "samples_ms": {
+          "dense_mps": [
+            17.71441666642204,
+            18.026458332315087,
+            20.0030000123661,
+            22.84049999434501,
+            23.604624992003664,
+            25.716666685184464,
+            28.036375006195158,
+            28.829124988988042
+          ],
+          "dense_strassen": [
+            21.338791673770174,
+            20.754125027451664,
+            23.662874998990446,
+            24.469416646752506,
+            25.992250011768192,
+            28.246333327842876,
+            28.174125007353723,
+            32.25108335027471
+          ],
+          "masked_classical": [
+            12.270541657926515,
+            11.902791680768132,
+            13.711166684515774,
+            14.31541665806435,
+            16.762749990448356,
+            15.890875016339123,
+            18.123708345228806,
+            19.700750010088086
+          ],
+          "structured": [
+            12.824666686356068,
+            11.647999985143542,
+            12.485833343816921,
+            13.999458344187587,
+            14.741416671313345,
+            16.50145833264105,
+            17.790500016417354,
+            18.72374999220483
+          ]
+        },
+        "submit_ms": {
+          "dense_mps": [
+            18.3195,
+            18.415834,
+            20.37225,
+            23.226166,
+            24.121083,
+            26.409917,
+            33.150875,
+            30.525333
+          ],
+          "dense_strassen": [
+            21.734167,
+            21.12175,
+            24.097,
+            25.055542,
+            26.510875,
+            28.721083,
+            31.241041,
+            38.521125
+          ],
+          "masked_classical": [
+            12.650292,
+            12.291916,
+            14.151042,
+            14.922584,
+            17.310208,
+            18.191417,
+            25.314584,
+            20.460667
+          ],
+          "structured": [
+            13.3555,
+            12.124875,
+            12.909625,
+            14.746292,
+            15.286958,
+            17.082459,
+            22.86825,
+            23.290416
+          ]
+        },
+        "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+        "threads_per_threadgroup": 256,
+        "timing": "GPU command buffer end minus start time, milliseconds",
+        "warmup_order": [
+          "dense_mps",
+          "dense_strassen",
+          "masked_classical",
+          "structured"
+        ],
+        "warmups": 2
+      },
+      "paired": {
+        "samples_ms": {
+          "structured": {
+            "masked_classical": {
+              "median_ratio": 0.9782613812975397,
+              "wins": 6,
+              "rounds": 8
+            },
+            "dense_strassen": {
+              "median_ratio": 0.5763412670117503,
+              "wins": 8,
+              "rounds": 8
+            },
+            "dense_mps": {
+              "median_ratio": 0.6381073084864802,
+              "wins": 8,
+              "rounds": 8
+            }
+          }
+        },
+        "submit_ms": {
+          "structured": {
+            "masked_classical": {
+              "median_ratio": 0.9627249962867719,
+              "wins": 6,
+              "rounds": 8
+            },
+            "dense_strassen": {
+              "median_ratio": 0.5916574179016245,
+              "wins": 8,
+              "rounds": 8
+            },
+            "dense_mps": {
+              "median_ratio": 0.6526069440456288,
+              "wins": 8,
+              "rounds": 8
+            }
+          }
+        }
+      }
+    },
+    {
+      "suite": "structured",
+      "outer": 3,
+      "tile": 1024,
+      "order": 3072,
+      "upper": true,
+      "seed": 29602,
+      "input_sha256": {
+        "a": "4c48e8c83be34186ce515e0bce34fc94c85c25fcdf67bdb3c6a1f232ee5dda6f",
+        "b": "a2f0b2d7a8d360af20cafb1f2e4ad78e19aa2926a1574be261e11a6a5421c0a7"
+      },
+      "maps": {
+        "structured": {
+          "block_products": 13,
+          "tile": 1024,
+          "msl_sha256": "f48bd7b715e9126d7853613f09e2d7eed381ee706f88ec115963482819bf6dc1"
+        },
+        "masked_classical": {
+          "block_products": 14,
+          "tile": 1024,
+          "msl_sha256": "1d69a57c1d351b5eb4543d0d2429735c1d041ea781293350b1deaf9d86fb159d"
+        },
+        "dense_strassen": {
+          "block_products": 7,
+          "tile": 1536,
+          "msl_sha256": "5cec55dc36f76ea0135cc217ec6be2a6c30c0b51f8687fd0fba78c0869b8c2d0"
+        }
+      },
+      "cpu_replay": {
+        "structured": {
+          "relative_frobenius": 9.467059652818536e-07,
+          "max_absolute": 0.000600504320217965
+        },
+        "masked_classical": {
+          "relative_frobenius": 5.734437345972199e-07,
+          "max_absolute": 0.00024252219839127065
+        },
+        "dense_strassen": {
+          "relative_frobenius": 1.523857196576538e-06,
+          "max_absolute": 0.0007844614439704856
+        },
+        "dense_mps": {
+          "relative_frobenius": 8.107551567205003e-07,
+          "max_absolute": 0.0007052549653394635
+        }
+      },
+      "plan_sha256": "96d069fcc6232f759f94cb0228f6201ef0dc110dca99f85f4b78849b9b3b42a0",
+      "gpu_error": {
+        "structured": {
+          "relative_frobenius": 9.467059652818536e-07,
+          "max_absolute": 0.000600504320217965
+        },
+        "masked_classical": {
+          "relative_frobenius": 5.734437345972199e-07,
+          "max_absolute": 0.00024252219839127065
+        },
+        "dense_strassen": {
+          "relative_frobenius": 1.523857196576538e-06,
+          "max_absolute": 0.0007844614439704856
+        },
+        "dense_mps": {
+          "relative_frobenius": 8.107551567205003e-07,
+          "max_absolute": 0.0007052549653394635
+        }
+      },
+      "gpu_raw": {
+        "buffer_bytes": {
+          "a": 37748736,
+          "b": 37748736,
+          "out": 37748736,
+          "x": 66060288,
+          "y": 66060288,
+          "z": 66060288
+        },
+        "device": "Apple M5",
+        "max_threadgroup_memory_bytes": 32768,
+        "metal_fast_math": false,
+        "methods": {
+          "dense_mps": [
+            {
+              "buffers": [
+                "a",
+                "b",
+                "out"
+              ],
+              "gemm": [
+                3072,
+                3072,
+                3072,
+                1
+              ]
+            }
+          ],
+          "dense_strassen": [
+            {
+              "buffers": [
+                "a",
+                "b",
+                "x",
+                "y"
+              ],
+              "name": "pack",
+              "source": "dense_strassen.metal",
+              "threads": 16515072
+            },
+            {
+              "buffers": [
+                "x",
+                "y",
+                "z"
+              ],
+              "gemm": [
+                1536,
+                1536,
+                1536,
+                7
+              ]
+            },
+            {
+              "buffers": [
+                "z",
+                "out"
+              ],
+              "name": "unpack",
+              "source": "dense_strassen.metal",
+              "threads": 9437184
+            }
+          ],
+          "masked_classical": [
+            {
+              "buffers": [
+                "a",
+                "b",
+                "x",
+                "y"
+              ],
+              "name": "pack",
+              "source": "masked_classical.metal",
+              "threads": 14680064
+            },
+            {
+              "buffers": [
+                "x",
+                "y",
+                "z"
+              ],
+              "gemm": [
+                1024,
+                1024,
+                1024,
+                14
+              ]
+            },
+            {
+              "buffers": [
+                "z",
+                "out"
+              ],
+              "name": "unpack",
+              "source": "masked_classical.metal",
+              "threads": 9437184
+            }
+          ],
+          "structured": [
+            {
+              "buffers": [
+                "a",
+                "b",
+                "x",
+                "y"
+              ],
+              "name": "pack",
+              "source": "structured.metal",
+              "threads": 13631488
+            },
+            {
+              "buffers": [
+                "x",
+                "y",
+                "z"
+              ],
+              "gemm": [
+                1024,
+                1024,
+                1024,
+                13
+              ]
+            },
+            {
+              "buffers": [
+                "z",
+                "out"
+              ],
+              "name": "unpack",
+              "source": "structured.metal",
+              "threads": 9437184
+            }
+          ]
+        },
+        "mps_allow_reduced_precision": false,
+        "order": [
+          [
+            "dense_strassen",
+            "masked_classical",
+            "structured",
+            "dense_mps"
+          ],
+          [
+            "structured",
+            "dense_strassen",
+            "dense_mps",
+            "masked_classical"
+          ],
+          [
+            "dense_mps",
+            "structured",
+            "masked_classical",
+            "dense_strassen"
+          ],
+          [
+            "masked_classical",
+            "dense_mps",
+            "dense_strassen",
+            "structured"
+          ],
+          [
+            "dense_strassen",
+            "masked_classical",
+            "dense_mps",
+            "structured"
+          ],
+          [
+            "dense_mps",
+            "dense_strassen",
+            "structured",
+            "masked_classical"
+          ],
+          [
+            "masked_classical",
+            "structured",
+            "dense_strassen",
+            "dense_mps"
+          ],
+          [
+            "structured",
+            "dense_mps",
+            "masked_classical",
+            "dense_strassen"
+          ]
+        ],
+        "os": "Version 26.4.1 (Build 25E253)",
+        "recommended_max_working_set_bytes": 19069665280,
+        "samples_ms": {
+          "dense_mps": [
+            17.908500012708828,
+            18.73437501490116,
+            18.93220833153464,
+            21.584249974694103,
+            24.14558333111927,
+            23.891416669357568,
+            25.595499988412485,
+            26.376499998150393
+          ],
+          "dense_strassen": [
+            19.419541669776663,
+            20.8157500019297,
+            22.871875000419095,
+            23.6836249823682,
+            24.389041675021872,
+            26.493000012123957,
+            29.769624990876764,
+            32.98833334702067
+          ],
+          "masked_classical": [
+            11.38374998117797,
+            12.37987499916926,
+            13.853333337465301,
+            14.03712498722598,
+            14.473833347437903,
+            15.617208322510123,
+            15.829249983653426,
+            17.758666683221236
+          ],
+          "structured": [
+            11.279625003226101,
+            12.018458335660398,
+            13.25654165702872,
+            13.737375003984198,
+            14.576874993508682,
+            15.608124987920746,
+            15.90629166457802,
+            17.09050001227297
+          ]
+        },
+        "submit_ms": {
+          "dense_mps": [
+            18.358333,
+            19.873625,
+            21.00975,
+            22.050542,
+            25.271666,
+            27.130166,
+            30.348375,
+            37.488208
+          ],
+          "dense_strassen": [
+            19.786292,
+            21.2045,
+            23.389458,
+            24.634667,
+            24.850875,
+            28.735709,
+            31.122375,
+            41.837084
+          ],
+          "masked_classical": [
+            11.773125,
+            12.881416,
+            15.338583,
+            14.488292,
+            17.869625,
+            16.238292,
+            18.7485,
+            26.649083
+          ],
+          "structured": [
+            11.669459,
+            12.391667,
+            16.815875,
+            14.784834,
+            15.362417,
+            16.434417,
+            22.217209,
+            25.550833
+          ]
+        },
+        "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+        "threads_per_threadgroup": 256,
+        "timing": "GPU command buffer end minus start time, milliseconds",
+        "warmup_order": [
+          "dense_mps",
+          "dense_strassen",
+          "masked_classical",
+          "structured"
+        ],
+        "warmups": 2
+      },
+      "paired": {
+        "samples_ms": {
+          "structured": {
+            "masked_classical": {
+              "median_ratio": 0.9847495525646849,
+              "wins": 6,
+              "rounds": 8
+            },
+            "dense_strassen": {
+              "median_ratio": 0.5798184837448317,
+              "wins": 8,
+              "rounds": 8
+            },
+            "dense_mps": {
+              "median_ratio": 0.6389863541611578,
+              "wins": 8,
+              "rounds": 8
+            }
+          }
+        },
+        "submit_ms": {
+          "structured": {
+            "masked_classical": {
+              "median_ratio": 1.001636312062982,
+              "wins": 4,
+              "rounds": 8
+            },
+            "dense_strassen": {
+              "median_ratio": 0.605442936788976,
+              "wins": 8,
+              "rounds": 8
+            },
+            "dense_mps": {
+              "median_ratio": 0.6530733475703189,
+              "wins": 8,
+              "rounds": 8
+            }
+          }
+        }
+      }
+    },
+    {
+      "suite": "structured",
+      "outer": 3,
+      "tile": 1024,
+      "order": 3072,
+      "upper": true,
+      "seed": 29603,
+      "input_sha256": {
+        "a": "562c93eb37b94be1488d7a1dace64b9c423d9d7f35a6230780c7b0bf81580e5d",
+        "b": "81d451ac3c758758c996cafaafecbf2e31df0d40727c815743379c392cf29d23"
+      },
+      "maps": {
+        "structured": {
+          "block_products": 13,
+          "tile": 1024,
+          "msl_sha256": "f48bd7b715e9126d7853613f09e2d7eed381ee706f88ec115963482819bf6dc1"
+        },
+        "masked_classical": {
+          "block_products": 14,
+          "tile": 1024,
+          "msl_sha256": "1d69a57c1d351b5eb4543d0d2429735c1d041ea781293350b1deaf9d86fb159d"
+        },
+        "dense_strassen": {
+          "block_products": 7,
+          "tile": 1536,
+          "msl_sha256": "5cec55dc36f76ea0135cc217ec6be2a6c30c0b51f8687fd0fba78c0869b8c2d0"
+        }
+      },
+      "cpu_replay": {
+        "structured": {
+          "relative_frobenius": 9.451740611455855e-07,
+          "max_absolute": 0.0005422547380931064
+        },
+        "masked_classical": {
+          "relative_frobenius": 5.731476528177235e-07,
+          "max_absolute": 0.0002959455689790502
+        },
+        "dense_strassen": {
+          "relative_frobenius": 1.5241735049360826e-06,
+          "max_absolute": 0.0008474571133625375
+        },
+        "dense_mps": {
+          "relative_frobenius": 8.099645296326786e-07,
+          "max_absolute": 0.0005549710828063326
+        }
+      },
+      "plan_sha256": "d1b518eb2f3aad9672fa0bde11f4fe29d6ad20510861a2de883b08adbd405140",
+      "gpu_error": {
+        "structured": {
+          "relative_frobenius": 9.451740611455855e-07,
+          "max_absolute": 0.0005422547380931064
+        },
+        "masked_classical": {
+          "relative_frobenius": 5.731476528177235e-07,
+          "max_absolute": 0.0002959455689790502
+        },
+        "dense_strassen": {
+          "relative_frobenius": 1.5241735049360826e-06,
+          "max_absolute": 0.0008474571133625375
+        },
+        "dense_mps": {
+          "relative_frobenius": 8.099645296326786e-07,
+          "max_absolute": 0.0005549710828063326
+        }
+      },
+      "gpu_raw": {
+        "buffer_bytes": {
+          "a": 37748736,
+          "b": 37748736,
+          "out": 37748736,
+          "x": 66060288,
+          "y": 66060288,
+          "z": 66060288
+        },
+        "device": "Apple M5",
+        "max_threadgroup_memory_bytes": 32768,
+        "metal_fast_math": false,
+        "methods": {
+          "dense_mps": [
+            {
+              "buffers": [
+                "a",
+                "b",
+                "out"
+              ],
+              "gemm": [
+                3072,
+                3072,
+                3072,
+                1
+              ]
+            }
+          ],
+          "dense_strassen": [
+            {
+              "buffers": [
+                "a",
+                "b",
+                "x",
+                "y"
+              ],
+              "name": "pack",
+              "source": "dense_strassen.metal",
+              "threads": 16515072
+            },
+            {
+              "buffers": [
+                "x",
+                "y",
+                "z"
+              ],
+              "gemm": [
+                1536,
+                1536,
+                1536,
+                7
+              ]
+            },
+            {
+              "buffers": [
+                "z",
+                "out"
+              ],
+              "name": "unpack",
+              "source": "dense_strassen.metal",
+              "threads": 9437184
+            }
+          ],
+          "masked_classical": [
+            {
+              "buffers": [
+                "a",
+                "b",
+                "x",
+                "y"
+              ],
+              "name": "pack",
+              "source": "masked_classical.metal",
+              "threads": 14680064
+            },
+            {
+              "buffers": [
+                "x",
+                "y",
+                "z"
+              ],
+              "gemm": [
+                1024,
+                1024,
+                1024,
+                14
+              ]
+            },
+            {
+              "buffers": [
+                "z",
+                "out"
+              ],
+              "name": "unpack",
+              "source": "masked_classical.metal",
+              "threads": 9437184
+            }
+          ],
+          "structured": [
+            {
+              "buffers": [
+                "a",
+                "b",
+                "x",
+                "y"
+              ],
+              "name": "pack",
+              "source": "structured.metal",
+              "threads": 13631488
+            },
+            {
+              "buffers": [
+                "x",
+                "y",
+                "z"
+              ],
+              "gemm": [
+                1024,
+                1024,
+                1024,
+                13
+              ]
+            },
+            {
+              "buffers": [
+                "z",
+                "out"
+              ],
+              "name": "unpack",
+              "source": "structured.metal",
+              "threads": 9437184
+            }
+          ]
+        },
+        "mps_allow_reduced_precision": false,
+        "order": [
+          [
+            "structured",
+            "dense_mps",
+            "dense_strassen",
+            "masked_classical"
+          ],
+          [
+            "dense_strassen",
+            "structured",
+            "masked_classical",
+            "dense_mps"
+          ],
+          [
+            "dense_mps",
+            "masked_classical",
+            "structured",
+            "dense_strassen"
+          ],
+          [
+            "masked_classical",
+            "dense_strassen",
+            "dense_mps",
+            "structured"
+          ],
+          [
+            "dense_mps",
+            "dense_strassen",
+            "masked_classical",
+            "structured"
+          ],
+          [
+            "masked_classical",
+            "dense_mps",
+            "structured",
+            "dense_strassen"
+          ],
+          [
+            "structured",
+            "masked_classical",
+            "dense_strassen",
+            "dense_mps"
+          ],
+          [
+            "dense_strassen",
+            "structured",
+            "dense_mps",
+            "masked_classical"
+          ]
+        ],
+        "os": "Version 26.4.1 (Build 25E253)",
+        "recommended_max_working_set_bytes": 19069665280,
+        "samples_ms": {
+          "dense_mps": [
+            16.36395833338611,
+            18.317583308089525,
+            18.74712499557063,
+            21.906291658524424,
+            22.685041651129723,
+            23.944499989738688,
+            27.90587500203401,
+            27.150249981787056
+          ],
+          "dense_strassen": [
+            19.806999975116923,
+            21.756374975666404,
+            23.703499988187104,
+            23.289541655685753,
+            25.90312500251457,
+            26.188874995568767,
+            27.517541690031067,
+            28.11070834286511
+          ],
+          "masked_classical": [
+            12.751166679663584,
+            12.150875001680106,
+            14.184625004418194,
+            14.036874985322356,
+            16.06179168447852,
+            15.53212499129586,
+            16.358124994440004,
+            18.322291667573154
+          ],
+          "structured": [
+            11.410249979235232,
+            12.944624992087483,
+            14.02458333177492,
+            14.284874981967732,
+            15.364166669314727,
+            15.677208313718438,
+            16.176791657926515,
+            17.449291655793786
+          ]
+        },
+        "submit_ms": {
+          "dense_mps": [
+            16.716333,
+            18.878041,
+            20.774792,
+            23.651542,
+            32.73125,
+            26.573625,
+            28.796458,
+            27.801833
+          ],
+          "dense_strassen": [
+            20.186666,
+            22.22725,
+            26.395375,
+            24.394959,
+            32.163375,
+            38.729584,
+            33.815333,
+            28.657709
+          ],
+          "masked_classical": [
+            13.161458,
+            14.323209,
+            18.103833,
+            17.70725,
+            20.042417,
+            22.307666,
+            21.72525,
+            29.462333
+          ],
+          "structured": [
+            11.879208,
+            13.46075,
+            17.261625,
+            21.418542,
+            20.5165,
+            17.136417,
+            22.277917,
+            17.954084
+          ]
+        },
+        "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+        "threads_per_threadgroup": 256,
+        "timing": "GPU command buffer end minus start time, milliseconds",
+        "warmup_order": [
+          "dense_mps",
+          "dense_strassen",
+          "masked_classical",
+          "structured"
+        ],
+        "warmups": 2
+      },
+      "paired": {
+        "samples_ms": {
+          "structured": {
+            "masked_classical": {
+              "median_ratio": 0.988816014034887,
+              "wins": 5,
+              "rounds": 8
+            },
+            "dense_strassen": {
+              "median_ratio": 0.5940601419964742,
+              "wins": 8,
+              "rounds": 8
+            },
+            "dense_mps": {
+              "median_ratio": 0.6660064577084667,
+              "wins": 8,
+              "rounds": 8
+            }
+          }
+        },
+        "submit_ms": {
+          "structured": {
+            "masked_classical": {
+              "median_ratio": 0.9466324663153696,
+              "wins": 5,
+              "rounds": 8
+            },
+            "dense_strassen": {
+              "median_ratio": 0.63219247567526,
+              "wins": 8,
+              "rounds": 8
+            },
+            "dense_mps": {
+              "median_ratio": 0.7118361205393441,
+              "wins": 8,
+              "rounds": 8
+            }
+          }
+        }
+      }
+    }
+  ],
+  "build": [
+    "clang++",
+    "-std=c++17",
+    "-O2",
+    "-fobjc-arc",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "Metal",
+    "-framework",
+    "MetalPerformanceShaders",
+    "../native_runner.mm",
+    "-o",
+    "runner"
+  ],
+  "display_inventory": [
+    {
+      "_name": "Apple M5",
+      "sppci_cores": "10",
+      "sppci_model": "Apple M5"
+    }
+  ],
+  "gpu_status": "measured",
+  "finished_utc": "2026-12-25T19:34:31.124554+00:00",
+  "confirmation_sha256": "e41bdcfb1270796be90753c69674506f59d968475518b0e5aa0cdd3f7765c5e1"
+}

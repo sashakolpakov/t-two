@@ -1,0 +1,213 @@
+{
+  "bank_sha256": "c0af5ee5b567fa717bc5eb446827aa3269a62ea294306ec013f273f218cdc8a4",
+  "incidences": [
+    2948384968,
+    2948384968,
+    2948384968
+  ],
+  "m": 5,
+  "maps": [
+    {
+      "edges": 382825300,
+      "ops": 248450376,
+      "rows": 134919416
+    },
+    {
+      "edges": 383860700,
+      "ops": 253406660,
+      "rows": 135712644
+    },
+    {
+      "edges": 375232760,
+      "ops": 336118946,
+      "rows": 44371546
+    }
+  ],
+  "q": 2048,
+  "rank": 1517767301,
+  "segments": [
+    {
+      "edges": 9307138,
+      "resumes": 0,
+      "starts": 2706870
+    },
+    {
+      "edges": 9031296,
+      "resumes": 2158658,
+      "starts": 470460
+    },
+    {
+      "edges": 2361088,
+      "resumes": 2359042,
+      "starts": 2046
+    },
+    {
+      "edges": 9528630,
+      "resumes": 209022,
+      "starts": 2573882
+    },
+    {
+      "edges": 9528630,
+      "resumes": 2330860,
+      "starts": 452044
+    },
+    {
+      "edges": 9528630,
+      "resumes": 2404776,
+      "starts": 378128
+    },
+    {
+      "edges": 9528630,
+      "resumes": 2417312,
+      "starts": 365592
+    },
+    {
+      "edges": 9528630,
+      "resumes": 2429848,
+      "starts": 353056
+    },
+    {
+      "edges": 9528630,
+      "resumes": 2442384,
+      "starts": 340520
+    },
+    {
+      "edges": 9528630,
+      "resumes": 2454920,
+      "starts": 327984
+    },
+    {
+      "edges": 9528630,
+      "resumes": 2467456,
+      "starts": 315448
+    },
+    {
+      "edges": 9528630,
+      "resumes": 2479992,
+      "starts": 302912
+    },
+    {
+      "edges": 9528630,
+      "resumes": 2492528,
+      "starts": 290376
+    },
+    {
+      "edges": 9528630,
+      "resumes": 2505064,
+      "starts": 277840
+    },
+    {
+      "edges": 9528630,
+      "resumes": 2517600,
+      "starts": 265304
+    },
+    {
+      "edges": 9528630,
+      "resumes": 2530136,
+      "starts": 252768
+    },
+    {
+      "edges": 9528630,
+      "resumes": 2542672,
+      "starts": 240232
+    },
+    {
+      "edges": 9528630,
+      "resumes": 2555208,
+      "starts": 227696
+    },
+    {
+      "edges": 9528630,
+      "resumes": 2567744,
+      "starts": 215160
+    },
+    {
+      "edges": 9528630,
+      "resumes": 2580280,
+      "starts": 202624
+    },
+    {
+      "edges": 9528630,
+      "resumes": 2592816,
+      "starts": 190088
+    },
+    {
+      "edges": 9528630,
+      "resumes": 2605352,
+      "starts": 177552
+    },
+    {
+      "edges": 9528630,
+      "resumes": 2617888,
+      "starts": 165016
+    },
+    {
+      "edges": 9528630,
+      "resumes": 2630424,
+      "starts": 152480
+    },
+    {
+      "edges": 9528630,
+      "resumes": 2642960,
+      "starts": 139944
+    },
+    {
+      "edges": 9528630,
+      "resumes": 2655496,
+      "starts": 127408
+    },
+    {
+      "edges": 9528630,
+      "resumes": 2668032,
+      "starts": 114872
+    },
+    {
+      "edges": 9528630,
+      "resumes": 2680568,
+      "starts": 102336
+    },
+    {
+      "edges": 9528630,
+      "resumes": 2693104,
+      "starts": 89800
+    },
+    {
+      "edges": 9528630,
+      "resumes": 2705640,
+      "starts": 77264
+    },
+    {
+      "edges": 9528630,
+      "resumes": 2718176,
+      "starts": 64728
+    },
+    {
+      "edges": 9528630,
+      "resumes": 2730712,
+      "starts": 52192
+    },
+    {
+      "edges": 9528630,
+      "resumes": 2743248,
+      "starts": 39656
+    },
+    {
+      "edges": 9528630,
+      "resumes": 2755784,
+      "starts": 27120
+    }
+  ],
+  "source_sha256": {
+    "bands.py": "f0607e3c5ecd4d1d747d7049d0dab424c8009de77dec6c5976ef0dffd759f773",
+    "dense.py": "dc0d3a4cac354da6288f56f347638ec4ae62e5d573d67195330c7dfa35ff00b6",
+    "plan_bank.py": "020348e58af90842938c0203ce4fbaf8a146942e68720b10e093bc3ba0bc4422",
+    "stream.py": "f31ccc3ba726fd2d05515e8c97de37a4a901e72afdf3184002fabd1bda4e6344",
+    "traffic/dense_counts_snapshot.py": "ef5d0ee9beda27abad8c7691315ae0301ddb754ee9c47d9d5c1d3fa259a26e03"
+  },
+  "stars": [
+    87149634,
+    87149634,
+    87149634
+  ],
+  "t": 32
+}

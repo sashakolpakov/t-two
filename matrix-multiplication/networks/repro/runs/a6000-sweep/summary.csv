@@ -1,0 +1,3 @@
+device,suite,order,product,candidate,control,seed,rounds,gpu_candidate_ms,gpu_control_ms,gpu_saved_ms,gpu_saved_pct,gpu_wins,wall_candidate_ms,wall_control_ms,wall_saved_ms,wall_saved_pct,wall_wins,candidate_error,control_error,source_files
+NVIDIA RTX A6000,sweep,10240,GG,d2,hs2,20261222,6,94.133762,89.005745,-5.128017,-5.761241,0,94.188168,89.050844,-5.137325,-5.768754,0,2.476090041510675e-05,5.13771622780357e-06,n10240-20261222.json
+NVIDIA RTX A6000,sweep,10240,GG,d2,cublas,20261222,6,94.133762,90.655743,-3.294209,-3.634083,0,94.188168,90.708784,-3.295814,-3.633723,0,2.476090041510675e-05,1.8099570840827826e-06,n10240-20261222.json

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How much error can the product tolerate? · T-two</title>
+<style>
+:root{--ink:#172f35;--teal:#087768;--line:#d7deda;--muted:#526169;--paper:#fffefa}
+*{box-sizing:border-box}body{margin:0;background:#f6f5f0;color:var(--ink);font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:940px;margin:auto;padding:32px clamp(14px,4vw,46px)}
+h1{font:normal clamp(34px,6vw,54px)/1.08 Georgia,serif;letter-spacing:-.04em;margin:0}
+h2{font:normal 25px Georgia,serif;margin:25px 0 10px}
+p{max-width:78ch}small,.note,footer{font-size:14px;color:var(--muted)}
+.controls{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:15px 0}select,input{accent-color:var(--teal);font:inherit}
+select{padding:5px;border:1px solid var(--line);border-radius:5px;background:var(--paper)}
+#limit{width:100%;margin:8px 0}output{font-weight:700;color:var(--teal)}
+section{padding:18px clamp(10px,3vw,25px);background:var(--paper);border:1px solid var(--line);border-radius:12px}
+#answer{background:#e3f1eb;color:#104f43;padding:14px;border-radius:6px;margin:14px 0;max-width:none}
+.scroll{overflow-x:auto}table{font-size:14px;border-collapse:collapse;width:100%;text-align:right}
+td,th{padding:9px 7px;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}
+th{font-weight:600}.winner{font-weight:650;color:var(--teal)}.miss{color:var(--muted)}
+.time{width:45%;min-width:135px}.bar{display:flex;align-items:center;gap:9px}.track{flex:1;background:#ebefed}
+.fill{display:block;height:11px;background:#507d83}.winner .fill{background:var(--teal)}.miss .fill{background:#b9bfbd}
+.value{width:4.8em}.note{margin:12px 0 0}footer{margin:24px 0}
+</style></head><body><main>
+<h1>How much error can the product tolerate?</h1>
+<p>Choose a relative error limit for resident FP32 matrix multiplication on an RTX A6000. A method qualifies if it met that limit on every recorded input pair at this order.</p>
+<section>
+<div class="controls"><label>Order <select id="order"><option value="10240">10,240</option><option value="20480" selected>20,480</option><option value="30720">30,720</option></select></label>
+<label>Clock <select id="clock"><option value="gpu">CUDA events</option><option value="wall">Wall time</option></select></label></div>
+<label for="limit">Maximum relative Frobenius error <output id="budget" for="limit"></output></label>
+<input type="range" id="limit" min="0" max="50" step="0.1" value="30">
+<p id="answer" aria-live="polite"></p>
+<div class="scroll"><table><thead><tr><th>Method</th><th class="time">Median time (ms)</th><th>Max error × 10⁶</th><th>Meets limit</th></tr></thead><tbody id="results"></tbody></table></div>
+<p id="detail" class="note"></p>
+</section>
+<h2>How to read this comparison</h2>
+<p>At 20,480, try limits of 5, 10, 30 and 40 millionths. The fastest qualifying method changes as the limit moves. The two versions of the change of means reduce D2’s error by about one third on these centered Gaussian inputs. They require two extra FP32 matrices.</p>
+<p>These are retrospective choices on measured examples. A new matrix, especially one with a nonzero mean or uneven scales, may give much larger errors. The plotted values are observations. They give no worst-case guarantee.</p>
+<footer>Each seed produced one input pair and five balanced timing rounds. Both clocks include input maps, batched multiplication and recovery. Wall time includes submission and synchronization. FP64 validation, input generation and transfers fall outside timing. TF32 was disabled. These five records come from the separate accuracy study.</footer>
+</main><script type="application/json" id="data">{"10240":[{"seed":95101,"gpu":{"cublas":[89.5836181640625,90.05773162841797,89.92153930664062,92.25830078125,93.66835021972656],"d2":[93.93561553955078,94.17011260986328,92.61363220214844,94.21209716796875,93.94790649414062],"fused":[97.87494659423828,97.7807388305664,97.81961822509766,98.06438446044922,98.33267211914062],"hs2":[90.40076446533203,91.04895782470703,90.07513427734375,89.35116577148438,90.05670166015625],"split":[101.23776245117188,101.43949127197266,101.30841827392578,101.58182525634766,101.61766052246094]},"wall":{"cublas":[89.6334390854463,90.09917895309627,89.96646897867322,92.3079689964652,93.74045801814646],"d2":[93.98072899784893,94.2089589079842,92.6556980703026,94.25715799443424,94.00168794672936],"fused":[97.91810798924416,97.82432904466987,97.86252898629755,98.1046890374273,98.3819590182975],"hs2":[90.45240795239806,91.09040803741664,90.11737804394215,89.40744900610298,90.10746900457889],"split":[101.28870804328471,101.47860797587782,101.34960804134607,101.62873798981309,101.66980791836977]},"errors":{"cublas":1.8100514265534766e-06,"hs2":5.13795739094892e-06,"d2":2.478549603953004e-05,"split":1.650244770499555e-05,"fused":1.650244770499555e-05}}],"20480":[{"seed":94701,"gpu":{"cublas":[750.2407836914062,749.1276245117188,747.831298828125,750.7906494140625,749.897705078125],"d2":[568.25244140625,568.9077758789062,567.3287963867188,570.1591186523438,571.4974975585938],"fused":[587.0592041015625,589.000732421875,590.645263671875,589.6458129882812,591.7429809570312],"hs2":[631.857177734375,638.6360473632812,629.3330078125,632.9722900390625,636.1661376953125],"split":[603.198486328125,604.0821533203125,602.7847900390625,604.9310913085938,603.7493896484375]},"wall":{"cublas":[750.3011299995705,749.1867599310353,747.8917200351134,750.8518999675289,749.9626789940521],"d2":[568.3089919621125,568.9668620470911,567.3902820562944,570.2192820608616,571.5471520088613],"fused":[587.1211009798571,589.0582320280373,590.7684719422832,589.7043319419026,591.781412018463],"hs2":[631.9181910948828,638.6945410631597,629.3935809517279,633.0315209925175,636.2049910239875],"split":[603.265782003291,604.1396610671654,602.8501410037279,604.9858919577673,603.7909819278866]},"errors":{"cublas":1.8103044264328146e-06,"hs2":7.256694169030134e-06,"d2":3.4856103931552065e-05,"split":2.324014604809097e-05,"fused":2.324014604809097e-05}},{"seed":94702,"gpu":{"cublas":[748.3228149414062,750.656494140625,749.6642456054688,750.5254516601562,752.4833374023438],"d2":[571.4073486328125,569.5548706054688,570.8216552734375,571.915283203125,573.5772094726562],"fused":[590.0667114257812,589.5966796875,593.0670166015625,592.83251953125,590.8029174804688],"hs2":[632.2247924804688,631.8806762695312,631.8991088867188,632.8442993164062,638.00830078125],"split":[602.6045532226562,603.9080810546875,605.1112670898438,604.8993530273438,605.1337890625]},"wall":{"cublas":[748.3784799696878,750.713050016202,749.7136399615556,750.5790810100734,752.5340230204165],"d2":[571.4649629080668,569.6237330557778,570.9217429393902,571.999975014478,573.6351220402867],"fused":[590.1115130400285,589.6488429279998,593.1188729591668,592.8772570332512,590.8749119844288],"hs2":[632.2696320712566,631.9237520219758,631.9500720128417,632.9044019803405,638.0701590096578],"split":[602.6582919294015,603.9526329841465,605.1766430027783,604.9489229917526,605.1877960562706]},"errors":{"cublas":1.8104149436220277e-06,"hs2":7.254192138497863e-06,"d2":3.484148469871362e-05,"split":2.3269723850716414e-05,"fused":2.3269723850716414e-05}},{"seed":94703,"gpu":{"cublas":[746.5533447265625,749.2157592773438,748.7764282226562,750.9811401367188,749.7164916992188],"d2":[567.8663940429688,567.3297729492188,571.5241088867188,571.377685546875,572.8143310546875],"fused":[589.43896484375,590.7619018554688,592.6737670898438,592.9021606445312,594.97265625],"hs2":[630.5269775390625,635.2291870117188,635.9357299804688,634.2676391601562,636.91162109375],"split":[601.481201171875,604.6259155273438,603.8692016601562,606.1332397460938,606.2100219726562]},"wall":{"cublas":[746.6296800412238,749.4534070137888,748.835842940025,751.0418080491945,749.8112439643592],"d2":[567.9835039190948,567.386950016953,571.5826110681519,571.435967925936,572.8661180473864],"fused":[589.4990289816633,590.8193410141394,592.7377709886059,592.9558769566938,595.0266270665452],"hs2":[630.5913820397109,635.288237943314,635.9961869893596,634.3272509984672,637.0463860221207],"split":[601.5415359288454,604.6902739908546,603.9342290023342,606.1910529388115,606.2668520025909]},"errors":{"cublas":1.8102355834642514e-06,"hs2":7.2550406495229975e-06,"d2":3.4829742982162984e-05,"split":2.3238122549972903e-05,"fused":2.3238122549972903e-05}}],"30720":[{"seed":95102,"gpu":{"cublas":[2571.615234375,2590.496826171875,2575.10400390625,2599.68505859375,2608.22314453125],"d2":[1758.3944091796875,1765.6883544921875,1779.6187744140625,1785.126953125,1794.9696044921875],"fused":[1817.591796875,1824.4013671875,1831.2540283203125,1837.243408203125,1835.0745849609375],"hs2":[2078.687255859375,2111.02099609375,2109.046875,2126.508056640625,2142.823486328125],"split":[1855.0692138671875,1845.4405517578125,1861.854248046875,1869.9273681640625,1870.602294921875]},"wall":{"cublas":[2571.678261971101,2590.5579610262066,2575.1770169008523,2599.7567659942433,2608.2909510005265],"d2":[1758.4514101035893,1765.7461479539052,1779.6899999957532,1785.1899230154231,1795.0340990209952],"fused":[1817.6491020713001,1824.4605030631647,1831.3219809206203,1837.3111059190705,1835.1372849429026],"hs2":[2078.748182975687,2111.1160239670426,2109.1203739633784,2126.582419965416,2142.9358089808375],"split":[1855.1331580383703,1845.5036900704727,1861.9263409636915,1869.9914519675076,1870.6702169729397]},"errors":{"cublas":2.2173590747692094e-06,"hs2":8.881610513417219e-06,"d2":4.259599806562283e-05,"split":2.8438772056161726e-05,"fused":2.8438772056161726e-05}}]}</script><script>
+"use strict";
+const by=id=>document.getElementById(id);
+const data=JSON.parse(by("data").textContent);
+const labels={cublas:"Direct cuBLAS",hs2:"Two-strip Strassen",d2:"D2",split:"D2 + split change",fused:"D2 + fused change"};
+function median(a){const x=[...a].sort((a,b)=>a-b);return x[Math.floor(x.length/2)];}
+function draw(){
+  const runs=data[by("order").value],clock=by("clock").value,limit=Number(by("limit").value);
+  by("budget").textContent=limit.toFixed(1)+" × 10⁻⁶";
+  const rows=Object.keys(labels).map(k=>{
+    const times=runs.flatMap(r=>r[clock][k]),error=Math.max(...runs.map(r=>r.errors[k]))*1e6;
+    return {name:labels[k],times,ms:median(times),error,ok:error<=limit};
+  }).sort((a,b)=>a.ms-b.ms);
+  const qualifies=rows.filter(row=>row.ok),winner=qualifies[0],max=rows[rows.length-1].ms;
+  let result="No tested method met this limit on every input.";
+  if(winner){
+    const wins=winner.times.filter((t,i)=>qualifies.slice(1).every(row=>t<row.times[i])).length;
+    result=winner.name+" had the lowest qualifying median at "+winner.ms.toFixed(2)+" ms. ";
+    result+=qualifies.length===1?"It alone met the limit.":"It beat every other qualifying method in "+wins+" of "+winner.times.length+" rounds.";
+  }
+  by("answer").textContent=result;
+  by("results").innerHTML=rows.map(r=>'<tr class="'+(r===winner?"winner":r.ok?"":"miss")+'"><td>'+r.name+'</td><td><div class="bar"><div class="track"><span class="fill" style="width:'+100*r.ms/max+'%"></span></div><span class="value">'+r.ms.toFixed(2)+'</span></div></td><td>'+r.error.toFixed(3)+'</td><td>'+(r.ok?'Yes':'No')+'</td></tr>').join("");
+  by("detail").textContent="Seeds "+runs.map(r=>r.seed).join(", ")+" · "+runs.length*5+" rounds. Bars start at zero. The test uses unrounded errors.";
+}
+for(const id of ["order","clock","limit"])by(id).oninput=draw;
+draw();
+</script></body></html>

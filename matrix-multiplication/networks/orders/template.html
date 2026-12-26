@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matrix products by order · T-two</title>
+<style>
+:root{font:16px/1.5 system-ui,sans-serif;--bg:#f7f6f0;--ink:#182e39;--teal:#006c63;--loss:#a43d23;--light:#edf4f0;--rule:#d6deda;--white:#fffefa;--muted:#4e6369}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);max-width:1320px;margin:0 auto;padding:2.2rem clamp(12px,3.2vw,44px);font-variant-numeric:tabular-nums}
+h1,h2{font-family:Georgia,serif;font-weight:normal;line-height:1.14;letter-spacing:-.035em;margin:.35em 0}
+h1{font-size:clamp(2rem,5vw,3.7rem)}h2{font-size:clamp(1.5rem,3vw,2rem)}
+header{font-size:.78rem;letter-spacing:.14em;font-weight:700;color:var(--teal)}
+p{margin:.6rem 0 1rem;max-width:92ch}
+.sub,small,footer{font-size:.88rem;color:var(--muted)}
+nav,.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:1.35rem 0}
+nav{border-bottom:1px solid var(--rule);padding-bottom:1rem}
+button,input,select{border:1px solid #a6b8b3;font:inherit;color:inherit;background:var(--white);border-radius:6px;padding:.48rem .8rem}
+button,select{cursor:pointer}button:hover{border-color:var(--teal)}
+button[aria-pressed=true]{color:white;background:var(--teal);border-color:var(--teal)}
+label{display:grid;gap:4px;font-size:.87rem}
+input{width:15em;max-width:100%}
+.info{padding:.78rem 1rem;border-left:4px solid var(--teal);background:var(--light);max-width:105ch;margin:1em 0}
+.scroll{max-height:73vh;overflow:auto;border:1px solid var(--rule);border-radius:8px;background:var(--white)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:.88rem}
+th,td{padding:.58rem .75rem;vertical-align:middle;text-align:right;white-space:nowrap;border-bottom:1px solid var(--rule)}
+th{position:sticky;top:0;background:var(--ink);color:white;font-weight:500;font-size:.82rem;z-index:1}
+td:first-child,th:first-child{position:sticky;left:0;text-align:left;font-weight:bold;border-right:1px solid var(--rule)}
+th:first-child{z-index:2}
+td:first-child{background:var(--white)}
+tr:hover td{background:#eef2ee}
+tr:first-child td{border-top:none}
+.l{text-align:left}.pos{color:var(--teal);font-weight:650}.neg{color:var(--loss);font-weight:650}
+.estimate{background:#f4f1e3;color:#615025}
+.badge{color:var(--teal);font-size:.81rem}td small{display:block;font-size:.76rem}
+.track{position:relative;display:inline-block;vertical-align:middle;width:clamp(70px,12vw,160px);height:.72rem;background:#f0efeb;border-radius:2px;margin-right:.6em}
+.track i{position:absolute;top:0;bottom:0;background:currentColor}
+.track::after{content:"";position:absolute;top:-3px;bottom:-3px;left:var(--zero);background:#334c54;width:1px}
+.reading{display:inline-block;width:5.6em}
+#traffic th,#traffic td{padding:.52rem .65rem}
+#traffic td:first-child{min-width:9.4em}
+#traffic .filters{margin:.7rem 0;align-items:center;gap:.6rem 1.2rem}
+#traffic .filters label{display:flex;align-items:center;flex-wrap:wrap}
+.bytes{display:flex;min-width:9.5em;align-items:center;justify-content:space-between;gap:.55em}
+.bytes span{display:flex;width:6.25em;height:.68em;background:#e9eeec;border-radius:2px;overflow:hidden}
+.rd,.wr{display:inline-block;background:var(--teal)}
+.wr{background:#bb671e}
+#traffic .filters i{width:.75em;height:.75em;margin:0 .3em 0 .65em;border-radius:2px}
+#summary{margin-bottom:.65em}footer{margin-top:1.1rem}
+@media(max-width:650px){body{padding-top:1.1rem}th,td{font-size:.82rem;padding:.5rem}.filters{gap:5px}}
+</style>
+</head>
+<body>
+<header>T-TWO &nbsp; / &nbsp; MATRIX MULTIPLICATION</header>
+<h1>Which products saved time?</h1>
+<p id="intro"></p>
+<nav aria-label="Choose a comparison" id="nav"></nav>
+<section id="overview">
+<section id="sweep" hidden>
+<h2>How does the schedule affect GPU time?</h2>
+<div id="twoControls" hidden>
+<p>Each A6000 row keeps the weighted grid and the signed depth fixed. Only the signed implementation changes between the two paired tests. Bars to the right of zero favor the grid. Grouping by schedule keeps the two dense trials at order 2,048 separate.</p>
+<div class="scroll"><table>
+<thead><tr><th>Order</th><th class="l">Grid schedule</th><th>Signed depth</th><th>Ops saved</th><th>GPU saved vs original</th><th>GPU saved vs fused</th></tr></thead>
+<tbody id="sensitivity"></tbody></table></div>
+<p class="sub">Each cell uses the eight paired rounds for its own control. The fused tree shares the last split and its seven products. Neither signed schedule represents the direct library. On the cycle, the register-join grid references 648.02 GiB of FP32 data and the fused tree references 325.64 GiB in the source code.</p>
+</div>
+<section id="projection" hidden>
+<h2>How does scheduling affect the 16-group cycle?</h2>
+<p>At order 32,768, the <b>shared projection</b> schedule on the RTX A6000 runs the first output projection in shared memory and skips redundant input copies. The grid uses the same 329,936,104,704 operations as the earlier register-join schedule. It saved <b>8.76% of GPU time against eight fused signed levels</b>. Direct paths were 9.14 times as fast.</p>
+<p>The <b>cache-tiled</b> schedule groups rows that read common values and reduces intermediate writes during recovery. It saved 26.00% against shared projection and <b>32.69% against fused depth eight</b>. Direct paths were 7.05 times as fast.</p>
+<div class="scroll"><table>
+<thead><tr><th class="l">W16 schedule</th><th class="l">Control</th><th>Ops saved</th><th>GPU time saved</th><th>Wins</th><th>Grid ms</th><th>Control ms</th></tr></thead>
+<tbody id="projectionRows"></tbody><tbody id="tiledRows"></tbody></table></div>
+<p class="sub">Each comparison uses eight fresh paired rounds on the same two inputs. All three grid schedules gave identical output hashes. These trials are outside the calibration below.</p>
+</section>
+<section id="traffic" hidden>
+<h2>How much data moved on the RTX A6000?</h2>
+<p>Hardware counters measured DRAM reads and writes and L2 traffic during separate replays. The logical count charges four bytes for each global FP32 data access in the code. Cache reuse and other traffic can change the measured totals. On the cycle the register-join grid moved 1.89 times as many bytes as the fused tree. Extra reads account for over 99% of the difference.</p>
+<div class="filters">
+<label>Order and support<select id="trafficCase"></select></label>
+<small>DRAM in GiB <i class="rd" aria-hidden="true"></i>Reads <i class="wr" aria-hidden="true"></i>Writes</small>
+</div>
+<div class="scroll"><table aria-label="A6000 memory traffic and timing calibration">
+<thead><tr><th>Method</th><th>Ops × 10⁹</th><th>Logical GiB</th><th>DRAM GiB</th><th>L2 GiB</th><th>GPU ms</th><th>Replay ms</th><th>Fit ms</th><th>Held-out ms</th><th>Pre-run ms</th></tr></thead>
+<tbody id="trafficRows"></tbody></table></div>
+<p class="sub">Bars scale to the largest DRAM total in this selection. L2 is measured separately. GPU time is the median of eight original rounds. Replay time comes from two fresh calls timed separately from profiling. On M5, the counter probe exposed timestamps only.</p>
+<p class="sub">The model fits <i>a</i> × operations + <i>b</i> × DRAM bytes to GPU time with nonnegative coefficients and equal weight on relative errors. <b>Fit</b> uses all eligible rows. <b>Held-out</b> excludes the entire order from training and uses its measured bytes. <b>Pre-run</b> instead estimates those bytes from source references using the same kernel family at other orders. A positive error under the prediction means the model overestimated GPU time. Dashes mark unavailable logical counts or excluded fits for direct calls and repeated signed controls.</p>
+</section>
+<h2>Explore the individual pairs</h2>
+<p>On M5 at order 2,048, SIMD shuffles saved <b>39.00% of GPU time</b> against the original W16 implementation with unchanged arithmetic. In a separate comparison direct MPS took 4.825 ms and the shuffle implementation took 95.061 ms.</p>
+<div class="filters">
+<label>Device<select id="sweepDevice">
+<option value="">All devices</option><option>M5</option><option>A6000</option>
+</select></label>
+<label>Weighted schedule<select id="method">
+<option value="">All schedules</option><option>First-digit bands</option><option>Register joins</option><option>Shared projection</option><option>Cache-tiled</option><option>SIMD shuffles</option>
+</select></label>
+<label>Control<select id="baseline">
+<option value="">All controls</option><option>Original signed</option><option>Fused signed</option><option>Direct</option><option>Register joins</option><option>Shared projection</option><option>Original W16</option>
+</select></label>
+<button id="openSweep">View and export carrier sweep</button>
+</div>
+<p id="sweepSummary" role="status"></p>
+<div class="scroll"><table>
+<thead><tr><th>Order</th><th class="l">Weighted schedule</th><th class="l">Control</th><th>Ops saved</th><th>GPU time saved</th><th>Wins</th><th>Candidate ms</th><th>Control ms</th></tr></thead>
+<tbody id="sweepRows"></tbody></table></div>
+<p class="sub">On A6000, first-digit bands process one value of the first grid digit at a time. Register joins combine input forms in registers. Shared projection also combines the first output projection with the leaf products and path sums. Cache tiling groups rows for reuse. Both signed controls use the same depth. On M5, SIMD shuffles combine input assembly and the leaf product. Each comparison has its own paired rounds.</p>
+</section>
+<h2>How did the original weighted runs compare?</h2>
+<p>In the initial trials at dense order 10,240 the §16 grid saved <b>28.35% of operations</b> and <b>24.79% of GPU time</b> against ten signed levels on the A6000. The shallower HS2 ran faster in a separate test. The §20.10 grid used fewer operations and took longer in all four RTX A6000 comparisons and the M5 comparison at block side 2,048. On the sparse cycle it saved <b>25.97% of operations</b> against eight signed levels and took <b>44.96% more GPU time</b>.</p>
+<div class="scroll"><table>
+<thead><tr><th>Order</th><th class="l">Candidate</th><th class="l">Control</th><th>Ops saved</th><th>GPU time saved</th><th>Wins</th><th>Candidate ms</th><th>Control ms</th></tr></thead>
+<tbody id="measured"></tbody></table></div>
+<p class="sub">At 10,240 the dense selector in §16 chooses a single grid with <i>t</i> = 32, weight 5 and leaf side 5. Section 20.10 selects <i>t</i> = 16, weight 3 and leaf side 4 for the tested blocks of side 2,048. The number of distinct input and output blocks per path is 3 for the dense product and 7/4 for the 16-group cycle. Eight signed levels minimize the signed operation count for both supports. <b>Matched runs</b> contains the source records.</p>
+<div class="info">The section beside each candidate identifies the weighted grid used in that test. D2, one signed level and the other control studies cannot establish a time saving for a weighted grid.</div>
+<h2>Two sparse inputs on a cycle</h2>
+<p>Both methods skip absent paths. Each input has two stored blocks per row of <i>q</i> blocks.
+All the timed signed circuits split the stored blocks internally. The outer cycle requires exactly 4<i>q</i> products if blocks remain indivisible.</p>
+<div class="info">The two columns on the right count <b>arithmetic saved against direct sparse paths</b>, including maps and any leftover strips. D2 within sparse blocks has no recorded timing here. At block side 2,048 its inner products would have side 102. One signed level uses side 1,024.</div>
+<div class="scroll">
+<table><thead><tr><th>Order</th><th>Block</th><th>Zeros</th><th>1 level</th><th>2 levels</th><th>Cyclic vs original</th><th>Cyclic vs six TN</th><th>1 level ops</th><th>D2 ops</th></tr></thead><tbody id="cycle"></tbody></table>
+</div>
+<p class="sub">The first two time columns use the depth study at <i>q</i> = 16, including the original 4,096-wide one-level run. For other group counts the data come from the original study. All use direct sparse paths. “Cyclic” means one signed level with transposed left operands. “Six TN” gives direct multiplication the same library configuration and charges it to enter and leave the cyclic layout. At block side 1,024 the original direct method is faster. Dashes mean unmeasured. The full records include every separate baseline.</p>
+<h2>How much work does the weighted grid save?</h2>
+<p>These are <b>operation counts only</b> on the 16-group cycle. Choose a control to see how the answer changes. Each row uses the cheapest uncut weighted grid with even <i>t</i> ≥ 4 and an exact fit. The signed control tries every depth that fits. Both share transforms unless the control explicitly repeats them.</p>
+<div class="filters"><label>Compare the shared weighted grid with
+<select id="against">
+<option value="best_signed_ops">Best shared signed depth</option>
+<option value="direct_ops">Direct sparse paths</option>
+<option value="independent_ops">Same weighted grid, repeating maps per path</option>
+<option value="d2_with_fringe_ops">D2 with direct strips</option>
+<option value="hs2_ops">Three shared signed levels</option>
+</select></label></div>
+<div id="meaning" class="info"></div>
+<div class="scroll"><table>
+<thead><tr><th>Order</th><th>Block</th><th>Ops saved</th><th>Grid ops</th><th>Control ops</th><th>Grid leaf</th><th>Grid arrays · GiB</th></tr></thead>
+<tbody id="grids"></tbody></table></div>
+<p class="sub">The array size assumes simultaneous FP32 storage of all transformed operands and accumulated products. It excludes input and output storage, scratch space and indices. Section 20.10 guarantees 23.24% arithmetic savings for power-of-two block sides from 2,048 using its specified grid and any required signed prefix. This table independently minimizes over uncut grids without a prefix.</p>
+</section>
+<section id="observations" hidden>
+<h2 id="heading"></h2>
+<div id="key"></div>
+<div class="filters">
+<label>Device<select id="device"></select></label>
+<label>Order<select id="order"></select></label>
+<label>Product<select id="product"></select></label>
+<label>Filter comparisons<input type="search" id="needle" placeholder="e.g. original or HS2"></label>
+<button id="reset">Reset</button><button id="save">Save filtered CSV</button>
+</div>
+<div id="summary" role="status"></div>
+<div class="scroll"><table>
+<thead><tr><th>Order</th><th>Time saved</th><th>Wins</th><th class="l">Candidate</th><th class="l">Control</th><th>Candidate ms</th><th>Control ms</th><th>Ops saved</th><th class="l">Session</th><th class="l">Record in networks/</th></tr></thead>
+<tbody id="list"></tbody></table></div>
+</section>
+<footer>GG = general × general. TG, TU and TT use a block tridiagonal left factor with a general, upper triangular or tridiagonal right factor. SS uses two sparse inputs. Each timing is a median over matched rounds. The median of percentages may differ from the ratio of individual medians. Percentages in different sessions cannot be added. The data and controls work offline.</footer>
+<script>
+const rows=@@ROWS@@, counts=@@COUNTS@@;
+const el=id=>document.getElementById(id), fmt=x=>x.toLocaleString('en-US');
+const pc=x=>(x>0?'+':x<0?'−':'')+Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
+const value=x=>x==null?'—':x.toFixed(x<1?4:3);
+const time=x=>x==null?'<td>—</td>':'<td class="'+(x<0?'neg':'pos')+'">'+pc(x)+'</td>';
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const sweepRows=rows.filter(r=>r.family==='Carrier sweep');
+const groups={
+'Overview':'',
+'Carrier sweep':'M5 compares SIMD shuffles against original W16 and direct MPS separately. A6000 compares first-digit bands, register joins, shared projection and cache tiling against the stated controls. The two signed schedules use the same depth on a given support and order. Search by section, schedule or record name.',
+'Matched runs':'Search for “weighted” to see the measured grids or enter a section number to isolate its tests. The other rows are one-level controls on dense inputs (q = 1) and the sparse cycle (q = 16). Independent repeats the signed maps for each path. Shared transforms each input block once and recovers each output once. The number after Signed gives the depth.',
+'Block sparse':'GPU times. Depth and layout tests use distinct sessions. A free layout gives direct multiplication preordered inputs and accepts its output permutation. The paid comparison starts and finishes in the same order as the signed method.',
+'Scalar CSR':'Order 8,192, six nonzeros per row. The main series includes plan construction and all value changes. The single-call tests exclude the build. The clock is shown in the session column. Each sequence length has its own measurements.',
+'Dense':'GG. HS2 is two-strip Strassen. Lt uses an explicit FP32 library kernel. The earlier 3,072 tests compare two different formulas with one Strassen level. Each row names its own comparator.',
+'Masks':'Ten blocks per side. Compare signed products with HS2 and with paths that already skip zeros. The original four-method CUDA session also includes D2. Arithmetic counts price each packed tile product with classical dot products.',
+'Small blocks':'Smaller outer grids and separate tests of signed and equilateral formulas. The session gives outer order q and tile side k.',
+'Small dense':'Small general products. The separate 3,072 two-method comparisons are in Dense.',
+'M5 archive':'Earlier M5 programs with their original experiment names and formula identifiers. Integer tests and Gaussian trials are separate. See the source column for each campaign. Some older studies report rounded paired ratios.',
+'All records':'All sessions, with filters for either device. GPU clock except where explicitly marked Wall. Ops saved counts arithmetic for that specific comparison when available. Blank cells indicate missing comparisons.'};
+if(!sweepRows.length)delete groups['Carrier sweep'];
+el('intro').textContent=fmt(rows.length)+' comparisons across '+new Set(rows.map(r=>r.n)).size+' orders on Apple M5 and RTX A6000. Positive savings mean less time or fewer operations than the stated control. Each session keeps its own timings.';
+for(const c of counts){
+ const same=rows.filter(r=>r.family==='Block sparse' && r.n===c.n && r.side===c.block);
+ const find=(name,ref='Direct paths')=>same.find(r=>r.candidate===name && r.control===ref && r.session==='Depth study')??same.find(r=>r.candidate===name && r.control===ref);
+ const cells=[find('Signed 1'),find('Signed 2'),find('Cyclic 1 TN'),find('Cyclic 1 TN','Direct six TN')].map(x=>time(x?.pct)).join('');
+ el('cycle').insertAdjacentHTML('beforeend','<tr><td>'+fmt(c.n)+'</td><td>'+fmt(c.block)+'</td><td>'+c.zero_pct.toFixed(2)+'%</td>'+cells+'<td class="estimate">'+pc(c.one_vs_direct_pct)+'</td><td class="estimate">'+pc(c.d2_vs_direct_pct)+'</td></tr>');
+}
+const grids=@@GRID@@;
+function showGrid(){
+ const key=el('against').value || 'best_signed_ops';
+ const saved=g=>100*(1-g.weighted_ops/g[key]);
+ const ref=grids.find(g=>g.block===2048);
+ el('meaning').textContent='At order 32,768 with blocks of side 2,048, the shared grid saves '+pc(saved(ref))+' of arithmetic. '+(key==='independent_ops'?'Only the sharing of the maps changes.':'The same weighted circuit is used for every control at this width.');
+ el('grids').innerHTML=grids.map(g=>'<tr><td>'+fmt(g.order)+'</td><td>'+fmt(g.block)+'</td>'+time(saved(g))+'<td>'+fmt(g.weighted_ops)+'</td><td>'+fmt(g[key])+(key==='best_signed_ops'?'<small>'+g.signed_depth+' signed levels</small>':'')+'</td><td>'+g.leaf+'</td><td>'+fmt(Math.round(g.weighted_leaf_bytes/2**30*100)/100)+'</td></tr>').join('');
+}
+el('against').oninput=showGrid;
+showGrid();
+function weightedTable(records){
+ return records.map(r=>
+  '<tr><td>'+fmt(r.n)+'<small>'+esc(r.device)+' · '+(r.q===1?'Dense':'Cycle · block '+fmt(r.side))+'</small></td>'+
+  '<td class="l">'+esc(r.candidate)+'<small>'+esc(r.session)+'</small></td><td class="l">'+esc(r.control)+'</td>'+time(r.ops)+time(r.pct)+
+  '<td>'+r.wins+'/'+r.rounds+'</td><td>'+value(r.candidate_ms)+'</td><td>'+value(r.control_ms)+'</td></tr>').join('');
+}
+el('measured').innerHTML=weightedTable(rows.filter(r=>r.family==='Matched runs' && r.candidate.startsWith('Weighted grid ')));
+function compareControls(){
+ const series=sweepRows.filter(r=>r.control.startsWith('Original signed')).map(a=>
+  [a,sweepRows.find(b=>b.n===a.n&&b.candidate===a.candidate&&b.control===a.control.replace('Original','Fused'))]
+ ).filter(([,b])=>b);
+ if(!series.length)return;
+ const values=series.flat().map(r=>r.pct);
+ const left=Math.max(10,-Math.min(...values)),right=Math.max(10,...values);
+ const scale=100/(left+right),zero=left*scale;
+ const bar=x=>'<td class="'+(x<0?'neg':'pos')+'"><span class="track" aria-hidden="true" style="--zero:'+zero+'%"><i style="left:'+(zero+scale*Math.min(x,0))+'%;width:'+Math.abs(scale*x)+'%"></i></span><span class="reading">'+pc(x)+'</span></td>';
+ el('sensitivity').innerHTML=series.map(([a,b])=>'<tr><td>'+fmt(a.n)+'</td><td class="l">'+
+  (a.q===16?'Cycle':'Dense')+' · '+esc(a.candidate.split(' · ')[0])+'</td><td>'+esc(a.control.split(' ').pop())+'</td>'+
+  time(a.ops)+bar(a.pct)+bar(b.pct)+'</tr>').join('');
+ el('twoControls').hidden=false;
+}
+compareControls();
+for(const [id,method] of [['projectionRows','Shared projection'],['tiledRows','Cache-tiled']]){
+ const pairs=sweepRows.filter(r=>r.candidate.startsWith(method)).sort((a,b)=>a.ops-b.ops);
+ if(!pairs.length)continue;
+ el(id).innerHTML=pairs.map(r=>
+  '<tr><td class="l">'+esc(method)+'</td><td class="l">'+esc(r.control)+'</td>'+time(r.ops)+time(r.pct)+
+  '<td>'+r.wins+'/'+r.rounds+'</td><td>'+value(r.candidate_ms)+'</td><td>'+value(r.control_ms)+'</td></tr>').join('');
+ el('projection').hidden=false;
+}
+const traffic=@@TRAFFIC@@;
+function showTraffic(){
+ const selectedCase=el('trafficCase').value;
+ const labels={weighted:'Original grid',weighted_fused:'Register joins',bands:'First-digit bands',
+  signed:'Original signed',signed_fused:'Fused signed',direct:selectedCase==='cycle'?'Direct paths':'Direct'};
+ const methods=Object.keys(labels);
+ const subset=traffic.filter(r=>r.case===selectedCase).sort((a,b)=>methods.indexOf(a.method)-methods.indexOf(b.method));
+ const maximum=Math.max(...subset.map(r=>r.dram_bytes));
+ const number=(x,digits=2)=>x.toLocaleString('en-US',{minimumFractionDigits:digits,maximumFractionDigits:digits});
+ const gib=bytes=>bytes==null?'—':number(bytes/2**30);
+ el('trafficRows').innerHTML=subset.map(r=>{
+  const choice=r.method==='direct'?'':r.method.startsWith('signed')?'Depth '+r.depth:'Grid t = '+r.t;
+  const bar='<span aria-hidden="true"><i class="rd" style="width:'+100*r.read_bytes/maximum+'%"></i>'+
+   '<i class="wr" style="width:'+100*r.write_bytes/maximum+'%"></i></span>';
+  const held=r.held_ms==null?'—':value(r.held_ms)+'<small>'+pc(100*(r.held_ms/r.gpu_ms-1))+'</small>';
+  return '<tr><td>'+labels[r.method]+'<small>'+choice+'</small></td><td>'+number(r.ops/1e9,3)+'</td><td>'+gib(r.logical_bytes)+'</td>'+
+   '<td><div class="bytes">'+bar+gib(r.dram_bytes)+'</div><small>'+gib(r.read_bytes)+' + '+gib(r.write_bytes)+'</small></td>'+
+   '<td>'+gib(r.l2_bytes)+'</td><td>'+value(r.gpu_ms)+'</td><td>'+value(r.fresh_ms)+'</td>'+
+   '<td class="estimate">'+value(r.fit_ms)+'</td><td class="estimate">'+held+'</td><td class="estimate">'+value(r.projected_ms)+'</td></tr>';
+ }).join('');
+}
+if(traffic.length){
+ const names=[...new Map(traffic.map(r=>[r.case,r])).values()].sort((a,b)=>a.n-b.n||b.case.localeCompare(a.case));
+ const describe=r=>fmt(r.n)+' · '+(r.case==='cycle'?'16-group cycle':r.case==='single'?'Single block':'Dense bands');
+ el('trafficCase').replaceChildren(...names.map(r=>new Option(describe(r),r.case)));
+ el('trafficCase').value=names.some(r=>r.case==='cycle')?'cycle':names[0].case;
+ el('trafficCase').oninput=showTraffic;
+ el('traffic').hidden=false;
+ showTraffic();
+}
+function sweepFilter(r){
+ return (!el('sweepDevice').value || r.device===el('sweepDevice').value) &&
+  r.candidate.startsWith(el('method').value) && r.control.startsWith(el('baseline').value);
+}
+function showSweep(){
+ const subset=sweepRows.filter(sweepFilter);
+ const wins=subset.filter(r=>r.pct>0).length;
+ el('sweepSummary').textContent=subset.length?'The grid saved GPU time in '+wins+' of '+subset.length+' comparisons.':'No recorded comparison for these choices.';
+ el('sweepRows').innerHTML=weightedTable(subset);
+ el('openSweep').disabled=!subset.length;
+}
+if(sweepRows.length){
+ el('sweep').hidden=false;
+ el('sweepDevice').oninput=el('method').oninput=el('baseline').oninput=showSweep;
+ showSweep();
+}
+let active='Overview',base=[],selected=[];
+function setOptions(key,values){el(key).replaceChildren(new Option('All',''),...values.map(v=>new Option(key==='order'?fmt(v):v,v)))}
+function view(name,fromOverview=false){
+ active=name;
+ for(const b of el('nav').children)b.setAttribute('aria-pressed',b.textContent===name);
+ el('overview').hidden=name!=='Overview';el('observations').hidden=name==='Overview';
+ if(name==='Overview')return;
+ el('heading').textContent=name;
+ el('key').textContent=(name==='Matched runs'||name==='Carrier sweep'?'':name==='All records'?'The weighted tests identify the selection by manuscript section. ':'These comparisons serve as controls for the weighted study. ')+groups[name];
+ base=rows.filter(r=>name==='All records'||r.family===name);
+ if(fromOverview){
+  base=base.filter(sweepFilter);
+  const applied=[el('method').value,el('baseline').value].filter(Boolean);
+  const description=[el('sweepDevice').value,applied.join(' against ')].filter(Boolean).join(' · ');
+  if(description)el('key').textContent='Showing '+description+'. Reset to see every sweep comparison. '+groups[active];
+ }
+ for(const k of ['device','order','product']){
+  let vals=[...new Set(base.map(r=>r[k==='order'?'n':k]))];
+  setOptions(k,k==='order'?vals.sort((a,b)=>a-b):vals.sort())
+ }
+ el('needle').value='';render();
+}
+function render(){
+ const match=(id,val)=>!el(id).value||el(id).value===String(val);
+ const query=el('needle').value.toLowerCase().trim();
+ selected=base.filter(r=>match('device',r.device)&&match('order',r.n)&&match('product',r.product)&&
+ [r.candidate,r.control,r.session,r.family,r.source,r.clock,r.side].join(' ').toLowerCase().includes(query));
+ el('summary').textContent=selected.length+' comparisons · '+new Set(selected.map(r=>r.n)).size+' orders';
+ el('list').innerHTML=selected.map(r=>'<tr><td>'+fmt(r.n)+'<small>'+r.device+' · '+r.product+'</small></td>'+time(r.pct)+'<td>'+r.wins+'/'+r.rounds+'</td><td class="l">'+esc(r.candidate)+(r.side?'<small>Block '+fmt(r.side)+' · q = '+r.q+'</small>':'')+'</td><td class="l">'+esc(r.control)+'</td><td>'+value(r.candidate_ms)+'</td><td>'+value(r.control_ms)+'</td><td>'+(r.ops==null?'—':pc(r.ops))+'</td><td class="l">'+esc(r.session)+'<small>'+(r.family==='Matched runs'||r.family==='Carrier sweep'?'':'Control · ')+r.clock+(r.calls?' · '+r.calls+' product'+(r.calls===1?'':'s'):'')+'</small></td><td class="l">'+esc(r.source)+'</td></tr>').join('');
+ el('list').closest('.scroll').scrollTop=0;
+}
+el('openSweep').onclick=()=>view('Carrier sweep',true);
+for(const key of Object.keys(groups)){
+ const button=document.createElement('button');button.textContent=key;
+ button.onclick=()=>view(key);el('nav').append(button);
+}
+for(const key of ['device','order','product','needle'])el(key).oninput=render;
+el('reset').onclick=()=>view(active);
+el('save').onclick=()=>{
+ const keys=Object.keys(rows[0]),quote=x=>'"'+String(x??'').replaceAll('"','""')+'"';
+ const blob=new Blob([[keys.join(','),...selected.map(r=>keys.map(k=>quote(r[k])).join(','))].join('\n')],{type:'text/csv;charset=utf-8'});
+ const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='paired-results.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)
+};
+view(active)
+</script></body></html>

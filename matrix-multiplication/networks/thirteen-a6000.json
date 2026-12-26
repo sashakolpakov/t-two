@@ -1,0 +1,694 @@
+{
+  "environment": {
+    "device": "NVIDIA RTX A6000",
+    "gpu": "1",
+    "driver": 13000,
+    "runtime": 12090,
+    "cublas": 120902,
+    "free_start": 47411953664,
+    "limit_gib": 4,
+    "cupy": "14.3.0",
+    "numpy": "2.4.4",
+    "tf32": false
+  },
+  "source_sha256": {
+    "structured_cuda.py": "8b5dd91032ecac392e0e3d1642e0898ea54f6c9b419467960b40c1b86c78c475",
+    "structured_metal.py": "5c50eebfdc6cf02a90467ac02bc70dd541a4b5bae6353005bfa38c221f8dff96",
+    "structured_cubes.py": "9c64f6f2215ea67635ac977327d4765dc322a4545ade49e4c84f73a7a5a22b66",
+    "order_three_cubature.py": "b2cde23b2ef401a14256ba8ed3194906f95e7304d799945ba16d10a3b38fd536",
+    "check.py": "2fdd0be7149b2b668e551d96e9392a1f657a6c8f1ca94e343648eece0c1bb093",
+    "timing.py": "0644db5b421c783698314afa6cd7ce3f6b5cb45a8152ccf5f53fe1bcfc750166"
+  },
+  "cases": [
+    {
+      "outer": 3,
+      "tile": 1024,
+      "upper": true,
+      "order": 3072,
+      "seed": 29601,
+      "input_sha256": {
+        "a": "a09a2e19701705d4538748c4e6dbc85bb5701da13f332fe958c4724cc798f974",
+        "b": "b9c40a3d155dcc17a3722924be7781c55dc2b7fa8199d7805cc40bc5dfa319f9"
+      },
+      "maps": {
+        "structured": {
+          "block_products": 13,
+          "tile": 1024,
+          "cu_sha256": "2a14ae6dab7eb3558f13417fcf7897cca94d529a88f401eb9975e7e678731b84"
+        },
+        "masked_classical": {
+          "block_products": 14,
+          "tile": 1024,
+          "cu_sha256": "a3bfbda420ec3bcbac55a35091d99f81ca6217cef4bc53229e69c31539ee1e9f"
+        },
+        "dense_strassen": {
+          "block_products": 7,
+          "tile": 1536,
+          "cu_sha256": "3ffe3ef6b050df13de2aafa4b089a783ba6a4299a130b508803f36aae2d827f7"
+        }
+      },
+      "gpu_error": {
+        "dense_cublas": {
+          "relative_frobenius": 6.323695913534716e-07,
+          "max_absolute": 0.00040518387163501757
+        },
+        "dense_strassen": {
+          "relative_frobenius": 1.5245646470381914e-06,
+          "max_absolute": 0.0008707814034636385
+        },
+        "masked_classical": {
+          "relative_frobenius": 5.736143018840281e-07,
+          "max_absolute": 0.000259799281081996
+        },
+        "structured": {
+          "relative_frobenius": 9.45851869768132e-07,
+          "max_absolute": 0.0005359986692781149
+        }
+      },
+      "gpu_raw": {
+        "samples_ms": {
+          "structured": [
+            1.7838079929351807,
+            1.8472959995269775,
+            1.8699519634246826,
+            1.840127944946289,
+            1.8954240083694458,
+            1.8933759927749634,
+            1.8954240083694458,
+            1.9005440473556519
+          ],
+          "masked_classical": [
+            1.8472959995269775,
+            1.8533120155334473,
+            1.9077119827270508,
+            1.903615951538086,
+            1.9691519737243652,
+            1.9619840383529663,
+            1.9701759815216064,
+            1.9640320539474487
+          ],
+          "dense_strassen": [
+            2.890752077102661,
+            2.8927040100097656,
+            2.988032102584839,
+            2.983936071395874,
+            3.079103946685791,
+            3.0812160968780518,
+            3.083264112472534,
+            3.0791680812835693
+          ],
+          "dense_cublas": [
+            2.1872639656066895,
+            2.3357439041137695,
+            2.3459839820861816,
+            2.4842240810394287,
+            2.496511936187744,
+            2.4494080543518066,
+            2.481152057647705,
+            2.441215991973877
+          ]
+        },
+        "submit_ms": {
+          "structured": [
+            1.8029719358310103,
+            1.865323050878942,
+            1.8902519950643182,
+            1.8639919580891728,
+            1.9148719729855657,
+            1.9131529843434691,
+            1.9220629474148154,
+            1.919852104038
+          ],
+          "masked_classical": [
+            1.8669420387595892,
+            1.8745330162346363,
+            1.9292020006105304,
+            1.9257429521530867,
+            1.990332966670394,
+            1.982752000913024,
+            1.9958419725298882,
+            1.9851729739457369
+          ],
+          "dense_strassen": [
+            2.910234034061432,
+            2.920652972534299,
+            3.010833985172212,
+            3.0039940029382706,
+            3.099785069935024,
+            3.101023961789906,
+            3.1022540060803294,
+            3.0972639797255397
+          ],
+          "dense_cublas": [
+            2.213713014498353,
+            2.3553429637104273,
+            2.3673330433666706,
+            2.503124065697193,
+            2.520782989449799,
+            2.4679540656507015,
+            2.498903078958392,
+            2.470453968271613
+          ]
+        },
+        "order": [
+          [
+            "dense_cublas",
+            "dense_strassen",
+            "structured",
+            "masked_classical"
+          ],
+          [
+            "dense_strassen",
+            "masked_classical",
+            "dense_cublas",
+            "structured"
+          ],
+          [
+            "structured",
+            "dense_cublas",
+            "masked_classical",
+            "dense_strassen"
+          ],
+          [
+            "masked_classical",
+            "structured",
+            "dense_strassen",
+            "dense_cublas"
+          ],
+          [
+            "structured",
+            "dense_strassen",
+            "dense_cublas",
+            "masked_classical"
+          ],
+          [
+            "masked_classical",
+            "dense_cublas",
+            "dense_strassen",
+            "structured"
+          ],
+          [
+            "dense_strassen",
+            "masked_classical",
+            "structured",
+            "dense_cublas"
+          ],
+          [
+            "dense_cublas",
+            "structured",
+            "masked_classical",
+            "dense_strassen"
+          ]
+        ],
+        "warmups": 2
+      },
+      "paired": {
+        "samples_ms": {
+          "structured": {
+            "masked_classical": {
+              "median_ratio": 0.9661403285185459,
+              "wins": 8,
+              "rounds": 8
+            },
+            "dense_strassen": {
+              "median_ratio": 0.6168760441518508,
+              "wins": 8,
+              "rounds": 8
+            },
+            "dense_cublas": {
+              "median_ratio": 0.7757584014127024,
+              "wins": 8,
+              "rounds": 8
+            }
+          }
+        },
+        "submit_ms": {
+          "structured": {
+            "masked_classical": {
+              "median_ratio": 0.9664154924024878,
+              "wins": 8,
+              "rounds": 8
+            },
+            "dense_strassen": {
+              "median_ratio": 0.6197120114502789,
+              "wins": 8,
+              "rounds": 8
+            },
+            "dense_cublas": {
+              "median_ratio": 0.7761615996642197,
+              "wins": 8,
+              "rounds": 8
+            }
+          }
+        }
+      }
+    },
+    {
+      "outer": 3,
+      "tile": 1024,
+      "upper": true,
+      "order": 3072,
+      "seed": 29602,
+      "input_sha256": {
+        "a": "57a120cbab92e2d058e762b8dcb972538d5fac2f2536b242ed7f2b6ece169c72",
+        "b": "0c6c7d0c1f418c95b0285cbb3146e7091870f65d4add5eebcec2813353eddcb2"
+      },
+      "maps": {
+        "structured": {
+          "block_products": 13,
+          "tile": 1024,
+          "cu_sha256": "2a14ae6dab7eb3558f13417fcf7897cca94d529a88f401eb9975e7e678731b84"
+        },
+        "masked_classical": {
+          "block_products": 14,
+          "tile": 1024,
+          "cu_sha256": "a3bfbda420ec3bcbac55a35091d99f81ca6217cef4bc53229e69c31539ee1e9f"
+        },
+        "dense_strassen": {
+          "block_products": 7,
+          "tile": 1536,
+          "cu_sha256": "3ffe3ef6b050df13de2aafa4b089a783ba6a4299a130b508803f36aae2d827f7"
+        }
+      },
+      "gpu_error": {
+        "dense_cublas": {
+          "relative_frobenius": 6.324099128591755e-07,
+          "max_absolute": 0.00038629607075790773
+        },
+        "dense_strassen": {
+          "relative_frobenius": 1.5238587768230847e-06,
+          "max_absolute": 0.0007844614439704856
+        },
+        "masked_classical": {
+          "relative_frobenius": 5.734435230444774e-07,
+          "max_absolute": 0.00024252219839127065
+        },
+        "structured": {
+          "relative_frobenius": 9.467055262874235e-07,
+          "max_absolute": 0.000600504320217965
+        }
+      },
+      "gpu_raw": {
+        "samples_ms": {
+          "structured": [
+            1.789952039718628,
+            1.7971199750900269,
+            1.8462719917297363,
+            1.9118080139160156,
+            1.908735990524292,
+            1.9169280529022217,
+            1.921023964881897,
+            1.9251199960708618
+          ],
+          "masked_classical": [
+            1.8554879426956177,
+            1.9128320217132568,
+            1.907647967338562,
+            1.9056639671325684,
+            1.97324800491333,
+            1.9937280416488647,
+            1.9916800260543823,
+            1.994752049446106
+          ],
+          "dense_strassen": [
+            2.894848108291626,
+            3.0013439655303955,
+            2.993151903152466,
+            3.1191039085388184,
+            3.166208028793335,
+            3.11296010017395,
+            3.1344640254974365,
+            3.1344640254974365
+          ],
+          "dense_cublas": [
+            2.184191942214966,
+            2.3930881023406982,
+            2.343935966491699,
+            2.3705599308013916,
+            2.460671901702881,
+            2.460671901702881,
+            2.4872961044311523,
+            2.4832000732421875
+          ]
+        },
+        "submit_ms": {
+          "structured": [
+            1.808603061363101,
+            1.820142031647265,
+            1.8673930317163467,
+            1.9280819687992334,
+            1.9301220308989286,
+            1.9378819270059466,
+            1.9423819612711668,
+            1.9453329732641578
+          ],
+          "masked_classical": [
+            1.8761219689622521,
+            1.9300529966130853,
+            1.9271720666438341,
+            1.9252130296081305,
+            1.9909529946744442,
+            2.010292955674231,
+            2.013673074543476,
+            2.0149629563093185
+          ],
+          "dense_strassen": [
+            2.9175541130825877,
+            3.021534066647291,
+            3.010003943927586,
+            3.1689549796283245,
+            3.1855939887464046,
+            3.1341949943453074,
+            3.151664976030588,
+            3.1547039980068803
+          ],
+          "dense_cublas": [
+            2.2020029136911035,
+            2.41225294303149,
+            2.3626330075785518,
+            2.3905630223453045,
+            2.478273934684694,
+            2.481542993336916,
+            2.5079830083996058,
+            2.5037829764187336
+          ]
+        },
+        "order": [
+          [
+            "dense_strassen",
+            "masked_classical",
+            "structured",
+            "dense_cublas"
+          ],
+          [
+            "structured",
+            "dense_strassen",
+            "dense_cublas",
+            "masked_classical"
+          ],
+          [
+            "dense_cublas",
+            "structured",
+            "masked_classical",
+            "dense_strassen"
+          ],
+          [
+            "masked_classical",
+            "dense_cublas",
+            "dense_strassen",
+            "structured"
+          ],
+          [
+            "dense_strassen",
+            "masked_classical",
+            "dense_cublas",
+            "structured"
+          ],
+          [
+            "dense_cublas",
+            "dense_strassen",
+            "structured",
+            "masked_classical"
+          ],
+          [
+            "masked_classical",
+            "structured",
+            "dense_strassen",
+            "dense_cublas"
+          ],
+          [
+            "structured",
+            "dense_cublas",
+            "masked_classical",
+            "dense_strassen"
+          ]
+        ],
+        "warmups": 2
+      },
+      "paired": {
+        "samples_ms": {
+          "structured": {
+            "masked_classical": {
+              "median_ratio": 0.9648861697351215,
+              "wins": 7,
+              "rounds": 8
+            },
+            "dense_strassen": {
+              "median_ratio": 0.6135566929913429,
+              "wins": 8,
+              "rounds": 8
+            },
+            "dense_cublas": {
+              "median_ratio": 0.7773616711718058,
+              "wins": 8,
+              "rounds": 8
+            }
+          }
+        },
+        "submit_ms": {
+          "structured": {
+            "masked_classical": {
+              "median_ratio": 0.9650200113530925,
+              "wins": 7,
+              "rounds": 8
+            },
+            "dense_strassen": {
+              "median_ratio": 0.6164743026106355,
+              "wins": 8,
+              "rounds": 8
+            },
+            "dense_cublas": {
+              "median_ratio": 0.7798675999087673,
+              "wins": 8,
+              "rounds": 8
+            }
+          }
+        }
+      }
+    },
+    {
+      "outer": 3,
+      "tile": 1024,
+      "upper": true,
+      "order": 3072,
+      "seed": 29603,
+      "input_sha256": {
+        "a": "a2a0ff808e9afae98752a2762d5d6e02322c8c19768001f48f60fc017a273f01",
+        "b": "1854db10e02160b899db8c4d9cb0946c4a1f2d2e6f58fe077740a194d1b3e8b7"
+      },
+      "maps": {
+        "structured": {
+          "block_products": 13,
+          "tile": 1024,
+          "cu_sha256": "2a14ae6dab7eb3558f13417fcf7897cca94d529a88f401eb9975e7e678731b84"
+        },
+        "masked_classical": {
+          "block_products": 14,
+          "tile": 1024,
+          "cu_sha256": "a3bfbda420ec3bcbac55a35091d99f81ca6217cef4bc53229e69c31539ee1e9f"
+        },
+        "dense_strassen": {
+          "block_products": 7,
+          "tile": 1536,
+          "cu_sha256": "3ffe3ef6b050df13de2aafa4b089a783ba6a4299a130b508803f36aae2d827f7"
+        }
+      },
+      "gpu_error": {
+        "dense_cublas": {
+          "relative_frobenius": 6.32041053664011e-07,
+          "max_absolute": 0.0003786221141410806
+        },
+        "dense_strassen": {
+          "relative_frobenius": 1.5241732943521608e-06,
+          "max_absolute": 0.0008474571133625375
+        },
+        "masked_classical": {
+          "relative_frobenius": 5.73148882683353e-07,
+          "max_absolute": 0.0002959455689790502
+        },
+        "structured": {
+          "relative_frobenius": 9.451733066933749e-07,
+          "max_absolute": 0.0005422547380931064
+        }
+      },
+      "gpu_raw": {
+        "samples_ms": {
+          "structured": [
+            1.7848960161209106,
+            1.844223976135254,
+            1.8513920307159424,
+            1.9118080139160156,
+            1.9107840061187744,
+            1.9240959882736206,
+            1.9220479726791382,
+            1.9199999570846558
+          ],
+          "masked_classical": [
+            1.8534400463104248,
+            1.9066879749298096,
+            1.9128320217132568,
+            1.9066879749298096,
+            1.9804160594940186,
+            1.9793920516967773,
+            1.9937280416488647,
+            1.9927040338516235
+          ],
+          "dense_strassen": [
+            2.9050559997558594,
+            2.999295949935913,
+            3.003391981124878,
+            3.1150081157684326,
+            3.1139841079711914,
+            3.13753604888916,
+            3.132416009902954,
+            3.132416009902954
+          ],
+          "dense_cublas": [
+            2.1985280513763428,
+            2.3859200477600098,
+            2.376703977584839,
+            2.5118720531463623,
+            2.478048086166382,
+            2.475008010864258,
+            2.519040107727051,
+            2.500607967376709
+          ]
+        },
+        "submit_ms": {
+          "structured": [
+            1.806652988307178,
+            1.861963071860373,
+            1.8709430005401373,
+            1.9310929346829653,
+            1.9290730124339461,
+            1.9442630000412464,
+            2.0012230379506946,
+            1.9366629421710968
+          ],
+          "masked_classical": [
+            1.8762219697237015,
+            1.927832025103271,
+            1.9316719844937325,
+            1.9277330720797181,
+            1.999052008613944,
+            2.000562963075936,
+            2.0145020680502057,
+            2.0100129768252373
+          ],
+          "dense_strassen": [
+            2.930993912741542,
+            3.017853945493698,
+            3.0249940464273095,
+            3.1349840573966503,
+            3.1325750751420856,
+            3.178914077579975,
+            3.153004916384816,
+            3.15369397867471
+          ],
+          "dense_cublas": [
+            2.21929291728884,
+            2.403264050371945,
+            2.3942330153658986,
+            2.5296229869127274,
+            2.4974331026896834,
+            2.49313295353204,
+            2.537233056500554,
+            2.5203931145370007
+          ]
+        },
+        "order": [
+          [
+            "structured",
+            "dense_cublas",
+            "dense_strassen",
+            "masked_classical"
+          ],
+          [
+            "dense_strassen",
+            "structured",
+            "masked_classical",
+            "dense_cublas"
+          ],
+          [
+            "dense_cublas",
+            "masked_classical",
+            "structured",
+            "dense_strassen"
+          ],
+          [
+            "masked_classical",
+            "dense_strassen",
+            "dense_cublas",
+            "structured"
+          ],
+          [
+            "dense_cublas",
+            "dense_strassen",
+            "masked_classical",
+            "structured"
+          ],
+          [
+            "masked_classical",
+            "dense_cublas",
+            "structured",
+            "dense_strassen"
+          ],
+          [
+            "structured",
+            "masked_classical",
+            "dense_strassen",
+            "dense_cublas"
+          ],
+          [
+            "dense_strassen",
+            "structured",
+            "dense_cublas",
+            "masked_classical"
+          ]
+        ],
+        "warmups": 2
+      },
+      "paired": {
+        "samples_ms": {
+          "structured": {
+            "masked_classical": {
+              "median_ratio": 0.9660396060703846,
+              "wins": 7,
+              "rounds": 8
+            },
+            "dense_strassen": {
+              "median_ratio": 0.6136774325118861,
+              "wins": 8,
+              "rounds": 8
+            },
+            "dense_cublas": {
+              "median_ratio": 0.7720228304610328,
+              "wins": 8,
+              "rounds": 8
+            }
+          }
+        },
+        "submit_ms": {
+          "structured": {
+            "masked_classical": {
+              "median_ratio": 0.9671970346069787,
+              "wins": 7,
+              "rounds": 8
+            },
+            "dense_strassen": {
+              "median_ratio": 0.6161888810194089,
+              "wins": 8,
+              "rounds": 8
+            },
+            "dense_cublas": {
+              "median_ratio": 0.7773057750194695,
+              "wins": 8,
+              "rounds": 8
+            }
+          }
+        }
+      }
+    }
+  ],
+  "confirmation_sha256": "e41bdcfb1270796be90753c69674506f59d968475518b0e5aa0cdd3f7765c5e1"
+}

@@ -1,0 +1,472 @@
+{
+  "environment": {
+    "device": "NVIDIA RTX A6000",
+    "gpu": "1",
+    "driver": 13000,
+    "runtime": 12090,
+    "cublas": 120902,
+    "free_start": 47411953664,
+    "limit_gib": 4,
+    "cupy": "14.3.0",
+    "numpy": "2.4.4",
+    "tf32": false
+  },
+  "source_sha256": {
+    "structured_cuda.py": "8b5dd91032ecac392e0e3d1642e0898ea54f6c9b419467960b40c1b86c78c475",
+    "structured_metal.py": "5c50eebfdc6cf02a90467ac02bc70dd541a4b5bae6353005bfa38c221f8dff96",
+    "structured_cubes.py": "9c64f6f2215ea67635ac977327d4765dc322a4545ade49e4c84f73a7a5a22b66",
+    "order_three_cubature.py": "b2cde23b2ef401a14256ba8ed3194906f95e7304d799945ba16d10a3b38fd536",
+    "check.py": "2fdd0be7149b2b668e551d96e9392a1f657a6c8f1ca94e343648eece0c1bb093",
+    "timing.py": "0644db5b421c783698314afa6cd7ce3f6b5cb45a8152ccf5f53fe1bcfc750166",
+    "triangle_cuda.py": "9f011f2f7bb107a44be7e46fc4d56b613776223c812fc83b908cb8eb8fb0dfdf",
+    "triangle.py": "6dd475143b8a0f0a92921a555e2ad512eea4b8ab5ff0f16eb707a961d6a00d78"
+  },
+  "cases": [
+    {
+      "outer": 3,
+      "tile": 1024,
+      "upper": true,
+      "order": 3072,
+      "seed": 29511,
+      "input_sha256": {
+        "a": "9d300df3406e64277aacc89a8f79337ee509da34a2134be67ff4a8d28e83c45a",
+        "b": "be918fe4c9f9e1e953e9ba39d39d251cad4a4bdb50381584e940f51d830364c6"
+      },
+      "maps": {
+        "triangle": {
+          "block_products": 13,
+          "tile": 1024,
+          "cu_sha256": "517c14f3d144d8b02af5a16356a411edf7ab57332500975a06a2c8d04c707069"
+        },
+        "structured": {
+          "block_products": 13,
+          "tile": 1024,
+          "cu_sha256": "2a14ae6dab7eb3558f13417fcf7897cca94d529a88f401eb9975e7e678731b84"
+        },
+        "masked_classical": {
+          "block_products": 14,
+          "tile": 1024,
+          "cu_sha256": "a3bfbda420ec3bcbac55a35091d99f81ca6217cef4bc53229e69c31539ee1e9f"
+        }
+      },
+      "gpu_error": {
+        "dense_cublas": {
+          "relative_frobenius": 6.322546720326824e-07,
+          "max_absolute": 0.00038446296144911685
+        },
+        "masked_classical": {
+          "relative_frobenius": 5.734494503965544e-07,
+          "max_absolute": 0.0002763959383322856
+        },
+        "structured": {
+          "relative_frobenius": 9.462836670291928e-07,
+          "max_absolute": 0.0005289238516326122
+        },
+        "triangle": {
+          "relative_frobenius": 8.178822862813898e-07,
+          "max_absolute": 0.000519791315613638
+        }
+      },
+      "gpu_raw": {
+        "samples_ms": {
+          "triangle": [
+            1.9005440473556519,
+            1.9117120504379272,
+            1.9118080139160156,
+            1.9425280094146729,
+            1.97324800491333,
+            1.9834879636764526,
+            1.9711999893188477,
+            1.9742720127105713
+          ],
+          "structured": [
+            1.8094079494476318,
+            1.819648027420044,
+            1.8247679471969604,
+            1.8821120262145996,
+            1.8862080574035645,
+            1.8922879695892334,
+            1.8882559537887573,
+            1.8903039693832397
+          ],
+          "masked_classical": [
+            1.8718719482421875,
+            1.8851840496063232,
+            1.8759679794311523,
+            1.9517439603805542,
+            1.9537919759750366,
+            1.950719952583313,
+            1.9537919759750366,
+            1.9589120149612427
+          ],
+          "dense_cublas": [
+            2.3070719242095947,
+            2.3029439449310303,
+            2.2702078819274902,
+            2.27839994430542,
+            2.4647679328918457,
+            2.5067520141601562,
+            2.470911979675293,
+            2.4483840465545654
+          ]
+        },
+        "submit_ms": {
+          "triangle": [
+            1.9196020439267159,
+            1.9303129520267248,
+            1.9263719441369176,
+            1.9615619676187634,
+            1.9881930202245712,
+            2.001472981646657,
+            1.987203024327755,
+            1.9896520534530282
+          ],
+          "structured": [
+            1.8292120657861233,
+            1.835912000387907,
+            1.8392130732536316,
+            1.9000520696863532,
+            1.90436199773103,
+            1.909661921672523,
+            1.9079830963164568,
+            1.9109928980469704
+          ],
+          "masked_classical": [
+            1.8915929831564426,
+            1.9015120342373848,
+            1.8897730624303222,
+            1.9668820314109325,
+            1.97509303689003,
+            1.971911988221109,
+            1.973042031750083,
+            1.9760020077228546
+          ],
+          "dense_cublas": [
+            2.323032938875258,
+            2.3176230024546385,
+            2.285561989992857,
+            2.2944629890844226,
+            2.4919029092416167,
+            2.5214729830622673,
+            2.4890529457479715,
+            2.4666530080139637
+          ]
+        },
+        "order": [
+          [
+            "structured",
+            "masked_classical",
+            "triangle",
+            "dense_cublas"
+          ],
+          [
+            "triangle",
+            "structured",
+            "dense_cublas",
+            "masked_classical"
+          ],
+          [
+            "masked_classical",
+            "dense_cublas",
+            "structured",
+            "triangle"
+          ],
+          [
+            "dense_cublas",
+            "triangle",
+            "masked_classical",
+            "structured"
+          ],
+          [
+            "triangle",
+            "structured",
+            "dense_cublas",
+            "masked_classical"
+          ],
+          [
+            "dense_cublas",
+            "triangle",
+            "masked_classical",
+            "structured"
+          ],
+          [
+            "structured",
+            "masked_classical",
+            "triangle",
+            "dense_cublas"
+          ],
+          [
+            "masked_classical",
+            "dense_cublas",
+            "structured",
+            "triangle"
+          ]
+        ],
+        "warmups": 2
+      },
+      "paired": {
+        "samples_ms": {
+          "structured": {
+            "triangle": {
+              "median_ratio": 0.9551811961077872,
+              "wins": 8,
+              "rounds": 8
+            },
+            "masked_classical": {
+              "median_ratio": 0.9659329287880511,
+              "wins": 8,
+              "rounds": 8
+            },
+            "dense_cublas": {
+              "median_ratio": 0.7781747459831185,
+              "wins": 8,
+              "rounds": 8
+            }
+          }
+        },
+        "submit_ms": {
+          "structured": {
+            "triangle": {
+              "median_ratio": 0.95629524102411,
+              "wins": 8,
+              "rounds": 8
+            },
+            "masked_classical": {
+              "median_ratio": 0.9670240481745525,
+              "wins": 8,
+              "rounds": 8
+            },
+            "dense_cublas": {
+              "median_ratio": 0.7810776083165742,
+              "wins": 8,
+              "rounds": 8
+            }
+          }
+        }
+      }
+    },
+    {
+      "outer": 3,
+      "tile": 1024,
+      "upper": true,
+      "order": 3072,
+      "seed": 29513,
+      "input_sha256": {
+        "a": "053a06ad1d8fa07cfc75aa008ee5a651ac1c8c97d2b86041563ede6b42ca295e",
+        "b": "4cf278d413c4b9ec49e63434def9f02609b2f3d2a5673c64d4e86e7c7a8f2954"
+      },
+      "maps": {
+        "triangle": {
+          "block_products": 13,
+          "tile": 1024,
+          "cu_sha256": "517c14f3d144d8b02af5a16356a411edf7ab57332500975a06a2c8d04c707069"
+        },
+        "structured": {
+          "block_products": 13,
+          "tile": 1024,
+          "cu_sha256": "2a14ae6dab7eb3558f13417fcf7897cca94d529a88f401eb9975e7e678731b84"
+        },
+        "masked_classical": {
+          "block_products": 14,
+          "tile": 1024,
+          "cu_sha256": "a3bfbda420ec3bcbac55a35091d99f81ca6217cef4bc53229e69c31539ee1e9f"
+        }
+      },
+      "gpu_error": {
+        "dense_cublas": {
+          "relative_frobenius": 6.322377515592027e-07,
+          "max_absolute": 0.00038592323139141627
+        },
+        "masked_classical": {
+          "relative_frobenius": 5.737224857245687e-07,
+          "max_absolute": 0.00026256920448730625
+        },
+        "structured": {
+          "relative_frobenius": 9.475571516786897e-07,
+          "max_absolute": 0.000555006053048146
+        },
+        "triangle": {
+          "relative_frobenius": 8.181962471159276e-07,
+          "max_absolute": 0.0005043247800413653
+        }
+      },
+      "gpu_raw": {
+        "samples_ms": {
+          "triangle": [
+            1.8810880184173584,
+            1.8871999979019165,
+            1.9425280094146729,
+            1.9363839626312256,
+            1.9302400350570679,
+            1.999776005744934,
+            1.9886080026626587,
+            1.9988479614257812
+          ],
+          "structured": [
+            1.793023943901062,
+            1.8012160062789917,
+            1.8688000440597534,
+            1.8411519527435303,
+            1.8421759605407715,
+            1.8944000005722046,
+            1.8954240083694458,
+            1.8953919410705566
+          ],
+          "masked_classical": [
+            1.8514879941940308,
+            1.8524160385131836,
+            1.854464054107666,
+            1.9199999570846558,
+            1.9067519903182983,
+            1.9619200229644775,
+            1.9731520414352417,
+            1.9660799503326416
+          ],
+          "dense_cublas": [
+            2.2077438831329346,
+            2.194528102874756,
+            2.398207902908325,
+            2.4288320541381836,
+            2.4883201122283936,
+            2.481152057647705,
+            2.4596478939056396,
+            2.4872961044311523
+          ]
+        },
+        "submit_ms": {
+          "triangle": [
+            1.9010129617527127,
+            1.9023219356313348,
+            1.9711429486051202,
+            1.9510319689288735,
+            1.9472320564091206,
+            2.0205520559102297,
+            2.003752044402063,
+            2.019222010858357
+          ],
+          "structured": [
+            1.8181420164182782,
+            1.8223420483991504,
+            1.8877119291573763,
+            1.8591119442135096,
+            1.8570529064163566,
+            1.9104829989373684,
+            1.9129130523651838,
+            1.9143829122185707
+          ],
+          "masked_classical": [
+            1.8870519706979394,
+            1.8674030434340239,
+            1.8697320483624935,
+            1.9373820396140218,
+            1.9216719083487988,
+            1.976251951418817,
+            1.9905830267816782,
+            1.985211973078549
+          ],
+          "dense_cublas": [
+            2.222602954134345,
+            2.2144729737192392,
+            2.411952940747142,
+            2.4570130044594407,
+            2.506103948689997,
+            2.4947529891505837,
+            2.4786830181255937,
+            2.5046230293810368
+          ]
+        },
+        "order": [
+          [
+            "structured",
+            "triangle",
+            "masked_classical",
+            "dense_cublas"
+          ],
+          [
+            "triangle",
+            "dense_cublas",
+            "structured",
+            "masked_classical"
+          ],
+          [
+            "masked_classical",
+            "structured",
+            "dense_cublas",
+            "triangle"
+          ],
+          [
+            "dense_cublas",
+            "masked_classical",
+            "triangle",
+            "structured"
+          ],
+          [
+            "structured",
+            "triangle",
+            "masked_classical",
+            "dense_cublas"
+          ],
+          [
+            "triangle",
+            "dense_cublas",
+            "structured",
+            "masked_classical"
+          ],
+          [
+            "dense_cublas",
+            "masked_classical",
+            "triangle",
+            "structured"
+          ],
+          [
+            "masked_classical",
+            "structured",
+            "dense_cublas",
+            "triangle"
+          ]
+        ],
+        "warmups": 2
+      },
+      "paired": {
+        "samples_ms": {
+          "structured": {
+            "triangle": {
+              "median_ratio": 0.953162797723206,
+              "wins": 8,
+              "rounds": 8
+            },
+            "masked_classical": {
+              "median_ratio": 0.9658588453905224,
+              "wins": 7,
+              "rounds": 8
+            },
+            "dense_cublas": {
+              "median_ratio": 0.7670620740243911,
+              "wins": 8,
+              "rounds": 8
+            }
+          }
+        },
+        "submit_ms": {
+          "structured": {
+            "triangle": {
+              "median_ratio": 0.9541770486447887,
+              "wins": 8,
+              "rounds": 8
+            },
+            "masked_classical": {
+              "median_ratio": 0.9653476073617959,
+              "wins": 7,
+              "rounds": 8
+            },
+            "dense_cublas": {
+              "median_ratio": 0.768773100907119,
+              "wins": 8,
+              "rounds": 8
+            }
+          }
+        }
+      }
+    }
+  ]
+}

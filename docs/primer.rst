@@ -83,6 +83,27 @@ keeping its pattern of shared operands. Twenty blocks per side at order
 one MiB. See :doc:`reference/batches` for the 29 batches and
 :doc:`reference/storage` for the memory layout.
 
+A test with zeros
+-----------------
+
+Suppose only the main diagonal and adjacent diagonals of the left
+block matrix can be nonzero, and only the upper triangle of the right
+one. Each allowed block is dense. Three block rows give 14 paths
+:math:`(i,h,j)` along which :math:`A_{ih}B_{hj}` can be nonzero.
+Eight form a complete two-by-two multiplication. Replacing that part
+by Strassen's seven products leaves 13 products.
+
+To find out whether this helps in practice, compare with a batch of
+the 14 allowed paths on the same device. Both methods already skip
+the zeros. The :ref:`M5 and CUDA measurements <block-results>` show
+how the value of saving one product changes with block width.
+
+At :ref:`ten blocks per side <hexagon-masks>`, the same masks give
+154 possible paths and 144 packed products. Compare with dense
+two-strip Strassen to measure the entire saving. Compare with the
+154 paths to measure what the extra substitutions contribute once
+both programs skip the zeros.
+
 Reading the bounds
 ------------------
 
@@ -96,4 +117,8 @@ independently. :doc:`reference/envelope` specifies their allowed charges.
 The finite check covers orders 8192 through 32764. Above that interval,
 an order-four formula needs 48 children where two binary levels need 49.
 :doc:`reference/propagation` shows how the proof absorbs the extra
-additions and rounding. A timing claim needs a separate experiment.
+additions and rounding. The original six-coordinate plan certified
+24.17% against standard Strassen trees. The
+:ref:`weighted grid with a choice of top split <weighted-guarantee>`
+raises that guarantee to 24.73% with the same order threshold.
+A timing claim needs a separate experiment.

@@ -1,0 +1,284 @@
+{
+  "cases": [
+    {
+      "seed": 20261222,
+      "norm": 2930805.3293081704,
+      "errors": {
+        "hs2": {
+          "relative": 7.256447029257345e-06,
+          "max_abs": 0.013950868365384395
+        },
+        "fused": {
+          "relative": 2.3244759344553107e-05,
+          "max_abs": 0.11781348072138087
+        }
+      },
+      "replay": {
+        "hs2": {
+          "relative": 7.256447029257345e-06,
+          "max_abs": 0.013950868365384395
+        },
+        "fused": {
+          "relative": 2.3244759344553107e-05,
+          "max_abs": 0.11781348072138087
+        }
+      },
+      "order": [
+        [
+          "fused",
+          "hs2"
+        ],
+        [
+          "hs2",
+          "fused"
+        ],
+        [
+          "hs2",
+          "fused"
+        ],
+        [
+          "fused",
+          "hs2"
+        ],
+        [
+          "fused",
+          "hs2"
+        ],
+        [
+          "hs2",
+          "fused"
+        ],
+        [
+          "fused",
+          "hs2"
+        ],
+        [
+          "hs2",
+          "fused"
+        ]
+      ],
+      "warmups": 1,
+      "gpu_ms": {
+        "hs2": [
+          631.5960083007812,
+          628.5465698242188,
+          633.7955932617188,
+          631.352294921875,
+          633.1576538085938,
+          632.9129028320312,
+          633.01123046875,
+          633.3890380859375
+        ],
+        "fused": [
+          586.9556884765625,
+          587.9172973632812,
+          588.1835327148438,
+          588.5142822265625,
+          588.8511962890625,
+          590.8223876953125,
+          591.4306640625,
+          591.4285888671875
+        ]
+      },
+      "wall_ms": {
+        "hs2": [
+          631.6536929225549,
+          628.599489107728,
+          633.8441639672965,
+          631.4025410683826,
+          633.2096318947151,
+          632.959080976434,
+          633.0662909895182,
+          633.4483800455928
+        ],
+        "fused": [
+          586.9965249439701,
+          587.9666949622333,
+          588.2350340252742,
+          588.5694950120524,
+          588.9060539193451,
+          590.87457600981,
+          591.4794050622731,
+          591.4830550318584
+        ]
+      },
+      "pool_bytes": 18594398208,
+      "device": "NVIDIA RTX A6000",
+      "gpu": "0",
+      "driver": 13000,
+      "runtime": 12090,
+      "cublas": 120902,
+      "free_start": 47411953664,
+      "limit_gib": 24,
+      "cupy": "14.3.0",
+      "numpy": "2.4.4",
+      "tf32": false,
+      "sources": {
+        "d2.cu": "0ba43f82db79979077ebb5cdfea4ac40e9e098efaa1bd3d5298402af4de4f01f",
+        "hs2.cu": "21b6feba93447dbe7235463d326ca4fee885c254b73b33acd48bf4ce4cc7774f",
+        "plan.json": "cfe81b53151a96606480a7a9e0eb26cfd4edcc438f17935193eb9817d75ca38c",
+        "cuda_trials.py": "9c453518dd0b568cdc241f12a5f41b5459352dd8feb799dd66297ae5ac980c56",
+        "mean.cu": "a26f2c609efdf5846c34cbf60d77f6cc710ac4867158003d9b1aa9d2424f7b0e",
+        "fused.cu": "ccf8b549d2a217bef266caab9206300c7437c1ac325b9ce22f10d335c6368036",
+        "large.py": "d0c2b5bd4f92f3e1704f157970ed5e40b4a9c674061c5a090357262e5951a155"
+      },
+      "hashes": {
+        "a": "b51f8170a4ed272f3504738f0e0ceb87332599351f3ffd1d3cdea885a13cf2a8",
+        "b": "b8937608710026fc7ab7bccaedf46adcb240be4f7b6b88b7e5c4babf0b0395bd"
+      },
+      "n": 20480,
+      "kind": "normal",
+      "pair_sources": {
+        "structured_cuda.py": "8b5dd91032ecac392e0e3d1642e0898ea54f6c9b419467960b40c1b86c78c475",
+        "structured_metal.py": "5c50eebfdc6cf02a90467ac02bc70dd541a4b5bae6353005bfa38c221f8dff96",
+        "structured_cubes.py": "9c64f6f2215ea67635ac977327d4765dc322a4545ade49e4c84f73a7a5a22b66",
+        "order_three_cubature.py": "b2cde23b2ef401a14256ba8ed3194906f95e7304d799945ba16d10a3b38fd536",
+        "check.py": "2fdd0be7149b2b668e551d96e9392a1f657a6c8f1ca94e343648eece0c1bb093",
+        "timing.py": "0644db5b421c783698314afa6cd7ce3f6b5cb45a8152ccf5f53fe1bcfc750166",
+        "dense_pairs_cuda.py": "8b134ffc9d2ff10de0ef8afe43578fed85be6ade8398c99e679e65c85ea2f7ce",
+        "masked_pairs_cuda.py": "bb58ee4986f0e48c7b1bf2db21e90de3f246b09ac79709c61f506bc290003326",
+        "fused_pairs_cuda.py": "9d7b0089ac262e54c001ac400c2c1aca87eab618625573ef5e4e528e340ab4ac"
+      }
+    },
+    {
+      "seed": 20261223,
+      "norm": 2930786.100564768,
+      "errors": {
+        "hs2": {
+          "relative": 7.255887873095117e-06,
+          "max_abs": 0.013705149783504567
+        },
+        "fused": {
+          "relative": 2.3257783359675373e-05,
+          "max_abs": 0.11666289878807845
+        }
+      },
+      "replay": {
+        "hs2": {
+          "relative": 7.255887873095117e-06,
+          "max_abs": 0.013705149783504567
+        },
+        "fused": {
+          "relative": 2.3257783359675373e-05,
+          "max_abs": 0.11666289878807845
+        }
+      },
+      "order": [
+        [
+          "hs2",
+          "fused"
+        ],
+        [
+          "fused",
+          "hs2"
+        ],
+        [
+          "hs2",
+          "fused"
+        ],
+        [
+          "fused",
+          "hs2"
+        ],
+        [
+          "fused",
+          "hs2"
+        ],
+        [
+          "hs2",
+          "fused"
+        ],
+        [
+          "fused",
+          "hs2"
+        ],
+        [
+          "hs2",
+          "fused"
+        ]
+      ],
+      "warmups": 1,
+      "gpu_ms": {
+        "hs2": [
+          625.7173461914062,
+          632.2861938476562,
+          627.2614135742188,
+          630.5443725585938,
+          628.8558349609375,
+          628.1144409179688,
+          628.780029296875,
+          631.942138671875
+        ],
+        "fused": [
+          587.4349975585938,
+          586.3628540039062,
+          587.24658203125,
+          587.6746215820312,
+          587.2056274414062,
+          587.8282470703125,
+          589.2679443359375,
+          590.7312622070312
+        ]
+      },
+      "wall_ms": {
+        "hs2": [
+          625.7999750087038,
+          632.3432479985058,
+          627.3142050486058,
+          630.595116992481,
+          628.9136150153354,
+          628.1655239872634,
+          628.848894033581,
+          631.9986960152164
+        ],
+        "fused": [
+          587.4971629818901,
+          586.5050320280716,
+          587.3050419613719,
+          587.7316319383681,
+          587.2601009905338,
+          587.8818109631538,
+          589.3223820021376,
+          590.7777319662273
+        ]
+      },
+      "pool_bytes": 18594398208,
+      "device": "NVIDIA RTX A6000",
+      "gpu": "0",
+      "driver": 13000,
+      "runtime": 12090,
+      "cublas": 120902,
+      "free_start": 47397273600,
+      "limit_gib": 24,
+      "cupy": "14.3.0",
+      "numpy": "2.4.4",
+      "tf32": false,
+      "sources": {
+        "d2.cu": "0ba43f82db79979077ebb5cdfea4ac40e9e098efaa1bd3d5298402af4de4f01f",
+        "hs2.cu": "21b6feba93447dbe7235463d326ca4fee885c254b73b33acd48bf4ce4cc7774f",
+        "plan.json": "cfe81b53151a96606480a7a9e0eb26cfd4edcc438f17935193eb9817d75ca38c",
+        "cuda_trials.py": "9c453518dd0b568cdc241f12a5f41b5459352dd8feb799dd66297ae5ac980c56",
+        "mean.cu": "a26f2c609efdf5846c34cbf60d77f6cc710ac4867158003d9b1aa9d2424f7b0e",
+        "fused.cu": "ccf8b549d2a217bef266caab9206300c7437c1ac325b9ce22f10d335c6368036",
+        "large.py": "d0c2b5bd4f92f3e1704f157970ed5e40b4a9c674061c5a090357262e5951a155"
+      },
+      "hashes": {
+        "a": "049bbf4473648de85d3b330bc26630c221d7fd73da42b38c590f6c043e22eff6",
+        "b": "7f005f119101d276864510f92c95822430913650a7d38d33c549c82d5286b86e"
+      },
+      "n": 20480,
+      "kind": "normal",
+      "pair_sources": {
+        "structured_cuda.py": "8b5dd91032ecac392e0e3d1642e0898ea54f6c9b419467960b40c1b86c78c475",
+        "structured_metal.py": "5c50eebfdc6cf02a90467ac02bc70dd541a4b5bae6353005bfa38c221f8dff96",
+        "structured_cubes.py": "9c64f6f2215ea67635ac977327d4765dc322a4545ade49e4c84f73a7a5a22b66",
+        "order_three_cubature.py": "b2cde23b2ef401a14256ba8ed3194906f95e7304d799945ba16d10a3b38fd536",
+        "check.py": "2fdd0be7149b2b668e551d96e9392a1f657a6c8f1ca94e343648eece0c1bb093",
+        "timing.py": "0644db5b421c783698314afa6cd7ce3f6b5cb45a8152ccf5f53fe1bcfc750166",
+        "dense_pairs_cuda.py": "8b134ffc9d2ff10de0ef8afe43578fed85be6ade8398c99e679e65c85ea2f7ce",
+        "masked_pairs_cuda.py": "bb58ee4986f0e48c7b1bf2db21e90de3f246b09ac79709c61f506bc290003326",
+        "fused_pairs_cuda.py": "9d7b0089ac262e54c001ac400c2c1aca87eab618625573ef5e4e528e340ab4ac"
+      }
+    }
+  ]
+}

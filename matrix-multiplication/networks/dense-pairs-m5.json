@@ -1,0 +1,1024 @@
+{
+  "source_sha256": {
+    "dense_pairs_metal.py": "3bcb82a639d64ab0070b61f451546326e505f33ea81a937489107b13fa241449",
+    "structured_metal.py": "5c50eebfdc6cf02a90467ac02bc70dd541a4b5bae6353005bfa38c221f8dff96",
+    "structured_cubes.py": "9c64f6f2215ea67635ac977327d4765dc322a4545ade49e4c84f73a7a5a22b66",
+    "order_three_cubature.py": "b2cde23b2ef401a14256ba8ed3194906f95e7304d799945ba16d10a3b38fd536",
+    "check.py": "2fdd0be7149b2b668e551d96e9392a1f657a6c8f1ca94e343648eece0c1bb093",
+    "native_runner.mm": "84fa52018fc645a956f1e7492bc25359ae9a0c806433dc2efd5029dec174b34a",
+    "rank_duel.py": "bc70bb8b8d1f7f9f3531fd69c725cbb64a82da96ac92aa1ace333aa4645601a0",
+    "deferred_validation.py": "a68f4b3cc021098eff8d0ca9a65ff0f76534902ba98f1e7bde215945812c5d15"
+  },
+  "relative_error_limit": 3e-05,
+  "driver_sha256": "45f9124e627c37329891916fb6454ab5acc8aa13a9ee5fdb9c662cf01c95e8a9",
+  "cases": [
+    {
+      "suite": "dense",
+      "outer": 3,
+      "tile": 1024,
+      "order": 3072,
+      "upper": null,
+      "seed": 29511,
+      "input_sha256": {
+        "a": "d72cf3a5343860b84430d287da3de8e643e1b69a0ecef7b4390bd7914917f834",
+        "b": "c5c00a71c4800450e295fec9b7f031d81fa737fedeea7eb33442295c756d017a"
+      },
+      "maps": {
+        "dense_strassen": {
+          "block_products": 7,
+          "tile": 1536,
+          "msl_sha256": "5cec55dc36f76ea0135cc217ec6be2a6c30c0b51f8687fd0fba78c0869b8c2d0"
+        },
+        "tetrahedron": {
+          "block_products": 25,
+          "tile": 1024,
+          "msl_sha256": "19539b98c97fc33201f1b528b1234dba573bab6710cbed59dde7e584b2d4821d"
+        }
+      },
+      "cpu_replay": {
+        "dense_strassen": {
+          "relative_frobenius": 1.4054750005121185e-06,
+          "max_absolute": 0.0009032188386015605
+        },
+        "tetrahedron": {
+          "relative_frobenius": 1.159858198645428e-06,
+          "max_absolute": 0.0007283719835911029
+        }
+      },
+      "plan_sha256": "c3627c5eb853076ef2d7490c69d74b7f770f5c94801779ae4e917da87b408a68",
+      "candidate": "tetrahedron",
+      "gpu_raw": {
+        "buffer_bytes": {
+          "a": 37748736,
+          "b": 37748736,
+          "out": 37748736,
+          "x": 104857600,
+          "y": 104857600,
+          "z": 104857600
+        },
+        "device": "Apple M5",
+        "max_threadgroup_memory_bytes": 32768,
+        "measured_end_unix": 1798227579.605095,
+        "measured_start_unix": 1798227579.143975,
+        "metal_fast_math": false,
+        "methods": {
+          "dense_strassen": [
+            {
+              "buffers": [
+                "a",
+                "b",
+                "x",
+                "y"
+              ],
+              "name": "pack",
+              "source": "dense_strassen.metal",
+              "threads": 16515072
+            },
+            {
+              "buffers": [
+                "x",
+                "y",
+                "z"
+              ],
+              "gemm": [
+                1536,
+                1536,
+                1536,
+                7
+              ]
+            },
+            {
+              "buffers": [
+                "z",
+                "out"
+              ],
+              "name": "unpack",
+              "source": "dense_strassen.metal",
+              "threads": 9437184
+            }
+          ],
+          "tetrahedron": [
+            {
+              "buffers": [
+                "a",
+                "b",
+                "x",
+                "y"
+              ],
+              "name": "pack",
+              "source": "tetrahedron.metal",
+              "threads": 26214400
+            },
+            {
+              "buffers": [
+                "x",
+                "y",
+                "z"
+              ],
+              "gemm": [
+                1024,
+                1024,
+                1024,
+                25
+              ]
+            },
+            {
+              "buffers": [
+                "z",
+                "out"
+              ],
+              "name": "unpack",
+              "source": "tetrahedron.metal",
+              "threads": 9437184
+            }
+          ]
+        },
+        "mps_allow_reduced_precision": false,
+        "order": [
+          [
+            "dense_strassen",
+            "tetrahedron"
+          ],
+          [
+            "tetrahedron",
+            "dense_strassen"
+          ],
+          [
+            "tetrahedron",
+            "dense_strassen"
+          ],
+          [
+            "dense_strassen",
+            "tetrahedron"
+          ],
+          [
+            "dense_strassen",
+            "tetrahedron"
+          ],
+          [
+            "tetrahedron",
+            "dense_strassen"
+          ],
+          [
+            "dense_strassen",
+            "tetrahedron"
+          ],
+          [
+            "tetrahedron",
+            "dense_strassen"
+          ]
+        ],
+        "os": "Version 26.4.1 (Build 25E253)",
+        "recommended_max_working_set_bytes": 19069665280,
+        "replay_nocache": {
+          "dense_strassen": true,
+          "tetrahedron": true
+        },
+        "samples_ms": {
+          "dense_strassen": [
+            17.91012499597855,
+            21.86883334070444,
+            21.4248749834951,
+            21.729125001002103,
+            22.730124997906387,
+            23.33754164283164,
+            23.752500012051314,
+            24.81850000913255
+          ],
+          "tetrahedron": [
+            35.6246666633524,
+            33.63145832554437,
+            32.08250002353452,
+            33.73745834687725,
+            34.772083337884396,
+            34.45212499354966,
+            37.39620832493529,
+            35.52708335337229
+          ]
+        },
+        "submit_ms": {
+          "dense_strassen": [
+            18.438,
+            22.198334,
+            21.788291,
+            22.053708,
+            23.123292,
+            23.710709,
+            24.146,
+            25.229666
+          ],
+          "tetrahedron": [
+            36.075708,
+            33.969166,
+            32.415167,
+            34.049041,
+            35.094083,
+            34.787334,
+            37.776208,
+            35.924833
+          ]
+        },
+        "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+        "threads_per_threadgroup": 256,
+        "timing": "GPU command buffer end minus start time, milliseconds",
+        "warmup_hashes": {
+          "dense_strassen": "5b3cb470a7161894ae48955554040630b05be308fa6b2538410dc16ae35045d4",
+          "tetrahedron": "21f1031b4178299ec28f61a9bc839fef5e9cc60a70dd2d5ba58b48a3438b41f9"
+        },
+        "warmup_order": [
+          "dense_strassen",
+          "tetrahedron"
+        ],
+        "warmups": 1
+      },
+      "gpu_error": {
+        "dense_strassen": {
+          "relative_frobenius": 1.4054750005121185e-06,
+          "max_absolute": 0.0009032188386015605,
+          "sha256": "5b3cb470a7161894ae48955554040630b05be308fa6b2538410dc16ae35045d4"
+        },
+        "tetrahedron": {
+          "relative_frobenius": 1.159858198645428e-06,
+          "max_absolute": 0.0007283719835911029,
+          "sha256": "21f1031b4178299ec28f61a9bc839fef5e9cc60a70dd2d5ba58b48a3438b41f9"
+        }
+      },
+      "paired": {
+        "samples_ms": {
+          "tetrahedron": {
+            "dense_strassen": {
+              "median_ratio": 1.533825653678452,
+              "wins": 0,
+              "rounds": 8
+            }
+          }
+        },
+        "submit_ms": {
+          "tetrahedron": {
+            "dense_strassen": {
+              "median_ratio": 1.5239757572413373,
+              "wins": 0,
+              "rounds": 8
+            }
+          }
+        }
+      }
+    },
+    {
+      "suite": "dense",
+      "outer": 3,
+      "tile": 1024,
+      "order": 3072,
+      "upper": null,
+      "seed": 29511,
+      "input_sha256": {
+        "a": "d72cf3a5343860b84430d287da3de8e643e1b69a0ecef7b4390bd7914917f834",
+        "b": "c5c00a71c4800450e295fec9b7f031d81fa737fedeea7eb33442295c756d017a"
+      },
+      "maps": {
+        "dense_strassen": {
+          "block_products": 7,
+          "tile": 1536,
+          "msl_sha256": "5cec55dc36f76ea0135cc217ec6be2a6c30c0b51f8687fd0fba78c0869b8c2d0"
+        },
+        "bilr": {
+          "block_products": 23,
+          "tile": 1024,
+          "msl_sha256": "212e5d68e5a8ea054369d42a6114d4e5319e11d2448c44ca6c1488bf5c7ba7d1"
+        }
+      },
+      "cpu_replay": {
+        "dense_strassen": {
+          "relative_frobenius": 1.4054750005121185e-06,
+          "max_absolute": 0.0009032188386015605
+        },
+        "bilr": {
+          "relative_frobenius": 1.5700984335369642e-06,
+          "max_absolute": 0.001121371584176245
+        }
+      },
+      "plan_sha256": "8312ed64748cf716f0de0f05cab6a96857c01801706ae9ae2d0e7d236c6d9f58",
+      "candidate": "bilr",
+      "gpu_raw": {
+        "buffer_bytes": {
+          "a": 37748736,
+          "b": 37748736,
+          "out": 37748736,
+          "x": 104857600,
+          "y": 104857600,
+          "z": 104857600
+        },
+        "device": "Apple M5",
+        "max_threadgroup_memory_bytes": 32768,
+        "measured_end_unix": 1798227582.325592,
+        "measured_start_unix": 1798227581.959672,
+        "metal_fast_math": false,
+        "methods": {
+          "bilr": [
+            {
+              "buffers": [
+                "a",
+                "b",
+                "x",
+                "y"
+              ],
+              "name": "pack",
+              "source": "bilr.metal",
+              "threads": 24117248
+            },
+            {
+              "buffers": [
+                "x",
+                "y",
+                "z"
+              ],
+              "gemm": [
+                1024,
+                1024,
+                1024,
+                23
+              ]
+            },
+            {
+              "buffers": [
+                "z",
+                "out"
+              ],
+              "name": "unpack",
+              "source": "bilr.metal",
+              "threads": 9437184
+            }
+          ],
+          "dense_strassen": [
+            {
+              "buffers": [
+                "a",
+                "b",
+                "x",
+                "y"
+              ],
+              "name": "pack",
+              "source": "dense_strassen.metal",
+              "threads": 16515072
+            },
+            {
+              "buffers": [
+                "x",
+                "y",
+                "z"
+              ],
+              "gemm": [
+                1536,
+                1536,
+                1536,
+                7
+              ]
+            },
+            {
+              "buffers": [
+                "z",
+                "out"
+              ],
+              "name": "unpack",
+              "source": "dense_strassen.metal",
+              "threads": 9437184
+            }
+          ]
+        },
+        "mps_allow_reduced_precision": false,
+        "order": [
+          [
+            "dense_strassen",
+            "bilr"
+          ],
+          [
+            "bilr",
+            "dense_strassen"
+          ],
+          [
+            "bilr",
+            "dense_strassen"
+          ],
+          [
+            "dense_strassen",
+            "bilr"
+          ],
+          [
+            "dense_strassen",
+            "bilr"
+          ],
+          [
+            "bilr",
+            "dense_strassen"
+          ],
+          [
+            "dense_strassen",
+            "bilr"
+          ],
+          [
+            "bilr",
+            "dense_strassen"
+          ]
+        ],
+        "os": "Version 26.4.1 (Build 25E253)",
+        "recommended_max_working_set_bytes": 19069665280,
+        "replay_nocache": {
+          "bilr": true,
+          "dense_strassen": true
+        },
+        "samples_ms": {
+          "bilr": [
+            19.99525001156144,
+            24.550250003812835,
+            21.48566668620333,
+            22.31266666785814,
+            23.81295833038166,
+            24.32533333194442,
+            25.753124995389953,
+            26.41937500447966
+          ],
+          "dense_strassen": [
+            18.00749998074025,
+            21.39387498027645,
+            20.084458345081657,
+            19.487875018967316,
+            21.147166669834405,
+            22.850874986033887,
+            22.821375023340806,
+            24.408625002251938
+          ]
+        },
+        "submit_ms": {
+          "bilr": [
+            20.470542,
+            25.035,
+            21.837167,
+            22.697541,
+            24.299542,
+            24.786875,
+            26.170167,
+            26.806834
+          ],
+          "dense_strassen": [
+            18.458417,
+            21.774375,
+            20.478,
+            19.878333,
+            21.565834,
+            23.21375,
+            23.302,
+            24.792916
+          ]
+        },
+        "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+        "threads_per_threadgroup": 256,
+        "timing": "GPU command buffer end minus start time, milliseconds",
+        "warmup_hashes": {
+          "bilr": "ab17c8274c89c55d5653a848a63859d2a10daf4128134fbed1c46a1cc5ad1a17",
+          "dense_strassen": "5b3cb470a7161894ae48955554040630b05be308fa6b2538410dc16ae35045d4"
+        },
+        "warmup_order": [
+          "bilr",
+          "dense_strassen"
+        ],
+        "warmups": 1
+      },
+      "gpu_error": {
+        "dense_strassen": {
+          "relative_frobenius": 1.4054750005121185e-06,
+          "max_absolute": 0.0009032188386015605,
+          "sha256": "5b3cb470a7161894ae48955554040630b05be308fa6b2538410dc16ae35045d4"
+        },
+        "bilr": {
+          "relative_frobenius": 1.5700984335369642e-06,
+          "max_absolute": 0.001121371584176245,
+          "sha256": "ab17c8274c89c55d5653a848a63859d2a10daf4128134fbed1c46a1cc5ad1a17"
+        }
+      },
+      "paired": {
+        "samples_ms": {
+          "bilr": {
+            "dense_strassen": {
+              "median_ratio": 1.118221805016308,
+              "wins": 0,
+              "rounds": 8
+            }
+          }
+        },
+        "submit_ms": {
+          "bilr": {
+            "dense_strassen": {
+              "median_ratio": 1.1160476329958446,
+              "wins": 0,
+              "rounds": 8
+            }
+          }
+        }
+      }
+    },
+    {
+      "suite": "dense",
+      "outer": 3,
+      "tile": 1024,
+      "order": 3072,
+      "upper": null,
+      "seed": 29513,
+      "input_sha256": {
+        "a": "170f8e7408d8c6b8827e48476930107ca00ee056cbcb2f7e77e77d910b3054fd",
+        "b": "d6d9a746c9fa67c1fd6b4c83ac2c989b1c81beb46a5a1837fc44cdffe0d01d0e"
+      },
+      "maps": {
+        "dense_strassen": {
+          "block_products": 7,
+          "tile": 1536,
+          "msl_sha256": "5cec55dc36f76ea0135cc217ec6be2a6c30c0b51f8687fd0fba78c0869b8c2d0"
+        },
+        "tetrahedron": {
+          "block_products": 25,
+          "tile": 1024,
+          "msl_sha256": "19539b98c97fc33201f1b528b1234dba573bab6710cbed59dde7e584b2d4821d"
+        }
+      },
+      "cpu_replay": {
+        "dense_strassen": {
+          "relative_frobenius": 1.405990159180928e-06,
+          "max_absolute": 0.0009649232215309667
+        },
+        "tetrahedron": {
+          "relative_frobenius": 1.1591882820421525e-06,
+          "max_absolute": 0.0007017079881137533
+        }
+      },
+      "plan_sha256": "85d9afc296dfad65e6f1420d9548773d66d69b8ac3db3cf9b3899e4f904aaccc",
+      "candidate": "tetrahedron",
+      "gpu_raw": {
+        "buffer_bytes": {
+          "a": 37748736,
+          "b": 37748736,
+          "out": 37748736,
+          "x": 104857600,
+          "y": 104857600,
+          "z": 104857600
+        },
+        "device": "Apple M5",
+        "max_threadgroup_memory_bytes": 32768,
+        "measured_end_unix": 1798227584.990611,
+        "measured_start_unix": 1798227584.552943,
+        "metal_fast_math": false,
+        "methods": {
+          "dense_strassen": [
+            {
+              "buffers": [
+                "a",
+                "b",
+                "x",
+                "y"
+              ],
+              "name": "pack",
+              "source": "dense_strassen.metal",
+              "threads": 16515072
+            },
+            {
+              "buffers": [
+                "x",
+                "y",
+                "z"
+              ],
+              "gemm": [
+                1536,
+                1536,
+                1536,
+                7
+              ]
+            },
+            {
+              "buffers": [
+                "z",
+                "out"
+              ],
+              "name": "unpack",
+              "source": "dense_strassen.metal",
+              "threads": 9437184
+            }
+          ],
+          "tetrahedron": [
+            {
+              "buffers": [
+                "a",
+                "b",
+                "x",
+                "y"
+              ],
+              "name": "pack",
+              "source": "tetrahedron.metal",
+              "threads": 26214400
+            },
+            {
+              "buffers": [
+                "x",
+                "y",
+                "z"
+              ],
+              "gemm": [
+                1024,
+                1024,
+                1024,
+                25
+              ]
+            },
+            {
+              "buffers": [
+                "z",
+                "out"
+              ],
+              "name": "unpack",
+              "source": "tetrahedron.metal",
+              "threads": 9437184
+            }
+          ]
+        },
+        "mps_allow_reduced_precision": false,
+        "order": [
+          [
+            "tetrahedron",
+            "dense_strassen"
+          ],
+          [
+            "dense_strassen",
+            "tetrahedron"
+          ],
+          [
+            "dense_strassen",
+            "tetrahedron"
+          ],
+          [
+            "tetrahedron",
+            "dense_strassen"
+          ],
+          [
+            "tetrahedron",
+            "dense_strassen"
+          ],
+          [
+            "dense_strassen",
+            "tetrahedron"
+          ],
+          [
+            "dense_strassen",
+            "tetrahedron"
+          ],
+          [
+            "tetrahedron",
+            "dense_strassen"
+          ]
+        ],
+        "os": "Version 26.4.1 (Build 25E253)",
+        "recommended_max_working_set_bytes": 19069665280,
+        "replay_nocache": {
+          "dense_strassen": true,
+          "tetrahedron": true
+        },
+        "samples_ms": {
+          "dense_strassen": [
+            17.82391668530181,
+            18.085499992594123,
+            19.10808333195746,
+            20.215124997776,
+            21.55012497678399,
+            22.220208338694647,
+            23.592708312207833,
+            25.492124987067655
+          ],
+          "tetrahedron": [
+            29.405750014120713,
+            29.39833333948627,
+            32.66041667666286,
+            31.17695832042955,
+            31.450833339476958,
+            34.63800001190975,
+            35.88945834781043,
+            37.940625014016405
+          ]
+        },
+        "submit_ms": {
+          "dense_strassen": [
+            18.297458,
+            18.37575,
+            19.497958,
+            20.613667,
+            22.047833,
+            22.660625,
+            24.0765,
+            25.871416
+          ],
+          "tetrahedron": [
+            29.985792,
+            29.699042,
+            33.03625,
+            31.5795,
+            31.921833,
+            35.062083,
+            36.257541,
+            38.301291
+          ]
+        },
+        "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+        "threads_per_threadgroup": 256,
+        "timing": "GPU command buffer end minus start time, milliseconds",
+        "warmup_hashes": {
+          "dense_strassen": "9dce9f3181108bf568d802a8a8f111c16ad444c709c37ac8644cdf8a3ea33b12",
+          "tetrahedron": "b08ab8e9baf7d9de834224e234a60de5e232a4077927e7e4911bb8d1a44667e7"
+        },
+        "warmup_order": [
+          "dense_strassen",
+          "tetrahedron"
+        ],
+        "warmups": 1
+      },
+      "gpu_error": {
+        "dense_strassen": {
+          "relative_frobenius": 1.405990159180928e-06,
+          "max_absolute": 0.0009649232215309667,
+          "sha256": "9dce9f3181108bf568d802a8a8f111c16ad444c709c37ac8644cdf8a3ea33b12"
+        },
+        "tetrahedron": {
+          "relative_frobenius": 1.1591882820421525e-06,
+          "max_absolute": 0.0007017079881137533,
+          "sha256": "b08ab8e9baf7d9de834224e234a60de5e232a4077927e7e4911bb8d1a44667e7"
+        }
+      },
+      "paired": {
+        "samples_ms": {
+          "tetrahedron": {
+            "dense_strassen": {
+              "median_ratio": 1.5505551319784403,
+              "wins": 0,
+              "rounds": 8
+            }
+          }
+        },
+        "submit_ms": {
+          "tetrahedron": {
+            "dense_strassen": {
+              "median_ratio": 1.539619037812177,
+              "wins": 0,
+              "rounds": 8
+            }
+          }
+        }
+      }
+    },
+    {
+      "suite": "dense",
+      "outer": 3,
+      "tile": 1024,
+      "order": 3072,
+      "upper": null,
+      "seed": 29513,
+      "input_sha256": {
+        "a": "170f8e7408d8c6b8827e48476930107ca00ee056cbcb2f7e77e77d910b3054fd",
+        "b": "d6d9a746c9fa67c1fd6b4c83ac2c989b1c81beb46a5a1837fc44cdffe0d01d0e"
+      },
+      "maps": {
+        "dense_strassen": {
+          "block_products": 7,
+          "tile": 1536,
+          "msl_sha256": "5cec55dc36f76ea0135cc217ec6be2a6c30c0b51f8687fd0fba78c0869b8c2d0"
+        },
+        "bilr": {
+          "block_products": 23,
+          "tile": 1024,
+          "msl_sha256": "212e5d68e5a8ea054369d42a6114d4e5319e11d2448c44ca6c1488bf5c7ba7d1"
+        }
+      },
+      "cpu_replay": {
+        "dense_strassen": {
+          "relative_frobenius": 1.405990159180928e-06,
+          "max_absolute": 0.0009649232215309667
+        },
+        "bilr": {
+          "relative_frobenius": 1.5703881811858452e-06,
+          "max_absolute": 0.0012018845997943117
+        }
+      },
+      "plan_sha256": "8151a5382f0b406fc89875b1fbc241a615a456666442966cde53eb0e054b4458",
+      "candidate": "bilr",
+      "gpu_raw": {
+        "buffer_bytes": {
+          "a": 37748736,
+          "b": 37748736,
+          "out": 37748736,
+          "x": 104857600,
+          "y": 104857600,
+          "z": 104857600
+        },
+        "device": "Apple M5",
+        "max_threadgroup_memory_bytes": 32768,
+        "measured_end_unix": 1798227587.834264,
+        "measured_start_unix": 1798227587.48404,
+        "metal_fast_math": false,
+        "methods": {
+          "bilr": [
+            {
+              "buffers": [
+                "a",
+                "b",
+                "x",
+                "y"
+              ],
+              "name": "pack",
+              "source": "bilr.metal",
+              "threads": 24117248
+            },
+            {
+              "buffers": [
+                "x",
+                "y",
+                "z"
+              ],
+              "gemm": [
+                1024,
+                1024,
+                1024,
+                23
+              ]
+            },
+            {
+              "buffers": [
+                "z",
+                "out"
+              ],
+              "name": "unpack",
+              "source": "bilr.metal",
+              "threads": 9437184
+            }
+          ],
+          "dense_strassen": [
+            {
+              "buffers": [
+                "a",
+                "b",
+                "x",
+                "y"
+              ],
+              "name": "pack",
+              "source": "dense_strassen.metal",
+              "threads": 16515072
+            },
+            {
+              "buffers": [
+                "x",
+                "y",
+                "z"
+              ],
+              "gemm": [
+                1536,
+                1536,
+                1536,
+                7
+              ]
+            },
+            {
+              "buffers": [
+                "z",
+                "out"
+              ],
+              "name": "unpack",
+              "source": "dense_strassen.metal",
+              "threads": 9437184
+            }
+          ]
+        },
+        "mps_allow_reduced_precision": false,
+        "order": [
+          [
+            "bilr",
+            "dense_strassen"
+          ],
+          [
+            "dense_strassen",
+            "bilr"
+          ],
+          [
+            "dense_strassen",
+            "bilr"
+          ],
+          [
+            "bilr",
+            "dense_strassen"
+          ],
+          [
+            "bilr",
+            "dense_strassen"
+          ],
+          [
+            "dense_strassen",
+            "bilr"
+          ],
+          [
+            "dense_strassen",
+            "bilr"
+          ],
+          [
+            "bilr",
+            "dense_strassen"
+          ]
+        ],
+        "os": "Version 26.4.1 (Build 25E253)",
+        "recommended_max_working_set_bytes": 19069665280,
+        "replay_nocache": {
+          "bilr": true,
+          "dense_strassen": true
+        },
+        "samples_ms": {
+          "bilr": [
+            20.82475001225248,
+            20.28245833935216,
+            21.145375008927658,
+            22.479500010376796,
+            21.65370833245106,
+            23.234249994857237,
+            24.59287500823848,
+            25.300791661720723
+          ],
+          "dense_strassen": [
+            18.111125013092533,
+            18.207374989287928,
+            19.19708334025927,
+            19.577125000068918,
+            22.280124976532534,
+            21.64900000207126,
+            22.615916648646817,
+            23.29208332230337
+          ]
+        },
+        "submit_ms": {
+          "bilr": [
+            21.368666,
+            20.579541,
+            21.420667,
+            22.769209,
+            22.018833,
+            23.57975,
+            24.9125,
+            25.697375
+          ],
+          "dense_strassen": [
+            18.432917,
+            18.56375,
+            19.5355,
+            19.930416,
+            22.67125,
+            21.954458,
+            22.913459,
+            23.625458
+          ]
+        },
+        "submit_timing": "Monotonic wall milliseconds from command buffer creation through completion",
+        "threads_per_threadgroup": 256,
+        "timing": "GPU command buffer end minus start time, milliseconds",
+        "warmup_hashes": {
+          "bilr": "6c21d2a21cffe087cddb6fac22e3eff8e815dc4333a729bc546e13e16b97067a",
+          "dense_strassen": "9dce9f3181108bf568d802a8a8f111c16ad444c709c37ac8644cdf8a3ea33b12"
+        },
+        "warmup_order": [
+          "bilr",
+          "dense_strassen"
+        ],
+        "warmups": 1
+      },
+      "gpu_error": {
+        "dense_strassen": {
+          "relative_frobenius": 1.405990159180928e-06,
+          "max_absolute": 0.0009649232215309667,
+          "sha256": "9dce9f3181108bf568d802a8a8f111c16ad444c709c37ac8644cdf8a3ea33b12"
+        },
+        "bilr": {
+          "relative_frobenius": 1.5703881811858452e-06,
+          "max_absolute": 0.0012018845997943117,
+          "sha256": "6c21d2a21cffe087cddb6fac22e3eff8e815dc4333a729bc546e13e16b97067a"
+        }
+      },
+      "paired": {
+        "samples_ms": {
+          "bilr": {
+            "dense_strassen": {
+              "median_ratio": 1.0944517055923055,
+              "wins": 1,
+              "rounds": 8
+            }
+          }
+        },
+        "submit_ms": {
+          "bilr": {
+            "dense_strassen": {
+              "median_ratio": 1.092099021214688,
+              "wins": 1,
+              "rounds": 8
+            }
+          }
+        }
+      }
+    }
+  ]
+}

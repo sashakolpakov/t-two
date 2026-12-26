@@ -1,0 +1,598 @@
+{
+  "start": "2026-12-25T22:46:59.120055+00:00",
+  "source": {
+    "networks/bridge/grid/run.py": "e10f15c9dde5a557bbebefc7c0c28c0263b00045d7050550f1015a73a0a40388",
+    "networks/bridge/grid/audit_grid.py": "5e52046ff86ad5dabff7172ed56f2c3e5489fb46b5672da1fe44780f9618cf85",
+    "networks/bridge/grid/stream.py": "f31ccc3ba726fd2d05515e8c97de37a4a901e72afdf3184002fabd1bda4e6344",
+    "networks/bridge/grid/signed.py": "dd3fdfbd1eaf1eb145766c72a417bf58682e7c7a58e4164f9418e98b35bd9b23",
+    "networks/bridge/cuda/schedule.py": "5d8f2514449c91bdee307b4c59ffec65376363243d32b6bfa7e53ca17e9a58a9",
+    "networks/sparse/bsr_cuda.py": "9fecba1a79869665a1443f8120b9bc8f97ca1b0bd3a97badbd404b7b0cf808de",
+    "networks/sparse/weighted_cycle.py": "02e66b03ad70dffe2386a55cdf455f7ce6edacaa9932e9a68117bb47d05a68d3",
+    "networks/heavy.py": "798ed55d4bd68c5fde310af2148b15b71cfa3fe304e2b1112af9be20b2f169fb",
+    "networks/gauge_search.py": "da91b298f9a12b3ce6138527bceefd66a16ef9b3716e93ae3acf6b2a020cb493",
+    "centered.py": "af94bf05354b6bb78f3e7f893aeb72846b970d15b57135e0e95788b002ce3893",
+    "paired_six.py": "16a38ab33dd982484d0e35381f891f1d11ba32901fb1688c3ec3c1ed507f3e27",
+    "shortened.py": "28951690e86e832bf5ecd82e45fd8208d925afbf696c4d94fca584c9821029a4",
+    "sparse_grid.py": "7ca1ebdac11b78df98541a42e12b8600a8ebf73bda1dbada69d893129ada6577",
+    "projected_grid.py": "5cc3b1f448602afa10f11866b54dd36a56f429c1b1f3dadb413b2e79cd3700f2",
+    "weighted_sections.py": "41aa485a43ada8ee7e4244f767daba7351649328e93ca2639292d06867c138bc",
+    "cycle_eight.py": "d4b534e2129076db22e28f5c48c02b453a6b5ce4b68b6d1bb239fda9448fbc48",
+    "cycle_shift.py": "6f06763ad6bcebacd7045b8b4fd28cb61bcc52b82e63250dc4b626126359977f",
+    "cycle_projection.py": "a68249247b574854915f1f99504fbef971e6ed6850560c190c24798f4d52c7bd",
+    "cycle_alias.py": "04d8aeebe970ca9ef7adf7f607277cda7556533a823977873a1062d47b80867d",
+    "cycle_prune.py": "7ba9d47e1fbbf30f27a958f24cf6dcba1e32988313af0be0f2e5a79ce75fe9d5",
+    "partial_lanes.py": "1653361cf7f90ccc0af6553e5f59ea9688c7b0d2e996ee2abc9bb1d57314bef5",
+    "cycle_weights.py": "b5a20d137e03771f1b4951be14370468826ac622af1ebfcd348122cd6df3b480",
+    "prefix.py": "614030c0621870bba39172297c9d15c7a55897cec724474f185cb9b678568ade",
+    "t-two-repro.pyz": "aa166aed3e10a7421bbbb9fe72b39ab46085d34c7167960c80e7887cb7dec4dc"
+  },
+  "ops": {
+    "weighted": 527805777500,
+    "signed": 705558976900,
+    "d2": 1078953508864,
+    "hs2": 1440826982400
+  },
+  "device": "NVIDIA RTX A6000",
+  "card": "0",
+  "driver": 13000,
+  "runtime": 12090,
+  "cupy": "14.3.0",
+  "numpy": "2.4.4",
+  "tf32": false,
+  "rounds": 4,
+  "cases": [
+    {
+      "seed": 20261222,
+      "control": "signed",
+      "candidate": "weighted",
+      "inputs": {
+        "a": "442fc972953e28a4399a7bba59593466bcf382d5e4234b625c3b8a3121e9999a",
+        "b": "f6aca405280ac437cc456c43b068f84d1acceacd7005dc39a2284f422f72f9a3"
+      },
+      "order": [
+        [
+          "signed",
+          "weighted"
+        ],
+        [
+          "weighted",
+          "signed"
+        ],
+        [
+          "weighted",
+          "signed"
+        ],
+        [
+          "signed",
+          "weighted"
+        ]
+      ],
+      "errors": {
+        "signed": {
+          "relative_frobenius": 7.71850210135114e-05,
+          "max_absolute": 0.2551418465115951,
+          "sha256": "c9eb6d6394d16c28cd56075803aed3c74c706a5177abc18335c10b95d5cc9df2"
+        },
+        "weighted": {
+          "relative_frobenius": 8.638371720993712e-06,
+          "max_absolute": 0.006656162781453645,
+          "sha256": "b18f31895b065e8cacd13fa525282ac8f6670d557c908884cbd047bdfbde7e0c"
+        }
+      },
+      "replay": {
+        "signed": {
+          "relative_frobenius": 7.71850210135114e-05,
+          "max_absolute": 0.2551418465115951,
+          "sha256": "c9eb6d6394d16c28cd56075803aed3c74c706a5177abc18335c10b95d5cc9df2"
+        },
+        "weighted": {
+          "relative_frobenius": 8.638371720993712e-06,
+          "max_absolute": 0.006656162781453645,
+          "sha256": "b18f31895b065e8cacd13fa525282ac8f6670d557c908884cbd047bdfbde7e0c"
+        }
+      },
+      "warmups": 2,
+      "gpu_ms": {
+        "signed": [
+          2091.884521484375,
+          2091.24462890625,
+          2091.744140625,
+          2091.464599609375
+        ],
+        "weighted": [
+          1511.7578125,
+          1513.9696044921875,
+          1511.16796875,
+          1513.39111328125
+        ]
+      },
+      "wall_ms": {
+        "signed": [
+          2092.364529031329,
+          2091.328776907176,
+          2091.81787900161,
+          2091.539143002592
+        ],
+        "weighted": [
+          1515.0572949787602,
+          1516.917150001973,
+          1512.5311700394377,
+          1513.4614990092814
+        ]
+      }
+    },
+    {
+      "seed": 20261222,
+      "control": "hs2",
+      "candidate": "d2",
+      "inputs": {
+        "a": "442fc972953e28a4399a7bba59593466bcf382d5e4234b625c3b8a3121e9999a",
+        "b": "f6aca405280ac437cc456c43b068f84d1acceacd7005dc39a2284f422f72f9a3"
+      },
+      "order": [
+        [
+          "hs2",
+          "d2"
+        ],
+        [
+          "d2",
+          "hs2"
+        ],
+        [
+          "d2",
+          "hs2"
+        ],
+        [
+          "hs2",
+          "d2"
+        ]
+      ],
+      "errors": {
+        "hs2": {
+          "relative_frobenius": 5.13771622780357e-06,
+          "max_absolute": 0.005966501645758626,
+          "sha256": "a7c81c3dd1e73dc821be1ebf298217579b17d91387ee616af6f6610fc4289234"
+        },
+        "d2": {
+          "relative_frobenius": 2.476090041510675e-05,
+          "max_absolute": 0.0582474597703353,
+          "sha256": "e4a7b2fbce4a7186d724ec2c180784d20f3087e7ee264657877bdcdc18a13d29"
+        }
+      },
+      "replay": {
+        "hs2": {
+          "relative_frobenius": 5.13771622780357e-06,
+          "max_absolute": 0.005966501645758626,
+          "sha256": "a7c81c3dd1e73dc821be1ebf298217579b17d91387ee616af6f6610fc4289234"
+        },
+        "d2": {
+          "relative_frobenius": 2.476090041510675e-05,
+          "max_absolute": 0.0582474597703353,
+          "sha256": "e4a7b2fbce4a7186d724ec2c180784d20f3087e7ee264657877bdcdc18a13d29"
+        }
+      },
+      "warmups": 2,
+      "gpu_ms": {
+        "hs2": [
+          87.53459167480469,
+          87.1905288696289,
+          87.25708770751953,
+          88.69068908691406
+        ],
+        "d2": [
+          93.73184204101562,
+          92.37913513183594,
+          93.63251495361328,
+          94.18342590332031
+        ]
+      },
+      "wall_ms": {
+        "hs2": [
+          87.59020105935633,
+          87.24039897788316,
+          87.2991899959743,
+          88.73767289333045
+        ],
+        "d2": [
+          93.7765019480139,
+          92.43573003914207,
+          93.70570199098438,
+          94.22491304576397
+        ]
+      }
+    },
+    {
+      "seed": 20261222,
+      "control": "hs2",
+      "candidate": "weighted",
+      "inputs": {
+        "a": "442fc972953e28a4399a7bba59593466bcf382d5e4234b625c3b8a3121e9999a",
+        "b": "f6aca405280ac437cc456c43b068f84d1acceacd7005dc39a2284f422f72f9a3"
+      },
+      "order": [
+        [
+          "hs2",
+          "weighted"
+        ],
+        [
+          "weighted",
+          "hs2"
+        ],
+        [
+          "weighted",
+          "hs2"
+        ],
+        [
+          "hs2",
+          "weighted"
+        ]
+      ],
+      "errors": {
+        "hs2": {
+          "relative_frobenius": 5.13771622780357e-06,
+          "max_absolute": 0.005966501645758626,
+          "sha256": "a7c81c3dd1e73dc821be1ebf298217579b17d91387ee616af6f6610fc4289234"
+        },
+        "weighted": {
+          "relative_frobenius": 8.638371720993712e-06,
+          "max_absolute": 0.006656162781453645,
+          "sha256": "b18f31895b065e8cacd13fa525282ac8f6670d557c908884cbd047bdfbde7e0c"
+        }
+      },
+      "replay": {
+        "hs2": {
+          "relative_frobenius": 5.13771622780357e-06,
+          "max_absolute": 0.005966501645758626,
+          "sha256": "a7c81c3dd1e73dc821be1ebf298217579b17d91387ee616af6f6610fc4289234"
+        },
+        "weighted": {
+          "relative_frobenius": 8.638371720993712e-06,
+          "max_absolute": 0.006656162781453645,
+          "sha256": "b18f31895b065e8cacd13fa525282ac8f6670d557c908884cbd047bdfbde7e0c"
+        }
+      },
+      "warmups": 2,
+      "gpu_ms": {
+        "hs2": [
+          87.45062255859375,
+          88.30156707763672,
+          87.04512023925781,
+          89.0091552734375
+        ],
+        "weighted": [
+          1512.7183837890625,
+          1511.393310546875,
+          1513.2088623046875,
+          1513.111572265625
+        ]
+      },
+      "wall_ms": {
+        "hs2": [
+          91.08778496738523,
+          88.36032904218882,
+          87.10207603871822,
+          89.06948997173458
+        ],
+        "weighted": [
+          1512.7889340510592,
+          1511.463433969766,
+          1513.2806290639564,
+          1515.7957329647616
+        ]
+      }
+    },
+    {
+      "seed": 20261223,
+      "control": "signed",
+      "candidate": "weighted",
+      "inputs": {
+        "a": "bc2b092e2187cab17121da3719008c4850089fe1d535717a393c63b02eef6c8a",
+        "b": "a7ef10071208fbbb8609e7bd70c68a96a88be9e4f156af5f63e0cdffb42c5083"
+      },
+      "order": [
+        [
+          "weighted",
+          "signed"
+        ],
+        [
+          "signed",
+          "weighted"
+        ],
+        [
+          "weighted",
+          "signed"
+        ],
+        [
+          "signed",
+          "weighted"
+        ]
+      ],
+      "errors": {
+        "signed": {
+          "relative_frobenius": 7.708077508739019e-05,
+          "max_absolute": 0.2784116755663888,
+          "sha256": "1cc3747dab341fd37b67f90191925bd593cf7d1e6c8c707b1f84db332984a292"
+        },
+        "weighted": {
+          "relative_frobenius": 8.640222414385857e-06,
+          "max_absolute": 0.0063497485568575485,
+          "sha256": "8c4b0087d9a5f149277d28bd1de0556abe333f7a39a62d56a75dfbaad4d67c15"
+        }
+      },
+      "replay": {
+        "signed": {
+          "relative_frobenius": 7.708077508739019e-05,
+          "max_absolute": 0.2784116755663888,
+          "sha256": "1cc3747dab341fd37b67f90191925bd593cf7d1e6c8c707b1f84db332984a292"
+        },
+        "weighted": {
+          "relative_frobenius": 8.640222414385857e-06,
+          "max_absolute": 0.0063497485568575485,
+          "sha256": "8c4b0087d9a5f149277d28bd1de0556abe333f7a39a62d56a75dfbaad4d67c15"
+        }
+      },
+      "warmups": 2,
+      "gpu_ms": {
+        "signed": [
+          2092.712890625,
+          2091.51171875,
+          2092.061767578125,
+          2091.664306640625
+        ],
+        "weighted": [
+          1514.2728271484375,
+          1511.889892578125,
+          1512.0086669921875,
+          1512.14697265625
+        ]
+      },
+      "wall_ms": {
+        "signed": [
+          2092.7980210399255,
+          2091.594884986989,
+          2092.4331590067595,
+          2091.7410530382767
+        ],
+        "weighted": [
+          1515.5676490394399,
+          1511.9665920501575,
+          1512.0749960187823,
+          1515.1986919809133
+        ]
+      }
+    },
+    {
+      "seed": 20261223,
+      "control": "hs2",
+      "candidate": "d2",
+      "inputs": {
+        "a": "bc2b092e2187cab17121da3719008c4850089fe1d535717a393c63b02eef6c8a",
+        "b": "a7ef10071208fbbb8609e7bd70c68a96a88be9e4f156af5f63e0cdffb42c5083"
+      },
+      "order": [
+        [
+          "d2",
+          "hs2"
+        ],
+        [
+          "hs2",
+          "d2"
+        ],
+        [
+          "d2",
+          "hs2"
+        ],
+        [
+          "hs2",
+          "d2"
+        ]
+      ],
+      "errors": {
+        "hs2": {
+          "relative_frobenius": 5.13745342148594e-06,
+          "max_absolute": 0.006304144824412106,
+          "sha256": "2eabde0f82116bbfd58cb97367228e9ec3f8478c945a3a9c47f4ae3b4d22b241"
+        },
+        "d2": {
+          "relative_frobenius": 2.479879552732632e-05,
+          "max_absolute": 0.07048336976090752,
+          "sha256": "30d7b70a2ffb3b030cebeb58ae7290c7ad210ad0bf5c5a37befefaebcdb46f84"
+        }
+      },
+      "replay": {
+        "hs2": {
+          "relative_frobenius": 5.13745342148594e-06,
+          "max_absolute": 0.006304144824412106,
+          "sha256": "2eabde0f82116bbfd58cb97367228e9ec3f8478c945a3a9c47f4ae3b4d22b241"
+        },
+        "d2": {
+          "relative_frobenius": 2.479879552732632e-05,
+          "max_absolute": 0.07048336976090752,
+          "sha256": "30d7b70a2ffb3b030cebeb58ae7290c7ad210ad0bf5c5a37befefaebcdb46f84"
+        }
+      },
+      "warmups": 2,
+      "gpu_ms": {
+        "hs2": [
+          88.44703674316406,
+          88.95590209960938,
+          88.29440307617188,
+          89.11052703857422
+        ],
+        "d2": [
+          93.33657836914062,
+          94.25100708007812,
+          92.84403228759766,
+          95.11219024658203
+        ]
+      },
+      "wall_ms": {
+        "hs2": [
+          88.49891601130366,
+          89.01047694962472,
+          89.05068691819906,
+          89.16472608689219
+        ],
+        "d2": [
+          93.39659393299371,
+          95.86475905962288,
+          92.89522306062281,
+          95.17091792076826
+        ]
+      }
+    },
+    {
+      "seed": 20261223,
+      "control": "hs2",
+      "candidate": "weighted",
+      "inputs": {
+        "a": "bc2b092e2187cab17121da3719008c4850089fe1d535717a393c63b02eef6c8a",
+        "b": "a7ef10071208fbbb8609e7bd70c68a96a88be9e4f156af5f63e0cdffb42c5083"
+      },
+      "order": [
+        [
+          "weighted",
+          "hs2"
+        ],
+        [
+          "hs2",
+          "weighted"
+        ],
+        [
+          "weighted",
+          "hs2"
+        ],
+        [
+          "hs2",
+          "weighted"
+        ]
+      ],
+      "errors": {
+        "hs2": {
+          "relative_frobenius": 5.13745342148594e-06,
+          "max_absolute": 0.006304144824412106,
+          "sha256": "2eabde0f82116bbfd58cb97367228e9ec3f8478c945a3a9c47f4ae3b4d22b241"
+        },
+        "weighted": {
+          "relative_frobenius": 8.640222414385857e-06,
+          "max_absolute": 0.0063497485568575485,
+          "sha256": "8c4b0087d9a5f149277d28bd1de0556abe333f7a39a62d56a75dfbaad4d67c15"
+        }
+      },
+      "replay": {
+        "hs2": {
+          "relative_frobenius": 5.13745342148594e-06,
+          "max_absolute": 0.006304144824412106,
+          "sha256": "2eabde0f82116bbfd58cb97367228e9ec3f8478c945a3a9c47f4ae3b4d22b241"
+        },
+        "weighted": {
+          "relative_frobenius": 8.640222414385857e-06,
+          "max_absolute": 0.0063497485568575485,
+          "sha256": "8c4b0087d9a5f149277d28bd1de0556abe333f7a39a62d56a75dfbaad4d67c15"
+        }
+      },
+      "warmups": 2,
+      "gpu_ms": {
+        "hs2": [
+          89.7474594116211,
+          91.07660675048828,
+          89.21600341796875,
+          92.08422088623047
+        ],
+        "weighted": [
+          1512.28515625,
+          1513.0091552734375,
+          1511.8653564453125,
+          1513.5518798828125
+        ]
+      },
+      "wall_ms": {
+        "hs2": [
+          89.80335597880185,
+          91.13649791106582,
+          89.26745399367064,
+          92.13898901361972
+        ],
+        "weighted": [
+          1513.9746610075235,
+          1513.0816210294142,
+          1511.942041106522,
+          1513.6202360736206
+        ]
+      }
+    }
+  ],
+  "plan_ms": 19742.82543710433,
+  "workspace_bytes": {
+    "d2": 831782912,
+    "hs2": 831782912,
+    "weighted": 6144107200,
+    "signed": 1863598816
+  },
+  "end": "2026-12-25T22:49:38.778910+00:00",
+  "summary": [
+    {
+      "control": "signed",
+      "candidate": "weighted",
+      "n": 10240,
+      "rounds": 8,
+      "control_ops": 705558976900,
+      "control_workspace": 1863598816,
+      "control_max_relative": 7.71850210135114e-05,
+      "candidate_ops": 527805777500,
+      "candidate_workspace": 6144107200,
+      "candidate_max_relative": 8.640222414385857e-06,
+      "ops_saved_pct": 25.193244678281978,
+      "gpu_control_ms": 2091.7042236328125,
+      "gpu_candidate_ms": 1512.0778198242188,
+      "gpu_saved_pct": 27.709547924218807,
+      "gpu_wins": 8,
+      "wall_control_ms": 2091.7794660199434,
+      "wall_candidate_ms": 1514.2593969940208,
+      "wall_saved_pct": 27.615001815597033,
+      "wall_wins": 8
+    },
+    {
+      "control": "hs2",
+      "candidate": "d2",
+      "n": 10240,
+      "rounds": 8,
+      "control_ops": 1440826982400,
+      "control_workspace": 831782912,
+      "control_max_relative": 5.13771622780357e-06,
+      "candidate_ops": 1078953508864,
+      "candidate_workspace": 831782912,
+      "candidate_max_relative": 2.479879552732632e-05,
+      "ops_saved_pct": 25.11567856212852,
+      "gpu_control_ms": 88.37071990966797,
+      "gpu_candidate_ms": 93.68217849731445,
+      "gpu_saved_pct": -6.0728217857825895,
+      "gpu_wins": 0,
+      "wall_control_ms": 88.61829445231706,
+      "wall_candidate_ms": 93.74110196949914,
+      "wall_saved_pct": -6.459863686820966,
+      "wall_wins": 0
+    },
+    {
+      "control": "hs2",
+      "candidate": "weighted",
+      "n": 10240,
+      "rounds": 8,
+      "control_ops": 1440826982400,
+      "control_workspace": 831782912,
+      "control_max_relative": 5.13771622780357e-06,
+      "candidate_ops": 527805777500,
+      "candidate_workspace": 6144107200,
+      "candidate_max_relative": 8.640222414385857e-06,
+      "ops_saved_pct": 63.36785860153531,
+      "gpu_control_ms": 89.11257934570312,
+      "gpu_candidate_ms": 1512.86376953125,
+      "gpu_saved_pct": -1597.2813894003302,
+      "gpu_wins": 0,
+      "wall_control_ms": 89.53540498623624,
+      "wall_candidate_ms": 1513.1811250466853,
+      "wall_saved_pct": -1589.7995381449696,
+      "wall_wins": 0
+    }
+  ]
+}

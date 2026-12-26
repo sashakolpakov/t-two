@@ -1,0 +1,2 @@
+device,suite,order,product,candidate,control,seed,rounds,gpu_candidate_ms,gpu_control_ms,gpu_saved_ms,gpu_saved_pct,gpu_wins,wall_candidate_ms,wall_control_ms,wall_saved_ms,wall_saved_pct,wall_wins,candidate_error,control_error,source_files
+NVIDIA RTX A6000,warmup,10240,GG,d2,hs2,20261222,8,93.608959,88.123901,-5.047806,-5.738941,0,93.654006,88.168508,-5.046415,-5.734254,0,2.476090041510675e-05,5.13771622780357e-06,cuda-warmup-10240.json

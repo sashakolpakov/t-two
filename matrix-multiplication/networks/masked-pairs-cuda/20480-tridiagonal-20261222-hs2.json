@@ -1,0 +1,146 @@
+{
+  "device": "NVIDIA RTX A6000",
+  "gpu": "1",
+  "driver": 13000,
+  "runtime": 12090,
+  "cublas": 120902,
+  "free_start": 32159367168,
+  "limit_gib": 24,
+  "cupy": "14.3.0",
+  "numpy": "2.4.4",
+  "tf32": false,
+  "mask": "tridiagonal",
+  "seed": 20261222,
+  "n": 20480,
+  "control": "hs2",
+  "sources": {
+    "hexagon_masks.py": "0c278d73dbdbbba95ae9a838fbaea6c16257f907e9d9bc3587cc1aa1c6ba41dc",
+    "hexagon_masks_cuda.py": "104d335750d71929d54335e663ee2ff1d5478cfa755c545622901c954e87ab2c",
+    "structured_cuda.py": "8b5dd91032ecac392e0e3d1642e0898ea54f6c9b419467960b40c1b86c78c475",
+    "structured_metal.py": "5c50eebfdc6cf02a90467ac02bc70dd541a4b5bae6353005bfa38c221f8dff96",
+    "structured_cubes.py": "9c64f6f2215ea67635ac977327d4765dc322a4545ade49e4c84f73a7a5a22b66",
+    "timing.py": "0644db5b421c783698314afa6cd7ce3f6b5cb45a8152ccf5f53fe1bcfc750166",
+    "structured-0": "7d725b2c5a3c4b76fb5172a495b43d82938d0b41c94d1808a625f4e3656b7584",
+    "structured-1": "afe2fcc7711f5a9d7e69fe1b9193a4358f9fa51a00982503a24ec7f24e34d997",
+    "structured-2": "101d822bd299542256f09360a831b61a38bb266422d3b6fe6d06a6e2d25c3796",
+    "structured-3": "b401ad8d053a42ee490089f573f4d17be4563aee1740caeda8310565e6f5d7a3",
+    "structured-4": "1baaf13e75901563a94e678df3fa1280c29869edbe213b665dd3087b8a96f6a1",
+    "masked_classical-0": "35295d6f0268a0cbe0d3e5af10d45986d95cbf689caecd5c5b7e025a00863a2a",
+    "masked_classical-1": "78ef70648f89969024d076499edcf99921b1d7e73e5ee51862da8c45e5e0011a",
+    "masked_classical-2": "fd5c47d7397eb670a27faad03f1cf55cf17ffa5dd4d55c836b155fa1479aaa38",
+    "masked_classical-3": "f4c5b798ec15b5e67ccabef98d0c66cda11207882a4d2f267f4d09a989b49c46",
+    "masked_classical-4": "7a79e7ada4bd34fe5f33ad154f41279fc41bf257869b52a63fc9bae348ba5483"
+  },
+  "runner": "bb58ee4986f0e48c7b1bf2db21e90de3f246b09ac79709c61f506bc290003326",
+  "plan_bytes": 8360296448,
+  "original": {
+    "cuda_trials.py": "9c453518dd0b568cdc241f12a5f41b5459352dd8feb799dd66297ae5ac980c56",
+    "d2.cu": "0ba43f82db79979077ebb5cdfea4ac40e9e098efaa1bd3d5298402af4de4f01f",
+    "hs2.cu": "21b6feba93447dbe7235463d326ca4fee885c254b73b33acd48bf4ce4cc7774f",
+    "plan.json": "cfe81b53151a96606480a7a9e0eb26cfd4edcc438f17935193eb9817d75ca38c"
+  },
+  "order": [
+    [
+      "structured",
+      "hs2"
+    ],
+    [
+      "hs2",
+      "structured"
+    ],
+    [
+      "hs2",
+      "structured"
+    ],
+    [
+      "structured",
+      "hs2"
+    ],
+    [
+      "structured",
+      "hs2"
+    ],
+    [
+      "hs2",
+      "structured"
+    ],
+    [
+      "structured",
+      "hs2"
+    ],
+    [
+      "hs2",
+      "structured"
+    ]
+  ],
+  "hashes": {
+    "a": "44d591cb0c6436735752b03dbc384a1d3c8f4309fe7cd1abbc22365fd5d32125",
+    "b": "6cda950e950d86c5737ff47b2b5975a4afd810426d0a7f71ea8d817822416b26"
+  },
+  "norm": 828909.2912877037,
+  "errors": {
+    "hs2": {
+      "relative": 1.191553796258418e-05,
+      "max_abs": 0.008900740008026986
+    },
+    "structured": {
+      "relative": 1.2824393126270884e-06,
+      "max_abs": 0.0013302744641521258
+    }
+  },
+  "replay": {
+    "hs2": {
+      "relative": 1.191553796258418e-05,
+      "max_abs": 0.008900740008026986
+    },
+    "structured": {
+      "relative": 1.2824393126270884e-06,
+      "max_abs": 0.0013302744641521258
+    }
+  },
+  "gpu_ms": {
+    "hs2": [
+      634.1171264648438,
+      630.7911376953125,
+      632.4439086914062,
+      629.6893310546875,
+      632.6619873046875,
+      632.88525390625,
+      630.560791015625,
+      637.5526123046875
+    ],
+    "structured": [
+      72.5759048461914,
+      76.0811538696289,
+      76.85017395019531,
+      75.33875274658203,
+      76.84505462646484,
+      76.86348724365234,
+      75.96339416503906,
+      76.81024169921875
+    ]
+  },
+  "wall_ms": {
+    "hs2": [
+      634.1915059601888,
+      630.85558405146,
+      632.5062440009788,
+      629.7399520408362,
+      632.7120140194893,
+      632.9482939327136,
+      630.6101619265974,
+      637.6135579776019
+    ],
+    "structured": [
+      72.61239795479923,
+      76.17519097402692,
+      76.9041219027713,
+      75.41523000691086,
+      76.89674105495214,
+      76.91077201161534,
+      76.01360999979079,
+      76.86699100304395
+    ]
+  },
+  "pool_bytes": 15238955008
+}

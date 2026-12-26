@@ -1,6 +1,11 @@
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+
 project = "t-two"
 author = "Alexander Kolpakov"
-extensions = ["sphinx.ext.mathjax"]
+extensions = ["sphinx.ext.mathjax", "blocks"]
 html_theme = "furo"
 html_title = "t-two · Matrix multiplication"
 html_static_path = ["_static"]

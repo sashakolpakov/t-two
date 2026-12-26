@@ -1,0 +1,13 @@
+5 centers 0 bank choices, 0 bank and pivot choices
+4 centers 0 bank choices, 0 bank and pivot choices
+3 centers 1322 bank choices, 4022 bank and pivot choices
+Split lower bound exceeds grid6 + two Strassen for powers of two t >= 16
+Checked 512 triples and a dense integer contraction at each t=2,3
+coefficients in t-1 (12, 116, 282, 274, 124, 26, 2)
+t q split grid6+classical2 grid6+strassen2 strassen8
+2 4 836 781 751 392
+4 16 28116 28223 24833 19208
+8 64 1078628 1210651 921661 941192
+16 256 49792452 62383283 40358453 46118408
+32 1024 2642319236 3581907811 1999374661 2259801992
+64 4096 152873361156 217298390723 107542011653 110730297608

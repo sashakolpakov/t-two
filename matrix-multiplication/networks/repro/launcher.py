@@ -1,0 +1,177 @@
+"""Verify the archived results or run fresh FP32 experiments locally or via SSH."""
+import argparse
+import csv
+from hashlib import sha256
+import io
+import json
+import os
+from pathlib import Path, PurePosixPath
+import shlex
+import subprocess
+import sys
+import tempfile
+from zipfile import ZipFile
+
+# Keep benchmark stdout on the SSH diagnostic channel. Only result files travel
+# back on stdout. The caller does not need a checkout or scp on either side.
+BOOTSTRAP = """
+from pathlib import Path
+import subprocess, sys, tempfile, zipfile, io
+with tempfile.TemporaryDirectory(prefix='.t-two-',dir='.') as temp:
+    work = Path(temp).resolve()
+    app = work / 'job.pyz'
+    app.write_bytes(sys.stdin.buffer.read())
+    out = work / 'results'
+    args = [sys.executable, '-B', str(app), *sys.argv[2:]]
+    if sys.argv[1] == "save":
+        args.extend(["--output", str(out)])
+    status = subprocess.call(args, cwd=work, stdout=sys.stderr)
+    if status:
+        sys.exit(status)
+    payload = io.BytesIO()
+    with zipfile.ZipFile(payload, 'w', zipfile.ZIP_DEFLATED) as z:
+        for path in sorted(out.rglob('*')):
+            if path.is_file():
+                z.write(path, path.relative_to(out))
+    sys.stdout.buffer.write(payload.getvalue())
+"""
+
+
+def unpack(archive, folder, check=False):
+    with ZipFile(archive) as z:
+        names = z.namelist()
+        if len(set(names)) != len(names):
+            raise ValueError("Duplicate archive member")
+        for name in names:
+            path = PurePosixPath(name)
+            if not path.parts or path.is_absolute() or ".." in path.parts or str(path) != name:
+                raise ValueError(f"Invalid relative path {name}")
+        if check:
+            manifest = json.loads(z.read("manifest.json"))
+            if set(names) != set(manifest) | {"manifest.json"}:
+                raise ValueError("Incomplete archive")
+            for name, digest in manifest.items():
+                if sha256(z.read(name)).hexdigest() != digest:
+                    raise ValueError(f"Changed file {name}")
+        if folder is not None:
+            folder.mkdir(parents=True, exist_ok=check)
+            z.extractall(folder)
+
+
+def remote(app, args, flags):
+    if args.ssh.startswith("-") or not args.ssh.strip():
+        raise ValueError("Expected [user@]host")
+    command = "cd " + shlex.quote(args.remote_dir) + " && "
+    if args.env_file:
+        command += ". " + shlex.quote(args.env_file) + " >&2 && "
+    save = args.output and not args.dry_run
+    command += "exec " + shlex.join([args.python, "-B", "-c", BOOTSTRAP,
+                                     "save" if save else "console", args.mode, *flags])
+    result = subprocess.run(["ssh", "-T", args.ssh, command], input=app.read_bytes(),
+                            stdout=subprocess.PIPE, check=True)
+    if save:
+        unpack(io.BytesIO(result.stdout), args.output)
+        print("Retrieved", args.output)
+
+
+def local(app, args, flags):
+    with tempfile.TemporaryDirectory(prefix=".t-two-", dir=".") as tmp:
+        root = Path(tmp).resolve()
+        unpack(app, root, check=True)
+        env = dict(os.environ, TMPDIR=str(root), CUPY_CACHE_DIR=str(root/"cupy"),
+                   CUDA_CACHE_PATH=str(root/"cuda-cache"), PYTHONDONTWRITEBYTECODE="1",
+                   OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", VECLIB_MAXIMUM_THREADS="1",
+                   NVIDIA_TF32_OVERRIDE="0", CUPY_TF32="0")
+        def run(*parts, capture=False):
+            return subprocess.run([sys.executable, "-B", *parts], cwd=root, env=env,
+                                  stdout=subprocess.PIPE if capture else None, check=True).stdout
+
+        output = args.output.resolve() if args.output else root/"results"
+        if args.mode == "cuda" and args.suite in ("projection", "tiled"):
+            if args.dry_run:
+                run("-S", "selected-grids.pyz")
+                shared = 70848 if args.suite == "tiled" else 65664
+                print(f"{args.suite}: order 32768, block side 2048, 48 GiB GPU, "
+                      f"{shared} dynamic shared bytes per block, two seeds, three controls.")
+            else:
+                run("selected-grids.pyz", "--run", args.suite, "--card", str(args.gpu or 0),
+                    "--output", str(output))
+            return
+        if args.mode != "verify":
+            run(args.mode+".py", "--output", str(output), *flags)
+            return
+        run("-S", "metal.py", "--check-plan")
+        counts = run("-S", "counts.py", capture=True)
+        proof = run("-S", "networks/weighted_bound.py", capture=True)
+        if json.loads(proof) != json.loads((root/"networks/weighted-bound.json").read_bytes()):
+            raise ValueError("Weighted bound disagrees with the certificate")
+        print("Verified the uniform 24.73% bound. Full CUDA circuit counts follow.")
+        print("   Order      D2 operations      HS2 operations   Saved")
+        for row in csv.DictReader(io.StringIO(counts.decode())):
+            print(f"{int(row['order']):8,} {int(row['d2_total_ops']):18,} "
+                  f"{int(row['hs2_total_ops']):19,} {float(row['total_ops_saved_pct']):6.2f}%",
+                  flush=True)
+        run("-S", "audit.py", *(["--output", str(output)] if args.output else []))
+        if args.output:
+            (output/"counts.csv").write_bytes(counts)
+            (output/"weighted-bound.json").write_bytes(proof)
+        export = ["--output", str(output/"selected")] if args.output else []
+        run("-S", "selected-grids.pyz", *export)
+        if args.output:
+            # Preserve the independently runnable archive for counter collection
+            # and verification of subsequent event files, even over SSH.
+            (output/"selected-grids.pyz").write_bytes((root/"selected-grids.pyz").read_bytes())
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("mode", choices=["verify", "metal", "cuda"], nargs="?", default="verify",
+                        help="default verify needs only Python 3.11+")
+    parser.add_argument("--output", type=Path, help="new local directory, required for live runs")
+    parser.add_argument("--ssh", help="execute on [user@]host and retrieve results")
+    parser.add_argument("--remote-dir", default=".", help="existing writable directory on SSH host")
+    parser.add_argument("--python", default="python3", help="Python executable on SSH host")
+    parser.add_argument("--env-file", help="trusted environment script to source on SSH host after cd")
+    parser.add_argument("--seed", type=int, help="run a single input seed on the GPU")
+    parser.add_argument("--suite", choices=["pairs", "sweep", "masks", "warmup", "stages", "projection", "tiled"],
+                        help="Metal and CUDA support pairs (default) and masks. "
+                             "CUDA also supports sweep, warmup, stages and the weighted cycle (projection or tiled)")
+    group = parser.add_argument_group("CUDA options")
+    group.add_argument("--orders", nargs="+", type=int, help="default all orders for that suite")
+    group.add_argument("--gpu", type=int, help="physical GPU index, default 0 for weighted cycles, first visible otherwise")
+    group.add_argument("--dry-run", action="store_true", help="check CUDA plans without hardware")
+    args = parser.parse_args()
+    if sys.version_info < (3, 11) or not __debug__:
+        parser.error("use Python 3.11+ with assertions enabled")
+    if args.mode != "verify" and not (args.output or args.dry_run):
+        parser.error("specify --output with a new local directory")
+    if args.output and (args.output.exists() or args.output.is_symlink()):
+        parser.error("output path already exists")
+    if not args.ssh and (args.remote_dir != "." or args.python != "python3" or args.env_file):
+        parser.error("remote options require --ssh")
+    if args.mode == "metal" and args.suite not in (None, "pairs", "masks"):
+        parser.error("use --suite pairs or --suite masks on Metal")
+    if args.suite in ("projection", "tiled") and (args.seed is not None or args.orders):
+        parser.error("Weighted cycles use two fixed seeds at order 32768")
+    if args.gpu is not None and args.gpu < 0:
+        parser.error("Choose a nonnegative GPU index")
+    flags = []
+    for name in ("suite", "gpu", "orders", "dry_run", "seed"):
+        value = getattr(args, name)
+        if value is None or value is False:
+            continue
+        if args.mode == "verify" or (args.mode == "metal" and name not in ("seed", "suite")):
+            parser.error(f"invalid {args.mode} option {name}")
+        flags.append("--"+name.replace("_", "-"))
+        if value is not True:
+            flags.extend(str(v) for v in (value if isinstance(value, list) else [value]))
+    (remote if args.ssh else local)(Path(sys.argv[0]).resolve(), args, flags)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except subprocess.CalledProcessError as exc:
+        sys.exit(exc.returncode)
+    except (ValueError, OSError) as exc:
+        sys.exit(str(exc))
