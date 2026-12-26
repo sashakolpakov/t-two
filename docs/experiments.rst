@@ -549,7 +549,7 @@ one plan construction.
 Which timings follow the selection rule?
 -----------------------------------------
 
-The :download:`paper, pages 75–83 <../manuscript/harmonic.pdf>` identifies
+The :download:`paper, pages 75–84 <../manuscript/harmonic.pdf>` identifies
 the carrier by the selected blocks, signed forms, coefficients, point
 products and recursion. Reuse and batching preserve these choices.
 The older D2, HS2 and signed measurements serve as controls. The three
@@ -666,8 +666,57 @@ at 2,048 isolate the effect of joining in registers. Fusing W16 saved
 39.00% against the original W16 in eight wins with identical outputs.
 Against direct MPS it took 19.73 times as long.
 
+.. _dense-prefix:
+
+Why did the dense margin shrink at 20,480?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+In the first implementation the point-product kernel grew from
+2499.63 to 5028.96 ms. That is a factor of 2.01 against 1.60 for the
+other stages together. The 8 × 8 leaf filled all 64 accumulator
+positions. At 10 × 10 just 100 of 128 positions contributed. Every
+product was also written to device memory and read back for the
+first projection.
+
+With the same selected grid, each CUDA block now visits a square
+of 34 × 34 suffixes, keeping the column sums in registers and the
+current rows in shared memory. Grouping independent prefixes into
+cubes of side eight brings repeated uses of inputs closer together.
+Each projection keeps its original signed terms and order. The
+global product stores and projection reads removed together account
+for 36.92% of logical FP32 traffic.
+
+.. list-table:: Products and first projection in milliseconds
+   :header-rows: 1
+
+   * - Order
+     - Original
+     - Fused
+     - Fused and grouped
+   * - 16,384
+     - 3201.16
+     - 1612.40
+     - 1276.36
+   * - 20,480
+     - 6130.39
+     - 2641.86
+     - 2330.43
+
+These :download:`stage medians <../matrix-multiplication/networks/bridge/grid/leaf10/prefix-stages.csv>`
+use two separate instrumented calls per schedule on the tuning seed.
+In the :download:`full paired timings <../matrix-multiplication/networks/bridge/grid/leaf10/prefix.csv>`
+the grid saved **60.64% at 16,384** and **57.32% at 20,480** against
+the same fused depth-eleven Strassen implementation. Both methods
+matched the original output hashes on each seed. These results
+cover the two largest orders in the sweep and leave the earlier
+small-order measurements unchanged. Use :ref:`the package <single-file>`
+with ``cuda --suite prefix`` to repeat the experiment.
+
+Running the selected grids
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
 The :download:`portable selected-grid package <../matrix-multiplication/networks/bridge/selected-grids.pyz>`
-contains all 34 selected-grid comparisons. Use ``python3 -B -S selected-grids.pyz``
+contains all 36 selected-grid comparisons. Use ``python3 -B -S selected-grids.pyz``
 to audit them offline. For a live CUDA trial the same file accepts
 ``--run dense --output new-dense`` on a local or remote host with CuPy.
 Use ``--run m5 --output new-m5`` on a Mac with NumPy and developer tools.

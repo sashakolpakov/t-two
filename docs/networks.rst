@@ -1,7 +1,7 @@
 From continuous potentials to matrix multiplication
 ===================================================
 
-:download:`Read the 93-page companion paper <../manuscript/harmonic.pdf>`
+:download:`Read the 94-page companion paper <../manuscript/harmonic.pdf>`
 · :download:`Inspect the 26 two-method comparisons offline <../matrix-multiplication/networks/paired-products.html>`
 · :ref:`Reproduce the GPU comparisons <single-file>`
 · :download:`Explore the weights <../matrix-multiplication/networks/explore.html>`
@@ -203,6 +203,12 @@ operations per logical byte. Cache tiling reduces the volume further
 to 355.35 GiB and moves this threshold to 3.630. The arithmetic count
 remains unchanged. The latest DRAM comparison favors the grid at every
 nonnegative price, with 186.47 GiB against 334.62 GiB for the tree.
+
+The dense grid uses the same principle at orders 16,384 and 20,480.
+The :ref:`dense stage comparison <dense-prefix>` separates fusion
+from the further gain due to grouping nearby inputs. The calculated
+36.92% drop concerns logical FP32 references. The paired measurements
+show 60.64% and 57.32% saved against fused depth eleven.
 
 .. _block-results:
 

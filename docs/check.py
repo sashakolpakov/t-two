@@ -107,6 +107,8 @@ def check():
         "paired-products.csv", "cuda-crossover.html", "cuda-accuracy.html", "orders/all-orders.html",
         "t-two-repro.pyz", "t-two-repro.pyz.sha256",
         "bridge/selected-grids.pyz", "bridge/selected-grids.pyz.sha256",
+        "bridge/grid/leaf10/prefix.csv", "bridge/grid/leaf10/prefix-stages.csv",
+        "bridge/grid/leaf10/prefix-16384.json", "bridge/grid/leaf10/prefix-20480.json",
         "bridge/grid/traffic/tiled-stages.csv", "bridge/grid/traffic/tiled-transfer.csv",
         "bridge/grid/traffic/tiled-counters.json", "bridge/grid/traffic/tiled-events.json",
         "repro/runs/tiled/tiled-events.json", "repro/runs/tiled/tables/tiled-pairs.csv",

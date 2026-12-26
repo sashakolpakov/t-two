@@ -1,6 +1,6 @@
 # t-two research archive
 
-[From continuous potentials to matrix multiplication · 93 pages](manuscript/harmonic.pdf) ·
+[From continuous potentials to matrix multiplication · 94 pages](manuscript/harmonic.pdf) ·
 [Companion TeX](manuscript/harmonic.tex) ·
 [Tensor–torsor paper](manuscript/labels.pdf) ·
 [Short paper TeX](manuscript/labels.tex) ·
@@ -62,7 +62,18 @@ split fused. This separates the choice of a tree from the implementation
 of its leaves. At 16,384 the arithmetic advantage was 29.33% against
 eleven levels, with 54.25% of GPU time saved against the original and
 20.20% saved against the fused implementation. At 20,480 these
-time savings were 52.01% and 7.99%, respectively. On [Apple M5](matrix-multiplication/networks/bridge/grid/m5/shuffle.md) fusing the
+time savings were 52.01% and 7.99%, respectively.
+
+A [follow-up at the two largest orders](matrix-multiplication/networks/bridge/grid/leaf10/README.md)
+keeps the selector, leaf sizes and the fused signed control. The
+point-product kernel grew by a factor of 2.01 while all other stages
+combined grew by 1.60. Moving both first projections on chip
+removed 36.92% of logical FP32 references. Grouping prefixes brought
+consumers of the same projected input closer together. At 16,384
+and 20,480 the resulting GPU savings over the fused tree were
+60.64% and 57.32%. All output bytes matched the earlier runs.
+
+On [Apple M5](matrix-multiplication/networks/bridge/grid/m5/shuffle.md) fusing the
 width-2,048 grid saved 39.00% against the same grid before fusion.
 
 The [Gaussian profile](matrix-multiplication/networks/repeat-hs2/stages.csv)

@@ -4,6 +4,18 @@
 
 [Measurements by order](orders/all-orders.html) · [Timing CSV](orders/timings.csv) · [Block-sparse costs](orders/cycle-costs.csv) · [Count derivation and coverage](orders/README.md)
 
+## The two largest dense products
+
+[Keeping the leaf products on chip](bridge/grid/leaf10/README.md)
+raised GPU time savings against fused depth-eleven Strassen from
+20.20% to **60.64%** at 16,384 and from 7.99% to **57.32%** at 20,480.
+The arithmetic savings remain 29.33% and 28.36%. The new schedule
+preserves all output bytes and the original map and leaf choices.
+
+[Paired times](bridge/grid/leaf10/prefix.csv) ·
+[Separate stage timings](bridge/grid/leaf10/prefix-stages.csv) ·
+[Reproduce the dense comparisons](repro/README.md#reproduce-the-dense-comparison-on-page-84)
+
 ## The selected weighted grid on two sparse inputs
 
 On the RTX A6000, the [cache-tiled grid](bridge/grid/traffic/README.md#cache-tiling-on-the-same-cycle) saved **32.69% of GPU time against fused depth-eight Strassen**. Eight levels minimize the signed operation count on this 16-group cycle at order 32,768. **Direct paths were 7.05 times as fast as the grid** in their separate paired trial. All programs skip absent paths.

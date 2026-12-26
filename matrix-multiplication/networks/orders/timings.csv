@@ -642,6 +642,7 @@ GPU,1,14336,29.44091285,,Carrier sweep,A6000,14336,GG,First-digit bands · weigh
 GPU,,,25.26064602,,Dense,A6000,15360,GG,D2,HS2,"Crossover, card 1",8.21554575,16,16,264.88986206,288.53144836,crossover/d2-pairs-15360-a6000.json
 GPU,1,16384,29.33041481,,Carrier sweep,A6000,16384,GG,First-digit bands · weighted t=32,Fused signed 11,§16 · m=5 · leaf 8,20.19650451,8,8,3764.13635254,4716.74414062,bridge/grid/pairedfusion-16384.json
 GPU,1,16384,29.33041481,,Carrier sweep,A6000,16384,GG,First-digit bands · weighted t=32,Original signed 11,§16 · m=5 · leaf 8,54.25389497,8,8,3763.60083008,8226.03759766,bridge/grid/higher-16384.json
+GPU,1,16384,29.33041481,,Carrier sweep,A6000,16384,GG,Prefix tiles · weighted t=32,Fused signed 11,§16 · m=5 · leaf 8,60.63680039,8,8,1856.56567383,4716.13891602,bridge/grid/leaf10/prefix-16384.json
 GPU,16,1024,12.397729,,Block sparse,A6000,16384,SS,Cyclic 1 NN,Direct paths,Layout study,-12.3111,16,0,7.4399,6.7133,sparse/compact/cyclic.json
 GPU,16,1024,12.397729,,Block sparse,A6000,16384,SS,Cyclic 1 TN,Direct paths,Layout study,-12.216,16,0,7.5412,6.7441,sparse/compact/cyclic.json
 GPU,16,1024,12.397729,,Block sparse,A6000,16384,SS,Cyclic 1 TN,Direct six NN,Layout study,4.6866,16,16,7.2806,7.637,sparse/compact/controls-small.json
@@ -678,6 +679,7 @@ GPU,,,,,Dense,A6000,20480,GG,D2,cuBLAS,"Three-way replay, card 0",23.28572762,6,
 GPU,1,20480,28.35568451,,Carrier sweep,A6000,20480,GG,First-digit bands · weighted t=32,Fused signed 11,§16 · m=5 · leaf 10,7.98547376,8,8,7047.59399414,7659.15869141,bridge/grid/pairedfusion-20480.json
 GPU,1,20480,28.35568451,,Carrier sweep,A6000,20480,GG,First-digit bands · weighted t=32,Original signed 11,§16 · m=5 · leaf 10,52.01205054,8,8,7046.95947266,14683.76269531,bridge/grid/higher-20480.json
 GPU,,,,,Dense,A6000,20480,GG,Fused D2,HS2,Two-method,6.623962,16,16,588.050415,631.474152,paired-products.csv
+GPU,1,20480,28.35568451,,Carrier sweep,A6000,20480,GG,Prefix tiles · weighted t=32,Fused signed 11,§16 · m=5 · leaf 10,57.31504749,8,8,3268.06628418,7657.03369141,bridge/grid/leaf10/prefix-20480.json
 GPU,,,8.89664975,,Masks,A6000,20480,TG,Signed circuit,Admissible paths,Two-method,5.818367,16,16,254.629379,270.073868,paired-products.csv
 GPU,,,61.95467288,,Masks,A6000,20480,TG,Signed circuit,HS2,Repeat,59.653968,16,16,254.717445,630.724091,repeat-hs2/summary.csv
 GPU,,,61.95467288,,Masks,A6000,20480,TG,Signed circuit,HS2,Two-method,59.577826,16,16,255.044609,632.858124,paired-products.csv

@@ -19,9 +19,12 @@ def files():
            if rel!='compiled.mm'}
     paths.update((BASE/'cycle_bound.py',BASE/'networks/weighted_bound.py',
                   BASE/'networks/sparse/shared_bound.py',HERE/'metal/m5.json'))
-    for folder in (GRID,GRID/'m5',GRID/'excluded',GRID/'traffic',GRID/'m5/traffic'):
+    for folder in (GRID,GRID/'m5',GRID/'excluded',GRID/'traffic',GRID/'m5/traffic',GRID/'leaf10'):
         paths.update(p for p in folder.iterdir() if p.suffix in
                      {'.py','.txt','.json','.csv','.metal','.mm','.cpp','.jsonl'})
+    # Fail before replacing the archive if a required prefix record is absent.
+    paths.update(GRID/'leaf10'/name for name in ('check.py','prefix.csv','prefix-stages.csv',
+                 'prefix-16384.json','prefix-20480.json'))
     yield '__main__.py',HERE/'entry.py'
     for p in sorted(paths):
         yield p.relative_to(BASE).as_posix(),p

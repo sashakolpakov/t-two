@@ -17,10 +17,12 @@ dense integer order from 8,192. The bound includes all three linear maps
 and the optional top split. Timing depends on the order and on how both
 circuits reuse intermediate results.
 
-* **Dense, order 16,384.** The grid used **29.33% fewer operations**
-  and saved **20.20% of GPU time** on the RTX A6000 against the fused
-  eleven-level tree. At 10,240 it took 50.84% longer than the fused
-  ten-level tree. See the :ref:`full sweep <carrier-sweep>`.
+* **Dense, orders 16,384 and 20,480.** With :ref:`the first projection
+  on chip <dense-prefix>` the selected grid saved **60.64% and 57.32% of
+  GPU time** on the RTX A6000 against the fused eleven-level tree.
+  The operation savings were 29.33% and 28.36%. At 10,240 in the
+  :ref:`original sweep <carrier-sweep>` the grid took 50.84% longer than
+  the fused ten-level tree.
 * **Block sparse, order 32,768.** Against fused depth-eight Strassen
   the grid used **25.97% fewer operations** and saved **32.69% of GPU
   time** on a 16-group cycle. Direct paths took 50.99 ms against the
@@ -116,7 +118,7 @@ At 20,480 the A6000 saved 4.04% against this same path control.
 Download the papers
 -------------------
 
-* :download:`From continuous potentials to matrix multiplication (93 pages) <../manuscript/harmonic.pdf>`
+* :download:`From continuous potentials to matrix multiplication (94 pages) <../manuscript/harmonic.pdf>`
   develops the graph recovery method and compares the resulting circuits
   with library calls and other block algorithms.
 * :download:`A Tensor–Torsor Approach to Matrix Multiplication <../manuscript/labels.pdf>`

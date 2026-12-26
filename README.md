@@ -4,12 +4,12 @@ This repository studies how tensor decompositions and cyclic translations
 can reduce the work of matrix multiplication. It includes proofs, executable
 checks, Metal and CUDA programs, and paired GPU measurements.
 
-[From continuous potentials to matrix multiplication · 93 pages](manuscript/harmonic.pdf) ·
+[From continuous potentials to matrix multiplication · 94 pages](manuscript/harmonic.pdf) ·
 [TeX source](manuscript/harmonic.tex) ·
 [Short paper · 20 pages](manuscript/labels.pdf) ·
 [Technical reference · 53 pages](manuscript/balanced-products.pdf) ·
 [Documentation](https://sashakolpakov.github.io/t-two/) ·
-[Compare 759 results at 38 orders offline](matrix-multiplication/networks/orders/all-orders.html) ·
+[Compare 761 results at 38 orders offline](matrix-multiplication/networks/orders/all-orders.html) ·
 [Explore all 26 two-method comparisons offline](matrix-multiplication/networks/paired-products.html) ·
 [Selected weighted grids](matrix-multiplication/networks/bridge/selected-grids.pyz) ·
 [Full reproduction package](matrix-multiplication/networks/t-two-repro.pyz) ·
@@ -17,9 +17,11 @@ checks, Metal and CUDA programs, and paired GPU measurements.
 
 ## The selected grid against fused Strassen
 
-On the RTX A6000, the selected weighted grid saved **32.69% of GPU time**
-on the [16-group sparse cycle](manuscript/harmonic.pdf#page=83) and
-**20.20%** on the [dense product at order 16,384](manuscript/harmonic.pdf#page=79).
+On the RTX A6000, the selected weighted grid saved **60.64% of GPU time**
+at dense order 16,384 and **57.32%** at 20,480 after
+[fusing the first projection](manuscript/harmonic.pdf#page=84).
+On the [16-group sparse cycle](manuscript/harmonic.pdf#page=83)
+it saved **32.69%**.
 Each comparison uses the Strassen depth that minimizes the counted
 arithmetic. Both programs share intermediate results. The cycle has
 32 occupied blocks per input, 64 admissible paths and 48 output blocks.
@@ -31,11 +33,12 @@ arithmetic. Both programs share intermediate results. The cycle has
 | Dense | 10,240 | 10 | 28.35% | 1,087.86 | 1,640.64 | −50.84% |
 | Dense | 12,288 | 10 | 28.97% | 1,532.08 | 2,384.96 | −55.64% |
 | Dense | 14,336 | 10 | 29.44% | 2,126.24 | 3,100.37 | −45.82% |
-| Dense | 16,384 | 11 | 29.33% | 4,716.74 | 3,764.14 | 20.20% |
-| Dense | 20,480 | 11 | 28.36% | 7,659.16 | 7,047.59 | 7.99% |
+| Dense, grouped prefixes | 16,384 | 11 | 29.33% | 4,716.14 | 1,856.57 | 60.64% |
+| Dense, grouped prefixes | 20,480 | 11 | 28.36% | 7,657.03 | 3,268.07 | 57.32% |
 | Sparse cycle, block side 2,048 | 32,768 | 8 | 25.97% | 529.73 | 356.62 | 32.69% |
 
-The [dense sweep](matrix-multiplication/networks/bridge/grid/sweep.csv)
+The [original dense sweep](matrix-multiplication/networks/bridge/grid/sweep.csv),
+[two new dense comparisons](matrix-multiplication/networks/bridge/grid/leaf10/prefix.csv)
 and [cycle trials](matrix-multiplication/networks/bridge/grid/traffic/tiled-pairs.csv)
 time resident FP32 products from input transforms through ordinary
 output recovery. Setup is excluded. Times are separate medians.
@@ -44,23 +47,31 @@ mean the grid took longer. The sparse win held in all eight rounds.
 **Direct paths were faster** on that support, taking 50.99 ms against
 357.95 ms for the grid in their own comparison.
 
-A separate [SSH repeat with the packaged code](matrix-multiplication/networks/repro/runs/README.md#tiled-cycle-over-ssh)
-on the same inputs saved **32.75%** against fused Strassen in eight
+At 20,480 the original point products and first projection took
+6,130.39 ms. [Fusing them and grouping shared inputs](matrix-multiplication/networks/bridge/grid/leaf10/README.md)
+cut that stage to 2,330.43 ms. All output hashes matched. This schedule
+has been tested at the two largest dense orders. The comparison fixes
+the arithmetic-minimizing tree and makes no claim over direct cuBLAS.
+
+A separate [SSH repeat of the sparse cycle with the packaged code](matrix-multiplication/networks/repro/runs/README.md#tiled-cycle-over-ssh)
+on the same sparse inputs saved **32.75%** against fused Strassen in eight
 wins. The output hashes matched the original run for every method.
 
 ### Reproduce the comparison
 
 Run from the repository root with Python 3.11 or later. The first command
 uses only the standard library. It verifies both packages and exports
-the tables, including `tables/selected/tiled-pairs.csv`. The second
-runs fresh trials on a 48 GiB CUDA card with NumPy and CuPy.
+the tables, including `tables/selected/prefix.csv` and `tiled-pairs.csv`.
+The remaining commands run fresh trials on a 48 GiB CUDA GPU with
+NumPy and CuPy.
 
 ~~~sh
 python3 -B -S matrix-multiplication/networks/t-two-repro.pyz verify --output tables
+python3 -B matrix-multiplication/networks/t-two-repro.pyz cuda --suite prefix --orders 20480 --output dense-fresh
 python3 -B matrix-multiplication/networks/t-two-repro.pyz cuda --suite tiled --output fresh
 ~~~
 
-[Local and SSH instructions](REPRODUCING.md#reproduce-the-sparse-cycle) ·
+[Local and SSH instructions](REPRODUCING.md#reproduce-the-dense-prefix-experiments) ·
 [Timing records](matrix-multiplication/networks/bridge/grid/traffic/tiled-events.json) ·
 [Counter measurements](matrix-multiplication/networks/bridge/grid/traffic/tiled-transfer.csv) ·
 [Package checksum](matrix-multiplication/networks/t-two-repro.pyz.sha256)
@@ -102,10 +113,13 @@ The [paired sweep](matrix-multiplication/networks/bridge/grid/sweep.md) keeps bo
 within each order and gives both methods the opportunity to share data.
 At 10,240 the grid saved **21.69%** against the original ten-level code
 and took **50.84% longer** when the signed code fused its last split.
-At **16,384** it won both comparisons, saving **54.25%** against the
+In the original band schedule at **16,384** it won both comparisons, saving **54.25%** against the
 original depth-eleven tree and **20.20%** against the fused version.
 The grid used **29.33% fewer operations** in both tests. At 20,480 it
 saved 52.01% and 7.99% respectively, winning all eight rounds in each pair.
+The [new pairs](matrix-multiplication/networks/bridge/grid/leaf10/prefix.csv)
+keep the fused control and the same weighted grid. The updated grid
+uses registers and shared memory to avoid writing the point products.
 The [M5 test](matrix-multiplication/networks/bridge/grid/m5/shuffle.md) saved 39.00% by fusing the grid's
 input joins at 2,048. Direct MPS still won all eight rounds.
 The older D2 and one-level signed runs remain useful as controls. The ten-block runs implement the

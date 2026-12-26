@@ -12,6 +12,8 @@ import sys
 import tempfile
 from zipfile import ZipFile
 
+PREFIX_ORDERS = (16384, 20480)
+
 # Keep benchmark stdout on the SSH diagnostic channel. Only result files travel
 # back on stdout. The caller does not need a checkout or scp on either side.
 BOOTSTRAP = """
@@ -87,15 +89,21 @@ def local(app, args, flags):
                                   stdout=subprocess.PIPE if capture else None, check=True).stdout
 
         output = args.output.resolve() if args.output else root/"results"
-        if args.mode == "cuda" and args.suite in ("projection", "tiled"):
+        if args.mode == "cuda" and args.suite in ("projection", "tiled", "prefix"):
+            orders = args.orders or PREFIX_ORDERS
             if args.dry_run:
                 run("-S", "selected-grids.pyz")
-                shared = 70848 if args.suite == "tiled" else 65664
-                print(f"{args.suite}: order 32768, block side 2048, 48 GiB GPU, "
-                      f"{shared} dynamic shared bytes per block, two seeds, three controls.")
+                if args.suite == "prefix":
+                    print("Dense W32 prefix tiles at orders", ", ".join(map(str, orders)),
+                          "against fused Strassen at depth 11 with two fixed seeds.")
+                else:
+                    shared = 70848 if args.suite == "tiled" else 65664
+                    print(f"{args.suite}: order 32768, block side 2048, 48 GiB GPU, "
+                          f"{shared} dynamic shared bytes per block, two seeds, three controls.")
             else:
+                subset = ["--orders", *map(str, orders)] if args.suite == "prefix" else []
                 run("selected-grids.pyz", "--run", args.suite, "--card", str(args.gpu or 0),
-                    "--output", str(output))
+                    *subset, "--output", str(output))
             return
         if args.mode != "verify":
             run(args.mode+".py", "--output", str(output), *flags)
@@ -133,12 +141,13 @@ def main():
     parser.add_argument("--python", default="python3", help="Python executable on SSH host")
     parser.add_argument("--env-file", help="trusted environment script to source on SSH host after cd")
     parser.add_argument("--seed", type=int, help="run a single input seed on the GPU")
-    parser.add_argument("--suite", choices=["pairs", "sweep", "masks", "warmup", "stages", "projection", "tiled"],
+    parser.add_argument("--suite", choices=["pairs", "sweep", "masks", "warmup", "stages", "projection", "tiled", "prefix"],
                         help="Metal and CUDA support pairs (default) and masks. "
-                             "CUDA also supports sweep, warmup, stages and the weighted cycle (projection or tiled)")
+                             "CUDA also supports sweep, warmup, stages, the weighted cycle "
+                             "(projection or tiled) and dense prefix tiles (prefix)")
     group = parser.add_argument_group("CUDA options")
-    group.add_argument("--orders", nargs="+", type=int, help="default all orders for that suite")
-    group.add_argument("--gpu", type=int, help="physical GPU index, default 0 for weighted cycles, first visible otherwise")
+    group.add_argument("--orders", nargs="+", type=int, help="default all suite orders (16384 and 20480 for prefix)")
+    group.add_argument("--gpu", type=int, help="physical GPU index, default 0 for weighted grids, first visible otherwise")
     group.add_argument("--dry-run", action="store_true", help="check CUDA plans without hardware")
     args = parser.parse_args()
     if sys.version_info < (3, 11) or not __debug__:
@@ -153,6 +162,12 @@ def main():
         parser.error("use --suite pairs or --suite masks on Metal")
     if args.suite in ("projection", "tiled") and (args.seed is not None or args.orders):
         parser.error("Weighted cycles use two fixed seeds at order 32768")
+    if args.suite == "prefix":
+        if args.seed is not None:
+            parser.error("Dense prefix trials use two fixed seeds")
+        if args.orders and (len(args.orders) != len(set(args.orders))
+                            or not set(args.orders).issubset(PREFIX_ORDERS)):
+            parser.error("Choose distinct prefix orders from 16384 and 20480")
     if args.gpu is not None and args.gpu < 0:
         parser.error("Choose a nonnegative GPU index")
     flags = []

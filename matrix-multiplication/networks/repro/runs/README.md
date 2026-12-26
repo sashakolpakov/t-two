@@ -31,8 +31,8 @@ program on the same data. It adds no new support or input sample.
 Each saving is the median of eight paired percentages. Timings cover
 the full resident product after setup. This timing session is separate
 from the [original rounds](../../bridge/grid/traffic/tiled-pairs.csv),
-the traffic calibration and the 759 comparisons in the offline report.
-It used the [published build](../../t-two-repro.pyz.sha256) with SHA-256
+the traffic calibration and the 761 comparisons in the offline report.
+It used the earlier package build with SHA-256
 `fd2af12be3a64ae09d0058ceb8e1500ceae0a69416a2c9b8c26dd053385ba9df`.
 
 From `matrix-multiplication/networks/` run the following offline.

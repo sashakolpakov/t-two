@@ -68,9 +68,9 @@ the arithmetic saving against standard Strassen trees from
 of power-of-two side at least 2,048, a weighted grid saves at
 least 23.24\% of arithmetic against every common depth of Strassen
 with shared maps. On an RTX A6000 with both methods fused,
-the selected dense grid loses at 10,240 and saves 20.20\% of
-GPU time at 16,384 against the arithmetic-minimizing signed
-tree. On a sparse cycle of block side 2,048 the grid saves
+the selected grid loses at 10,240. With fused projection it
+saves 60.64\% of GPU time at 16,384 and 57.32\% at 20,480
+against the arithmetic-minimizing signed tree. On a sparse cycle of block side 2,048 the grid saves
 25.97\% of operations. With on-chip projection and cache tiling
 it saves 32.69\% of GPU time against the fused tree. Direct paths
 are faster.
@@ -4686,7 +4686,8 @@ $n$&$u$&$j$&Ops saved&A&Grid&Saved&B&Grid&Saved\\
 Each sign held in all eight rounds and on both clocks. Against A
 the first measured win is at 10,240. Against B it is at 16,384,
 where $j$ increases and the grid fills all 64 accumulator slots.
-At 20,480 the grid still wins but the margin narrows. The tests
+At 20,480 the margin narrows. Section~\ref{gpu:prefix}
+isolates this cost and repeats both large orders. The tests
 give no monotone law. Neither control minimizes elapsed time over
 all depths.
 
@@ -4958,6 +4959,74 @@ Repeating the three pairs over SSH on the same GPU and inputs
 gave $356.29$ ms against $529.73$ ms for the tree, a $32.75\%$
 saving in eight wins. Every output digest matched. We kept these
 rounds separate from the table and the fit.
+
+\clearpage
+\subsection{Keeping dense leaf products on chip}\label{gpu:prefix}
+
+In Section~\ref{gpu:orders}, increasing the order from 16,384 to
+20,480 reduced the arithmetic advantage by less than one percentage
+point but the GPU time saving fell from $20.20\%$ to $7.99\%$.
+Both comparisons used eleven signed levels. What changed?
+
+\paragraph{Locate the cost.}
+Repeat the original launches with events between kernels, twice on
+the first seed. The point products alone grew from 2499.63 to 5028.96 ms.
+All other stages together grew by a factor of $1.60$, close to the
+$1.62$ factor for the signed control. Each warp had filled 64 of 64 accumulator positions at $u=8$.
+At $u=10$ it filled 100 of 128, in five-column strips. The original
+program wrote every product to a global array and read it back for
+each incident test. The measured DRAM volume of the entire grid
+grew from 2.60 to 4.49 TB, while that of the tree grew from
+3.17 to 5.21 TB. Here one TB denotes $10^{12}$ bytes.
+
+\paragraph{Preserve the circuit.}
+Retain the selected $t=32$, $m=5$ grid, all routed maps and the
+first-digit bands. Fix a four-digit prefix. Its two remaining
+digits $(a,b)$ range over a $34$ by $34$ square. Warp $w$, for
+$0\le w<17$, owns columns $w$ and $w+17$. Load adjacent pairs of
+entries. Form each live product once, with a rounded first multiply
+and the subsequent fused multiply-adds in the original order.
+Sign the result once. Accumulate columns in registers as $a$
+increases. Keep a strip of $h$ rows in shared memory and reduce
+each required row in increasing $b$. The strip uses
+$4h\cdot34u^2$ bytes, with $(u,h)=(8,4)$ or $(10,6)$.
+
+Each projection therefore visits precisely its original list of
+signed terms, including the first assignment. The product store
+and its incident reads disappear. With $R=1\,517\,767\,301$
+live points and $E=2\,948\,384\,968$ incidences, the saving in
+logical FP32 references is $4u^2(R+E)$ bytes, or $36.92\%$ of
+the full program. The physical traffic also depends on cache hits.
+
+Finally group the three free prefix digits in each band into cubes
+of side eight, truncating at the boundary. Each of three input
+addresses omits one of these digits. At a fixed suffix each such
+address takes at most $8^2$ values in a cube of $8^3$ prefixes.
+Move the two output address lists with each prefix. This permutes
+independent blocks and leaves the order of every sum intact.
+
+\begin{center}\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{Products and first projection, ms}
+&\multicolumn{4}{c}{Complete resident product}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-8}
+$n$&Original&Fused&Grouped&Tree ms&Grid ms&Saved&Wins\\
+\midrule
+16,384&3201.16&1612.40&1276.36&4716.14&1856.57&$60.64\%$&8/8\\
+20,480&6130.39&2641.86&2330.43&7657.03&3268.07&$57.32\%$&8/8\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The last four columns use separate, uninstrumented paired trials
+on both seeds, with the same fused signed control as before.
+Setup is excluded. The first seed also served for tuning.
+All output hashes matched the earlier runs. The grouped kernel
+removed the global product buffer traffic at both orders. Its
+timings give no comparison with a library call or a shallower tree. Use
+\code{cuda --suite prefix} with the package described below.
 
 \clearpage
 \section{A grid with lower error and slow leaves}\label{gpu:grid}
@@ -5447,8 +5516,10 @@ that cost and at 40,960 D2 saves 19.47\% of GPU time against HS2
 (Section~\ref{gpu:crossover}). The separate weighted guarantee
 of 24.73\% holds from 8,192 against the specified Strassen trees.
 Against the fused arithmetic minimizer on CUDA, the selected
-grid lost at 14,336 and saved $20.20\%$ at 16,384
-(Section~\ref{gpu:orders}). If a centered
+grid lost at 14,336 (Section~\ref{gpu:orders}). Fusing the
+dense projections saved $60.64\%$ at 16,384 and $57.32\%$ at
+20,480 against the same depth-eleven control
+(Section~\ref{gpu:prefix}). If a centered
 product of order 20,480 must meet the illustrative $3\cdot10^{-5}$ ceiling, the change
 of means makes that schedule competitive even when the original
 D2 errors are too large. The offset and scaling tests show why
@@ -5502,7 +5573,8 @@ with \code{--card} if needed.\par
 \code{python3 bridge/selected-grids.pyz --run tiled-traffic}\\
 \hspace*{1em}\code{--events fresh/tiled-events.json --output counters}
 \par\smallskip
-Other choices for \code{--run} include \code{dense}, \code{single},
+For Section~\ref{gpu:prefix} use \code{--run prefix}. Other choices
+include \code{dense}, \code{single},
 \code{cycle}, \code{m5}, \code{joins}, \code{joins-cycle},
 \code{m5-shuffle}, \code{sweep} and \code{traffic}.
 \par\medskip

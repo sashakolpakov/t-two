@@ -14,6 +14,7 @@ import dense
 
 ROOT = Path(__file__).resolve().parent
 NET = ROOT.parent
+PREFIX_INDEX = 'bridge/grid/leaf10/prefix.csv'
 sys.path.insert(0,str(NET/'sparse'))
 import depths
 import rank_certificate
@@ -295,6 +296,7 @@ def carrier_sweep():
     index='bridge/grid/sweep.csv'
     if (NET/index).is_file():
         yield from sweep_rows('A6000',index)
+    yield from sweep_rows('A6000',PREFIX_INDEX)
     yield from cycle_pairs('cycle','Shared projection','Register joins',
                            'input copies removed',check_cycle.events)
     yield from cycle_pairs('tiled','Cache-tiled','Shared projection',
@@ -326,7 +328,9 @@ def cycle_pairs(stem,method,previous,session,audit):
 
 def sweep_rows(device,index):
     metal=device=='M5'
+    prefix=index==PREFIX_INDEX
     shuffles={'shuffle.json':'direct','pair-shuffle.json':'original'}
+    prefixes={'prefix-16384.json','prefix-20480.json'}
     seen=set()
     for x in table(index):
         name=x['source']
@@ -339,6 +343,11 @@ def sweep_rows(device,index):
         if metal:
             assert q==1 and n==2048 and shuffles.get(name)==control, name
             method='SIMD shuffles'
+        elif prefix:
+            assert device=='A6000' and q==1 and control=='signed'
+            assert name==f'prefix-{n}.json' and name in prefixes, name
+            method='Prefix tiles'
+            fused=True
         elif name in (f'higher-{n}.json',f'pairedfusion-{n}.json'):
             assert q==1 and control=='signed'
             method='First-digit bands'
@@ -357,7 +366,7 @@ def sweep_rows(device,index):
         assert abs(saved-float(x['ops_saved_pct']))<1e-6, name
         source=str(Path(index).with_name(name))
         data=load(source)
-        # Check the receipt as well as the index. The two schedules at a
+        # Check the receipt as well as the index. The schedules at a
         # given order share arithmetic but carry separate timing rounds.
         if metal:
             assert all(r['native']['device']=='Apple M5' for r in data['cases'])
@@ -366,7 +375,9 @@ def sweep_rows(device,index):
                 assert all(r['errors']['original']==r['errors']['weighted'] for r in data['cases'])
         else:
             assert 'A6000' in data['device']
-            if method=='First-digit bands':
+            if prefix:
+                assert depth==11 and data['variant']=='prefix-tiles' and data['choice']==choice
+            elif method=='First-digit bands':
                 assert data['variant']==name.split('-')[0] and data['choice']==choice
             else:
                 assert data['implementation']=='fused_xy'
@@ -390,6 +401,8 @@ def sweep_rows(device,index):
                    control_ms=float(x['gpu_control_ms']))
     if metal:
         assert seen==set(shuffles)
+    if prefix:
+        assert seen==prefixes
 
 
 def traffic():

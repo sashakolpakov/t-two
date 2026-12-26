@@ -1,10 +1,15 @@
 # Reproduce the paper's weighted carriers
 
-[Selection audit](../README.md) · [Paper, pp. 75–83](../../../../manuscript/harmonic.pdf#page=75) · [CUDA at width 2,048](summary.csv) · [M5 at width 2,048](m5/summary.csv) · [Dense CUDA at 10,240](selected-10240.csv)
+[Selection audit](../README.md) · [Paper, pp. 75–84](../../../../manuscript/harmonic.pdf#page=75) · [CUDA at width 2,048](summary.csv) · [M5 at width 2,048](m5/summary.csv) · [Dense CUDA at 10,240](selected-10240.csv)
 
 [Compare the new schedules through order 20,480](sweep.md) · [20 initial CUDA sweep pairs](sweep.csv) · [Two M5 pairs](m5/shuffle.md) · [Three shared projection pairs](traffic/cycle-pairs.csv) · [Three cache tiling pairs](traffic/tiled-pairs.csv) · [Logical data references](access.csv) · [Measured DRAM and L2 traffic](traffic/README.md)
 
-At 16,384 the grid saves 20.20% against the fused depth-eleven tree. At 10,240 fusing the signed tree's last split reverses the original timing advantage. At width 2,048 using registers for both joined inputs makes the grid faster than the original signed implementation on both supports. Fusing the signed program's last split put it ahead of register joins on both supports. On the cycle, the [shared projection experiment](traffic/README.md#shared-projection-on-the-cycle) saved 8.76% against fused depth eight. [Cache tiling](traffic/README.md#cache-tiling-on-the-same-cycle) raised that saving to **32.69%** in eight wins, 356.62 ms against 529.73 ms. Direct paths won all eight rounds in their separate comparison, 50.99 ms against 357.95 ms. All of these changes preserve the selected carriers.
+The [new dense measurements](leaf10/README.md) save **60.64% at 16,384**
+and **57.32% at 20,480** against fused depth eleven. The product
+kernel keeps the first projection on chip. Grouping independent
+prefixes preserves the selected carrier and both output digests.
+
+In the original sweep at 16,384 the grid saved 20.20% against the fused depth-eleven tree. At 10,240 fusing the signed tree's last split reverses the original timing advantage. At width 2,048 using registers for both joined inputs makes the grid faster than the original signed implementation on both supports. Fusing the signed program's last split put it ahead of register joins on both supports. On the cycle, the [shared projection experiment](traffic/README.md#shared-projection-on-the-cycle) saved 8.76% against fused depth eight. [Cache tiling](traffic/README.md#cache-tiling-on-the-same-cycle) raised that saving to **32.69%** in eight wins, 356.62 ms against 529.73 ms. Direct paths won all eight rounds in their separate comparison, 50.99 ms against 357.95 ms. All of these changes preserve the selected carriers.
 
 ## From the proof to the run
 

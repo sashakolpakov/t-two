@@ -1,12 +1,13 @@
 # Reproducing the papers
 
-Start with the [93-page paper on continuous potentials and matrix multiplication](manuscript/harmonic.pdf)
+Start with the [94-page paper on continuous potentials and matrix multiplication](manuscript/harmonic.pdf)
 for the recovered block circuits, M5 and CUDA timings, and accuracy experiments.
 The [short paper](manuscript/labels.pdf) presents the arithmetic bound and
 the original dense timings. In the [technical reference](manuscript/balanced-products.pdf),
 Section 7 gives the six-torsor product, Section 11 counts the surviving
 terms and Section 17 describes the one-pass GPU experiment.
 
+* [Reproduce the dense prefix experiments](#reproduce-the-dense-prefix-experiments)
 * [Reproduce the sparse cycle](#reproduce-the-sparse-cycle)
 * [Verify all selected carriers](#verify-and-run-the-selected-carriers)
 * [Check the hardware traffic model](#reproduce-the-traffic-calibration)
@@ -15,6 +16,34 @@ terms and Section 17 describes the one-pass GPU experiment.
 * [Run on Apple silicon](#run-on-apple-silicon) or [run on NVIDIA](#run-on-nvidia)
 * [Check the inverse problems](#check-the-inverse-problems) or
   [check the arithmetic and original Metal comparisons](#check-the-main-comparisons)
+
+## Reproduce the dense prefix experiments
+
+For [page 84](manuscript/harmonic.pdf#page=84), start in
+`matrix-multiplication/networks/` with Python 3.11 or later.
+The [combined archive](matrix-multiplication/networks/t-two-repro.pyz)
+checks the full dense schedules offline with the standard library.
+The last two examples run fresh experiments with NumPy and CuPy.
+Use a fresh output name and an available 48 GiB RTX A6000.
+
+~~~sh
+python3 -B -S t-two-repro.pyz verify --output evidence
+python3 -B t-two-repro.pyz cuda --suite prefix --orders 20480 --output large
+python3 -B t-two-repro.pyz cuda --suite prefix --orders 16384 --gpu 1 --ssh user@host --remote-dir t-two --output smaller
+~~~
+
+Omit `--orders` to run both orders on the selected card. The archived
+sessions used card 1 at 16,384 and card 0 at 20,480. The [runner
+guide](matrix-multiplication/networks/repro/README.md) lists memory
+and environment requirements.
+
+Compare `evidence/selected/prefix.csv` with `large/prefix.csv` and
+`smaller/prefix.csv`. The [diagnostic table](matrix-multiplication/networks/bridge/grid/leaf10/prefix-stages.csv)
+isolates the effects of on-chip accumulation and prefix order. Those
+calls are separate from the eight balanced rounds. From a checkout,
+run `python3 -B -S bridge/grid/leaf10/check.py` for source and digest
+checks. The [experiment notes](matrix-multiplication/networks/bridge/grid/leaf10/README.md)
+give the full protocol.
 
 ## Reproduce the sparse cycle
 
@@ -29,7 +58,7 @@ python3 -B -S t-two-repro.pyz verify --output tables
 ~~~
 
 The offline check needs no GPU. It verifies the original experiments
-and 34 selected-grid comparisons, then writes the following evidence
+and 36 selected-grid comparisons, then writes the following evidence
 for [§20.20, page 83](manuscript/harmonic.pdf#page=83).
 
 | File in `tables/selected/` | What it checks |
@@ -104,7 +133,7 @@ to filter the measurements by order, device and product. The
 [reconstruction guide](matrix-multiplication/networks/orders/README.md)
 explains the counts on page 69 and the certificate on page 72.
 Pages 73 and 74 give the shared weighted bound and a test for masks
-of degree at most two. Pages 75–83 identify the selected circuits, compare the schedules,
+of degree at most two. Pages 75–84 identify the selected circuits, compare the schedules,
 count logical data accesses, calibrate against hardware counters and
 test two additional cycle schedules. The per-width alternatives remain arithmetic estimates.
 

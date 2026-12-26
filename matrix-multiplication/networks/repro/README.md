@@ -2,6 +2,33 @@
 
 Copy [t-two-repro.pyz](../t-two-repro.pyz) to a writable directory. This single file contains the CUDA and Metal programs, inputs described by seeds, archived measurements, counters and checks. Use Python 3.11 or newer with assertions enabled. Run each example from the directory containing the file. Each output path must be new.
 
+## Reproduce the dense comparison on page 84
+
+The [prefix experiments](../bridge/grid/leaf10/README.md) compare the
+selected dense grid against fused depth-eleven Strassen. They reuse the
+original two seeds and the complete projection tables. To reproduce
+one order locally or on an SSH host use a fresh output directory.
+
+~~~sh
+python3 -B t-two-repro.pyz cuda --suite prefix --orders 20480 --output dense-local
+python3 -B t-two-repro.pyz cuda --suite prefix --orders 16384 --gpu 1 --ssh user@host --remote-dir t-two --output dense-remote
+~~~
+
+Omit `--orders` for both sizes in sequence. A 48 GiB RTX A6000 with
+NumPy, CuPy and matching CUDA libraries ran the experiments. The
+20,480 case uses 37.84 GiB of grid workspace plus 4.69 GiB of arrays
+and 81,600 bytes of dynamic shared memory per block. Allow additional
+device space for the CUDA context and libraries. The input and FP64
+reference copies live on the host. Use a host with at least 64 GiB
+of available RAM and room for the temporary 7 GiB map bank.
+
+The run creates `prefix.csv` for the eight paired rounds per order,
+`prefix-stages.csv` for separate instrumented calls, and one
+`prefix-N.json` per order. Use the offline command below to export the
+archived versions in `tables/selected/`. Both schedules must reproduce
+the archived output hashes on each seed. A change in the random number
+stream or floating-point implementation can fail this check.
+
 ## Reproduce the sparse comparison on page 83
 
 The [paper](../../../manuscript/harmonic.pdf#page=83) tests a 16-group cycle of order 32,768 with 2,048-wide blocks. The weighted grid uses 25.97% fewer operations than fused shared Strassen at its arithmetic-minimizing depth of eight. Cache tiling saved **32.69% of GPU time** in eight paired wins (356.62 versus 529.73 ms). Direct paths won their own comparison against the grid (50.99 versus 357.95 ms).
@@ -33,7 +60,7 @@ This uses only the standard library. Omit `--output tables` for a console check.
 
 | Output | What to compare |
 |---|---|
-| `selected/` | Checked tables for 34 selected-grid comparisons, calibration tables and raw event and counter files for the two cycle follow-ups |
+| `selected/` | Checked tables for 36 selected-grid comparisons, the two dense stage studies and records, calibration tables and raw event and counter files for the two cycle follow-ups |
 | `selected-grids.pyz` | Standalone copy of the embedded runner for new trials, counter replay or checking separate records |
 | `counts.csv` | Map coefficients per position, additions, subtractions, nonunit scales, classical dot products and total savings against HS2 |
 | `weighted-bound.json` | Separate finite certificate for the 24.73% weighted-grid theorem |

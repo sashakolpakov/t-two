@@ -1,8 +1,22 @@
 # What changes when both programs share data?
 
-[Paper, pp. 77–83](../../../../manuscript/harmonic.pdf#page=77) · [Offline comparison by order](../../orders/all-orders.html) · [CUDA trials](sweep.csv) · [M5 trials](m5/shuffle.csv) · [Original schedules](README.md) · [Run locally or over SSH](../../../../REPRODUCING.md#verify-and-run-the-selected-carriers)
+[Paper, pp. 77–84](../../../../manuscript/harmonic.pdf#page=77) · [Offline comparison by order](../../orders/all-orders.html) · [CUDA trials](sweep.csv) · [M5 trials](m5/shuffle.csv) · [Original schedules](README.md) · [Run locally or over SSH](../../../../REPRODUCING.md#verify-and-run-the-selected-carriers)
 
 The selected grid saves 25.97% of operations on the 16-group cycle. With register joins alone it lost every round against fused depth eight. [Keeping the first projection on chip](traffic/README.md#shared-projection-on-the-cycle) and removing intermediate copies gave an **8.76% time saving** in eight wins. [Tiling the same cycle](traffic/README.md#cache-tiling-on-the-same-cycle) raised the saving to **32.69%** with the same signed control and weighted circuit. Direct paths remain much faster.
+
+## Removing the dense product buffer traffic
+
+At 16,384 and 20,480 the [new schedule](leaf10/README.md) retains the
+same weighted grid and the same fused signed control. The first table
+compares fresh sessions with the earlier results shown below. The first
+seed was used for tuning, and both seeds passed the output hash checks.
+
+| Order | Earlier saving | New Strassen ms | New grid ms | New GPU saving |
+|---|---:|---:|---:|---:|
+| 16,384 | 20.20% | 4716.14 | 1856.57 | **60.64%** |
+| 20,480 | 7.99% | 7657.03 | 3268.07 | **57.32%** |
+
+[Full pairs](leaf10/prefix.csv) · [Separate stage measurements](leaf10/prefix-stages.csv)
 
 ## Same carrier, two implementations of the signed control
 

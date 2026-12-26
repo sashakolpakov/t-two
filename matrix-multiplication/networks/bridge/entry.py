@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 
+PREFIX_ORDERS = (16384, 20480)
 CYCLES = {'projection': ('cycle', 'traffic/project_cycle.py', 'traffic/check_cycle.py'),
           'tiled': ('tiled', 'traffic/tiled_cycle.py', 'traffic/tiled_check.py')}
 
@@ -25,7 +26,9 @@ def export(grid,output):
         for kind in ('events','counters'):
             path=grid/'traffic'/f'{name}-{kind}.json'
             shutil.copyfile(path,output/path.name)
-    print('Exported checked tables and cycle records to',output)
+    for name in ('prefix.csv', 'prefix-stages.csv', *(f'prefix-{n}.json' for n in PREFIX_ORDERS)):
+        shutil.copyfile(grid/'leaf10'/name,output/name)
+    print('Exported checked tables and records to',output)
 
 
 def main():
@@ -33,9 +36,10 @@ def main():
     action=p.add_mutually_exclusive_group()
     action.add_argument('--check',choices=CYCLES,help='verify a separate timing run offline')
     action.add_argument('--run',choices=['single','cycle','dense','m5','sweep','joins','joins-cycle','m5-shuffle','stages','traffic','m5-probe',
-                                    'projection','projection-traffic','tiled','tiled-traffic'])
+                                    'projection','projection-traffic','tiled','tiled-traffic','prefix'])
     sweep_orders=(2048,8192,10240,12288,14336,16384,20480)
-    p.add_argument('--orders',type=int,nargs='+',choices=(*sweep_orders,32768),help='subset of sweep or traffic orders')
+    p.add_argument('--orders',type=int,nargs='+',choices=(*sweep_orders,32768),
+                   help='subset of sweep, traffic or prefix orders (prefix uses 16384 and 20480)')
     p.add_argument('--output',type=Path,help='new directory for verified tables or a live run')
     p.add_argument('--card',type=int,default=0,help='CUDA device index')
     p.add_argument('--events',type=Path,help='timing JSON for --check or a live cycle counter replay')
@@ -55,9 +59,12 @@ def main():
             p.error(f'Invalid timing record {args.events} ({err})')
         if str(args.card)!=str(card):
             p.error(f'Timing used card {card}. Repeat with --card {card}.')
-    if args.orders and (args.run not in ('sweep','traffic') or len(args.orders)!=len(set(args.orders))
-                        or args.run=='sweep' and 32768 in args.orders):
-        p.error('Use distinct orders for sweep or traffic. Order 32768 is for cycle traffic.')
+    if args.orders:
+        allowed={'sweep': sweep_orders, 'traffic': (*sweep_orders,32768), 'prefix': PREFIX_ORDERS}
+        if args.run not in allowed or len(args.orders)!=len(set(args.orders)):
+            p.error('Use distinct orders for sweep, traffic or prefix')
+        if not set(args.orders).issubset(allowed[args.run]):
+            p.error(f'Choose {args.run} orders from {allowed[args.run]}')
     if args.output and (args.output.exists() or args.output.is_symlink()):
         p.error('Choose a fresh output directory')
     with TemporaryDirectory(prefix='selected-',dir=Path.cwd()) as tmp:
@@ -77,6 +84,7 @@ def main():
                 flags.extend(['--output',args.output])
             launch(CYCLES[args.check][2],*flags)
             return
+        launch('leaf10/check.py')
         launch('replay.py')
         launch('test_selection.py')
         if launch('m5/audit_w16.py',capture=True)!=(grid/'m5/summary.csv').read_bytes():
@@ -92,13 +100,17 @@ def main():
         launch('traffic/check_cycle.py')
         launch('traffic/tiled_check.py')
         launch('m5/traffic/probe.py',capture=True)
-        print('Verified 34 pairs, stage profiles, A6000 traffic and the M5 probe.',flush=True)
+        print('Verified 36 pairs, stage profiles, A6000 traffic and the M5 probe.',flush=True)
         if not args.run:
             if args.output:
                 export(grid,args.output)
             return
         os.environ['CUDA_VISIBLE_DEVICES']=str(args.card)
-        if args.run=='m5-probe':
+        if args.run=='prefix':
+            launch('leaf10/check.py','--run','--card',str(args.card),
+                   '--orders',*map(str,args.orders or PREFIX_ORDERS),
+                   '--output',args.output.resolve(),live=True)
+        elif args.run=='m5-probe':
             args.output.mkdir()
             launch('m5/traffic/probe.py','--run',args.output/'probe.json',live=True)
         elif args.run in ('projection','projection-traffic','tiled','tiled-traffic'):

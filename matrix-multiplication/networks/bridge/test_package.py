@@ -108,6 +108,13 @@ class SelectedGrids(unittest.TestCase):
         (self.work / events).write_text(json.dumps(data))
         self.command(*args, success=False)
 
+    def test_prefix_rejects_unsupported_or_duplicate_orders(self):
+        for orders in (("10240",), ("16384", "16384"), ("20480", "32768")):
+            with self.subTest(orders=orders):
+                self.command("--run", "prefix", "--orders", *orders,
+                             "--output", "bad-prefix", success=False)
+                self.assertFalse((self.work / "bad-prefix").exists())
+
     def test_mismatched_card_rejected_before_output_creation(self):
         events, _ = self.receipts("tiled")
         self.assertEqual(str(json.loads((self.work / events).read_bytes())["card"]), "1")

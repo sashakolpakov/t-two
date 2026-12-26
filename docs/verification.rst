@@ -17,7 +17,7 @@ offline with the standard library. Give every run a fresh output directory.
    python3 -B -S t-two-repro.pyz verify --output tables
 
 The verifier checks the weighted certificate, plans and original D2
-and block comparisons. It also checks the 34 selected-grid comparisons
+and block comparisons. It also checks the 36 selected-grid comparisons
 and the traffic calibration. Open ``tables/selected/tiled-pairs.csv``
 for the three :ref:`cycle controls <tiled-cycle>` on page 83 of the
 :download:`paper <../manuscript/harmonic.pdf>`. The stage measurements
@@ -26,8 +26,31 @@ in the same folder. The :download:`raw timings <../matrix-multiplication/network
 and :download:`counter observations <../matrix-multiplication/networks/bridge/grid/traffic/tiled-counters.json>`
 come from separate executions.
 
-Collect fresh paired timings
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Dense orders 16,384 and 20,480
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The :download:`prefix comparisons <../matrix-multiplication/networks/bridge/grid/leaf10/prefix.csv>`
+use the selected grid and the same depth-eleven control as the first
+sweep. The :download:`separate stage times <../matrix-multiplication/networks/bridge/grid/leaf10/prefix-stages.csv>`
+compare the original kernels, the fused kernel and the fused kernel
+with reordered prefixes. Both tables are in ``tables/selected/``.
+The raw records for :download:`16,384 <../matrix-multiplication/networks/bridge/grid/leaf10/prefix-16384.json>`
+and :download:`20,480 <../matrix-multiplication/networks/bridge/grid/leaf10/prefix-20480.json>`
+include the full-output hashes and method order in each round.
+
+.. code-block:: bash
+
+   python3 -B t-two-repro.pyz cuda --suite prefix --orders 20480 --output dense-local
+   python3 -B t-two-repro.pyz cuda --suite prefix --orders 16384 --gpu 1 --ssh user@host --remote-dir t-two --output dense-remote
+
+Omit ``--orders`` to run both on one device. Use a 48 GiB GPU with
+NumPy, CuPy and room on the host for the full FP64 references and
+the temporary map bank. Fresh timings are written to ``prefix.csv``
+in the requested directory. See :ref:`the stage comparison <dense-prefix>`
+for interpretation.
+
+Sparse cycle at order 32,768
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 These commands run the tiled cycle locally and over SSH. Use
 ``--suite projection`` for the preceding schedule on page 82.

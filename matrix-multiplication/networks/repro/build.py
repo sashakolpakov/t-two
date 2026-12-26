@@ -92,7 +92,11 @@ def main():
                     raise SystemExit(f"Regenerated table differs from {source}")
             if (tables/"selected-grids.pyz").read_bytes() != selected.TARGET.read_bytes():
                 raise SystemExit("Embedded selected-grid runner differs from standalone copy")
-            for source in (selected.GRID/"traffic").glob("*.csv"):
+            records = [*(selected.GRID/"traffic").glob("*.csv"),
+                       selected.GRID/"leaf10"/"prefix.csv", selected.GRID/"leaf10"/"prefix-stages.csv",
+                       selected.GRID/"leaf10"/"prefix-16384.json",
+                       selected.GRID/"leaf10"/"prefix-20480.json"]
+            for source in records:
                 if source.read_bytes() != (tables/"selected"/source.name).read_bytes():
                     raise SystemExit(f"Export differs from {source}")
     elif args.force:

@@ -65,6 +65,13 @@ tr:first-child td{border-top:none}
 <tbody id="sensitivity"></tbody></table></div>
 <p class="sub">Each cell uses the eight paired rounds for its own control. The fused tree shares the last split and its seven products. Neither signed schedule represents the direct library. On the cycle, the register-join grid references 648.02 GiB of FP32 data and the fused tree references 325.64 GiB in the source code.</p>
 </div>
+<section id="prefix" hidden>
+<h2>How do prefix tiles compare with the fused signed control at depth eleven?</h2>
+<p>At dense orders 16,384 and 20,480, the RTX A6000 uses the same weighted grid as the first-digit bands above. The leaf sides are 8 and 10, respectively. Each prefix-tile trial measures the fused signed control again. These pairs give no direct timing comparison between the two grid schedules.</p>
+<div class="scroll"><table>
+<thead><tr><th>Order</th><th class="l">Weighted schedule</th><th class="l">Control</th><th>Ops saved</th><th>GPU time saved</th><th>Wins</th><th>Grid ms</th><th>Control ms</th></tr></thead>
+<tbody id="prefixRows"></tbody></table></div>
+</section>
 <section id="projection" hidden>
 <h2>How does scheduling affect the 16-group cycle?</h2>
 <p>At order 32,768, the <b>shared projection</b> schedule on the RTX A6000 runs the first output projection in shared memory and skips redundant input copies. The grid uses the same 329,936,104,704 operations as the earlier register-join schedule. It saved <b>8.76% of GPU time against eight fused signed levels</b>. Direct paths were 9.14 times as fast.</p>
@@ -94,10 +101,10 @@ tr:first-child td{border-top:none}
 <option value="">All devices</option><option>M5</option><option>A6000</option>
 </select></label>
 <label>Weighted schedule<select id="method">
-<option value="">All schedules</option><option>First-digit bands</option><option>Register joins</option><option>Shared projection</option><option>Cache-tiled</option><option>SIMD shuffles</option>
+<option value="">All schedules</option><option>First-digit bands</option><option>Prefix tiles</option><option>Register joins</option><option>Shared projection</option><option>Cache-tiled</option><option>SIMD shuffles</option>
 </select></label>
 <label>Control<select id="baseline">
-<option value="">All controls</option><option>Original signed</option><option>Fused signed</option><option>Direct</option><option>Register joins</option><option>Shared projection</option><option>Original W16</option>
+<option value="">All controls</option><option>Original signed</option><option>Fused signed</option><option>Fused signed 11</option><option>Direct</option><option>Register joins</option><option>Shared projection</option><option>Original W16</option>
 </select></label>
 <button id="openSweep">View and export carrier sweep</button>
 </div>
@@ -164,7 +171,7 @@ const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 const sweepRows=rows.filter(r=>r.family==='Carrier sweep');
 const groups={
 'Overview':'',
-'Carrier sweep':'M5 compares SIMD shuffles against original W16 and direct MPS separately. A6000 compares first-digit bands, register joins, shared projection and cache tiling against the stated controls. The two signed schedules use the same depth on a given support and order. Search by section, schedule or record name.',
+'Carrier sweep':'M5 compares SIMD shuffles against original W16 and direct MPS separately. A6000 compares first-digit bands, prefix tiles, register joins, shared projection and cache tiling against the stated controls. Prefix tiles use fused signed depth eleven. Search by section, schedule or record name.',
 'Matched runs':'Search for “weighted” to see the measured grids or enter a section number to isolate its tests. The other rows are one-level controls on dense inputs (q = 1) and the sparse cycle (q = 16). Independent repeats the signed maps for each path. Shared transforms each input block once and recovers each output once. The number after Signed gives the depth.',
 'Block sparse':'GPU times. Depth and layout tests use distinct sessions. A free layout gives direct multiplication preordered inputs and accepts its output permutation. The paid comparison starts and finishes in the same order as the signed method.',
 'Scalar CSR':'Order 8,192, six nonzeros per row. The main series includes plan construction and all value changes. The single-call tests exclude the build. The clock is shown in the session column. Each sequence length has its own measurements.',
@@ -214,6 +221,11 @@ function compareControls(){
  el('twoControls').hidden=false;
 }
 compareControls();
+const prefixPairs=sweepRows.filter(r=>r.candidate.startsWith('Prefix tiles'));
+if(prefixPairs.length){
+ el('prefixRows').innerHTML=weightedTable(prefixPairs);
+ el('prefix').hidden=false;
+}
 for(const [id,method] of [['projectionRows','Shared projection'],['tiledRows','Cache-tiled']]){
  const pairs=sweepRows.filter(r=>r.candidate.startsWith(method)).sort((a,b)=>a.ops-b.ops);
  if(!pairs.length)continue;
